@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>泌尿科聖誕特輯</title>
+<style>
+:root{
+  --bg:#091f2a;--panel:#12343d;--gold:#e8c58d;
+  --text:#f6f0e4;--muted:#b5c6c5;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{
+  outline:3px solid var(--gold);outline-offset:4px;
+}
+header{
+  padding:20px 6%;display:flex;justify-content:space-between;
+  align-items:center;gap:16px;border-bottom:1px solid #ffffff20;
+}
+.brand{font-size:clamp(18px,4vw,25px);font-weight:bold;color:var(--gold)}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+button{
+  background:var(--gold);color:#142d33;border:0;
+  border-radius:8px;padding:12px 18px;
+}
+.outline{background:transparent;color:var(--gold);border:1px solid #e8c58d77}
+main{max-width:1100px;margin:auto;padding:0 16px}
+.hero{text-align:center;padding:70px 0 45px}
+.hero small{color:var(--gold);letter-spacing:3px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.5;margin:20px 0}
+h1 span{color:var(--gold)}
+p{line-height:1.9;color:var(--muted)}
+.tree{font-size:100px;margin:20px 0}
+.music-info{
+  padding:16px;text-align:center;border:1px solid #ffffff20;
+  border-radius:10px;color:var(--gold);line-height:1.8;
+}
+h2{text-align:center;font-size:28px;margin-top:55px}
+.gifts,.films{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.gift{
+  position:relative;
+  background:var(--panel);color:var(--text);border:1px solid #ffffff25;
+  padding:28px 20px;text-align:center;transition:transform .2s;
+}
+.gift:hover{transform:translateY(-5px)}
+.gift .icon{font-size:60px;display:block;margin-bottom:20px}
+.gift strong{display:block;font-size:20px;margin-bottom:12px}
+.gift small{color:var(--muted)}
+.gift.opened{border-color:var(--gold)}
+.gift.opened::after{
+  content:"✓ 已領取";position:absolute;top:10px;left:12px;
+  font-size:12px;color:var(--gold);
+}
+#progress.done{color:var(--gold);font-weight:bold}
+.wish{text-align:center;padding:45px 15px}
+.wish button{margin:6px}
+#wish{font-size:25px;color:var(--gold)}
+#notice{min-height:28px}
+.film{
+  padding:25px;background:var(--panel);border-radius:12px;
+  text-align:center;border:1px solid #ffffff20;
+}
+.film .icon{font-size:42px}
+.film h3{font-size:20px}
+.film button{width:100%}
+footer{text-align:center;padding:65px 20px 30px}
+footer h2{color:var(--gold)}
+dialog{
+  width:min(600px,92vw);max-height:90dvh;overflow:auto;
+  background:var(--panel);color:var(--text);
+  border:1px solid var(--gold);border-radius:14px;padding:30px;
+}
+dialog::backdrop{background:#000c;backdrop-filter:blur(6px)}
+dialog h2{margin-top:15px;font-size:25px}
+.close{float:right;background:transparent;color:var(--gold);font-size:24px;padding:0 8px}
+.chat{padding:18px;border-radius:10px;background:#ffffff09;margin:18px 0;line-height:1.9}
+.answer{background:#31554c}
+.blessing{text-align:center;font-size:23px;color:var(--gold)}
+#collect{display:block;margin:0 auto}
+#videoDialog{width:min(800px,95vw)}
+video{display:block;width:100%;max-height:70dvh;background:#000;border-radius:8px}
+#videoError{color:#ffc5ab}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-30px;animation:fall linear infinite;color:#ffffff77}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media(max-width:700px){
+  header{align-items:flex-start;padding:18px 16px}
+  .controls{justify-content:flex-end}
+  .controls button{font-size:12px;padding:9px}
+  .gifts,.films{grid-template-columns:1fr}
+  .gift{text-align:left;padding:23px}
+  .gift .icon{float:right;margin:0;font-size:45px}
+  .gift.opened::after{top:auto;bottom:10px;left:auto;right:16px}
+  .hero{padding-top:45px}
+  dialog{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="snow" aria-hidden="true"></div>
+
+<header>
+  <div class="brand">✧ 泌尿科聖誕特輯</div>
+  <div class="controls">
+    <button id="musicToggle" class="outline" aria-pressed="true">♫ 關閉音樂</button>
+    <button id="nextMusic" class="outline">換一首</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <small>CHRISTMAS SPECIAL</small>
+    <div class="tree" aria-hidden="true">🎄</div>
+    <h1>今年聖誕，<br>願你<span>一切順暢。</span></h1>
+    <p>一點泌尿科的幽默，交換一整年的平安喜樂。<br>不用掛號，祝福直接領取。</p>
+  </section>
+
+  <div class="music-info" role="status">
+    <span id="musicName"></span><br>
+    <small id="musicStatus">音樂預設啟用，點一下頁面即可開始。</small>
+  </div>
+
+  <section>
+    <h2>🎁 拆一份腎祕禮物</h2>
+    <p style="text-align:center" id="progress" aria-live="polite">已收到 0 / 3 份祝福</p>
+    <div class="gifts">
+      <button class="gift" data-gift="0">
+        <span class="icon">🎁</span>
+        <strong>PSA 的聖誕新解</strong>
+        <small>今天聊幸福。</small>
+      </button>
+      <button class="gift" data-gift="1">
+        <span class="icon">🎀</span>
+        <strong>BPH 也有好消息</strong>
+        <small>三個字母，一份祝福。</small>
+      </button>
+      <button class="gift" data-gift="2">
+        <span class="icon">🎅</span>
+        <strong>聖誕老公公的祕密</strong>
+        <small>今晚忙送禮，明晚睡到飽。</small>
+      </button>
+    </div>
+  </section>
+
+  <section class="wish">
+    <h2>送你一句祝福</h2>
+    <p id="wish" aria-live="polite">願你睡得著、吃得下、流得順。</p>
+    <button id="draw">✧ 再抽一句祝福</button>
+    <button id="copy" class="outline">複製祝福</button>
+    <p id="notice" role="status"></p>
+  </section>
+
+  <section>
+    <h2>🎬 泌醫祝福小劇場</h2>
+    <p style="text-align:center">點開才播放，保留影片原音；播放時背景音樂自動暫停。</p>
+    <div class="films">
+      <article class="film">
+        <div class="icon">🎄</div>
+        <h3>腎誕祝福 01</h3>
+        <button data-video="1">▶ 開啟影片</button>
+      </article>
+      <article class="film">
+        <div class="icon">🎅</div>
+        <h3>腎誕祝福 02</h3>
+        <button data-video="2">▶ 開啟影片</button>
+      </article>
+      <article class="film">
+        <div class="icon">✨</div>
+        <h3>腎誕祝福 03</h3>
+        <button data-video="3">▶ 開啟影片</button>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <h2>腎誕快樂・新年快樂</h2>
+    <p>男士們，聖誕快樂，年年順暢。</p>
+    <p>泌醫 ｜ 感謝主</p>
+    <small>節慶趣味新解・非醫療診斷</small>
+  </footer>
+</main>
+
+<dialog id="giftDialog" aria-labelledby="giftTitle">
+  <button class="close" id="closeGift" aria-label="關閉對談">×</button>
+  <h2 id="giftTitle"></h2>
+  <div class="chat" id="question"></div>
+  <div class="chat answer" id="answer"></div>
+  <p class="blessing" id="blessing"></p>
+  <button id="collect">收下祝福 ✧</button>
+</dialog>
+
+<dialog id="videoDialog" aria-labelledby="videoTitle">
+  <button class="close" id="closeVideo" aria-label="關閉影片">×</button>
+  <h2 id="videoTitle"></h2>
+  <video id="player" controls playsinline preload="none"></video>
+  <p id="videoError" role="status"></p>
+</dialog>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+
+/* 影片來源：換主機時只需改這一行 */
+const mediaBase="https://miyi-christmas-gifts.formalpanda3.chatgpt.site/media/";
+
+/* 禮物與祝福 */
+const gifts=[
+  {
+    title:"PSA 的聖誕新解",
+    q:"🙋 醫師，PSA 是什麼？",
+    a:"👨‍⚕️ 平常是「攝護腺特異性抗原」。今晚送你另一個版本：<br><b>Peace, Smiles, Abundance</b><br>平安、常笑、豐盛有餘！",
+    wish:"願你平安、常笑、豐盛有餘。"
+  },
+  {
+    title:"BPH 也有好消息",
+    q:"🙋 攝護腺肥大，也能過個快樂聖誕嗎？",
+    a:"👨‍⚕️ 當然！今晚 BPH 的祝福新解是：<br><b>Be Peaceful & Happy</b><br>願你平安喜樂，年年順暢！",
+    wish:"願你平安喜樂，年年順暢。"
+  },
+  {
+    title:"聖誕老公公的祕密",
+    q:"🙋 聖誕老公公為什麼整晚不睡？",
+    a:"👨‍⚕️ 希望他是忙著送禮，<br>不是忙著跑廁所！<br>今晚把祝福送到，明晚好好睡一覺。",
+    wish:"願你一夜好眠，好夢到天亮。"
+  }
+];
+let currentGift=0;
+const received=new Set();
+
+function updateProgress(){
+  const done=received.size===gifts.length;
+  $("#progress").textContent=done
+    ?"🎉 三份祝福全部收齊！腎誕快樂！"
+    :`已收到 ${received.size} / ${gifts.length} 份祝福`;
+  $("#progress").classList.toggle("done",done);
+}
+
+document.querySelectorAll("[data-gift]").forEach(button=>{
+  button.onclick=()=>{
+    currentGift=Number(button.dataset.gift);
+    const g=gifts[currentGift];
+    $("#giftTitle").textContent=g.title;
+    $("#question").textContent=g.q;
+    $("#answer").innerHTML=g.a;
+    $("#blessing").textContent=g.wish;
+    $("#collect").textContent=received.has(currentGift)?"再收一次 ✧":"收下祝福 ✧";
+    $("#giftDialog").showModal();
+  };
+});
+$("#closeGift").onclick=()=>$("#giftDialog").close();
+$("#collect").onclick=()=>{
+  received.add(currentGift);
+  document.querySelector(`[data-gift="${currentGift}"]`).classList.add("opened");
+  updateProgress();
+  $("#wish").textContent=gifts[currentGift].wish;
+  $("#giftDialog").close();
+};
+
+/* 點擊對話框外的暗色背景即可關閉 */
+document.querySelectorAll("dialog").forEach(d=>{
+  d.addEventListener("click",e=>{if(e.target===d)d.close()});
+});
+
+const wishes=[
+  "願你睡得著、吃得下、流得順。",
+  "願你的夜晚，只有好夢，少點起床。",
+  "願你平安、常笑、豐盛有餘。",
+  "願你的快樂滿格，煩惱排空。",
+  "願你平安喜樂，年年順暢。",
+  "願生活有暖流，每天有盼望。"
+];
+let wishIndex=0;
+$("#draw").onclick=()=>{
+  wishIndex=(wishIndex+1+Math.floor(Math.random()*(wishes.length-1)))%wishes.length;
+  $("#wish").textContent=wishes[wishIndex];
+  $("#notice").textContent="";
+};
+$("#copy").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(
+      $("#wish").textContent+"\n腎誕快樂・新年快樂\n——泌醫｜感謝主"
+    );
+    $("#notice").textContent="祝福已複製！";
+  }catch{
+    $("#notice").textContent="請長按祝福文字，選取並複製。";
+  }
+};
+
+/* 五種辨識度不同的編曲：不同拍號、節奏、音色與旋律 */
+const tracks=[
+  {
+    name:"鈴鐺快車",description:"輕快鐘琴・明亮節奏",
+    bpm:126,beats:4,voice:"bell",style:"march",swing:0,
+    melody:[76,79,84,79,81,84,88,0,77,81,86,81,79,76,74,0,
+            76,79,83,86,84,79,76,72,74,78,81,86,83,79,72,0],
+    chords:[[48,60,64,67],[41,60,65,69],[45,60,64,69],[43,59,62,67]]
+  },
+  {
+    name:"暖冬爵士",description:"電鋼琴・搖擺爵士・低音伴奏",
+    bpm:88,beats:4,voice:"piano",style:"jazz",swing:.30,
+    melody:[72,0,76,79,83,81,79,0,74,77,81,0,84,81,77,74,
+            71,74,79,83,86,83,79,0,76,79,81,79,76,74,72,0],
+    chords:[[48,60,64,67,71],[50,60,65,69,72],[43,59,62,65,69],[48,59,64,67,74]]
+  },
+  {
+    name:"雪花圓舞曲",description:"三拍華爾滋・弦樂與音樂盒",
+    bpm:112,beats:3,voice:"box",style:"waltz",swing:0,
+    melody:[79,76,72,76,79,84,83,79,74,79,83,86,
+            81,77,72,77,81,84,79,74,71,74,79,0],
+    chords:[[48,60,64,67],[43,59,62,67],[41,60,65,69],[43,59,62,65]]
+  },
+  {
+    name:"平安夜星河",description:"緩慢空靈・長音和弦與豎琴",
+    bpm:62,beats:4,voice:"soft",style:"ambient",swing:0,
+    melody:[76,0,0,79,0,0,83,0,81,0,0,77,0,0,74,0,
+            76,0,79,0,84,0,83,0,79,0,76,0,74,0,72,0],
+    chords:[[48,60,64,67,74],[41,60,65,69,72],[45,60,64,67,71],[43,59,62,67,69]]
+  },
+  {
+    name:"聖誕派對",description:"電子合成器・鼓組與跳動低音",
+    bpm:120,beats:4,voice:"synth",style:"pop",swing:0,
+    melody:[72,0,79,84,0,79,81,0,77,0,84,89,86,84,81,0,
+            76,0,83,88,84,83,79,0,74,78,81,0,83,81,79,0],
+    chords:[[48,60,64,67],[41,60,65,69],[45,60,64,69],[43,59,62,67]]
+  }
+];
+
+function readStored(key){
+  try{return localStorage.getItem(key)}catch{return null}
+}
+function store(key,value){
+  try{localStorage.setItem(key,String(value))}catch{}
+}
+function choose(previous){
+  const choices=tracks.map((_,i)=>i).filter(i=>i!==previous);
+  return choices[Math.floor(Math.random()*choices.length)];
+}
+
+let trackIndex=choose(Number(readStored("miyi-last-track")??-1));
+store("miyi-last-track",trackIndex);
+let enabled=readStored("miyi-music-enabled")!=="false";
+let ctx=null,bus=null,timer=null,playing=false,nextTime=0,bar=0;
+const player=$("#player");
+let videoOpen=false;
+
+function labels(message){
+  const t=tracks[trackIndex];
+  $("#musicName").textContent=`♫ ${t.name}｜${t.description}`;
+  $("#musicToggle").textContent=enabled?"♫ 關閉音樂":"♫ 開啟音樂";
+  $("#musicToggle").setAttribute("aria-pressed",String(enabled));
+  if(message)$("#musicStatus").textContent=message;
+}
+
+async function audioContext(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)throw Error("此瀏覽器不支援音樂");
+  ctx=ctx||new Audio();
+  if(ctx.state!=="running")await ctx.resume();
+  if(ctx.state!=="running")throw Error("等待點擊");
+  return ctx;
+}
+
+function createBus(){
+  const input=ctx.createGain();
+  input.gain.value=.55;
+  const compressor=ctx.createDynamicsCompressor();
+  compressor.threshold.value=-20;
+  compressor.ratio.value=4;
+  input.connect(compressor);
+  compressor.connect(ctx.destination);
+
+  const delay=ctx.createDelay(1);
+  const wet=ctx.createGain();
+  delay.delayTime.value=.24;
+  wet.gain.value=.17;
+  input.connect(delay);
+  delay.connect(wet);
+  wet.connect(compressor);
+  return input;
+}
+
+function note(midi,time,duration,volume,voice,target){
+  if(!midi)return;
+  const frequency=440*2**((midi-69)/12);
+  const settings={
+    bell:{type:"sine",partials:[[1,1],[2.76,.25],[5.4,.08]],attack:.005},
+    box:{type:"sine",partials:[[1,1],[2,.3],[4,.1]],attack:.008},
+    piano:{type:"triangle",partials:[[1,1],[2,.15]],attack:.008},
+    strings:{type:"sawtooth",partials:[[1,.4]],attack:.12},
+    soft:{type:"sine",partials:[[1,1],[2,.1]],attack:.15},
+    synth:{type:"square",partials:[[1,.35]],attack:.01},
+    bass:{type:"triangle",partials:[[1,1]],attack:.01}
+  };
+  const s=settings[voice]||settings.piano;
+  s.partials.forEach(([ratio,level])=>{
+    const oscillator=ctx.createOscillator();
+    const envelope=ctx.createGain();
+    const filter=ctx.createBiquadFilter();
+    oscillator.type=s.type;
+    oscillator.frequency.value=frequency*ratio;
+    filter.type="lowpass";
+    filter.frequency.value=voice==="strings"?1500:voice==="synth"?2300:9000;
+    envelope.gain.setValueAtTime(.0001,time);
+    envelope.gain.exponentialRampToValueAtTime(
+      Math.max(.0002,volume*level),time+s.attack
+    );
+    envelope.gain.exponentialRampToValueAtTime(.0001,time+Math.max(duration,s.attack+.02));
+    oscillator.connect(filter);
+    filter.connect(envelope);
+    envelope.connect(target);
+    oscillator.start(time);
+    oscillator.stop(time+Math.max(duration,s.attack+.02)+.03);
+  });
+}
+
+function drum(kind,time,volume,target){
+  if(kind==="kick"){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(120,time);
+    o.frequency.exponentialRampToValueAtTime(40,time+.13);
+    g.gain.setValueAtTime(volume,time);
+    g.gain.exponentialRampToValueAtTime(.0001,time+.18);
+    o.connect(g);g.connect(target);o.start(time);o.stop(time+.2);
+    return;
+  }
+  const duration=kind==="snare"?.13:.035;
+  const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++){
+    data[i]=(Math.random()*2-1)*(1-i/data.length);
+  }
+  const source=ctx.createBufferSource();
+  const filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=buffer;filter.type="highpass";
+  filter.frequency.value=kind==="snare"?1500:7000;
+  gain.gain.value=volume;
+  source.connect(filter);filter.connect(gain);gain.connect(target);
+  source.start(time);
+}
+
+function scheduleBar(time,index,target){
+  const t=tracks[trackIndex],beat=60/t.bpm,step=beat/2;
+  const chord=t.chords[index%t.chords.length];
+
+  // 主旋律
+  for(let i=0;i<t.beats*2;i++){
+    const pitch=t.melody[(index*t.beats*2+i)%t.melody.length];
+    const at=time+i*step+(i%2?step*t.swing:0);
+    note(pitch,at,step*(t.style==="ambient"?2.8:1.45),.10,t.voice,target);
+  }
+
+  if(t.style==="ambient"){
+    // 無鼓組，長音和聲與流動琶音
+    chord.slice(1).forEach((n,i)=>{
+      note(n,time+i*.04,beat*4,.035,"soft",target);
+    });
+    note(chord[0],time,beat*3.8,.07,"bass",target);
+    for(let i=0;i<8;i++){
+      note(chord[1+i%(chord.length-1)]+12,
+        time+i*step,beat*1.5,.025,"box",target);
+    }
+  }else if(t.style==="waltz"){
+    // 明確的「咚、恰、恰」三拍
+    note(chord[0],time,beat*.85,.12,"bass",target);
+    for(let b=1;b<3;b++){
+      chord.slice(1).forEach(n=>{
+        note(n,time+b*beat,beat*.8,.032,"strings",target);
+      });
+    }
+  }else if(t.style==="jazz"){
+    // Walking bass 與切分和弦
+    [chord[0],chord[0]+4,chord[0]+7,chord[0]+9].forEach((n,b)=>{
+      note(n,time+b*beat,beat*.8,.10,"bass",target);
+    });
+    [0,1.5,2.5].forEach(b=>{
+      chord.slice(1).forEach(n=>{
+        note(n,time+b*beat,beat*.7,.035,"piano",target);
+      });
+    });
+    for(let b=0;b<4;b++)drum("hat",time+b*beat,.025,target);
+  }else if(t.style==="pop"){
+    // 四拍舞曲鼓點與反拍和弦
+    for(let b=0;b<4;b++){
+      drum("kick",time+b*beat,.16,target);
+      if(b%2)drum("snare",time+b*beat,.09,target);
+      drum("hat",time+b*beat+step,.045,target);
+      note(chord[0]+(b%2?12:0),time+b*beat,step*.9,.12,"bass",target);
+      chord.slice(1).forEach(n=>{
+        note(n,time+b*beat+step,step*.8,.03,"synth",target);
+      });
+    }
+  }else{
+    // 明亮鐘琴與行進節奏
+    for(let b=0;b<4;b++){
+      note(chord[0]+(b%2?7:0),time+b*beat,beat*.7,.1,"bass",target);
+      chord.slice(1).forEach(n=>{
+        note(n,time+b*beat+step,step*.8,.025,"piano",target);
+      });
+      drum("hat",time+b*beat,.025,target);
+    }
+  }
+}
+
+function stopMusic(){
+  clearInterval(timer);timer=null;playing=false;
+  if(ctx&&bus){
+    const old=bus;
+    old.gain.cancelScheduledValues(ctx.currentTime);
+    old.gain.setTargetAtTime(.0001,ctx.currentTime,.025);
+    setTimeout(()=>old.disconnect(),600);
+    bus=null;
+  }
+}
+
+async function startMusic(){
+  if(!enabled||playing||videoOpen||document.hidden)return;
+  await audioContext();
+  if(!enabled||playing||videoOpen||document.hidden)return;
+  bus=createBus();bar=0;nextTime=ctx.currentTime+.05;playing=true;
+  function schedule(){
+    if(!playing||!bus)return;
+    while(nextTime<ctx.currentTime+.25){
+      scheduleBar(nextTime,bar++,bus);
+      nextTime+=(60/tracks[trackIndex].bpm)*tracks[trackIndex].beats;
+    }
+  }
+  schedule();timer=setInterval(schedule,60);
+  labels("正在播放・可隨時關閉或換曲（iPhone 請關閉靜音鍵）");
+}
+
+function tryStart(){
+  startMusic().catch(()=>{
+    labels("音樂已備妥，點一下頁面即可開始。");
+  });
+}
+
+$("#musicToggle").onclick=()=>{
+  enabled=!enabled;
+  store("miyi-music-enabled",enabled);
+  if(enabled)tryStart();
+  else{stopMusic();labels("音樂已關閉");}
+};
+
+$("#nextMusic").onclick=()=>{
+  stopMusic();
+  trackIndex=choose(trackIndex);
+  store("miyi-last-track",trackIndex);
+  labels(enabled?"切換旋律中…":"已換曲，開啟音樂即可試聽");
+  if(enabled)tryStart();
+};
+
+// 在互動手勢內啟動，符合手機瀏覽器限制
+function interactionStart(event){
+  if(event.target.closest("#musicToggle,#nextMusic,[data-video],#videoDialog"))return;
+  if(enabled&&!playing&&!videoOpen)tryStart();
+}
+document.addEventListener("pointerdown",interactionStart);
+document.addEventListener("keydown",interactionStart);
+labels(enabled?"音樂預設啟用，點一下頁面即可開始。":"音樂已關閉");
+if(enabled)tryStart();
+
+/* 影片：按鈕開啟後才設定來源與播放 */
+document.querySelectorAll("[data-video]").forEach(button=>{
+  button.onclick=async()=>{
+    videoOpen=true;
+    stopMusic();
+    labels("影片播放期間，背景音樂暫停");
+    const number=Number(button.dataset.video);
+    $("#videoTitle").textContent=`腎誕祝福 ${String(number).padStart(2,"0")}`;
+    $("#videoError").textContent="";
+    player.src=mediaBase+`christmas-${number}.mp4`;
+    $("#videoDialog").showModal();
+    try{await player.play()}
+    catch(e){
+      if(e&&e.name==="NotAllowedError")
+        $("#videoError").textContent="請按影片中的播放鍵開始。";
+    }
+  };
+});
+player.onerror=()=>{
+  if(!player.getAttribute("src"))return; // 關閉時清除來源，不算錯誤
+  $("#videoError").textContent="影片載入失敗，請確認網路後重試。";
+};
+$("#closeVideo").onclick=()=>$("#videoDialog").close();
+$("#videoDialog").addEventListener("close",()=>{
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+  videoOpen=false;
+  if(enabled)tryStart();
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){stopMusic();player.pause()}
+  else if(enabled&&!videoOpen)tryStart();
+});
+
+/* 雪花 */
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  for(let i=0;i<22;i++){
+    const snow=document.createElement("span");
+    snow.className="flake";snow.textContent="❄";
+    snow.style.left=Math.random()*100+"%";
+    snow.style.fontSize=8+Math.random()*10+"px";
+    snow.style.animationDuration=12+Math.random()*16+"s";
+    snow.style.animationDelay=-Math.random()*28+"s";
+    $(".snow").append(snow);
+  }
+}
+</script>
+</body>
+</html>
