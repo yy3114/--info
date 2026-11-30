@@ -111,7 +111,7 @@ video{display:block;width:100%;max-height:70dvh;background:#000;border-radius:8p
 <header>
   <div class="brand">✧ 泌尿科聖誕特輯</div>
   <div class="controls">
-    <button id="musicToggle" class="outline sound" aria-pressed="true" aria-label="關閉背景音樂">🔊</button>
+    <button id="musicToggle" class="outline sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
   </div>
 </header>
 
@@ -125,7 +125,7 @@ video{display:block;width:100%;max-height:70dvh;background:#000;border-radius:8p
 
   <div class="music-info" role="status">
     <span id="musicName"></span><br>
-    <small id="musicStatus">音樂準備中…</small>
+    <small id="musicStatus">音樂預設關閉，按右上角 🔇 開啟</small>
   </div>
 
   <section>
@@ -551,55 +551,80 @@ function choose(previous){
   return choices[Math.floor(Math.random()*choices.length)];
 }
 
-const trackIndex=choose(Number(readStored("miyi-last-track")??-1));
-store("miyi-last-track",trackIndex);
-let enabled=true;     // 每次開啟網頁都預設播放；關閉只在這次瀏覽有效
-let ready=false,videoOpen=false;
+/* 音樂預設關閉；每按一次開啟，就隨機換一首（不與上一首重複）。
+   下一首會先在背景合成好，按下開關時立即播放，符合手機「需在點擊當下開始播放」的限制。 */
+let enabled=false,videoOpen=false;
+let current=Number(readStored("miyi-last-track")??-1);
+let next=null;            // {index,url}：預先合成好的下一首
+let preparing=null;       // 合成中的 Promise
+let pending=false;        // 已按開啟、但下一首還沒合成完
 const bgm=new Audio();
 bgm.loop=true;
 const player=$("#player");
+// 極短靜音檔：合成未完成時先在點擊當下「解鎖」播放器
+const silence=wavURL(new Float32Array(2400),24000,1);
 
 function labels(message){
-  const t=tracks[trackIndex];
-  $("#musicName").textContent=`♫ ${t.name}｜${t.description}`;
+  const t=tracks[current];
+  $("#musicName").textContent=enabled&&t
+    ?`♫ ${t.name}｜${t.description}`
+    :"♫ 聖誕背景音樂（五首隨機）";
   $("#musicToggle").textContent=enabled?"🔊":"🔇";
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
   if(message)$("#musicStatus").textContent=message;
 }
 
-function playMusic(){
-  if(!enabled||videoOpen||document.hidden||!ready||!bgm.paused)return;
+function prepare(){
+  const index=choose(current);
+  preparing=renderTrack(tracks[index])
+    .then(url=>{next={index,url};preparing=null;if(pending)startNext();})
+    .catch(()=>{preparing=null;labels("此瀏覽器無法播放背景音樂");});
+}
+
+function startNext(){
+  pending=false;
+  if(bgm.src.startsWith("blob:")&&bgm.src!==silence)URL.revokeObjectURL(bgm.src);
+  current=next.index;
+  store("miyi-last-track",current);
+  bgm.src=next.url;
+  next=null;
+  labels("");
+  resume();
+  prepare();              // 先準備好下一次要換的曲子
+}
+
+function resume(){
+  if(!enabled||videoOpen||document.hidden||pending)return;
   bgm.play()
-    .then(()=>labels("正在播放・每次開啟隨機一首"))
-    .catch(()=>labels("點一下頁面任何地方，音樂就會開始。"));
+    .then(()=>labels("正在播放・再按一次關閉，下次開啟會換一首"))
+    .catch(()=>labels("請再按一次 🔇 開啟音樂"));
 }
-
-labels("音樂準備中…");
-renderTrack(tracks[trackIndex])
-  .then(url=>{bgm.src=url;ready=true;labels("點一下頁面任何地方，音樂就會開始。");playMusic();})
-  .catch(()=>labels("此瀏覽器無法播放背景音樂"));
-
-// 手機瀏覽器只允許在「點擊」等手勢中開始播放聲音（pointerdown 在觸控時不算）
-function gesture(event){
-  if(event.target.closest("#musicToggle,[data-video],#videoDialog"))return;
-  playMusic();
-}
-["click","touchend","keydown"].forEach(type=>{
-  document.addEventListener(type,gesture,{passive:true});
-});
 
 $("#musicToggle").onclick=()=>{
   enabled=!enabled;
-  if(enabled){labels("");playMusic();}
-  else{bgm.pause();labels("音樂已關閉（下次開啟網頁會換一首播放）");}
+  if(!enabled){
+    pending=false;bgm.pause();
+    labels("音樂已關閉・再按一次會換一首播放");
+    return;
+  }
+  if(next){startNext();return;}
+  // 下一首還在合成：先在點擊當下解鎖播放器，合成完自動接上
+  pending=true;
+  bgm.src=silence;bgm.play().catch(()=>{});
+  labels("音樂準備中…");
+  if(!preparing)prepare();
 };
+
+labels("音樂預設關閉，按右上角 🔇 開啟");
+prepare();
 
 /* 影片：按下按鈕開啟後才載入、才播放；播放期間背景音樂暫停 */
 document.querySelectorAll("[data-video]").forEach(button=>{
   button.onclick=async()=>{
     videoOpen=true;
     bgm.pause();
+    if(enabled)labels("影片播放期間，背景音樂暫停");
     const number=Number(button.dataset.video);
     $("#videoTitle").textContent=`腎誕祝福 ${String(number).padStart(2,"0")}`;
     $("#videoError").textContent="";
@@ -622,11 +647,11 @@ $("#videoDialog").addEventListener("close",()=>{
   player.removeAttribute("src");
   player.load();
   videoOpen=false;
-  playMusic();
+  resume();
 });
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){bgm.pause();player.pause();}
-  else playMusic();
+  else resume();
 });
 
 /* 雪花 */
