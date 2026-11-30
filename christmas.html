@@ -24,6 +24,7 @@ header{
 }
 .brand{font-size:clamp(18px,4vw,25px);font-weight:bold;color:var(--gold)}
 .controls{display:flex;gap:8px;flex-wrap:wrap}
+.sound{font-size:20px;padding:8px 12px;line-height:1}
 button{
   background:var(--gold);color:#142d33;border:0;
   border-radius:8px;padding:12px 18px;
@@ -91,7 +92,6 @@ video{display:block;width:100%;max-height:70dvh;background:#000;border-radius:8p
 @media(max-width:700px){
   header{align-items:flex-start;padding:18px 16px}
   .controls{justify-content:flex-end}
-  .controls button{font-size:12px;padding:9px}
   .gifts,.films{grid-template-columns:1fr}
   .gift{text-align:left;padding:23px}
   .gift .icon{float:right;margin:0;font-size:45px}
@@ -111,8 +111,7 @@ video{display:block;width:100%;max-height:70dvh;background:#000;border-radius:8p
 <header>
   <div class="brand">✧ 泌尿科聖誕特輯</div>
   <div class="controls">
-    <button id="musicToggle" class="outline" aria-pressed="true">♫ 關閉音樂</button>
-    <button id="nextMusic" class="outline">換一首</button>
+    <button id="musicToggle" class="outline sound" aria-pressed="true" aria-label="關閉背景音樂">🔊</button>
   </div>
 </header>
 
@@ -126,7 +125,7 @@ video{display:block;width:100%;max-height:70dvh;background:#000;border-radius:8p
 
   <div class="music-info" role="status">
     <span id="musicName"></span><br>
-    <small id="musicStatus">音樂預設啟用，點一下頁面即可開始。</small>
+    <small id="musicStatus">音樂準備中…</small>
   </div>
 
   <section>
@@ -295,44 +294,251 @@ $("#copy").onclick=async()=>{
   }
 };
 
-/* 五種辨識度不同的編曲：不同拍號、節奏、音色與旋律 */
+/* ===== 背景音樂 =====
+   五首公版（無版權）聖誕名曲，拍號、調性、速度、配器與節奏型各不相同。
+   每次開啟網頁隨機挑一首（避開上次聽過的那首），先在背景合成成一段可循環的音檔，
+   再用 <audio> 播放：iPhone 靜音鍵開著也聽得到（直接用 Web Audio 會被靜音鍵消音）。 */
+const CH={
+  C:[48,60,64,67],D:[50,62,66,69],Em:[52,59,64,67],F:[53,60,65,69],
+  G:[55,59,62,67],A:[57,61,64,69],Am:[57,60,64,69],B:[47,63,66,69]
+};
+const jb1=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4]];
+const jb2=[[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5]];
+const sn1=[[67,1.5],[69,.5],[67,1],[64,3]];
+const sn2=[[69,2],[69,1],[72,1.5],[71,.5],[69,1]];
+const dh1=[[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1]];
+const dh2=[[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2]];
+const gr1=[[64,1],[71,1],[71,1],[69,1],[67,1],[66,1],[64,1],[62,1],[64,1],[66,1],[67,1],[69,1]];
+
 const tracks=[
   {
-    name:"鈴鐺快車",description:"輕快鐘琴・明亮節奏",
-    bpm:126,beats:4,voice:"bell",style:"march",swing:0,
-    melody:[76,79,84,79,81,84,88,0,77,81,86,81,79,76,74,0,
-            76,79,83,86,84,79,76,72,74,78,81,86,83,79,72,0],
-    chords:[[48,60,64,67],[41,60,65,69],[45,60,64,69],[43,59,62,67]]
+    name:"Jingle Bells 鈴兒響叮噹",description:"雪橇鈴・鐘琴・輕快進行曲（4/4 快板）",
+    bpm:152,bar:4,lead:"bell",oct:12,leadVol:.16,style:"sleigh",swing:0,
+    melody:[...jb1,...jb2,[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
+            ...jb1,...jb2,[67,1],[67,1],[65,1],[62,1],[60,4]],
+    chords:["C","C","C","C","F","C","D","G","C","C","C","C","F","C","G","C"]
   },
   {
-    name:"暖冬爵士",description:"電鋼琴・搖擺爵士・低音伴奏",
-    bpm:88,beats:4,voice:"piano",style:"jazz",swing:.30,
-    melody:[72,0,76,79,83,81,79,0,74,77,81,0,84,81,77,74,
-            71,74,79,83,86,83,79,0,76,79,81,79,76,74,72,0],
-    chords:[[48,60,64,67,71],[50,60,65,69,72],[43,59,62,65,69],[48,59,64,67,74]]
+    name:"Silent Night 平安夜",description:"長笛・豎琴琶音・弦樂鋪底（6/8 慢板）",
+    bpm:128,bar:6,lead:"flute",oct:12,leadVol:.13,style:"harp",swing:0,
+    melody:[...sn1,...sn1,[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],
+            ...sn2,...sn1,...sn2,...sn1,
+            [74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],
+            [72,1.5],[67,.5],[64,1],[67,1.5],[65,.5],[62,1],[60,6]],
+    chords:["C","C","G","C","F","C","F","C","G","C","G","C"]
   },
   {
-    name:"雪花圓舞曲",description:"三拍華爾滋・弦樂與音樂盒",
-    bpm:112,beats:3,voice:"box",style:"waltz",swing:0,
-    melody:[79,76,72,76,79,84,83,79,74,79,83,86,
-            81,77,72,77,81,84,79,74,71,74,79,0],
-    chords:[[48,60,64,67],[43,59,62,67],[41,60,65,69],[43,59,62,65]]
+    name:"We Wish You a Merry Christmas",description:"音樂盒・撥弦華爾滋（3/4 圓舞曲）",
+    bpm:168,bar:3,lead:"box",oct:12,leadVol:.15,style:"waltz",swing:0,
+    melody:[[67,1],[67,.5],[69,.5],[67,.5],[66,.5],[64,1],[64,1],[64,1],
+            [69,1],[69,.5],[71,.5],[69,.5],[67,.5],[66,1],[62,1],[62,1],
+            [71,1],[71,.5],[72,.5],[71,.5],[69,.5],[67,1],[64,1],[62,.5],[62,.5],
+            [64,1],[69,1],[66,1],[67,2],[62,1]],
+    chords:["G","C","A","D","B","Em","D","G"]
   },
   {
-    name:"平安夜星河",description:"緩慢空靈・長音和弦與豎琴",
-    bpm:62,beats:4,voice:"soft",style:"ambient",swing:0,
-    melody:[76,0,0,79,0,0,83,0,81,0,0,77,0,0,74,0,
-            76,0,79,0,84,0,83,0,79,0,76,0,74,0,72,0],
-    chords:[[48,60,64,67,74],[41,60,65,69,72],[45,60,64,67,71],[43,59,62,67,69]]
+    name:"Deck the Halls 佈置大廳",description:"電鋼琴・搖擺爵士・行走低音（4/4 Swing）",
+    bpm:120,bar:4,lead:"epiano",oct:12,leadVol:.15,style:"jazz",swing:.17,
+    melody:[...dh1,...dh2,...dh1,...dh2,
+            [62,1.5],[64,.5],[65,1],[62,1],[64,1.5],[65,.5],[67,1],[62,1],
+            [64,.5],[66,.5],[67,1],[69,.5],[71,.5],[72,1],[71,1],[69,1],[67,2],
+            ...dh1,[69,.5],[69,.5],[69,.5],[69,.5],[67,1.5],[65,.5],[64,1],[62,1],[60,2]],
+    chords:["C","C","G","C","C","C","G","C","G","C","D","G","C","C","F","C"]
   },
   {
-    name:"聖誕派對",description:"電子合成器・鼓組與跳動低音",
-    bpm:120,beats:4,voice:"synth",style:"pop",swing:0,
-    melody:[72,0,79,84,0,79,81,0,77,0,84,89,86,84,81,0,
-            76,0,83,88,84,83,79,0,74,78,81,0,83,81,79,0],
-    chords:[[48,60,64,67],[41,60,65,69],[45,60,64,69],[43,59,62,67]]
+    name:"God Rest Ye Merry Gentlemen",description:"小調・合成器・搖滾鼓組（4/4 動感）",
+    bpm:132,bar:4,lead:"synth",oct:12,leadVol:.075,style:"rock",swing:0,
+    melody:[...gr1,[71,3],[64,1],...gr1,[71,3],[71,1],
+            [72,1],[69,1],[71,1],[72,1],[74,1],[76,1],[71,1],[69,1],
+            [67,1],[64,1],[66,1],[67,1],[69,2],[67,1],[69,1],
+            [71,1],[69,1],[67,1],[66,1],[64,3],[64,1]],
+    chords:["Em","Em","C","B","Em","Em","C","B","Am","G","Em","Am","B","Em"]
   }
 ];
+
+const VOICES={
+  bell:{w:"sine",p:[[1,1],[2.76,.35],[5.4,.12]],a:.004,perc:1.3},
+  glock:{w:"sine",p:[[1,1],[4,.25]],a:.002,perc:.5},
+  flute:{w:"sine",p:[[1,1],[2,.12],[3,.04]],a:.08,vib:5.2},
+  harp:{w:"triangle",p:[[1,1],[2,.25]],a:.003,perc:1.2},
+  pad:{w:"sawtooth",p:[[1,.5],[1.006,.5]],a:.45,lp:900},
+  box:{w:"sine",p:[[1,1],[3,.3],[6.2,.1]],a:.002,perc:.8},
+  pizz:{w:"triangle",p:[[1,1],[2,.2]],a:.004,perc:.3},
+  epiano:{w:"sine",p:[[1,1],[2,.3],[3,.08]],a:.004,perc:1.1},
+  synth:{w:"sawtooth",p:[[1,.6],[1.01,.6]],a:.01,lp:2400},
+  pluckbass:{w:"triangle",p:[[1,1],[2,.4]],a:.005,perc:.5},
+  bass:{w:"sawtooth",p:[[1,1]],a:.005,lp:650}
+};
+
+function voice(c,type,midi,t,dur,vol,out){
+  const v=VOICES[type],f=440*2**((midi-69)/12);
+  const env=c.createGain();
+  let dest=out;
+  if(v.lp){
+    const lp=c.createBiquadFilter();
+    lp.type="lowpass";lp.frequency.value=v.lp;lp.Q.value=2;
+    lp.connect(out);dest=lp;
+  }
+  env.connect(dest);
+  const d=Math.max(dur,v.a+.03);
+  const end=v.perc?t+v.perc:t+d+.12;
+  env.gain.setValueAtTime(0,t);
+  env.gain.linearRampToValueAtTime(vol,t+v.a);
+  if(v.perc){
+    env.gain.exponentialRampToValueAtTime(.0001,end);
+  }else{
+    env.gain.linearRampToValueAtTime(vol*.8,t+d);
+    env.gain.linearRampToValueAtTime(0,end);
+  }
+  v.p.forEach(([ratio,level])=>{
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=v.w;o.frequency.value=f*ratio;g.gain.value=level;
+    if(v.vib){
+      const lfo=c.createOscillator(),depth=c.createGain();
+      lfo.frequency.value=v.vib;depth.gain.value=f*ratio*.006;
+      lfo.connect(depth);depth.connect(o.frequency);
+      lfo.start(t+.15);lfo.stop(end+.05);
+    }
+    o.connect(g);g.connect(env);o.start(t);o.stop(end+.05);
+  });
+}
+
+let noiseBuf=null;
+function drum(c,kind,t,vol,out){
+  if(kind==="kick"){
+    const o=c.createOscillator(),g=c.createGain();
+    o.frequency.setValueAtTime(150,t);
+    o.frequency.exponentialRampToValueAtTime(45,t+.12);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+    o.connect(g);g.connect(out);o.start(t);o.stop(t+.25);
+    return;
+  }
+  if(kind==="ting"){
+    [2400,3710].forEach((f,i)=>{
+      const o=c.createOscillator(),g=c.createGain();
+      o.frequency.value=f;
+      g.gain.setValueAtTime(vol*(i?.5:1),t);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+      o.connect(g);g.connect(out);o.start(t);o.stop(t+.75);
+    });
+    return;
+  }
+  const spec={
+    snare:{type:"highpass",f:1800,len:.16},
+    hat:{type:"highpass",f:7500,len:.04},
+    sleigh:{type:"bandpass",f:8500,len:.11},
+    brush:{type:"lowpass",f:3500,len:.2,soft:1},
+    ride:{type:"highpass",f:5000,len:.3}
+  }[kind];
+  const src=c.createBufferSource(),flt=c.createBiquadFilter(),g=c.createGain();
+  src.buffer=noiseBuf;flt.type=spec.type;flt.frequency.value=spec.f;
+  g.gain.setValueAtTime(spec.soft?0:vol,t);
+  if(spec.soft)g.gain.linearRampToValueAtTime(vol,t+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t+spec.len);
+  src.connect(flt);flt.connect(g);g.connect(out);
+  src.start(t,Math.random()*.5);src.stop(t+spec.len+.02);
+  if(kind==="snare"){
+    const o=c.createOscillator(),og=c.createGain();
+    o.frequency.value=190;
+    og.gain.setValueAtTime(vol*.6,t);
+    og.gain.exponentialRampToValueAtTime(.0001,t+.08);
+    o.connect(og);og.connect(out);o.start(t);o.stop(t+.1);
+  }
+}
+
+function accompany(c,t,ch,t0,beat,out){
+  const [root,...tri]=ch,at=b=>t0+b*beat;
+  if(t.style==="sleigh"){
+    for(let b=0;b<4;b++){
+      voice(c,"pluckbass",b%2?root+7:root,at(b),beat*.8,.16,out);
+      if(b%2)tri.forEach(n=>voice(c,"pizz",n,at(b),beat*.5,.05,out));
+    }
+    for(let e=0;e<8;e++)drum(c,"sleigh",at(e/2),e%2?.07:.13,out);
+  }else if(t.style==="harp"){
+    tri.forEach(n=>voice(c,"pad",n,at(0),beat*6,.025,out));
+    voice(c,"pluckbass",root,at(0),beat*6,.12,out);
+    [root,tri[1],tri[2],tri[0]+12,tri[2],tri[1]].forEach((n,i)=>{
+      voice(c,"harp",n+12,at(i),beat,.06,out);
+    });
+  }else if(t.style==="waltz"){
+    voice(c,"pizz",root,at(0),beat,.18,out);
+    for(let b=1;b<3;b++)tri.forEach(n=>voice(c,"pizz",n,at(b),beat*.5,.06,out));
+    drum(c,"ting",at(0),.025,out);
+  }else if(t.style==="jazz"){
+    [0,4,7,9].forEach((s,b)=>voice(c,"pluckbass",root+s,at(b),beat*.9,.16,out));
+    [0,1.5+t.swing].forEach(b=>{
+      [...tri,root+21].forEach(n=>voice(c,"epiano",n,at(b),beat*.6,.035,out));
+    });
+    for(let b=0;b<4;b++){
+      drum(c,"ride",at(b),.05,out);
+      if(b%2)drum(c,"brush",at(b),.12,out);
+    }
+    drum(c,"ride",at(1.5+t.swing),.03,out);
+    drum(c,"ride",at(3.5+t.swing),.03,out);
+  }else{ // rock：小調搖滾
+    [0,2,2.5].forEach(b=>drum(c,"kick",at(b),.5,out));
+    [1,3].forEach(b=>drum(c,"snare",at(b),.25,out));
+    for(let e=0;e<8;e++){
+      drum(c,"hat",at(e/2),e%2?.04:.08,out);
+      voice(c,"bass",root,at(e/2),beat*.42,.09,out);
+    }
+    [0,2].forEach(b=>{
+      [root+12,root+19].forEach(n=>voice(c,"synth",n,at(b),beat*1.4,.025,out));
+    });
+  }
+}
+
+async function renderTrack(t){
+  const sr=24000,beat=60/t.bpm;
+  const beats=t.melody.reduce((s,[,d])=>s+d,0);
+  const loop=beats*beat,tail=2.5;
+  const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const c=new Off(1,Math.ceil(sr*(loop+tail)),sr);
+  noiseBuf=c.createBuffer(1,sr,sr);
+  const nd=noiseBuf.getChannelData(0);
+  for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+
+  const out=c.createGain(),comp=c.createDynamicsCompressor();
+  out.gain.value=.6;out.connect(comp);comp.connect(c.destination);
+  const delay=c.createDelay(1),fb=c.createGain(),wet=c.createGain();
+  delay.delayTime.value=t.style==="harp"?.33:.26;
+  fb.gain.value=.28;wet.gain.value=t.style==="harp"?.28:.14;
+  out.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(comp);
+
+  let pos=0;
+  for(const [m,d] of t.melody){
+    if(m){
+      const off=t.swing&&pos%1===.5?t.swing:0;
+      voice(c,t.lead,m+t.oct,(pos+off)*beat,(d-off)*beat*.92,t.leadVol,out);
+    }
+    pos+=d;
+  }
+  for(let b=0;b<beats/t.bar;b++){
+    accompany(c,t,CH[t.chords[b%t.chords.length]],b*t.bar*beat,beat,out);
+  }
+  const buf=await c.startRendering();
+  const data=buf.getChannelData(0),n=Math.round(loop*sr);
+  for(let i=n;i<data.length;i++)data[i-n]+=data[i]; // 尾音接回開頭，循環不斷音
+  let peak=0;
+  for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(data[i]));
+  return wavURL(data.subarray(0,n),sr,peak?.85/peak:1);
+}
+
+function wavURL(data,sr,gain){
+  const n=data.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const s=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+  s(0,"RIFF");v.setUint32(4,36+n*2,true);s(8,"WAVE");s(12,"fmt ");
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);
+  s(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){
+    const x=Math.max(-1,Math.min(1,data[i]*gain));
+    v.setInt16(44+i*2,x*32767,true);
+  }
+  return URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+}
 
 function readStored(key){
   try{return localStorage.getItem(key)}catch{return null}
@@ -345,235 +551,55 @@ function choose(previous){
   return choices[Math.floor(Math.random()*choices.length)];
 }
 
-let trackIndex=choose(Number(readStored("miyi-last-track")??-1));
+const trackIndex=choose(Number(readStored("miyi-last-track")??-1));
 store("miyi-last-track",trackIndex);
-let enabled=readStored("miyi-music-enabled")!=="false";
-let ctx=null,bus=null,timer=null,playing=false,nextTime=0,bar=0;
+let enabled=true;     // 每次開啟網頁都預設播放；關閉只在這次瀏覽有效
+let ready=false,videoOpen=false;
+const bgm=new Audio();
+bgm.loop=true;
 const player=$("#player");
-let videoOpen=false;
 
 function labels(message){
   const t=tracks[trackIndex];
   $("#musicName").textContent=`♫ ${t.name}｜${t.description}`;
-  $("#musicToggle").textContent=enabled?"♫ 關閉音樂":"♫ 開啟音樂";
+  $("#musicToggle").textContent=enabled?"🔊":"🔇";
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
+  $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
   if(message)$("#musicStatus").textContent=message;
 }
 
-async function audioContext(){
-  const Audio=window.AudioContext||window.webkitAudioContext;
-  if(!Audio)throw Error("此瀏覽器不支援音樂");
-  ctx=ctx||new Audio();
-  if(ctx.state!=="running")await ctx.resume();
-  if(ctx.state!=="running")throw Error("等待點擊");
-  return ctx;
+function playMusic(){
+  if(!enabled||videoOpen||document.hidden||!ready||!bgm.paused)return;
+  bgm.play()
+    .then(()=>labels("正在播放・每次開啟隨機一首"))
+    .catch(()=>labels("點一下頁面任何地方，音樂就會開始。"));
 }
 
-function createBus(){
-  const input=ctx.createGain();
-  input.gain.value=.55;
-  const compressor=ctx.createDynamicsCompressor();
-  compressor.threshold.value=-20;
-  compressor.ratio.value=4;
-  input.connect(compressor);
-  compressor.connect(ctx.destination);
+labels("音樂準備中…");
+renderTrack(tracks[trackIndex])
+  .then(url=>{bgm.src=url;ready=true;labels("點一下頁面任何地方，音樂就會開始。");playMusic();})
+  .catch(()=>labels("此瀏覽器無法播放背景音樂"));
 
-  const delay=ctx.createDelay(1);
-  const wet=ctx.createGain();
-  delay.delayTime.value=.24;
-  wet.gain.value=.17;
-  input.connect(delay);
-  delay.connect(wet);
-  wet.connect(compressor);
-  return input;
+// 手機瀏覽器只允許在「點擊」等手勢中開始播放聲音（pointerdown 在觸控時不算）
+function gesture(event){
+  if(event.target.closest("#musicToggle,[data-video],#videoDialog"))return;
+  playMusic();
 }
-
-function note(midi,time,duration,volume,voice,target){
-  if(!midi)return;
-  const frequency=440*2**((midi-69)/12);
-  const settings={
-    bell:{type:"sine",partials:[[1,1],[2.76,.25],[5.4,.08]],attack:.005},
-    box:{type:"sine",partials:[[1,1],[2,.3],[4,.1]],attack:.008},
-    piano:{type:"triangle",partials:[[1,1],[2,.15]],attack:.008},
-    strings:{type:"sawtooth",partials:[[1,.4]],attack:.12},
-    soft:{type:"sine",partials:[[1,1],[2,.1]],attack:.15},
-    synth:{type:"square",partials:[[1,.35]],attack:.01},
-    bass:{type:"triangle",partials:[[1,1]],attack:.01}
-  };
-  const s=settings[voice]||settings.piano;
-  s.partials.forEach(([ratio,level])=>{
-    const oscillator=ctx.createOscillator();
-    const envelope=ctx.createGain();
-    const filter=ctx.createBiquadFilter();
-    oscillator.type=s.type;
-    oscillator.frequency.value=frequency*ratio;
-    filter.type="lowpass";
-    filter.frequency.value=voice==="strings"?1500:voice==="synth"?2300:9000;
-    envelope.gain.setValueAtTime(.0001,time);
-    envelope.gain.exponentialRampToValueAtTime(
-      Math.max(.0002,volume*level),time+s.attack
-    );
-    envelope.gain.exponentialRampToValueAtTime(.0001,time+Math.max(duration,s.attack+.02));
-    oscillator.connect(filter);
-    filter.connect(envelope);
-    envelope.connect(target);
-    oscillator.start(time);
-    oscillator.stop(time+Math.max(duration,s.attack+.02)+.03);
-  });
-}
-
-function drum(kind,time,volume,target){
-  if(kind==="kick"){
-    const o=ctx.createOscillator(),g=ctx.createGain();
-    o.frequency.setValueAtTime(120,time);
-    o.frequency.exponentialRampToValueAtTime(40,time+.13);
-    g.gain.setValueAtTime(volume,time);
-    g.gain.exponentialRampToValueAtTime(.0001,time+.18);
-    o.connect(g);g.connect(target);o.start(time);o.stop(time+.2);
-    return;
-  }
-  const duration=kind==="snare"?.13:.035;
-  const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);
-  const data=buffer.getChannelData(0);
-  for(let i=0;i<data.length;i++){
-    data[i]=(Math.random()*2-1)*(1-i/data.length);
-  }
-  const source=ctx.createBufferSource();
-  const filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-  source.buffer=buffer;filter.type="highpass";
-  filter.frequency.value=kind==="snare"?1500:7000;
-  gain.gain.value=volume;
-  source.connect(filter);filter.connect(gain);gain.connect(target);
-  source.start(time);
-}
-
-function scheduleBar(time,index,target){
-  const t=tracks[trackIndex],beat=60/t.bpm,step=beat/2;
-  const chord=t.chords[index%t.chords.length];
-
-  // 主旋律
-  for(let i=0;i<t.beats*2;i++){
-    const pitch=t.melody[(index*t.beats*2+i)%t.melody.length];
-    const at=time+i*step+(i%2?step*t.swing:0);
-    note(pitch,at,step*(t.style==="ambient"?2.8:1.45),.10,t.voice,target);
-  }
-
-  if(t.style==="ambient"){
-    // 無鼓組，長音和聲與流動琶音
-    chord.slice(1).forEach((n,i)=>{
-      note(n,time+i*.04,beat*4,.035,"soft",target);
-    });
-    note(chord[0],time,beat*3.8,.07,"bass",target);
-    for(let i=0;i<8;i++){
-      note(chord[1+i%(chord.length-1)]+12,
-        time+i*step,beat*1.5,.025,"box",target);
-    }
-  }else if(t.style==="waltz"){
-    // 明確的「咚、恰、恰」三拍
-    note(chord[0],time,beat*.85,.12,"bass",target);
-    for(let b=1;b<3;b++){
-      chord.slice(1).forEach(n=>{
-        note(n,time+b*beat,beat*.8,.032,"strings",target);
-      });
-    }
-  }else if(t.style==="jazz"){
-    // Walking bass 與切分和弦
-    [chord[0],chord[0]+4,chord[0]+7,chord[0]+9].forEach((n,b)=>{
-      note(n,time+b*beat,beat*.8,.10,"bass",target);
-    });
-    [0,1.5,2.5].forEach(b=>{
-      chord.slice(1).forEach(n=>{
-        note(n,time+b*beat,beat*.7,.035,"piano",target);
-      });
-    });
-    for(let b=0;b<4;b++)drum("hat",time+b*beat,.025,target);
-  }else if(t.style==="pop"){
-    // 四拍舞曲鼓點與反拍和弦
-    for(let b=0;b<4;b++){
-      drum("kick",time+b*beat,.16,target);
-      if(b%2)drum("snare",time+b*beat,.09,target);
-      drum("hat",time+b*beat+step,.045,target);
-      note(chord[0]+(b%2?12:0),time+b*beat,step*.9,.12,"bass",target);
-      chord.slice(1).forEach(n=>{
-        note(n,time+b*beat+step,step*.8,.03,"synth",target);
-      });
-    }
-  }else{
-    // 明亮鐘琴與行進節奏
-    for(let b=0;b<4;b++){
-      note(chord[0]+(b%2?7:0),time+b*beat,beat*.7,.1,"bass",target);
-      chord.slice(1).forEach(n=>{
-        note(n,time+b*beat+step,step*.8,.025,"piano",target);
-      });
-      drum("hat",time+b*beat,.025,target);
-    }
-  }
-}
-
-function stopMusic(){
-  clearInterval(timer);timer=null;playing=false;
-  if(ctx&&bus){
-    const old=bus;
-    old.gain.cancelScheduledValues(ctx.currentTime);
-    old.gain.setTargetAtTime(.0001,ctx.currentTime,.025);
-    setTimeout(()=>old.disconnect(),600);
-    bus=null;
-  }
-}
-
-async function startMusic(){
-  if(!enabled||playing||videoOpen||document.hidden)return;
-  await audioContext();
-  if(!enabled||playing||videoOpen||document.hidden)return;
-  bus=createBus();bar=0;nextTime=ctx.currentTime+.05;playing=true;
-  function schedule(){
-    if(!playing||!bus)return;
-    while(nextTime<ctx.currentTime+.25){
-      scheduleBar(nextTime,bar++,bus);
-      nextTime+=(60/tracks[trackIndex].bpm)*tracks[trackIndex].beats;
-    }
-  }
-  schedule();timer=setInterval(schedule,60);
-  labels("正在播放・可隨時關閉或換曲（iPhone 請關閉靜音鍵）");
-}
-
-function tryStart(){
-  startMusic().catch(()=>{
-    labels("音樂已備妥，點一下頁面即可開始。");
-  });
-}
+["click","touchend","keydown"].forEach(type=>{
+  document.addEventListener(type,gesture,{passive:true});
+});
 
 $("#musicToggle").onclick=()=>{
   enabled=!enabled;
-  store("miyi-music-enabled",enabled);
-  if(enabled)tryStart();
-  else{stopMusic();labels("音樂已關閉");}
+  if(enabled){labels("");playMusic();}
+  else{bgm.pause();labels("音樂已關閉（下次開啟網頁會換一首播放）");}
 };
 
-$("#nextMusic").onclick=()=>{
-  stopMusic();
-  trackIndex=choose(trackIndex);
-  store("miyi-last-track",trackIndex);
-  labels(enabled?"切換旋律中…":"已換曲，開啟音樂即可試聽");
-  if(enabled)tryStart();
-};
-
-// 在互動手勢內啟動，符合手機瀏覽器限制
-function interactionStart(event){
-  if(event.target.closest("#musicToggle,#nextMusic,[data-video],#videoDialog"))return;
-  if(enabled&&!playing&&!videoOpen)tryStart();
-}
-document.addEventListener("pointerdown",interactionStart);
-document.addEventListener("keydown",interactionStart);
-labels(enabled?"音樂預設啟用，點一下頁面即可開始。":"音樂已關閉");
-if(enabled)tryStart();
-
-/* 影片：按鈕開啟後才設定來源與播放 */
+/* 影片：按下按鈕開啟後才載入、才播放；播放期間背景音樂暫停 */
 document.querySelectorAll("[data-video]").forEach(button=>{
   button.onclick=async()=>{
     videoOpen=true;
-    stopMusic();
-    labels("影片播放期間，背景音樂暫停");
+    bgm.pause();
     const number=Number(button.dataset.video);
     $("#videoTitle").textContent=`腎誕祝福 ${String(number).padStart(2,"0")}`;
     $("#videoError").textContent="";
@@ -596,11 +622,11 @@ $("#videoDialog").addEventListener("close",()=>{
   player.removeAttribute("src");
   player.load();
   videoOpen=false;
-  if(enabled)tryStart();
+  playMusic();
 });
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden){stopMusic();player.pause()}
-  else if(enabled&&!videoOpen)tryStart();
+  if(document.hidden){bgm.pause();player.pause();}
+  else playMusic();
 });
 
 /* 雪花 */
