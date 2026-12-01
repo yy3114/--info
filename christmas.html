@@ -1065,7 +1065,7 @@ function resume(){
     .catch(()=>labels("請再按一次 🔇 開啟音樂"));
 }
 
-window.santaVoice=new Audio("media/santa-hohoho.mp3");santaVoice.preload="auto";santaVoice.load();
+window.santaVoice=new Audio("media/santa-hohoho.mp3?v=2");santaVoice.preload="auto";santaVoice.load();
 let voiceUnlocked=false;
 $("#musicToggle").onclick=()=>{
   enabled=!enabled;
@@ -1997,8 +1997,11 @@ function santaSays(force){
   try{
     if((force||(typeof enabled!=='undefined'&&enabled))&&window.santaVoice){
       const v=window.santaVoice;v.currentTime=0;v.muted=false;
-      if(typeof bgm!=='undefined'){bgm.volume=.3;v.onended=()=>{bgm.volume=1;};}
-      v.play().catch(()=>{if(typeof bgm!=='undefined')bgm.volume=1;});
+      // 說話時背景音樂平滑降低；錄音本身已在結尾 1.5 秒淡出，結束後背景音樂再平滑升回
+      const ramp=(to,ms)=>{if(typeof bgm==='undefined')return;const from=bgm.volume,t0=performance.now();clearInterval(S3.vt);
+        S3.vt=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);bgm.volume=from+(to-from)*k*k*(3-2*k);if(k>=1)clearInterval(S3.vt);},30);};
+      ramp(.3,300);v.onended=()=>ramp(1,1200);
+      v.play().catch(()=>ramp(1,300));
     }
   }catch(e){}
 }
