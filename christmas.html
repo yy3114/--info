@@ -288,7 +288,7 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
     <div class="stage" id="stage">
       <canvas id="tree" aria-label="粒子從四面八方盤旋聚合成聖誕樹、燈泡、禮盒與拐杖糖的動畫；點一下可打散再聚合"></canvas>
       <div class="greet" id="greet"><b>Merry Christmas</b><span>聖誕快樂</span></div>
-      <span class="tap-hint">點樹：打散再聚合</span>
+      <span class="tap-hint">點樹：打散再聚合・點聖誕老公公：收禮物</span>
     </div>
     <div class="hero-actions">
       <button id="heroWish" class="secondary"><span class="i" aria-hidden="true">💌</span>收下祝福<span class="go" aria-hidden="true">›</span></button>
@@ -1213,6 +1213,14 @@ const LGLOW=LIGHT_RGB.map(c=>glow(...c)),GOLD=glow(255,205,90),CYAN=glow(120,220
 const flakes=[];for(let i=0;i<(small?60:110);i++)flakes.push({x:Math.random(),y:Math.random(),v:rnd(.02,.07),d:rnd(0,TAU),r:rnd(.6,1.8)});
 let sparks=[];
 let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[],flights=0;
+// 點到聖誕老公公或麋鹿：揮手、灑禮物、Ho Ho Ho! Merry Christmas!（1.8 秒內不重複觸發）
+window.__tapSanta=()=>{
+  if(!santa||!santa.pos||!S3.ready)return;
+  if(santa.tapT!==undefined&&santa.t-santa.tapT<1.8)return;
+  santa.tapT=santa.t;
+  dropGifts(S3.team.position.clone(),santa.vel||new S3.T.Vector3());
+  santaSays(true);
+};
 // 雪橇造型（面朝右，原點在雪橇中心；f=-1 時左右翻轉）：四隻麋鹿兩兩並排＋聖誕老公公
 function drawSleigh(x,y,k,f,alpha,tt,rot=0){
   ctx.save();
@@ -1367,31 +1375,63 @@ function init3D(){
   boxM(team,M(0xf2c14e,{metalness:.3,roughness:.4}),-22,38,3,6,9,6).rotation.y=-.3;
   boxM(team,M(0x1f8a4c),-32,34,5,6,6,6).rotation.y=.8;
 
-  // —— 聖誕老公公（獨立群組，可下車、轉身、揮手） ——
+  // —— 精緻版聖誕老公公（獨立群組，可下車、轉身、揮手） ——
+  const velvet=M(0xc4161f,{roughness:.62}),velvetD=M(0x9e0f18,{roughness:.66}),
+        furW=M(0xfdfbf6,{roughness:1}),leather=M(0x16100c,{roughness:.32,metalness:.1}),
+        glove=M(0x1d1712,{roughness:.55}),skinS=M(0xf7c6a0,{roughness:.62}),
+        blush=M(0xf59a9a,{roughness:.8}),noseM=M(0xe9877b,{roughness:.45}),
+        eyeW=M(0xffffff,{roughness:.2}),eyeB=M(0x2a1c12,{roughness:.15}),glassM=M(0xe8c060,{metalness:.9,roughness:.2});
   const santaG=new T.Group();team.add(santaG);
-  const hips=[-1,1].map(s=>{                                                    // 大腿＋靴子掛在髖關節，坐↔站可旋轉
-    const hip=new T.Group();hip.position.set(-1,9,s*5.5);santaG.add(hip);
-    ell(hip,red,9,0,0,10,4.5,4.6);ell(hip,black,18,-3,0,4.5,3.4,3.4);return hip;});
-  ell(santaG,red,-3,18,0,12.5,13,11.5);                                         // 身體
-  ring(santaG,black,V(-3,14,0),V(0,1,0),11.8,1.7);                              // 腰帶
-  boxM(santaG,gold,8.8,14,0,1.6,3.4,4.2);                                       // 金扣
-  ring(santaG,white,V(-3,7,0),V(0,1,0),11.2,2.4);                               // 下擺白毛
-  const arms=[-1,1].map(s=>{                                                    // 手臂掛在肩關節，可舉起揮手
-    const arm=new T.Group();arm.position.set(0,26,s*10);santaG.add(arm);
-    rod(arm,red,V(0,0,0),V(14,-6,-s*1.5),3.4,3);
-    ring(arm,white,V(15,-6.4,-s*1.7),V(1,-.4,0),3.1,1.3);
-    ell(arm,black,19,-7.5,-s*2.2,3.2,2.8,2.8);return arm;});
-  const head=new T.Group();head.position.set(3,34,0);santaG.add(head);
-  ell(head,skin,0,0,0,7,7.4,7);                                                 // 頭
-  ell(head,white,3.5,-5.5,0,6,7.5,6.6);                                         // 鬍子
-  ell(head,white,6.6,-2.4,2.2,2.6,1.5,2.2);ell(head,white,6.6,-2.4,-2.2,2.6,1.5,2.2); // 八字鬍
-  ell(head,M(0xf2a48f),7.2,-.6,0,1.8);                                          // 鼻子
-  ell(head,M(0xff9aa2,{roughness:.9}),5.4,-1,4,1.6);ell(head,M(0xff9aa2,{roughness:.9}),5.4,-1,-4,1.6); // 腮紅
-  ell(head,black,6.2,2,2.5,.9);ell(head,black,6.2,2,-2.5,.9);                   // 眼睛
-  ell(head,white,4.5,4.2,2.8,2.2,.8,1);ell(head,white,4.5,4.2,-2.8,2.2,.8,1);   // 眉毛
-  const hat=new T.Mesh(new T.ConeGeometry(7,15,20),red);hat.position.set(-4,11,0);hat.rotation.z=.75;head.add(hat);
-  ring(head,white,V(-1,5.5,0),V(-.35,1,0),6.6,2.1);                             // 帽緣
-  ell(head,white,-10.5,15,0,2.8);                                               // 帽球
+  // 大衣：旋轉成形（下擺外擴、肚子圓潤、肩膀收窄）
+  const coatPts=[[0,3],[12.6,3.2],[13.6,7],[14.2,12],[14,17],[12.6,22],[10.4,27],[7.6,30.5],[4,32.2],[0,32.6]].map(([r,y])=>new T.Vector2(r,y));
+  const coat=new T.Mesh(new T.LatheGeometry(coatPts,36),velvet);coat.position.set(-3,0,0);coat.scale.set(1,1,.92);santaG.add(coat);
+  ring(santaG,furW,V(-3,4,0),V(0,1,0),12.6,2.7);                                 // 下擺白毛
+  for(let i=0;i<5;i++)ell(santaG,furW,10.6-Math.abs(i-2)*.5,7+i*5.2,0,2.6,3.2,2.3);// 前襟白毛
+  ring(santaG,leather,V(-3,15,0),V(0,1,0),13.9,1.9);                             // 皮帶
+  boxM(santaG,gold,11,15,0,1.8,5.2,6);boxM(santaG,leather,11.6,15,0,1,3,3.6);     // 金色皮帶扣
+  ring(santaG,furW,V(-3,30,0),V(0,1,0),6.8,2.6);                                 // 毛領
+  // 腿：髖關節＋膝關節（坐→站可伸直），皮靴有毛邊
+  const hips=[-1,1].map(s=>{
+    const hip=new T.Group();hip.position.set(-1,8,s*5.6);santaG.add(hip);
+    rod(hip,velvet,V(0,0,0),V(10.5,0,0),4.9,4.4);ell(hip,velvet,0,0,0,4.9);
+    const knee=new T.Group();knee.position.set(10.5,0,0);hip.add(knee);
+    ell(knee,velvet,0,0,0,4.4);rod(knee,velvet,V(0,0,0),V(0,-7,0),4.2,3.8);
+    ring(knee,furW,V(0,-7.2,0),V(0,1,0),3.9,1.4);
+    ell(knee,leather,1.6,-10.4,0,5,3,3.4);ell(knee,leather,.2,-8.6,0,3.6,2.8,3.2);// 靴子
+    hip.userData.knee=knee;return hip;});
+  // 手臂：肩→肘→手，袖口白毛、連指手套有拇指
+  const arms=[-1,1].map(s=>{
+    const arm=new T.Group();arm.position.set(-1,27,s*10.4);santaG.add(arm);
+    ell(arm,velvet,0,0,0,4.6);
+    rod(arm,velvet,V(0,0,0),V(7,-5,-s*.8),4.2,3.8);ell(arm,velvet,7,-5,-s*.8,3.8);
+    rod(arm,velvet,V(7,-5,-s*.8),V(14,-6.5,-s*1.8),3.8,3.4);
+    ring(arm,furW,V(14.4,-6.6,-s*1.9),V(1,-.2,0),3.4,1.5);
+    ell(arm,glove,17.6,-7.2,-s*2.2,3.4,3,2.9);ell(arm,glove,17,-5.4,-s*(2.2-1.6),1.4,2,1.3,.4); // 手套、拇指
+    return arm;});
+  // 頭部
+  const head=new T.Group();head.position.set(2.5,37.5,0);santaG.add(head);
+  ell(head,skinS,0,0,0,7.2,7.6,7);
+  ell(head,skinS,0,.4,6.7,1.6,2.2,1.2);ell(head,skinS,0,.4,-6.7,1.6,2.2,1.2);      // 耳朵
+  [-1,1].forEach(s=>{
+    ell(head,eyeW,6.1,1.8,s*2.6,.9,1.25,1.05);ell(head,eyeB,6.8,1.7,s*2.6,.55,.75,.62);
+    ell(head,eyeW,7.15,2.1,s*2.45,.18);                                            // 眼睛高光
+    ring(head,glassM,V(6.9,1.6,s*2.7),V(1,0,0),2.1,.32);                           // 圓框金邊眼鏡
+    ell(head,furW,5.8,4.4,s*2.9,2.6,1.1,1.6,s*.15);                                // 濃密白眉
+    ell(head,blush,5.4,-1.4,s*4.2,1.9,1.5,1.2);                                     // 腮紅
+    ell(head,furW,-1.5,-1,s*6.4,3.2,4.4,2.4);ell(head,furW,-5,0,s*4.8,3.2,4.4,2.6); // 兩側白髮
+  });
+  rod(head,glassM,V(7.4,1.8,-.7),V(7.4,1.8,.7),.3);                                 // 鏡架鼻樑
+  ell(head,noseM,7.6,-.6,0,2,1.8,1.9);                                              // 圓鼻子
+  ell(head,furW,6.6,-2.6,2.4,3.2,1.7,2.6,-.25);ell(head,furW,6.6,-2.6,-2.4,3.2,1.7,2.6,-.25); // 八字鬍
+  ell(head,furW,8,-3.5,4.9,1.6,1.2,1.6);ell(head,furW,8,-3.5,-4.9,1.6,1.2,1.6);     // 鬍尾上翹
+  [[4.6,-6,0,5.4,5,6],[4,-8,2.6,4,4.4,3.4],[4,-8,-2.6,4,4.4,3.4],[4.6,-10.6,0,4,4.6,4.2],
+   [3,-12.8,1.2,3,3.6,3],[3,-12.8,-1.2,3,3.6,3],[2.6,-14.8,0,2.4,2.8,2.4],[2,-4.6,5.2,2.8,3.6,2.4],[2,-4.6,-5.2,2.8,3.6,2.4]]
+    .forEach(([x,y,z,a,b,c])=>ell(head,furW,x,y,z,a,b,c));                          // 蓬鬆大鬍子
+  // 聖誕帽：四段漸細、向後彎垂，毛邊與毛球
+  const hatPts=[V(-.5,6.4,0),V(-2.5,11.5,0),V(-6,15,0),V(-10.5,16,0),V(-14,13.5,0)],hatR=[7.4,5.8,4,2.5,1.4];
+  for(let i=0;i<4;i++)rod(head,velvet,hatPts[i],hatPts[i+1],hatR[i],hatR[i+1]),ell(head,velvet,hatPts[i+1].x,hatPts[i+1].y,0,hatR[i+1]);
+  ring(head,furW,V(-.3,6.2,0),V(-.2,1,0),7.2,2.4);                                  // 帽緣白毛
+  ell(head,furW,-14.6,12.6,0,3);ell(head,furW,-13.4,11.2,1.2,1.8);ell(head,furW,-15.6,11.6,-1,1.8); // 毛球
 
   // —— 四隻麋鹿（兩兩並排） ——
   const deers=[];
@@ -1424,11 +1464,25 @@ function init3D(){
   deer(74,-2,-12,false,0);deer(132,-6,-12,true,1.7);
   // 韁繩：手 → 後排項圈 → 前排項圈
   [-1,1].forEach(s=>{
-    rod(team,gold,V(20,18.5,s*7.8),V(91,4.5,s*12),.45);
+    rod(team,gold,V(16.6,19.8,s*8.2),V(91,4.5,s*12),.45);
     rod(team,gold,V(94,0,s*12),V(149,0.5,s*12),.45);
   });
 
   const teamMats=new Set();team.traverse(o=>{if(o.material)teamMats.add(o.material);});
+  const hitM=new T.MeshBasicMaterial({visible:false});
+  const hit1=new T.Mesh(new T.BoxGeometry(110,90,60),hitM);hit1.position.set(-2,16,0);team.add(hit1);       // 雪橇＋聖誕老公公
+  const hit2=new T.Mesh(new T.BoxGeometry(140,80,60),hitM);hit2.position.set(110,6,0);team.add(hit2);       // 麋鹿
+  const ray=new T.Raycaster();
+  let swallow=false;
+  document.addEventListener('pointerdown',e=>{
+    if(!S3.ready||!team.visible||!window.__tapSanta)return;
+    ray.setFromCamera({x:e.clientX/S3.w*2-1,y:-(e.clientY/S3.h)*2+1},cam);
+    if(ray.intersectObjects([hit1,hit2]).length){
+      e.preventDefault();e.stopPropagation();swallow=true;   // 不讓底下的按鈕或聖誕樹收到這次點擊
+      window.__tapSanta();
+    }
+  },true);
+  document.addEventListener('click',e=>{if(swallow){swallow=false;e.preventDefault();e.stopPropagation();}},true);
   const say=document.createElement('div');say.className='santa-say';say.setAttribute('aria-hidden','true');
   say.innerHTML='Ho Ho Ho！<b>MERRY CHRISTMAS！</b>';document.body.append(say);
   Object.assign(S3,{T,r,scene,cam,cvs,team,deers,starL,teamMats,say,gifts:[],w:0,h:0,santaG,hips,arms,head,
@@ -1520,9 +1574,7 @@ function makeFlight(mode){
     return ss((t-(hold0-Td))/Td)*(1-ss((t-(hold0+Th))/Ta));
   };
   // 灑禮物時機：主航段中隨機 1～2 次
-  const drops=[Tin+Tarc*rnd(.15,.45)];if(Math.random()<.6)drops.push(Tin+Tarc*rnd(.6,.85));
-  if(sp>=0)drops.length=0,drops.push(hold0+Th*.45);       // 有懸停時：揮手時灑禮物
-  return {pos,dirAt,hoverW,hold0,Th:sp<0?0:Th,dur:Tin+Tarc+Tout,mode,ein,eout,drops,said:false,bank:0,pitch:0,yawT:null};
+  return {pos,dirAt,hoverW,hold0,Th:sp<0?0:Th,dur:Tin+Tarc+Tout,mode,ein,eout,bank:0,pitch:0,yawT:null};
 }
 
 /* 每格更新雪橇；朝向取自軌跡切線，傾斜與俯仰再經低通濾波，轉向絕不突兀 */
@@ -1564,11 +1616,7 @@ function update3D(fl,t,dt){
   setTeamOpacity(far*behind);
   fl.vel=new T.Vector3(vx,vy,vz).multiplyScalar(1/.08);
   // 灑禮物＋笑聲：只在雪橇清楚出現在畫面中時
-  const sp=p.clone().project(cam),onScreen=Math.abs(sp.x)<.85&&Math.abs(sp.y)<.85&&p.z<cam.position.z-500&&p.z>-1500;
-  if(fl.drops.length&&t>=fl.drops[0]){
-    fl.drops.shift();
-    if(onScreen){dropGifts(p,fl.vel);if(!fl.said){fl.said=true;santaSays();}}
-  }
+  fl.p=p;
   if(p.z>cam.position.z-200)return null;
   const q=new T.Vector3(-46,-4,0);team.localToWorld(q);q.project(cam);
   return {x:(q.x+1)/2*S3.w,y:(1-q.y)/2*S3.h,a:far};
@@ -1578,15 +1626,15 @@ function poseSanta(fl,t){
   const {santaG,hips,arms,head}=S3,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
   let e=0,wave=0,h=-1;
   if(fl.Th){h=t-fl.hold0;e=ss(h/.9)*(1-ss((h-(fl.Th-.9))/.9));wave=ss((h-.9)/.45)*(1-ss((h-(fl.Th-1.35))/.45));}
-  const side=fl.yawT===null||Math.cos(fl.yawT)>=0?1:-1;          // 站到朝鏡頭的那一側
+  if(fl.tapT!==undefined){const k=t-fl.tapT;wave=Math.max(wave,ss(k/.35)*(1-ss((k-1.9)/.45)));if(h<0||e<.01)h=k;}  // 被點到：揮手
+  const side=(fl.yawT===null?Math.cos(S3.team.rotation.y):Math.cos(fl.yawT))>=0?1:-1;  // 朝鏡頭的那一側
   santaG.position.set(8*e,-6*e+Math.sin(e*PI)*10,side*30*e);       // 小跳一下下車
   santaG.rotation.y=-side*PI/2*e;                                 // 轉身面向鏡頭
-  hips.forEach(hp=>{hp.rotation.z=-PI/2*e;});                     // 坐 → 站
+  hips.forEach(hp=>{hp.rotation.z=-PI/2*e;hp.userData.knee.rotation.z=PI/2*e;});  // 坐 → 站（膝蓋伸直）
   const wi=side>0?1:0,wa=arms[wi],other=arms[1-wi],out=wi?1:-1;
   wa.rotation.set((out*.75+Math.sin(h*7.5)*.45)*wave,0,1.55*wave);  // 手臂舉高、向外打開，左右揮動
   other.rotation.set(0,0,-.5*e);                                  // 另一手自然垂下
   head.rotation.z=Math.sin(h*3)*.12*wave;head.rotation.x=Math.sin(h*2.2)*.1*wave;
-  if(wave>.5&&!fl.waved){fl.waved=fl.said=true;santaSays();}               // 揮手時說 Ho Ho Ho！
 }
 function setTeamOpacity(o){
   if(S3.teamOp===o)return;S3.teamOp=o;
@@ -1625,13 +1673,13 @@ function updateGifts(dt){
 }
 
 /* 「Ho Ho Ho！MERRY CHRISTMAS！」：對話泡泡跟著聖誕老公公，聲音只在已開啟聲音（🔊）時播放 */
-function santaSays(){
+function santaSays(force){
   const el=S3.say;
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
   S3.sayUntil=performance.now()+4500;
   // 聖誕老公公的聲音：使用提供的錄音檔，只在已開啟聲音（🔊）時播放；說話時背景音樂自動調小
   try{
-    if(typeof enabled!=='undefined'&&enabled&&window.santaVoice){
+    if((force||(typeof enabled!=='undefined'&&enabled))&&window.santaVoice){
       const v=window.santaVoice;v.currentTime=0;v.muted=false;
       if(typeof bgm!=='undefined'){bgm.volume=.3;v.onended=()=>{bgm.volume=1;};}
       v.play().catch(()=>{if(typeof bgm!=='undefined')bgm.volume=1;});
