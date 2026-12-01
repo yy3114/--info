@@ -1166,11 +1166,17 @@ function frame(now){
   if(t>doneAt-.6)greet.classList.add('on');
 
   const damp=Math.pow(.972,f);
+  const scx=OX+300*S,scy=OY+86*S;
+  // 樹頂星星成形後開始自轉
+  const spin=Math.max(0,t-starAt)*1.1,sc0=Math.cos(spin),sn0=Math.sin(spin);
   for(let i=0;i<N;i++){
     const tx=OX+TX[i]*S,ty=OY+TY[i]*S;
     const E=t<=Ta?0:ease(clamp((t-Ta-DEL[i])/DUR));
     let x,y;
-    if(E>=1){
+    if(E>=1&&KIND[i]===1){
+      const dx=tx-scx,dy=ty-scy;
+      x=scx+dx*sc0-dy*sn0;y=scy+dx*sn0+dy*sc0;
+    }else if(E>=1){
       const sw=TY[i]<540?Math.sin(t*.9+TY[i]*.012)*.9*S*(1-TY[i]/560):0;
       x=tx+sw;y=ty;
     }else{
@@ -1223,7 +1229,6 @@ function frame(now){
   ctx.globalAlpha=1;
 
   // 原子：盤旋後飛入星星
-  const scx=OX+300*S,scy=OY+86*S;
   atoms.forEach((A,j)=>{
     const ea=t<=Ta?0:ease(clamp((t-Ta-.35-j*.09)/2.1));
     if(ea>=1)return;
@@ -1273,6 +1278,24 @@ function frame(now){
       ctx.globalAlpha=Math.min(1,d.l*1.5);ctx.strokeStyle=`hsl(${d.h},100%,75%)`;ctx.lineWidth=1.4;
       ctx.beginPath();ctx.moveTo(x0-(d.x-x0)*2,y0-(d.y-y0)*2);ctx.lineTo(d.x,d.y);ctx.stroke();}
     ctx.globalAlpha=1;}
+
+  // 燈塔光束：星星成形後，光芒繞著星星旋轉掃射
+  if(t>=starAt){
+    const k=Math.min(1,(t-starAt)/1.2),L=Math.hypot(W,H)*.9,rot=(t-starAt)*.9;
+    const gb=ctx.createRadialGradient(scx,scy,0,scx,scy,L);
+    gb.addColorStop(0,'rgba(255,236,170,.75)');gb.addColorStop(.12,'rgba(255,214,110,.32)');
+    gb.addColorStop(.45,'rgba(255,200,90,.08)');gb.addColorStop(1,'rgba(255,200,90,0)');
+    ctx.fillStyle=gb;
+    [[0,.10,1],[PI,.10,1],[PI/2,.06,.45],[-PI/2,.06,.45]].forEach(([off,w,a])=>{
+      const ang=rot+off;
+      ctx.globalAlpha=k*a*(.8+.2*Math.sin(t*3+off));
+      ctx.beginPath();ctx.moveTo(scx,scy);
+      ctx.lineTo(scx+L*Math.cos(ang-w),scy+L*Math.sin(ang-w));
+      ctx.lineTo(scx+L*Math.cos(ang+w),scy+L*Math.sin(ang+w));
+      ctx.closePath();ctx.fill();
+    });
+    ctx.globalAlpha=1;
+  }
 
   // 星星光暈與閃光
   if(t>=starAt-.3){
