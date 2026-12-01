@@ -355,6 +355,13 @@ video{
 #videoDialog.xcard-4{color:#b8323a;border:10px solid transparent;
   background:linear-gradient(#fff8ec,#fff8ec) padding-box,repeating-linear-gradient(45deg,#d62839 0 10px,#fff 10px 20px) border-box}
 #videoDialog.xcard-4 #videoError{color:#b8323a;text-shadow:none}
+/* 5. 冰藍冬夜：彩色燈串＋雪人＋聖誕襪 */
+#videoDialog.xcard-5{color:#fff;border:3px solid #cfe9ff;background:linear-gradient(180deg,#3f7fb8,#173a66)}
+#videoDialog.xcard-5 video{box-shadow:0 0 0 3px #cfe9ff,0 10px 22px #0006}
+#videoDialog.xcard-5 h2{margin-top:16px}
+.vdeco .lights{top:-6px;left:6px;right:6px;width:auto;height:30px}
+.vdeco .lights svg{width:100%;height:100%}
+.vdeco .br2{bottom:-2px;right:40px}
 #animDialog{width:min(980px,96vw);height:88dvh;display:none;flex-direction:column;padding:12px}
 #animDialog[open]{display:flex}
 #animDialog .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -1116,6 +1123,19 @@ const CARD_ART=(()=>{
     <path d="M0 70V40l18-14 18 14v-8h10v-8l16-12 16 12v22l20-16 20 16V30l22-18 22 18v14l16-12 16 12V28l20-16 20 16v14l18-12 18 12V20l16-12 18 12v50z"/></g>
     ${[[24,48],[60,42],[110,46],[150,40],[200,46],[240,44],[276,36]].map(([x,y])=>`<rect x="${x}" y="${y}" width="6" height="7" fill="#ffd76a"/>`).join('')}
     <path d="M0 62q40-10 80-2t80 0 80-2 60 4V70H0z" fill="#fff"/></svg>`;
+  const snowman=()=>`<svg viewBox="0 0 70 90"><circle cx="35" cy="64" r="22" fill="#fff" stroke="#cfe0ee" stroke-width="2"/><circle cx="35" cy="32" r="15" fill="#fff" stroke="#cfe0ee" stroke-width="2"/>
+    <rect x="22" y="6" width="26" height="14" rx="2" fill="#1c1c24"/><rect x="16" y="18" width="38" height="5" rx="2" fill="#1c1c24"/><rect x="22" y="13" width="26" height="4" fill="#d62839"/>
+    <circle cx="30" cy="29" r="2" fill="#1c1c24"/><circle cx="40" cy="29" r="2" fill="#1c1c24"/><path d="M35 33l12 3-12 2z" fill="#ff8a1e"/>
+    <path d="M29 39q6 4 12 0" stroke="#1c1c24" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M21 45q14 7 28 0l2 6q-16 7-32 0z" fill="#d62839"/><path d="M42 49l5 14-6 1z" fill="#d62839"/>
+    <circle cx="35" cy="58" r="2.2" fill="#1c1c24"/><circle cx="35" cy="68" r="2.2" fill="#1c1c24"/>
+    <path d="M14 58L2 48M56 58l12-10M5 50l-3-6M65 50l3-6" stroke="#6b3a17" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  const stocking=c=>`<svg viewBox="0 0 44 70"><path d="M8 4v6M8 4q20-6 26 6" stroke="#f3c45a" stroke-width="1.6" fill="none"/>
+    <path d="M10 14h22v30l8 8a9 9 0 0 1-8 14H20a12 12 0 0 1-10-12z" fill="${c}" stroke="#0003" stroke-width="1.4"/>
+    <rect x="7" y="10" width="28" height="10" rx="4" fill="#fff"/><path d="M14 28l4 4M24 34l4 4M16 46l4 4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  const lights=()=>`<svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0 6q25 18 50 0t50 0 50 0 50 0 50 0 50 0" stroke="#2b3a2b" stroke-width="2" fill="none"/>
+    ${Array.from({length:12},(_,i)=>{const x=12.5+i*25,y=6+Math.abs(Math.sin((x/50)*Math.PI))*9,c=['#ff4d5e','#ffd24a','#4fc3ff','#5ee08a','#ff8fd6'][i%5];
+      return `<rect x="${x-2}" y="${y-1}" width="4" height="4" fill="#556"/><ellipse cx="${x}" cy="${y+8}" rx="4.2" ry="6.5" fill="${c}"/><ellipse cx="${x}" cy="${y+8}" rx="9" ry="11" fill="${c}" opacity=".25"/>`;}).join('')}</svg>`;
   const moon=()=>`<svg viewBox="0 0 40 40"><path d="M27 4a16 16 0 1 0 9 26A13 13 0 0 1 27 4z" fill="#ffe7a0"/></svg>`;
   return {
     1:{ // 聖誕紅：雪花線條＋金星＋金色斜線，冬青與薑餅人
@@ -1131,7 +1151,10 @@ const CARD_ART=(()=>{
       art:`<i class="a tr" style="width:46px">${moon()}</i><i class="a town">${village()}</i><i class="a tl" style="width:34px">${holly()}</i>`},
     4:{ // 拐杖糖：薑餅人、拐杖糖與冬青交錯的奶油色卡面
       bg:pattern(120,120,cane(14,10,1,'#fff','#d62839')+cane(78,64,1,'#fff','#2fb36b')+flake(84,24,7,'#d6283960',1.3)+flake(30,88,6,'#2fb36b60',1.3)+dot(56,52,2,'#f3c45a')),
-      art:`<i class="a bl" style="width:52px">${gman()}</i><i class="a br" style="width:84px">${house()}</i><i class="a tl">${holly()}</i>`}
+      art:`<i class="a bl" style="width:52px">${gman()}</i><i class="a br" style="width:84px">${house()}</i><i class="a tl">${holly()}</i>`},
+    5:{ // 冰藍冬夜：上緣彩色燈串、雪花，雪人與掛著的聖誕襪
+      bg:pattern(100,100,flake(22,26,9,'#ffffffb0',1.4)+flake(76,74,6,'#ffffff90',1.2)+dot(70,20,1.6,'#fff')+dot(30,80,1.4,'#fffc')+dot(50,50,1,'#fffa')),
+      art:`<i class="a snow"></i><i class="a lights">${lights()}</i><i class="a bl" style="width:70px">${snowman()}</i><i class="a br" style="width:44px;transform:rotate(8deg)">${stocking('#d62839')}</i><i class="a br2" style="width:38px;transform:rotate(-6deg)">${stocking('#1f8a4c')}</i>`}
   };
 })();
 
@@ -1146,7 +1169,7 @@ document.querySelectorAll("[data-video]").forEach(button=>{
     $("#videoError").textContent="";
     // 有 data-src 的影片放在本站 media/ 資料夾；其他沿用外部主機
     player.src=button.dataset.src||mediaBase+`christmas-${number}.mp4`;
-    const card=((number-1)%4)+1;                                   // 每支影片一款聖誕卡外框
+    const card=((number-1)%5)+1;                                   // 每支影片一款聖誕卡外框（五款）
     $("#videoDialog").className="xcard-"+card;
     $("#vdeco").style.backgroundImage=CARD_ART[card].bg;$("#vdeco").innerHTML=CARD_ART[card].art;
     $("#videoDialog").showModal();
