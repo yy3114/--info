@@ -1286,8 +1286,8 @@ function frame(now){
     gb.addColorStop(0,'rgba(255,236,170,.75)');gb.addColorStop(.12,'rgba(255,214,110,.32)');
     gb.addColorStop(.45,'rgba(255,200,90,.08)');gb.addColorStop(1,'rgba(255,200,90,0)');
     ctx.fillStyle=gb;
-    // 360 度放射：12 道光束平均分布，長短強弱交錯
-    Array.from({length:12},(_,n)=>[n*TAU/12,n%2?.045:.075,n%2?.4:.85]).forEach(([off,w,a])=>{
+    // 360 度放射：6 道光束平均分布
+    Array.from({length:6},(_,n)=>[n*TAU/6,.07,.8]).forEach(([off,w,a])=>{
       const ang=rot+off;
       ctx.globalAlpha=k*a*(.8+.2*Math.sin(t*3+off));
       ctx.beginPath();ctx.moveTo(scx,scy);
