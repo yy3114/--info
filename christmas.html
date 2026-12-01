@@ -61,7 +61,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   border-radius:16px;overflow:hidden;background:var(--night);box-shadow:inset 0 0 0 1px #f3c45a44,0 4px 14px #0000004d;
 }
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
-.stage canvas.sleigh3d{pointer-events:none}
+.sleigh3d,.sleigh-trail{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:40}
+.sleigh-trail{z-index:39}
 .greet{
   position:absolute;left:0;right:0;bottom:10px;text-align:center;pointer-events:none;
   opacity:0;transform:translateY(8px);transition:opacity 1.6s ease,transform 1.6s ease;
@@ -1298,7 +1299,10 @@ function load3D(){
 }
 function init3D(){
   const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
-  const cvs=document.createElement('canvas');cvs.className='sleigh3d';cvs.style.opacity='0';stage.append(cvs);
+  // 全螢幕透明圖層：雪橇可以飛出聖誕樹的框框，越過整個頁面
+  const cvs=document.createElement('canvas');cvs.className='sleigh3d';cvs.style.opacity='0';document.body.append(cvs);
+  const tcv=document.createElement('canvas');tcv.className='sleigh-trail';document.body.append(tcv);
+  S3.tcv=tcv;S3.tctx=tcv.getContext('2d');
   const r=new T.WebGLRenderer({canvas:cvs,alpha:true,antialias:true});
   r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setClearColor(0x000000,0);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,1,8000);
@@ -1414,20 +1418,23 @@ function init3D(){
 /* 每格更新：沿 3D 圓形軌道盤旋，朝向＝切線方向，向內傾斜；回傳雪橇尾端的螢幕座標（給星塵尾跡用） */
 function update3D(o){
   const {T,r,cam,team,cvs,deers,starL}=S3;
-  if(S3.w!==W||S3.h!==H){
-    S3.w=W;S3.h=H;r.setSize(W,H,false);
-    cam.aspect=W/H;const d=(H/2)/Math.tan(cam.fov*PI/360),e=.2;
-    cam.position.set(W/2,-H/2+d*Math.sin(e),d*Math.cos(e));cam.lookAt(W/2,-H/2,0);cam.updateProjectionMatrix();
+  const VW=innerWidth,VH=innerHeight,rc=stage.getBoundingClientRect();
+  if(S3.w!==VW||S3.h!==VH){
+    S3.w=VW;S3.h=VH;r.setSize(VW,VH,false);
+    const dpr=Math.min(2,devicePixelRatio||1);S3.tcv.width=VW*dpr;S3.tcv.height=VH*dpr;S3.tctx.setTransform(dpr,0,0,dpr,0,0);
+    cam.aspect=VW/VH;const d=(VH/2)/Math.tan(cam.fov*PI/360),e=.2;
+    cam.position.set(VW/2,-VH/2+d*Math.sin(e),d*Math.cos(e));cam.lookAt(VW/2,-VH/2,0);cam.updateProjectionMatrix();
   }
-  const Rx=W*.38,Rz=Rx*.55,cy=OY+190*S;
-  const x=CX+Rx*Math.cos(o.th),z=Rz*Math.sin(o.th);
-  const y=-cy+Math.sin(o.q*PI)*H*.06+Math.sin(o.t*2.2)*2;
+  // 軌道比框框大：左右甩出框外，中段往上飛越框頂
+  const Rx=Math.max(W*.42,Math.min(VW*.52,W*.7)),Rz=Rx*.55,cy=OY+190*S;
+  const x=rc.left+CX+Rx*Math.cos(o.th),z=Rz*Math.sin(o.th);
+  const y=-(rc.top+cy)+Math.sin(o.q*PI)*H*.24+Math.sin(o.t*2.2)*2;
   const vx=-Rx*Math.sin(o.th)*o.dir,vz=Rz*Math.cos(o.th)*o.dir;
   team.position.set(x,y,z);
   team.rotation.order='YXZ';
   team.rotation.set(-.22*o.dir,Math.atan2(-vz,vx),Math.cos(o.q*PI)*.1);           // 偏航、向內傾斜、爬升俯仰
-  team.scale.setScalar(Math.min(W,560)/560*.82);
-  starL.position.set(OX+300*S,-(OY+86*S),20);
+  team.scale.setScalar(Math.min(W,560)/560*1.08*(.85+.3*(.5+.5*Math.sin(o.th))));  // 繞到前方較大
+  starL.position.set(rc.left+OX+300*S,-(rc.top+OY+86*S),20);
   // 麋鹿奔馳
   deers.forEach(d=>{
     d.g.position.y=d.py+Math.sin(o.t*9+d.ph)*1.3;
@@ -1437,9 +1444,10 @@ function update3D(o){
   cvs.style.opacity=String(o.alpha);
   r.render(S3.scene,cam);
   const p=new T.Vector3(-46,-4,0);team.localToWorld(p);p.project(cam);
-  return {x:(p.x+1)/2*W,y:(1-p.y)/2*H};
+  return {x:(p.x+1)/2*VW,y:(1-p.y)/2*VH};   // 視窗座標
 }
 function hide3D(){if(S3.ready&&S3.cvs.style.opacity!=='0'){S3.cvs.style.opacity='0';S3.r.clear();}}
+
 
 /* 3. 版面：依主視覺框的大小 */
 let W=1,H=1,S=1,OX=0,OY=0,CX=0,CY=0,R=1;
@@ -1701,11 +1709,14 @@ function frame(now){
         santa.px=tx0;santa.py=ty0;
       }
     }
+    // 星塵尾跡：3D 模式畫在全螢幕圖層（視窗座標），平面備案畫在樹的畫布
+    const tc=S3.ready?S3.tctx:ctx;
+    if(S3.ready){tc.clearRect(0,0,S3.w||innerWidth,S3.h||innerHeight);tc.globalCompositeOperation='lighter';}
     if(trail.length){
       trail=trail.filter(p=>(p.l-=dt*.9)>0);
       for(const p of trail){p.x+=p.vx*dt;p.y+=p.vy*dt;
-        const r=5*(.4+.6*p.l)*Math.max(.7,S);ctx.globalAlpha=p.l*p.l*.45*p.a;ctx.drawImage(GOLD,p.x-r,p.y-r,r*2,r*2);}
-      ctx.globalAlpha=1;
+        const r=5*(.4+.6*p.l)*Math.max(.7,S);tc.globalAlpha=p.l*p.l*.45*p.a;tc.drawImage(GOLD,p.x-r,p.y-r,r*2,r*2);}
+      tc.globalAlpha=1;
     }
   }
 
