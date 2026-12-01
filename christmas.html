@@ -1652,9 +1652,9 @@ function init3D(){
       const hs=ray.intersectObjects(S3.gifts.map(o=>o.hit));
       if(hs.length){e.stopPropagation();pending={type:'gift',obj:hs[0].object,x:e.clientX,y:e.clientY};return;}
       // 沒點中但很接近：算「差一點」，也不讓底下的聖誕樹被打散
-      let best=null,bd=75;                                  // 點在禮物附近也算接到
+      let best=null,bd=70;                                  // 點在禮物附近：很近算接到，稍遠算「差一點」
       S3.gifts.forEach(o=>{const v=o.g.position.clone().project(cam),d=Math.hypot((v.x+1)/2*S3.w-e.clientX,(1-v.y)/2*S3.h-e.clientY);if(d<bd){bd=d;best=o;}});
-      if(best){e.stopPropagation();pending={type:'gift',obj:best.hit,x:e.clientX,y:e.clientY};return;}
+      if(best){e.stopPropagation();pending=bd<38?{type:'gift',obj:best.hit,x:e.clientX,y:e.clientY}:{type:'near',x:e.clientX,y:e.clientY};return;}
     }
     if(!team.visible||!window.__tapSanta)return;
     if(ray.intersectObjects([hit1,hit2,hit3]).length){
@@ -1853,15 +1853,19 @@ function dropGifts(p,vel){
     const tp=S3.team.localToWorld(new T.Vector3(-26,10,rnd(-8,8)));       // 從禮物袋位置掉出
     g.position.copy(tp);
     S3.scene.add(g);
-    const hs=new T.Mesh(S3.hitSphere,S3.hitM);hs.scale.setScalar(sz*3);g.add(hs);      // 命中範圍很大，輕鬆點中
+    const hs=new T.Mesh(S3.hitSphere,S3.hitM);hs.scale.setScalar(sz*2.4);g.add(hs);    // 命中範圍比禮物大一圈
     S3.gifts.push({g,hit:hs,v:vel.clone().multiplyScalar(.35).add(new T.Vector3(rnd(-25,25),rnd(10,40),rnd(-25,25))),
       w:new T.Vector3(rnd(-3,3),rnd(-3,3),rnd(-3,3)),life:0});
   },i*rnd(140,260));
 }
-/* 接禮物：點中（或點在禮物附近）就接住 */
+/* 接禮物：點中約八成五機率接住（一點點難度）；沒接住會滑開，可以再點 */
 function catchGift(pd){
   const i=S3.gifts.findIndex(o=>o.hit===pd.obj);if(i<0)return;
   const o=S3.gifts[i];
+  if(Math.random()>=.85){                                   // 滑掉了：輕輕彈開
+    o.v.x+=rnd(-50,50);o.v.y+=rnd(30,60);o.w.multiplyScalar(1.6);
+    popText(pd.x,pd.y,['差一點！','滑掉了～'][(Math.random()*2)|0],'#fff');return;
+  }
   {
     S3.scene.remove(o.g);S3.gifts.splice(i,1);
     const b=document.getElementById('heroWish').getBoundingClientRect(),bx=b.left+b.width*.18,by=b.top+b.height/2;
@@ -1879,7 +1883,7 @@ function popText(x,y,t,c){
 function updateGifts(dt){
   const T=S3.T,cam=S3.cam;
   S3.gifts=S3.gifts.filter(o=>{
-    o.life+=dt;o.v.y-=100*dt;            // 落得慢，來得及點
+    o.life+=dt;o.v.y-=125*dt;            // 落得稍慢，來得及點
     o.g.position.addScaledVector(o.v,dt);
     o.g.rotation.x+=o.w.x*dt;o.g.rotation.y+=o.w.y*dt;o.g.rotation.z+=o.w.z*dt;
     const sp=o.g.position.clone().project(cam);
