@@ -256,6 +256,12 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   margin:6px 0;font-size:clamp(19px,5.4vw,22px);font-weight:900;line-height:1.6;color:#8c1d2a;
   min-height:3.4em;display:flex;align-items:center;justify-content:center;padding:4px;text-wrap:balance;
 }
+#wishText .acro{display:flex;flex-direction:column;align-items:center;line-height:1.3}
+#wishText .acro b{font-size:34px;letter-spacing:.18em;padding-left:.18em;color:#1f6b3a;font-family:Georgia,serif}
+#wishText .acro small{font-size:11px;color:var(--muted);letter-spacing:.2em;margin-bottom:4px}
+#wishText .acro em{font-style:italic;font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;font-weight:600;color:#6b3a17}
+#wishText .acro em u{text-decoration:none;color:#d9a334;font-size:1.25em;font-weight:700}
+#wishText .acro>span{margin-top:6px;font-size:19px}
 #wishText.pop{animation:tagIn .4s cubic-bezier(.3,1.4,.5,1)}
 .gin .sign{margin:0 0 12px;font-size:12.5px;color:var(--muted);letter-spacing:.06em;line-height:1.6}
 .gin .actions{gap:8px}
@@ -595,22 +601,33 @@ tagEl.onclick=()=>{
 };
 $("#nextQ").onclick=showRiddle;
 /* ===== 祝福卡：與腦筋急轉彎無關，主視覺「收下祝福」打開 ===== */
+// 一般祝福語＋PSA／BPH 的聖誕新解（縮寫、英文、中文）
 const wishes=[
   "願你睡得著、吃得下、流得順。",
   "願你的夜晚，只有好夢，少點起床。",
-  "願你平安、常笑、豐盛有餘。",
   "願你的快樂滿格，煩惱排空。",
   "願你平安喜樂，年年順暢。",
   "願生活有暖流，每天有盼望。",
-  "願你一夜好眠，好夢到天亮。"
+  "願你一夜好眠，好夢到天亮。",
+  {k:"PSA",en:"Peace, Smiles, Abundance",zh:"願你平安、常笑、豐盛有餘"},
+  {k:"BPH",en:"Be Peaceful & Happy",zh:"願你平安喜樂"},
+  {k:"BPH",en:"Blessings, Peace & Health",zh:"祝福、平安、健康"},
+  {k:"BPH",en:"Bring Peace Home",zh:"把平安帶回家"},
+  {k:"BPH",en:"Bright, Peaceful Holidays",zh:"願佳節燦爛、平安"}
 ];
+const wishPlain=w=>typeof w==="string"?w:`${w.k}＝${w.en}\n${w.zh}`;
 let wishIndex=-1;
 function drawWish(){
   wishIndex=wishIndex<0
     ?Math.floor(Math.random()*wishes.length)
     :(wishIndex+1+Math.floor(Math.random()*(wishes.length-1)))%wishes.length;
   const el=$("#wishText");
-  el.textContent=wishes[wishIndex];
+  const w=wishes[wishIndex];
+  if(typeof w==="string")el.textContent=w;
+  else{                                                    // 縮寫字母放大，對應英文首字母標金色
+    const en=w.en.replace(/\b([A-Z])/g,'<u>$1</u>');
+    el.innerHTML=`<span class="acro"><b>${w.k}</b><small>聖誕新解</small><em>${en}</em><span>${w.zh}</span></span>`;
+  }
   el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
   $("#wishNotice").textContent="";
 }
@@ -715,7 +732,7 @@ $("#wishDialog").addEventListener("close",()=>{       // 看完卡片，重新�
 $("#copyWish").onclick=async()=>{
   try{
     await navigator.clipboard.writeText(
-      $("#wishText").textContent+"\n腎誕快樂・新年快樂\n——麻豆新樓 泌尿科"
+      wishPlain(wishes[wishIndex])+"\n腎誕快樂・新年快樂\n——麻豆新樓 泌尿科"
     );
     $("#wishNotice").textContent="祝福已複製，可以貼給朋友了！";
   }catch{
