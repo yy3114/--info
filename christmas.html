@@ -141,6 +141,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .side h3{margin:0;font-size:17px;font-weight:900;color:var(--accent);letter-spacing:.04em}
 .side p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
 .side .btn{padding:9px 18px}
+/* 倒數 5 秒：時間到才能翻面 */
+.tag .t{
+  position:absolute;bottom:5px;left:8px;display:flex;align-items:center;gap:3px;
+  font-size:11.5px;font-weight:900;color:var(--c);
+}
+.tag .t i{
+  width:18px;height:18px;border-radius:50%;font-style:normal;display:grid;place-items:center;color:#fff;font-size:11px;
+  background:conic-gradient(var(--c) calc(var(--p,1)*360deg),#00000014 0);
+}
+.tag.gold .t{color:#b07a00}
+.tag.ready .t{display:none}
+.tag.shake .flip{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.side .count{font-size:22px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
 .tag::before,.tag::after{ /* 蝴蝶結 */
   content:"";position:absolute;top:0;width:30px;height:18px;z-index:2;
   border:4px solid #e9d6a8;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#f6e9c6;
@@ -448,7 +462,26 @@ function nextIndex(){
   }
   return bag.shift();
 }
+const WAIT=5;           // 秒：倒數結束才能看答案
+let timer=0,left=0;
+function hint(html){$("#quizHint").innerHTML=html;}
+function tick(){
+  const t=tagEl.querySelector(".t");
+  if(t){t.querySelector("i").textContent=left;t.style.setProperty("--p",left/WAIT);}
+  if(left>0){hint(`想一想…<br><span class="count">${left}</span> 秒後可看答案`);return;}
+  clearInterval(timer);timer=0;
+  tagEl.classList.add("ready");
+  tagEl.setAttribute("aria-label",plain(riddles[qi].q)+"（時間到，點一下看答案）");
+  hint("⏰ 時間到！<br>點吊牌看答案");
+}
+// 面板看得到時才開始倒數，避免在背景偷偷倒完
+function startTimer(){
+  if(timer||tagEl.classList.contains("ready")||$("#panel-wish").hidden)return;
+  left=WAIT;tick();
+  timer=setInterval(()=>{left--;tick();},1000);
+}
 function showRiddle(){
+  clearInterval(timer);timer=0;
   qi=nextIndex();
   const r=riddles[qi];
   seen.add(qi);
@@ -456,22 +489,30 @@ function showRiddle(){
   tagEl.setAttribute("aria-pressed","false");
   tagEl.setAttribute("aria-label",plain(r.q)+"（點一下看答案）");
   tagEl.innerHTML=`<div class="flip">
-    <div class="face front"><div><span class="q">${r.q}</span><span class="n">${seen.size}/6</span></div></div>
+    <div class="face front"><div><span class="q">${r.q}</span><span class="t"><i>${WAIT}</i>秒</span><span class="n">${seen.size}/6</span></div></div>
     <div class="face back"><div><span class="a">${r.a}</span><span class="x">${r.x}</span></div></div>
   </div>`;
   void tagEl.offsetWidth;tagEl.classList.add("enter");
-  $("#quizHint").innerHTML="先想想看，<br>再點吊牌看答案";
+  hint(`想一想…<br><span class="count">${WAIT}</span> 秒後可看答案`);
+  startTimer();
 }
 tagEl.onclick=()=>{
+  if(!tagEl.classList.contains("ready")){
+    tagEl.classList.remove("shake");void tagEl.offsetWidth;tagEl.classList.add("shake");
+    startTimer();
+    return;
+  }
   const r=riddles[qi],open=tagEl.classList.toggle("open");
   tagEl.setAttribute("aria-pressed",String(open));
   tagEl.setAttribute("aria-label",open?`答案：${plain(r.a)}。${plain(r.x)}`:plain(r.q)+"（點一下看答案）");
   $("#quizHint").innerHTML=open
     ?(seen.size===riddles.length?"🎉 六題都看過了！<br>還可以再玩一輪":"猜對了嗎？<br>按下一題繼續")
-    :"先想想看，<br>再點吊牌看答案";
+    :"再想一次？<br>點吊牌看答案";
 };
 $("#nextQ").onclick=showRiddle;
 $("#heroWish").onclick=()=>{selectTab($("#tab-wish"),false);showRiddle();};
+$("#tab-wish").addEventListener("click",startTimer);
+$("#tab-wish").addEventListener("keydown",()=>setTimeout(startTimer));
 showRiddle();
 
 /* ===== 背景音樂 =====
