@@ -128,18 +128,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 }
 .status{margin:0 0 10px;text-align:center;font-size:13px;color:var(--muted)}
 .status.done{color:var(--accent);font-weight:700}
-/* 猜謎吊牌：左右滑動，點一下翻面看答案 */
-#panel-wish{padding:4px 0 18px;justify-content:flex-start}
-.quiz-hint{margin:2px 0 4px;text-align:center;font-size:11.5px;color:var(--muted)}
-.tags{
-  flex:1;min-height:0;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;
-  padding:4px 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none;
-}
-.tags::-webkit-scrollbar{display:none}
+/* 腦筋急轉彎：一次一張吊牌，點牌看答案，按「下一題」隨機換題 */
+#panel-wish{padding:8px 0 20px}
+.quiz{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:14px;padding:0 14px}
 .tag{
-  --c:#1f6b3a;flex:0 0 auto;width:clamp(118px,34vw,140px);height:100%;max-height:175px;
-  scroll-snap-align:center;border:0;padding:0;background:none;perspective:700px;position:relative;
+  --c:#1f6b3a;flex:0 0 auto;width:clamp(128px,38vw,150px);height:100%;max-height:178px;
+  border:0;padding:0;background:none;perspective:700px;position:relative;
 }
+.tag.enter .flip{animation:tagIn .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes tagIn{from{transform:translateY(14px) scale(.9);opacity:0}}
+.side{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-width:0;max-width:170px}
+.side h3{margin:0;font-size:17px;font-weight:900;color:var(--accent);letter-spacing:.04em}
+.side p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.side .btn{padding:9px 18px}
 .tag::before,.tag::after{ /* 蝴蝶結 */
   content:"";position:absolute;top:0;width:30px;height:18px;z-index:2;
   border:4px solid #e9d6a8;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#f6e9c6;
@@ -244,7 +245,7 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
       <span class="tap-hint">點樹：打散再聚合</span>
     </div>
     <div class="hero-actions">
-      <button id="heroWish" class="secondary"><span class="i" aria-hidden="true">💡</span>泌尿猜謎<span class="go" aria-hidden="true">›</span></button>
+      <button id="heroWish" class="secondary"><span class="i" aria-hidden="true">🧠</span>腦筋急轉彎<span class="go" aria-hidden="true">›</span></button>
       <button id="heroGift" class="primary"><span class="i" aria-hidden="true">🎁</span>拆禮物試手氣<span class="go" aria-hidden="true">›</span></button>
     </div>
   </section>
@@ -252,7 +253,7 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
   <div class="sheet">
   <nav class="tabs" role="tablist" aria-label="內容分類" id="tabs">
     <button class="tab" role="tab" id="tab-gift" aria-controls="panel-gift" aria-selected="true"><span class="e">🎁</span>禮物</button>
-    <button class="tab" role="tab" id="tab-wish" aria-controls="panel-wish" aria-selected="false" tabindex="-1"><span class="e">💡</span>猜謎</button>
+    <button class="tab" role="tab" id="tab-wish" aria-controls="panel-wish" aria-selected="false" tabindex="-1"><span class="e">🧠</span>急轉彎</button>
     <button class="tab" role="tab" id="tab-video" aria-controls="panel-video" aria-selected="false" tabindex="-1"><span class="e">🎬</span>影片</button>
     <button class="tab" role="tab" id="tab-anim" aria-controls="panel-anim" aria-selected="false" tabindex="-1"><span class="e">✨</span>動畫</button>
   </nav>
@@ -268,8 +269,14 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
     </section>
 
     <section class="panel" id="panel-wish" role="tabpanel" aria-labelledby="tab-wish" hidden>
-      <p class="quiz-hint" id="quizHint">點吊牌看答案・左右滑還有 6 題</p>
-      <div class="tags" id="tags"></div>
+      <div class="quiz">
+        <button class="tag" id="tag"></button>
+        <div class="side">
+          <h3>🧠 腦筋急轉彎</h3>
+          <p id="quizHint" aria-live="polite">先想想看，<br>再點吊牌看答案</p>
+          <button class="btn" id="nextQ">下一題 ›</button>
+        </div>
+      </div>
     </section>
 
     <section class="panel" id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden>
@@ -420,7 +427,7 @@ document.querySelectorAll("dialog").forEach(d=>{
   d.addEventListener("click",e=>{if(e.target===d)d.close()});
 });
 
-/* ===== 泌尿猜謎：點吊牌翻面看答案 ===== */
+/* ===== 腦筋急轉彎：一次一題，點吊牌翻面看答案；「下一題」隨機換題 ===== */
 const riddles=[
   {c:"green",q:"聖誕夜，<br>最怕什麼<br>客滿？",a:"膀胱",x:"膀胱一客滿<br>就得跑廁所"},
   {c:"red",q:"結石病人<br>最喜歡聽<br>什麼歌？",a:"歲歲平安",x:"「碎碎」平安<br>石頭碎光光"},
@@ -429,37 +436,43 @@ const riddles=[
   {c:"gold",q:"在寵物店<br>買不到<br>什麼鳥飼料？",a:"威而鋼",x:"這種鳥飼料<br>要看泌尿科"},
   {c:"green",q:"什麼器官<br>不隨著年紀<br>增長而萎縮？",a:"攝護腺",x:"年紀越大<br>反而越大顆"}
 ];
-const tagsEl=$("#tags"),solved=new Set();
-riddles.forEach((r,i)=>{
-  const b=document.createElement("button");
-  b.className="tag "+r.c;
-  b.setAttribute("aria-pressed","false");
-  b.setAttribute("aria-label",r.q.replace(/<br>/g,"")+"（點一下看答案）");
-  b.innerHTML=`<div class="flip">
-    <div class="face front"><div><span class="q">${r.q}</span><span class="n">${i+1}/6</span></div></div>
+const tagEl=$("#tag"),seen=new Set();
+let qi=-1,bag=[];
+const plain=t=>t.replace(/<br>/g,"");
+function nextIndex(){
+  // 洗牌輪播：一輪 6 題全部出完才重來，且不連續出同一題
+  if(!bag.length){
+    bag=riddles.map((_,i)=>i).filter(i=>i!==qi);
+    for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+    if(qi>=0)bag.push(qi);
+  }
+  return bag.shift();
+}
+function showRiddle(){
+  qi=nextIndex();
+  const r=riddles[qi];
+  seen.add(qi);
+  tagEl.className="tag "+r.c;
+  tagEl.setAttribute("aria-pressed","false");
+  tagEl.setAttribute("aria-label",plain(r.q)+"（點一下看答案）");
+  tagEl.innerHTML=`<div class="flip">
+    <div class="face front"><div><span class="q">${r.q}</span><span class="n">${seen.size}/6</span></div></div>
     <div class="face back"><div><span class="a">${r.a}</span><span class="x">${r.x}</span></div></div>
   </div>`;
-  b.onclick=()=>{
-    const open=b.classList.toggle("open");
-    b.setAttribute("aria-pressed",String(open));
-    b.setAttribute("aria-label",open
-      ?`答案：${r.a.replace(/<br>/g,"")}。${r.x.replace(/<br>/g,"")}`
-      :r.q.replace(/<br>/g,"")+"（點一下看答案）");
-    if(open)solved.add(i);
-    $("#quizHint").textContent=solved.size===riddles.length
-      ?"🎉 六題全部解開！腎誕快樂！"
-      :`已解開 ${solved.size} / 6・再點一下翻回題目`;
-  };
-  tagsEl.append(b);
-});
-// 主視覺按鈕：切到猜謎，隨機捲到一題還沒解開的
-$("#heroWish").onclick=()=>{
-  selectTab($("#tab-wish"),false);
-  const left=riddles.map((_,i)=>i).filter(i=>!solved.has(i));
-  const i=left.length?left[Math.floor(Math.random()*left.length)]:0;
-  const t=tagsEl.children[i];
-  tagsEl.scrollTo({left:t.offsetLeft-(tagsEl.clientWidth-t.offsetWidth)/2,behavior:"smooth"});
+  void tagEl.offsetWidth;tagEl.classList.add("enter");
+  $("#quizHint").innerHTML="先想想看，<br>再點吊牌看答案";
+}
+tagEl.onclick=()=>{
+  const r=riddles[qi],open=tagEl.classList.toggle("open");
+  tagEl.setAttribute("aria-pressed",String(open));
+  tagEl.setAttribute("aria-label",open?`答案：${plain(r.a)}。${plain(r.x)}`:plain(r.q)+"（點一下看答案）");
+  $("#quizHint").innerHTML=open
+    ?(seen.size===riddles.length?"🎉 六題都看過了！<br>還可以再玩一輪":"猜對了嗎？<br>按下一題繼續")
+    :"先想想看，<br>再點吊牌看答案";
 };
+$("#nextQ").onclick=showRiddle;
+$("#heroWish").onclick=()=>{selectTab($("#tab-wish"),false);showRiddle();};
+showRiddle();
 
 /* ===== 背景音樂 =====
    五首公版（無版權）聖誕名曲，拍號、調性、速度、配器與節奏型各不相同。
