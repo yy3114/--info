@@ -1198,44 +1198,85 @@ const LGLOW=LIGHT_RGB.map(c=>glow(...c)),GOLD=glow(255,205,90),CYAN=glow(120,220
 const flakes=[];for(let i=0;i<(small?60:110);i++)flakes.push({x:Math.random(),y:Math.random(),v:rnd(.02,.07),d:rnd(0,TAU),r:rnd(.6,1.8)});
 let sparks=[];
 let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[];
-// 雪橇造型（面朝右，原點在雪橇中心；f=-1 時左右翻轉）
+// 雪橇造型（面朝右，原點在雪橇中心；f=-1 時左右翻轉）：四隻麋鹿兩兩並排＋聖誕老公公
 function drawSleigh(x,y,k,f,alpha,tt){
   ctx.save();
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=alpha;
   ctx.translate(x,y);ctx.scale(k*f,k);
   const E=(px,py,rx,ry,c,rot=0)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(px,py,rx,ry,rot,0,TAU);ctx.fill();};
-  const line=(pts,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();};
-  // 韁繩
-  line([[28,-2],[70,-4],[122,-10]],'#f3c45a',1.6);
-  // 兩隻麋鹿（腳隨時間奔跑擺動）
-  [[74,0,0],[126,-6,1]].forEach(([dx,dy,lead])=>{
-    const sw=Math.sin(tt*10+dx)*7;
-    line([[dx-12,dy+6],[dx-14-sw,dy+20]],'#7a4a26',3);line([[dx-6,dy+6],[dx-4+sw,dy+20]],'#7a4a26',3);
-    line([[dx+8,dy+6],[dx+12+sw,dy+19]],'#7a4a26',3);line([[dx+13,dy+5],[dx+18-sw,dy+18]],'#7a4a26',3);
-    E(dx,dy,19,9,'#b07a4a');E(dx-16,dy-3,5,3,'#f1e3cf');                 // 身體、白尾
-    line([[dx+14,dy-3],[dx+20,dy-14]],'#b07a4a',6);                       // 脖子
-    E(dx+24,dy-16,8,5.5,'#b07a4a',-.3);                                    // 頭
-    line([[dx+19,dy-20],[dx+15,dy-32],[dx+9,dy-36]],'#e7c58f',2);line([[dx+16,dy-28],[dx+22,dy-35]],'#e7c58f',2); // 鹿角
-    line([[dx+23,dy-21],[dx+24,dy-33],[dx+30,dy-37]],'#e7c58f',2);
-    if(lead){E(dx+32,dy-14,3.4,3.4,'#ff3344');ctx.globalAlpha=alpha*.6;E(dx+32,dy-14,7,7,'#ff334455');ctx.globalAlpha=alpha;} // 紅鼻子
-    else E(dx+32,dy-14,2.6,2.6,'#2a1a10');
-  });
-  // 禮物袋
-  E(-22,-14,14,13,'#8a5a2b');E(-22,-27,6,3,'#6b421d');
+  const C=(px,py,r,c)=>E(px,py,r,r,c);
+  const L=(pts,c,w,cap='round')=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap=cap;ctx.lineJoin='round';ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();};
+  const P=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill();};
+
+  // 一隻麋鹿：far=遠側（較暗）；lead=領頭紅鼻子
+  function deer(dx,dy,far,lead,ph){
+    const c=far?{b:'#8a5732',d:'#5e3a1f',l:'#cdb08a',a:'#cfae7a'}:{b:'#b47a4b',d:'#7e4f2b',l:'#f0dcbc',a:'#ecd09a'};
+    const s=Math.sin(tt*9+ph),s2=Math.sin(tt*9+ph+1.6);
+    const leg=(hx,hy,a1,a2)=>{const kx=hx+Math.sin(a1)*8,ky=hy+Math.cos(a1)*8,fx=kx+Math.sin(a1+a2)*8,fy=ky+Math.cos(a1+a2)*8;
+      L([[hx,hy],[kx,ky],[fx,fy]],c.d,2.6);L([[fx,fy],[fx+1.5,fy+1.2]],'#2b1a0e',3);};
+    // 後腳、前腳（奔馳姿勢，前後交錯）
+    leg(dx-12,dy+5,.5+s*.55,-.7);leg(dx-8,dy+5,.2+s2*.55,-.6);
+    leg(dx+11,dy+5,-.6-s*.6,.9);leg(dx+15,dy+4,-.3-s2*.6,.9);
+    // 身體：臀、胸、腹
+    E(dx,dy,19,8.5,c.b);E(dx-13,dy-1,9,8,c.b);E(dx+12,dy+.5,9.5,8,c.b);
+    E(dx+1,dy+5.5,13,3,c.l);E(dx-20,dy-4,3.5,2.4,'#fff6e8',-.5);       // 腹、白尾
+    // 脖子與頭
+    P([[dx+9,dy-6],[dx+19,dy-5],[dx+30,dy-19],[dx+23,dy-23]],c.b);
+    E(dx+28,dy-21,7,5.2,c.b,-.35);E(dx+34.5,dy-17.5,4.6,3.3,c.d,-.25);  // 頭、口鼻
+    E(dx+23,dy-25,3.6,1.8,c.d,-.9);                                        // 耳
+    C(dx+29.5,dy-22.5,1.1,'#1a0f08');                                     // 眼
+    // 分岔鹿角
+    L([[dx+25,dy-26],[dx+22,dy-35],[dx+16,dy-40]],c.a,1.8);L([[dx+22,dy-35],[dx+26,dy-41]],c.a,1.6);L([[dx+19,dy-38],[dx+18,dy-44]],c.a,1.4);
+    L([[dx+27,dy-26],[dx+28,dy-36],[dx+34,dy-41]],c.a,1.8);L([[dx+28,dy-34],[dx+33,dy-35]],c.a,1.5);
+    // 項圈與金鈴
+    L([[dx+13,dy-7],[dx+19,dy-3]],'#c0262e',3);C(dx+17,dy-1.5,1.6,'#f3c45a');
+    L([[dx-6,dy-7],[dx-6,dy+7]],'#c0262e',2.2);                          // 胸帶
+    if(lead){C(dx+38.5,dy-17,2.6,'#ff2d3d');ctx.globalAlpha=alpha*.45;C(dx+38.5,dy-17,6,'#ff4455');ctx.globalAlpha=alpha;}
+    else C(dx+38.6,dy-17,1.6,'#2b1a0e');
+  }
+
+  // 韁繩與牽引帶（先畫，被鹿蓋住）
+  L([[30,-6],[68,-8],[128,-14]],'#f3c45a',1.2);L([[30,-4],[74,-1],[134,-6]],'#e2b04a',1.2);
+  // 遠側兩隻（較暗、略高）→ 近側兩隻
+  deer(78,-7,true,false,1.1);deer(140,-13,true,false,2.3);
+  deer(70,0,false,false,0);deer(132,-6,false,true,1.7);
+
+  // 禮物袋（露出禮物）
+  ctx.fillStyle='#2b59c3';ctx.fillRect(-35,-38,9,9);ctx.fillStyle='#f3c45a';ctx.fillRect(-26,-41,8,11);ctx.fillStyle='#1f8a4c';ctx.fillRect(-19,-37,8,8);
+  E(-25,-20,15,15,'#7a4b22');E(-27,-24,8,6,'#8f5d2e');L([[-33,-32],[-17,-32]],'#4d2e12',2.4);
+
   // 聖誕老公公
-  E(-2,-14,13,12,'#d62839');                                  // 身體
-  E(2,-31,7,7,'#f6c9a0');                                     // 臉
-  E(5,-26,7,6,'#ffffff');                                     // 鬍子
-  ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(-6,-35);ctx.lineTo(9,-36);ctx.lineTo(-10,-50);ctx.closePath();ctx.fill(); // 帽子
-  E(-11,-50,3.4,3.4,'#ffffff');ctx.fillStyle='#ffffff';ctx.fillRect(-7,-37,16,3.6);           // 帽球、帽緣
-  line([[6,-16],[24,-6]],'#d62839',5);                       // 手握韁繩
-  // 雪橇
-  ctx.fillStyle='#c0262e';ctx.beginPath();
-  ctx.moveTo(-34,-6);ctx.lineTo(18,-6);ctx.quadraticCurveTo(34,-8,34,-20);ctx.quadraticCurveTo(42,-6,30,10);
-  ctx.lineTo(-30,10);ctx.quadraticCurveTo(-38,4,-34,-6);ctx.closePath();ctx.fill();
-  line([[-32,-4],[22,-4]],'#f3c45a',2.2);
-  line([[-30,10],[-28,18]],'#f3c45a',2);line([[22,10],[20,18]],'#f3c45a',2);
-  ctx.strokeStyle='#f3c45a';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-40,18);ctx.lineTo(30,18);ctx.quadraticCurveTo(44,18,42,6);ctx.stroke(); // 滑板
+  E(-3,-16,13,13,'#d4202c');                                   // 身體
+  E(-5,-10,9,7,'#e63946');                                     // 衣服亮面
+  L([[-15,-7],[9,-7]],'#2a1a12',3.2);ctx.fillStyle='#f3c45a';ctx.fillRect(-5,-9,5,4);     // 腰帶、金扣
+  L([[-14,-3],[10,-3]],'#ffffff',3);                           // 下擺白毛
+  L([[4,-20],[16,-14],[24,-9]],'#d4202c',5);L([[16,-14],[18,-13]],'#ffffff',4.5);C(25,-9,3,'#2a1a12'); // 手臂、袖口、手套
+  E(3,-33,6.6,7,'#f7cfac');                                    // 臉
+  C(6.5,-31,1.6,'#ff9aa2');C(5.6,-35,1,'#2a1a12');C(9.6,-32.5,1.6,'#f0a888');  // 腮紅、眼、鼻
+  ctx.fillStyle='#ffffff';ctx.beginPath();                    // 鬍子
+  ctx.moveTo(-3,-31);ctx.quadraticCurveTo(-3,-17,6,-18);ctx.quadraticCurveTo(12,-20,10,-29);ctx.quadraticCurveTo(4,-26,-3,-31);ctx.fill();
+  E(8,-29.5,3.6,1.6,'#ffffff');                                // 八字鬍
+  ctx.fillStyle='#d4202c';ctx.beginPath();                    // 帽子（向後垂）
+  ctx.moveTo(-4,-38);ctx.quadraticCurveTo(2,-52,12,-39);ctx.lineTo(-4,-38);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-2,-46);ctx.quadraticCurveTo(-10,-52,-14,-44);ctx.lineTo(-7,-42);ctx.fill();
+  C(-15,-43,3.2,'#ffffff');L([[-5,-38],[12,-38.5]],'#ffffff',3.6); // 帽球、帽緣
+
+  // 雪橇本體：高背捲尾、前端渦捲
+  const g1=ctx.createLinearGradient(0,-24,0,12);g1.addColorStop(0,'#e0343c');g1.addColorStop(1,'#8e1520');
+  ctx.fillStyle=g1;ctx.beginPath();
+  ctx.moveTo(-40,-24);ctx.quadraticCurveTo(-46,-30,-40,-34);ctx.quadraticCurveTo(-32,-34,-34,-26);
+  ctx.lineTo(-30,-6);ctx.lineTo(16,-6);ctx.quadraticCurveTo(30,-6,32,-20);ctx.quadraticCurveTo(38,-28,44,-22);
+  ctx.quadraticCurveTo(46,-14,38,-12);ctx.quadraticCurveTo(38,4,26,10);ctx.lineTo(-30,10);ctx.quadraticCurveTo(-40,6,-40,-24);
+  ctx.closePath();ctx.fill();
+  L([[-36,-26],[-32,-6],[16,-6],[30,-12]],'#f3c45a',1.8);       // 上緣金線
+  ctx.strokeStyle='#f3c45a';ctx.lineWidth=1.4;ctx.beginPath();   // 側面金色渦紋
+  ctx.moveTo(-22,4);ctx.bezierCurveTo(-18,-4,-6,-4,-6,2);ctx.bezierCurveTo(-6,6,-12,6,-12,2);
+  ctx.moveTo(4,4);ctx.bezierCurveTo(8,-4,20,-4,20,2);ctx.bezierCurveTo(20,6,14,6,14,2);ctx.stroke();
+  C(-40,-29,2,'#f3c45a');C(40,-18,2,'#f3c45a');
+  // 支架與滑板（前端捲起）
+  L([[-26,10],[-26,19]],'#d9a334',2.2);L([[0,10],[0,19]],'#d9a334',2.2);L([[22,10],[22,19]],'#d9a334',2.2);
+  ctx.strokeStyle='#f3c45a';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(-44,19);ctx.lineTo(34,19);ctx.quadraticCurveTo(48,19,48,9);ctx.quadraticCurveTo(48,3,43,5);ctx.stroke();
   ctx.restore();
   ctx.globalCompositeOperation='lighter';
 }
@@ -1477,7 +1518,7 @@ function frame(now){
         const x=CX+ax*Math.cos(th),y=cy+by*Math.sin(th)-Math.sin(q*PI)*H*.06;
         const depth=.5+.5*Math.sin(th);                 // 1＝在樹前方，0＝繞到樹後方
         const vx=-santa.dir*Math.sin(th);              // 水平速度方向決定面朝哪邊
-        const k=Math.min(W,560)/560*(.62+.38*depth);
+        const k=Math.min(W,560)/560*(.6+.4*depth)*.92;
         const fade=Math.min(1,santa.t/.7,(santa.dur-santa.t)/.7);
         // 金色星塵尾跡
         if(Math.random()<.9)trail.push({x:x-Math.sign(vx||1)*40*k,y:y+8*k,l:1,vx:rnd(-8,8),vy:rnd(4,18)});
