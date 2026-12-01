@@ -319,6 +319,7 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
         <button class="tile" data-video="1"><span class="ic" style="--bgc:#e8f4ec">🎄</span><strong>腎誕祝福 01</strong><small>▶ 播放</small></button>
         <button class="tile" data-video="2"><span class="ic" style="--bgc:#ffeceb">🎅</span><strong>腎誕祝福 02</strong><small>▶ 播放</small></button>
         <button class="tile" data-video="3"><span class="ic" style="--bgc:#fff3dc">✨</span><strong>腎誕祝福 03</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="4" data-src="media/christmas-4.mp4"><span class="ic" style="--bgc:#e6f3fb">🦖</span><strong>腎誕祝福 04</strong><small>▶ 播放</small></button>
       </div>
     </section>
 
@@ -916,7 +917,8 @@ document.querySelectorAll("[data-video]").forEach(button=>{
     const number=Number(button.dataset.video);
     $("#videoTitle").textContent=`腎誕祝福 ${String(number).padStart(2,"0")}`;
     $("#videoError").textContent="";
-    player.src=mediaBase+`christmas-${number}.mp4`;
+    // 有 data-src 的影片放在本站 media/ 資料夾；其他沿用外部主機
+    player.src=button.dataset.src||mediaBase+`christmas-${number}.mp4`;
     $("#videoDialog").showModal();
     try{await player.play()}
     catch(e){
