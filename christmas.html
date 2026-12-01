@@ -1197,6 +1197,48 @@ const LGLOW=LIGHT_RGB.map(c=>glow(...c)),GOLD=glow(255,205,90),CYAN=glow(120,220
 
 const flakes=[];for(let i=0;i<(small?60:110);i++)flakes.push({x:Math.random(),y:Math.random(),v:rnd(.02,.07),d:rnd(0,TAU),r:rnd(.6,1.8)});
 let sparks=[];
+let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[];
+// 雪橇造型（面朝右，原點在雪橇中心；f=-1 時左右翻轉）
+function drawSleigh(x,y,k,f,alpha,tt){
+  ctx.save();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=alpha;
+  ctx.translate(x,y);ctx.scale(k*f,k);
+  const E=(px,py,rx,ry,c,rot=0)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(px,py,rx,ry,rot,0,TAU);ctx.fill();};
+  const line=(pts,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();};
+  // 韁繩
+  line([[28,-2],[70,-4],[122,-10]],'#f3c45a',1.6);
+  // 兩隻麋鹿（腳隨時間奔跑擺動）
+  [[74,0,0],[126,-6,1]].forEach(([dx,dy,lead])=>{
+    const sw=Math.sin(tt*10+dx)*7;
+    line([[dx-12,dy+6],[dx-14-sw,dy+20]],'#7a4a26',3);line([[dx-6,dy+6],[dx-4+sw,dy+20]],'#7a4a26',3);
+    line([[dx+8,dy+6],[dx+12+sw,dy+19]],'#7a4a26',3);line([[dx+13,dy+5],[dx+18-sw,dy+18]],'#7a4a26',3);
+    E(dx,dy,19,9,'#b07a4a');E(dx-16,dy-3,5,3,'#f1e3cf');                 // 身體、白尾
+    line([[dx+14,dy-3],[dx+20,dy-14]],'#b07a4a',6);                       // 脖子
+    E(dx+24,dy-16,8,5.5,'#b07a4a',-.3);                                    // 頭
+    line([[dx+19,dy-20],[dx+15,dy-32],[dx+9,dy-36]],'#e7c58f',2);line([[dx+16,dy-28],[dx+22,dy-35]],'#e7c58f',2); // 鹿角
+    line([[dx+23,dy-21],[dx+24,dy-33],[dx+30,dy-37]],'#e7c58f',2);
+    if(lead){E(dx+32,dy-14,3.4,3.4,'#ff3344');ctx.globalAlpha=alpha*.6;E(dx+32,dy-14,7,7,'#ff334455');ctx.globalAlpha=alpha;} // 紅鼻子
+    else E(dx+32,dy-14,2.6,2.6,'#2a1a10');
+  });
+  // 禮物袋
+  E(-22,-14,14,13,'#8a5a2b');E(-22,-27,6,3,'#6b421d');
+  // 聖誕老公公
+  E(-2,-14,13,12,'#d62839');                                  // 身體
+  E(2,-31,7,7,'#f6c9a0');                                     // 臉
+  E(5,-26,7,6,'#ffffff');                                     // 鬍子
+  ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(-6,-35);ctx.lineTo(9,-36);ctx.lineTo(-10,-50);ctx.closePath();ctx.fill(); // 帽子
+  E(-11,-50,3.4,3.4,'#ffffff');ctx.fillStyle='#ffffff';ctx.fillRect(-7,-37,16,3.6);           // 帽球、帽緣
+  line([[6,-16],[24,-6]],'#d62839',5);                       // 手握韁繩
+  // 雪橇
+  ctx.fillStyle='#c0262e';ctx.beginPath();
+  ctx.moveTo(-34,-6);ctx.lineTo(18,-6);ctx.quadraticCurveTo(34,-8,34,-20);ctx.quadraticCurveTo(42,-6,30,10);
+  ctx.lineTo(-30,10);ctx.quadraticCurveTo(-38,4,-34,-6);ctx.closePath();ctx.fill();
+  line([[-32,-4],[22,-4]],'#f3c45a',2.2);
+  line([[-30,10],[-28,18]],'#f3c45a',2);line([[22,10],[20,18]],'#f3c45a',2);
+  ctx.strokeStyle='#f3c45a';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-40,18);ctx.lineTo(30,18);ctx.quadraticCurveTo(44,18,42,6);ctx.stroke(); // 滑板
+  ctx.restore();
+  ctx.globalCompositeOperation='lighter';
+}
 
 /* 3. 版面：依主視覺框的大小 */
 let W=1,H=1,S=1,OX=0,OY=0,CX=0,CY=0,R=1;
@@ -1417,6 +1459,37 @@ function frame(now){
       ctx.beginPath();ctx.moveTo(s.x-r,s.y);ctx.lineTo(s.x+r,s.y);ctx.moveTo(s.x,s.y-r);ctx.lineTo(s.x,s.y+r);ctx.stroke();
       ctx.drawImage(WHITE,s.x-r,s.y-r,r*2,r*2);});
     ctx.globalAlpha=1;
+  }
+
+  // 聖誕老公公與麋鹿雪橇：樹成形後隨機出現，繞著樹頂上空盤旋一圈
+  if(!reduce){
+    santaClock+=dt;
+    if(!santa&&done&&santaClock>=santaNext){
+      santa={t:0,dur:rnd(8,10),dir:Math.random()<.5?1:-1,th0:rnd(0,TAU)};
+    }
+    if(santa){
+      santa.t+=dt;
+      const q=santa.t/santa.dur;
+      if(q>=1){santa=null;santaClock=0;santaNext=rnd(6,15);}
+      else{
+        const th=santa.th0+santa.dir*q*TAU;
+        const ax=W*.4,by=Math.min(H*.11,48),cy=OY+190*S;
+        const x=CX+ax*Math.cos(th),y=cy+by*Math.sin(th)-Math.sin(q*PI)*H*.06;
+        const depth=.5+.5*Math.sin(th);                 // 1＝在樹前方，0＝繞到樹後方
+        const vx=-santa.dir*Math.sin(th);              // 水平速度方向決定面朝哪邊
+        const k=Math.min(W,560)/560*(.62+.38*depth);
+        const fade=Math.min(1,santa.t/.7,(santa.dur-santa.t)/.7);
+        // 金色星塵尾跡
+        if(Math.random()<.9)trail.push({x:x-Math.sign(vx||1)*40*k,y:y+8*k,l:1,vx:rnd(-8,8),vy:rnd(4,18)});
+        drawSleigh(x,y,k,vx<0?-1:1,fade*(.55+.45*depth),santa.t);
+      }
+    }
+    if(trail.length){
+      trail=trail.filter(p=>(p.l-=dt*1.1)>0);
+      for(const p of trail){p.x+=p.vx*dt;p.y+=p.vy*dt;
+        const r=6*p.l*Math.max(.7,S);ctx.globalAlpha=p.l*.8;ctx.drawImage(GOLD,p.x-r,p.y-r,r*2,r*2);}
+      ctx.globalAlpha=1;
+    }
   }
 
   // 雪
