@@ -2113,14 +2113,15 @@ function frame(now){
   const damp=Math.pow(.972,f);
   const scx=OX+300*S,scy=OY+86*S;
   // 樹頂星星成形後開始自轉
-  const spin=Math.max(0,t-starAt)*.45,sc0=Math.cos(spin),sn0=Math.sin(spin);
+  // 樹頂星星繞垂直軸做 360 度立體自轉（正面→側面→背面→正面）
+  const spin=Math.max(0,t-starAt)*.5,sc0=Math.cos(spin),sn0=Math.sin(spin);
   for(let i=0;i<N;i++){
     const tx=OX+TX[i]*S,ty=OY+TY[i]*S;
     const E=t<=Ta?0:ease(clamp((t-Ta-DEL[i])/DUR));
     let x,y;
     if(E>=1&&KIND[i]===1){
-      const dx=tx-scx,dy=ty-scy;
-      x=scx+dx*sc0-dy*sn0;y=scy+dx*sn0+dy*sc0;
+      const dx=tx-scx;
+      x=scx+dx*sc0;y=ty;                                    // 轉到側面時變窄，像真的立體星星在轉
     }else if(E>=1){
       const sw=TY[i]<540?Math.sin(t*.9+TY[i]*.012)*.9*S*(1-TY[i]/560):0;
       x=tx+sw;y=ty;
@@ -2224,22 +2225,36 @@ function frame(now){
       ctx.beginPath();ctx.moveTo(x0-(d.x-x0)*2,y0-(d.y-y0)*2);ctx.lineTo(d.x,d.y);ctx.stroke();}
     ctx.globalAlpha=1;}
 
-  // 燈塔光束：星星成形後，光芒繞著星星旋轉掃射
+  // 燈塔光束：6 道光束長在星星上，跟著星星做 360 度立體旋轉；
+  // 轉到正對鏡頭時，光束直射過來，畫面中心爆出一陣強光
   if(t>=starAt){
-    const k=Math.min(1,(t-starAt)/1.2),L=Math.hypot(W,H)*.9,rot=(t-starAt)*.32;
-    const gb=ctx.createRadialGradient(scx,scy,0,scx,scy,L);
-    gb.addColorStop(0,'rgba(255,236,170,.75)');gb.addColorStop(.12,'rgba(255,214,110,.32)');
-    gb.addColorStop(.45,'rgba(255,200,90,.08)');gb.addColorStop(1,'rgba(255,200,90,0)');
-    ctx.fillStyle=gb;
-    // 360 度放射：6 道光束平均分布
-    Array.from({length:6},(_,n)=>[n*TAU/6,.07,.8]).forEach(([off,w,a])=>{
-      const ang=rot+off;
-      ctx.globalAlpha=k*a*(.8+.2*Math.sin(t*3+off));
+    const k=Math.min(1,(t-starAt)/1.2),L=Math.hypot(W,H)*.9,roll=(t-starAt)*.18;
+    let toCam=0;
+    Array.from({length:6},(_,n)=>n*TAU/6+roll).forEach(off=>{
+      const bx=Math.cos(off)*sc0,by=Math.sin(off),bz=Math.cos(off)*sn0;   // 光束在 3D 中的方向（z＝朝鏡頭）
+      const len=Math.hypot(bx,by);                                     // 投影到畫面上的長度（朝鏡頭時變短）
+      toCam=Math.max(toCam,bz);
+      const ang=Math.atan2(by,bx),w=Math.min(.5,.07/Math.max(.14,len));   // 越朝鏡頭越短越寬
+      const a=k*(.8+.2*Math.sin(t*3+off))*(bz<0?.35+.65*(1+bz):1);       // 朝後方的光束被星星擋住、較暗
+      const Lb=L*(.06+.94*len);
+      const gb=ctx.createRadialGradient(scx,scy,0,scx,scy,Lb);
+      gb.addColorStop(0,'rgba(255,236,170,.8)');gb.addColorStop(.15,'rgba(255,214,110,.34)');
+      gb.addColorStop(.5,'rgba(255,200,90,.08)');gb.addColorStop(1,'rgba(255,200,90,0)');
+      ctx.fillStyle=gb;ctx.globalAlpha=a;
       ctx.beginPath();ctx.moveTo(scx,scy);
-      ctx.lineTo(scx+L*Math.cos(ang-w),scy+L*Math.sin(ang-w));
-      ctx.lineTo(scx+L*Math.cos(ang+w),scy+L*Math.sin(ang+w));
+      ctx.lineTo(scx+Lb*Math.cos(ang-w),scy+Lb*Math.sin(ang-w));
+      ctx.lineTo(scx+Lb*Math.cos(ang+w),scy+Lb*Math.sin(ang+w));
       ctx.closePath();ctx.fill();
     });
+    // 光束射向鏡頭：強光與十字星芒
+    const f=Math.pow(Math.max(0,toCam),6)*k;
+    if(f>.01){
+      const base=Math.max(.8,S),rr=(90+260*f)*base;
+      ctx.globalAlpha=f*.9;ctx.drawImage(GOLD,scx-rr,scy-rr,rr*2,rr*2);
+      ctx.globalAlpha=f*.7;const r2=rr*.55;ctx.drawImage(WHITE,scx-r2,scy-r2,r2*2,r2*2);
+      ctx.strokeStyle='rgba(255,245,210,.9)';ctx.lineWidth=2*base;ctx.globalAlpha=f*.8;
+      ctx.beginPath();ctx.moveTo(scx-rr*1.3,scy);ctx.lineTo(scx+rr*1.3,scy);ctx.moveTo(scx,scy-rr*.9);ctx.lineTo(scx,scy+rr*.9);ctx.stroke();
+    }
     ctx.globalAlpha=1;
   }
 
