@@ -901,8 +901,12 @@ function resume(){
     .catch(()=>labels("請再按一次 🔇 開啟音樂"));
 }
 
+window.santaVoice=new Audio("media/santa-hohoho.mp3");santaVoice.preload="auto";
+let voiceUnlocked=false;
 $("#musicToggle").onclick=()=>{
   enabled=!enabled;
+  if(enabled&&!voiceUnlocked){voiceUnlocked=true;santaVoice.muted=true;
+    santaVoice.play().then(()=>{santaVoice.pause();santaVoice.currentTime=0;santaVoice.muted=false;}).catch(()=>{santaVoice.muted=false;});}
   if(!enabled){
     pending=false;bgm.pause();
     labels("音樂已關閉・再按一次會換一首播放");
@@ -1363,28 +1367,31 @@ function init3D(){
   boxM(team,M(0xf2c14e,{metalness:.3,roughness:.4}),-22,38,3,6,9,6).rotation.y=-.3;
   boxM(team,M(0x1f8a4c),-32,34,5,6,6,6).rotation.y=.8;
 
-  // —— 聖誕老公公 ——
-  ell(team,red,8,9,5.5,10,4.5,4.6);ell(team,red,8,9,-5.5,10,4.5,4.6);          // 大腿
-  ell(team,black,17,6,5.5,4.5,3.4,3.4);ell(team,black,17,6,-5.5,4.5,3.4,3.4);  // 靴子
-  ell(team,red,-3,18,0,12.5,13,11.5);                                           // 身體
-  ring(team,black,V(-3,14,0),V(0,1,0),11.8,1.7);                                // 腰帶
-  boxM(team,gold,8.8,14,0,1.6,3.4,4.2);                                         // 金扣
-  ring(team,white,V(-3,7,0),V(0,1,0),11.2,2.4);                                 // 下擺白毛
-  [-1,1].forEach(s=>{                                                           // 雙臂握韁繩
-    rod(team,red,V(0,26,s*10),V(14,20,s*8.5),3.4,3);
-    ring(team,white,V(15,19.6,s*8.3),V(1,-.4,0),3.1,1.3);
-    ell(team,black,19,18.5,s*7.8,3.2,2.8,2.8);
-  });
-  ell(team,skin,3,34,0,7,7.4,7);                                                // 頭
-  ell(team,white,6.5,28.5,0,6,7.5,6.6);                                         // 鬍子
-  ell(team,white,9.6,31.6,2.2,2.6,1.5,2.2);ell(team,white,9.6,31.6,-2.2,2.6,1.5,2.2); // 八字鬍
-  ell(team,M(0xf2a48f),10.2,33.4,0,1.8);                                        // 鼻子
-  ell(team,M(0xff9aa2,{roughness:.9}),8.4,33,4,1.6);ell(team,M(0xff9aa2,{roughness:.9}),8.4,33,-4,1.6); // 腮紅
-  ell(team,black,9.2,36,2.5,.9);ell(team,black,9.2,36,-2.5,.9);                 // 眼睛
-  ell(team,white,7.5,38.2,2.8,2.2,.8,1);ell(team,white,7.5,38.2,-2.8,2.2,.8,1); // 眉毛
-  const hat=new T.Mesh(new T.ConeGeometry(7,15,20),red);hat.position.set(-1,45,0);hat.rotation.z=.75;team.add(hat);
-  ring(team,white,V(2,39.5,0),V(-.35,1,0),6.6,2.1);                             // 帽緣
-  ell(team,white,-7.5,49,0,2.8);                                                // 帽球
+  // —— 聖誕老公公（獨立群組，可下車、轉身、揮手） ——
+  const santaG=new T.Group();team.add(santaG);
+  const hips=[-1,1].map(s=>{                                                    // 大腿＋靴子掛在髖關節，坐↔站可旋轉
+    const hip=new T.Group();hip.position.set(-1,9,s*5.5);santaG.add(hip);
+    ell(hip,red,9,0,0,10,4.5,4.6);ell(hip,black,18,-3,0,4.5,3.4,3.4);return hip;});
+  ell(santaG,red,-3,18,0,12.5,13,11.5);                                         // 身體
+  ring(santaG,black,V(-3,14,0),V(0,1,0),11.8,1.7);                              // 腰帶
+  boxM(santaG,gold,8.8,14,0,1.6,3.4,4.2);                                       // 金扣
+  ring(santaG,white,V(-3,7,0),V(0,1,0),11.2,2.4);                               // 下擺白毛
+  const arms=[-1,1].map(s=>{                                                    // 手臂掛在肩關節，可舉起揮手
+    const arm=new T.Group();arm.position.set(0,26,s*10);santaG.add(arm);
+    rod(arm,red,V(0,0,0),V(14,-6,-s*1.5),3.4,3);
+    ring(arm,white,V(15,-6.4,-s*1.7),V(1,-.4,0),3.1,1.3);
+    ell(arm,black,19,-7.5,-s*2.2,3.2,2.8,2.8);return arm;});
+  const head=new T.Group();head.position.set(3,34,0);santaG.add(head);
+  ell(head,skin,0,0,0,7,7.4,7);                                                 // 頭
+  ell(head,white,3.5,-5.5,0,6,7.5,6.6);                                         // 鬍子
+  ell(head,white,6.6,-2.4,2.2,2.6,1.5,2.2);ell(head,white,6.6,-2.4,-2.2,2.6,1.5,2.2); // 八字鬍
+  ell(head,M(0xf2a48f),7.2,-.6,0,1.8);                                          // 鼻子
+  ell(head,M(0xff9aa2,{roughness:.9}),5.4,-1,4,1.6);ell(head,M(0xff9aa2,{roughness:.9}),5.4,-1,-4,1.6); // 腮紅
+  ell(head,black,6.2,2,2.5,.9);ell(head,black,6.2,2,-2.5,.9);                   // 眼睛
+  ell(head,white,4.5,4.2,2.8,2.2,.8,1);ell(head,white,4.5,4.2,-2.8,2.2,.8,1);   // 眉毛
+  const hat=new T.Mesh(new T.ConeGeometry(7,15,20),red);hat.position.set(-4,11,0);hat.rotation.z=.75;head.add(hat);
+  ring(head,white,V(-1,5.5,0),V(-.35,1,0),6.6,2.1);                             // 帽緣
+  ell(head,white,-10.5,15,0,2.8);                                               // 帽球
 
   // —— 四隻麋鹿（兩兩並排） ——
   const deers=[];
@@ -1424,7 +1431,7 @@ function init3D(){
   const teamMats=new Set();team.traverse(o=>{if(o.material)teamMats.add(o.material);});
   const say=document.createElement('div');say.className='santa-say';say.setAttribute('aria-hidden','true');
   say.innerHTML='Ho Ho Ho！<b>MERRY CHRISTMAS！</b>';document.body.append(say);
-  Object.assign(S3,{T,r,scene,cam,cvs,team,deers,starL,teamMats,say,gifts:[],w:0,h:0,
+  Object.assign(S3,{T,r,scene,cam,cvs,team,deers,starL,teamMats,say,gifts:[],w:0,h:0,santaG,hips,arms,head,
     giftBox:new T.BoxGeometry(1,1,1),giftBow:new T.TorusGeometry(1,.38,8,18)});
 }
 
@@ -1478,15 +1485,44 @@ function makeFlight(mode){
   const Lin=lineLen(J0,t0,ein),Lout=lineLen(J1,t1,eout);
   const acc=k=>k==='deep'||k==='camera'?.9:0;                            // 長直線段平滑加速
   const segT=(L,a)=>a?Math.log(1+a*L/v)/a:L/v,dist=(tau,a)=>a?v/a*(Math.exp(a*tau)-1):v*tau;
-  const Tin=segT(Lin,acc(ein)),Tarc=Larc/v,Tout=segT(Lout,acc(eout));
+  // 懸停：約一半航次，在畫面中、且在樹前方的位置，平滑減速停住 → 停留 → 平滑加速離開
+  const Td=1.4,Th=4.4,Ta=1.4;let sp=-1;
+  if(Math.random()<.55){
+    const cand=[];
+    for(let f=.2;f<=.75;f+=.05){const q=arcAt(f*Larc),pr=q.clone().project(cam);
+      if(Math.abs(pr.x)<.55&&Math.abs(pr.y)<.6&&(mode==='page'||q.z>0))cand.push(f*Larc);}
+    if(cand.length)sp=cand[(Math.random()*cand.length)|0];
+  }
+  const tp=sp<0?Infinity:sp/v;
+  const arcS=t=>{                                         // 主航段經過時間 → 已飛距離（速度連續）
+    if(t<tp)return v*t;
+    const k=t-tp;
+    if(k<Td){const x=k/Td;return sp+v*Td*(x-x*x*x+x*x*x*x/2);}
+    if(k<Td+Th)return sp+v*Td/2;
+    if(k<Td+Th+Ta){const x=(k-Td-Th)/Ta;return sp+v*Td/2+v*Ta*(x*x*x-x*x*x*x/2);}
+    return sp+v*Td/2+v*Ta/2+v*(k-Td-Th-Ta);
+  };
+  const Tarc=Larc/v+(sp<0?0:(Td+Ta)/2+Th),Tin=segT(Lin,acc(ein)),Tout=segT(Lout,acc(eout));
   const pos=t=>{
     if(t<Tin)return J0.clone().addScaledVector(t0,-dist(Tin-t,acc(ein)));
-    if(t<Tin+Tarc)return arcAt(v*(t-Tin));
+    if(t<Tin+Tarc)return arcAt(Math.min(Larc,arcS(t-Tin)));
     return J1.clone().addScaledVector(t1,dist(Math.min(t,Tin+Tarc+Tout)-Tin-Tarc,acc(eout)));
+  };
+  // 幾何切線（不受速度影響，停住時方向也穩定）
+  const dirAt=t=>{
+    if(t<Tin)return t0.clone();
+    if(t<Tin+Tarc){const s=Math.min(Larc,arcS(t-Tin));return arcAt(Math.min(Larc,s+2)).sub(arcAt(Math.max(0,s-2))).normalize();}
+    return t1.clone();
+  };
+  const hold0=Tin+tp+Td;                                  // 開始停住的時間
+  const hoverW=t=>{                                       // 懸停權重 0→1→0（平滑）
+    if(sp<0)return 0;const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+    return ss((t-(hold0-Td))/Td)*(1-ss((t-(hold0+Th))/Ta));
   };
   // 灑禮物時機：主航段中隨機 1～2 次
   const drops=[Tin+Tarc*rnd(.15,.45)];if(Math.random()<.6)drops.push(Tin+Tarc*rnd(.6,.85));
-  return {pos,dur:Tin+Tarc+Tout,mode,ein,eout,drops,said:false,bank:0,pitch:0};
+  if(sp>=0)drops.length=0,drops.push(hold0+Th*.45);       // 有懸停時：揮手時灑禮物
+  return {pos,dirAt,hoverW,hold0,Th:sp<0?0:Th,dur:Tin+Tarc+Tout,mode,ein,eout,drops,said:false,bank:0,pitch:0,yawT:null};
 }
 
 /* 每格更新雪橇；朝向取自軌跡切線，傾斜與俯仰再經低通濾波，轉向絕不突兀 */
@@ -1496,20 +1532,29 @@ function update3D(fl,t,dt){
   const rc=stage.getBoundingClientRect();
   const p=fl.pos(t),a=fl.pos(Math.max(0,t-.04)),b=fl.pos(t+.04);
   const vx=b.x-a.x,vy=b.y-a.y,vz=b.z-a.z;
-  const yawAt=tt=>{const q1=fl.pos(Math.max(0,tt-.04)),q2=fl.pos(tt+.04);return Math.atan2(-(q2.z-q1.z),q2.x-q1.x);};
-  const yaw=Math.atan2(-vz,vx);
-  let dy=yawAt(t+.3)-yawAt(Math.max(0,t-.3));dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  const yawAt=tt=>{const d=fl.dirAt(Math.max(0,tt));return Math.atan2(-d.z,d.x);};
+  const dg=fl.dirAt(t);let yaw=Math.atan2(-dg.z,dg.x);
+  let dy=yawAt(t+.3)-yawAt(t-.3);dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  // 懸停：機身慢慢轉成側面朝鏡頭（選最近的 0 或 π）
+  const hw=fl.hoverW(t);
+  if(hw>0){
+    if(fl.yawT===null)fl.yawT=Math.cos(yaw)>=0?0:PI;
+    let d=fl.yawT-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*hw;
+  }
   const k=1-Math.exp(-dt*2.2);
-  fl.bank+=(Math.max(-.32,Math.min(.32,-dy*.55))-fl.bank)*k;               // 依轉彎率向內傾斜（平滑）
-  fl.pitch+=(Math.max(-.5,Math.min(.5,Math.atan2(vy,Math.hypot(vx,vz)+1e-6)))-fl.pitch)*k;
+  fl.bank+=(Math.max(-.32,Math.min(.32,-dy*.55))*(1-hw)-fl.bank)*k;         // 依轉彎率向內傾斜（平滑）
+  fl.pitch+=(Math.max(-.5,Math.min(.5,Math.atan2(dg.y,Math.hypot(dg.x,dg.z)+1e-6)))*(1-hw)-fl.pitch)*k;
+  poseSanta(fl,t);
   team.visible=true;
   team.position.set(p.x,p.y+Math.sin(t*2.2)*2,p.z);
   team.rotation.order='YXZ';team.rotation.set(fl.bank,yaw,fl.pitch);
   team.scale.setScalar(Math.min(W,560)/560*1.08);
   starL.position.set(rc.left+OX+300*S,-(rc.top+OY+86*S),20);
+  // 麋鹿奔跑：懸停時放慢、步幅變小（原地踏空）
+  fl.gp=(fl.gp||0)+dt*9*(1-.6*hw);const amp=1-.55*hw;
   deers.forEach(d=>{
-    d.g.position.y=d.py+Math.sin(t*9+d.ph)*1.3;
-    d.legs.forEach(l=>{const s=Math.sin(t*9+d.ph+l.off);
+    d.g.position.y=d.py+Math.sin(fl.gp+d.ph)*1.3;
+    d.legs.forEach(l=>{const s=Math.sin(fl.gp+d.ph+l.off)*amp;
       l.hip.rotation.z=l.h0+s*(l.front>0?.6:.55);l.knee.rotation.z=l.k0+(l.front>0?-.3:.3)*Math.max(0,s);});
   });
   // 只在「繞到樹後方」略暗、「飛進極遠深處」隱入夜色；畫面中不淡入淡出
@@ -1527,6 +1572,21 @@ function update3D(fl,t,dt){
   if(p.z>cam.position.z-200)return null;
   const q=new T.Vector3(-46,-4,0);team.localToWorld(q);q.project(cam);
   return {x:(q.x+1)/2*S3.w,y:(1-q.y)/2*S3.h,a:far};
+}
+/* 聖誕老公公動作：坐著 →（懸停時）跳下車站到靠鏡頭那側、轉身 → 揮手 → 回到座位 */
+function poseSanta(fl,t){
+  const {santaG,hips,arms,head}=S3,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  let e=0,wave=0,h=-1;
+  if(fl.Th){h=t-fl.hold0;e=ss(h/.9)*(1-ss((h-(fl.Th-.9))/.9));wave=ss((h-.9)/.45)*(1-ss((h-(fl.Th-1.35))/.45));}
+  const side=fl.yawT===null||Math.cos(fl.yawT)>=0?1:-1;          // 站到朝鏡頭的那一側
+  santaG.position.set(8*e,-6*e+Math.sin(e*PI)*10,side*30*e);       // 小跳一下下車
+  santaG.rotation.y=-side*PI/2*e;                                 // 轉身面向鏡頭
+  hips.forEach(hp=>{hp.rotation.z=-PI/2*e;});                     // 坐 → 站
+  const wi=side>0?1:0,wa=arms[wi],other=arms[1-wi],out=wi?1:-1;
+  wa.rotation.set((out*.75+Math.sin(h*7.5)*.45)*wave,0,1.55*wave);  // 手臂舉高、向外打開，左右揮動
+  other.rotation.set(0,0,-.5*e);                                  // 另一手自然垂下
+  head.rotation.z=Math.sin(h*3)*.12*wave;head.rotation.x=Math.sin(h*2.2)*.1*wave;
+  if(wave>.5&&!fl.waved){fl.waved=fl.said=true;santaSays();}               // 揮手時說 Ho Ho Ho！
 }
 function setTeamOpacity(o){
   if(S3.teamOp===o)return;S3.teamOp=o;
@@ -1568,15 +1628,13 @@ function updateGifts(dt){
 function santaSays(){
   const el=S3.say;
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
-  S3.sayUntil=performance.now()+3000;
+  S3.sayUntil=performance.now()+4500;
+  // 聖誕老公公的聲音：使用提供的錄音檔，只在已開啟聲音（🔊）時播放；說話時背景音樂自動調小
   try{
-    if(typeof enabled!=='undefined'&&enabled&&'speechSynthesis' in window){
-      const u=new SpeechSynthesisUtterance('Ho ho ho! Merry Christmas!');
-      u.lang='en-US';u.pitch=.45;u.rate=.82;u.volume=1;
-      const vs=speechSynthesis.getVoices(),pick=vs.find(x=>/en/i.test(x.lang)&&/male|daniel|fred|alex|ralph|guy|david|james/i.test(x.name))||vs.find(x=>/en/i.test(x.lang));
-      if(pick)u.voice=pick;
-      if(typeof bgm!=='undefined'){const v0=bgm.volume;bgm.volume=.35;u.onend=u.onerror=()=>{bgm.volume=v0;};}
-      speechSynthesis.cancel();speechSynthesis.speak(u);
+    if(typeof enabled!=='undefined'&&enabled&&window.santaVoice){
+      const v=window.santaVoice;v.currentTime=0;v.muted=false;
+      if(typeof bgm!=='undefined'){bgm.volume=.3;v.onended=()=>{bgm.volume=1;};}
+      v.play().catch(()=>{if(typeof bgm!=='undefined')bgm.volume=1;});
     }
   }catch(e){}
 }
