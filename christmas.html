@@ -933,7 +933,7 @@ function resume(){
     .catch(()=>labels("請再按一次 🔇 開啟音樂"));
 }
 
-window.santaVoice=new Audio("media/santa-hohoho.mp3");santaVoice.preload="auto";
+window.santaVoice=new Audio("media/santa-hohoho.mp3");santaVoice.preload="auto";santaVoice.load();
 let voiceUnlocked=false;
 $("#musicToggle").onclick=()=>{
   enabled=!enabled;
@@ -1564,16 +1564,23 @@ function init3D(){
   const hit1=new T.Mesh(new T.BoxGeometry(110,90,60),hitM);hit1.position.set(-2,16,0);team.add(hit1);       // 雪橇＋聖誕老公公
   const hit2=new T.Mesh(new T.BoxGeometry(140,80,60),hitM);hit2.position.set(110,6,0);team.add(hit2);       // 麋鹿
   const ray=new T.Raycaster();
-  let swallow=false;
+  const hit3=new T.Mesh(new T.BoxGeometry(40,64,40),hitM);hit3.position.set(0,24,0);santaG.add(hit3);   // 下車走動時的聖誕老公公
+  // 按下時判定有沒有點到；真正的動作（含播放笑聲）放在 click 裡執行：
+  // 手機瀏覽器只把「手指離開／click」當作允許播放聲音的手勢，第一次點擊才會有聲音
+  let pending=false;
   document.addEventListener('pointerdown',e=>{
+    pending=false;
     if(!S3.ready||!team.visible||!window.__tapSanta)return;
     ray.setFromCamera({x:e.clientX/S3.w*2-1,y:-(e.clientY/S3.h)*2+1},cam);
-    if(ray.intersectObjects([hit1,hit2]).length){
-      e.preventDefault();e.stopPropagation();swallow=true;   // 不讓底下的按鈕或聖誕樹收到這次點擊
-      window.__tapSanta();
+    if(ray.intersectObjects([hit1,hit2,hit3]).length){
+      e.stopPropagation();pending=true;                     // 不讓聖誕樹收到這次按壓（不會被打散）
     }
   },true);
-  document.addEventListener('click',e=>{if(swallow){swallow=false;e.preventDefault();e.stopPropagation();}},true);
+  document.addEventListener('click',e=>{
+    if(!pending)return;
+    pending=false;e.preventDefault();e.stopPropagation();   // 不讓底下的按鈕收到這次點擊
+    window.__tapSanta();
+  },true);
   const say=document.createElement('div');say.className='santa-say';say.setAttribute('aria-hidden','true');
   say.innerHTML='Ho Ho Ho！<b>MERRY CHRISTMAS！</b>';document.body.append(say);
   Object.assign(S3,{T,r,scene,cam,cvs,team,deers,starL,teamMats,say,gifts:[],w:0,h:0,santaG,hips,arms,head,
@@ -1631,11 +1638,11 @@ function makeFlight(mode){
   const acc=k=>k==='deep'||k==='camera'?.9:0;                            // 長直線段平滑加速
   const segT=(L,a)=>a?Math.log(1+a*L/v)/a:L/v,dist=(tau,a)=>a?v/a*(Math.exp(a*tau)-1):v*tau;
   // 懸停：約一半航次，在畫面中、且在樹前方的位置，平滑減速停住 → 停留 → 平滑加速離開
-  const Td=1.4,Th=4.4,Ta=1.4;let sp=-1;
+  const Td=1.4,Th=9.2,Ta=1.4;let sp=-1;
   if(Math.random()<.55){
     const cand=[];
     for(let f=.2;f<=.75;f+=.05){const q=arcAt(f*Larc),pr=q.clone().project(cam);
-      if(Math.abs(pr.x)<.55&&Math.abs(pr.y)<.6&&(mode==='page'||q.z>0))cand.push(f*Larc);}
+      if(Math.abs(pr.x)<.35&&Math.abs(pr.y)<.55&&(mode==='page'||q.z>0))cand.push(f*Larc);}   // 停在畫面中央附近，走近時才不會出框
     if(cand.length)sp=cand[(Math.random()*cand.length)|0];
   }
   const tp=sp<0?Infinity:sp/v;
@@ -1715,16 +1722,30 @@ function update3D(fl,t,dt){
 /* 聖誕老公公動作：坐著 →（懸停時）跳下車站到靠鏡頭那側、轉身 → 揮手 → 回到座位 */
 function poseSanta(fl,t){
   const {santaG,hips,arms,head}=S3,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-  let e=0,wave=0,h=-1;
-  if(fl.Th){h=t-fl.hold0;e=ss(h/.9)*(1-ss((h-(fl.Th-.9))/.9));wave=ss((h-.9)/.45)*(1-ss((h-(fl.Th-1.35))/.45));}
+  // 懸停動作時間軸（秒）：0–0.9 跳下車｜0.9–3.1 往鏡頭走近｜3.1–5.3 揮手｜5.3–5.8 轉身
+  //                     5.8–8.0 走回雪橇｜8.0–8.3 轉回｜8.3–9.2 跳上車坐好
+  const WALK=Math.min(520,S3.cam.position.z*.42);           // 走近的距離（越近越大）
+  const walkAt=x=>ss((x-.9)/2.2)*(1-ss((x-5.8)/2.2));
+  let e=0,wave=0,turn=0,walk=0,mv=0,h=-1;
+  if(fl.Th){
+    h=t-fl.hold0;const Th=fl.Th;
+    e=ss(h/.9)*(1-ss((h-(Th-.9))/.9));
+    walk=walkAt(h);mv=Math.min(1,Math.abs(walkAt(h+.05)-walkAt(h-.05))*9);   // 走路中的程度
+    wave=ss((h-3.1)/.4)*(1-ss((h-5.0)/.4));
+    turn=ss((h-5.3)/.5)*(1-ss((h-8.0)/.3));
+  }
   if(fl.tapT!==undefined){const k=t-fl.tapT;wave=Math.max(wave,ss(k/.35)*(1-ss((k-1.9)/.45)));if(h<0||e<.01)h=k;}  // 被點到：揮手
   const side=(fl.yawT===null?Math.cos(S3.team.rotation.y):Math.cos(fl.yawT))>=0?1:-1;  // 朝鏡頭的那一側
-  santaG.position.set(8*e,-6*e+Math.sin(e*PI)*10,side*30*e);       // 小跳一下下車
-  santaG.rotation.y=-side*PI/2*e;                                 // 轉身面向鏡頭
-  hips.forEach(hp=>{hp.rotation.z=-PI/2*e;hp.userData.knee.rotation.z=PI/2*e;});  // 坐 → 站（膝蓋伸直）
+  const step=h*8.5,bob=Math.abs(Math.sin(step))*2.4*mv;
+  santaG.position.set(8*e,-6*e+Math.sin(e*PI)*10+bob,side*(30*e+WALK*walk));
+  santaG.rotation.y=-side*PI/2*e+PI*turn;                          // 面向鏡頭；走回時轉身背對
+  santaG.rotation.z=Math.sin(step)*.05*mv;                         // 走路時身體微微左右晃
+  hips.forEach((hp,i)=>{const sw=Math.sin(step+i*PI)*.5*mv;
+    hp.rotation.z=-PI/2*e+sw;hp.userData.knee.rotation.z=PI/2*e+Math.max(0,-sw)*.9;});  // 坐→站、走路抬腿
   const wi=side>0?1:0,wa=arms[wi],other=arms[1-wi],out=wi?1:-1;
-  wa.rotation.set((out*.75+Math.sin(h*7.5)*.45)*wave,0,1.55*wave);  // 手臂舉高、向外打開，左右揮動
-  other.rotation.set(0,0,-.5*e);                                  // 另一手自然垂下
+  const swing=(i)=>Math.sin(step+i*PI+PI)*.45*mv;                  // 走路擺手
+  wa.rotation.set((out*.75+Math.sin(h*7.5)*.45)*wave,0,1.55*wave+(-.5*e+swing(wi))*(1-wave));
+  other.rotation.set(0,0,-.5*e+swing(1-wi));
   head.rotation.z=Math.sin(h*3)*.12*wave;head.rotation.x=Math.sin(h*2.2)*.1*wave;
 }
 function setTeamOpacity(o){
