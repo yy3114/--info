@@ -224,7 +224,9 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
   <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
     <div class="panel-head"><h2>聖誕動畫</h2><p>點開即播放</p></div>
     <div class="grid">
-      <button class="tile" id="openIsland"><span class="ic">🏝️</span><strong>泌尿群島</strong><small>3D 雪橇巡島・撒禮物</small></button>
+      <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic">🏝️</span><strong>泌尿群島</strong><small>3D 雪橇巡島</small></button>
+      <button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/" data-title="聖誕祝福・基督教版"><span class="ic">⛪</span><strong>聖誕祝福</strong><small>基督教版</small></button>
+      <button class="tile" data-anim="https://yy3114.github.io/Buddhist_Xmas_greetings/" data-title="聖誕祝福・佛道版"><span class="ic">🪷</span><strong>聖誕祝福</strong><small>佛道版</small></button>
       <button class="tile" id="replayTree"><span class="ic">🌟</span><strong>粒子聖誕樹</strong><small>重播粒子聚合</small></button>
     </div>
   </section>
@@ -267,19 +269,18 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
 <dialog id="animDialog" aria-labelledby="animTitle">
   <div class="bar">
     <h2 id="animTitle">泌尿群島</h2>
-    <a href="https://yy3114.github.io/--info/?v=2" target="_blank" rel="noopener">另開新頁</a>
+    <a href="#" id="animLink" target="_blank" rel="noopener">另開新頁</a>
     <button class="close" id="closeAnim" aria-label="關閉動畫">×</button>
   </div>
-  <iframe id="animFrame" title="泌尿群島 3D 動畫" allow="autoplay; fullscreen"></iframe>
+  <iframe id="animFrame" title="聖誕動畫" allow="autoplay; fullscreen"></iframe>
 </dialog>
 
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
 
-/* 外部資源：換主機時只需改這兩行 */
+/* 外部資源：換主機時只需改這一行 */
 const mediaBase="https://miyi-christmas-gifts.formalpanda3.chatgpt.site/media/";
-const islandURL="https://yy3114.github.io/--info/?v=2";
 
 /* ===== 標籤切換 ===== */
 const tabs=[...document.querySelectorAll(".tab")];
@@ -751,14 +752,19 @@ $("#videoDialog").addEventListener("close",()=>{
   resume();
 });
 
-/* ===== 動畫：泌尿群島（打開才載入，關閉即卸載） ===== */
-$("#openIsland").onclick=()=>{
-  videoOpen=true;
-  bgm.pause();
-  if(enabled)labels("動畫播放期間，背景音樂暫停");
-  $("#animFrame").src=islandURL;
-  $("#animDialog").showModal();
-};
+/* ===== 動畫：打開才載入，關閉即卸載；播放期間背景音樂暫停 ===== */
+document.querySelectorAll("[data-anim]").forEach(button=>{
+  button.onclick=()=>{
+    videoOpen=true;
+    bgm.pause();
+    if(enabled)labels("動畫播放期間，背景音樂暫停");
+    $("#animTitle").textContent=button.dataset.title;
+    $("#animFrame").title=button.dataset.title;
+    $("#animLink").href=button.dataset.anim;
+    $("#animFrame").src=button.dataset.anim;
+    $("#animDialog").showModal();
+  };
+});
 $("#closeAnim").onclick=()=>$("#animDialog").close();
 $("#animDialog").addEventListener("close",()=>{
   $("#animFrame").removeAttribute("src");
