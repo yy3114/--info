@@ -1,0 +1,2332 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>泌尿科聖誕特輯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --surround:#061b15;--pine:#0f4234;--pine-deep:#082a21;
+  --card:#fffdf9;--ink:#2a2220;--muted:#8a807a;--line:#efe8e0;
+  --hero-a:#c43d43;--hero-b:#8c1d2a;--hero-ink:#fff6e3;
+  --night:#050816;--gold:#f3c45a;--gold-deep:#d9a334;--accent:#b8323a;--accent-soft:#fdecea;
+  --seg:#f3ede6;--tab-off-ink:#9a8f88;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--surround);color:var(--ink);overflow:hidden;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ===== 一頁式：整個 App 剛好一個螢幕高，不捲動 ===== */
+.app{
+  width:min(100%,480px);height:100vh;height:100dvh;margin:0 auto;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:
+    radial-gradient(1.4px 1.4px at 20% 30%,#ffffff55 50%,transparent 51%) 0 0/46px 46px,
+    radial-gradient(1px 1px at 70% 80%,#ffffff40 50%,transparent 51%) 0 0/34px 34px,
+    radial-gradient(120% 60% at 50% 0%,#1a5a46 0%,transparent 60%),
+    linear-gradient(180deg,var(--pine),var(--pine-deep));
+  box-shadow:0 0 40px #0006;
+}
+
+/* 主視覺卡 */
+.hero{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  margin:max(10px,env(safe-area-inset-top,0px)) 10px 0;border-radius:20px;overflow:hidden;
+  background:
+    radial-gradient(90% 50% at 50% 0%,#ffffff26,transparent 70%),
+    linear-gradient(180deg,var(--hero-a),var(--hero-b));
+  color:var(--hero-ink);
+  box-shadow:0 10px 26px #0000004d,inset 0 0 0 1.5px #f3c45a66;
+}
+.hero-top{flex:none;text-align:center;padding:12px 14px 10px}
+.brand{
+  display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.14em;
+  padding:3px 12px;border-radius:999px;background:#00000026;color:var(--gold);
+  box-shadow:inset 0 0 0 1px #f3c45a55;
+}
+.hero h1{margin:6px 0 2px;font-size:clamp(21px,6.4vw,30px);font-weight:900;line-height:1.3;letter-spacing:.05em;text-shadow:0 2px 8px #0000004d}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .sub{margin:0;font-size:12.5px;opacity:.9;letter-spacing:.06em}
+.stage{
+  position:relative;flex:1 1 auto;min-height:110px;margin:0 12px;
+  border-radius:16px;overflow:hidden;background:var(--night);box-shadow:inset 0 0 0 1px #f3c45a44,0 4px 14px #0000004d;
+}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+.sleigh3d,.sleigh-trail{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:40}
+.sleigh-trail{z-index:39}
+.santa-say{
+  position:fixed;z-index:41;left:0;top:0;pointer-events:none;white-space:nowrap;
+  transform:translate(-50%,calc(-100% - 10px)) scale(0);transform-origin:50% 100%;
+  background:#fff;color:#b8323a;border-radius:16px;padding:6px 12px;font-weight:900;font-size:13px;line-height:1.3;text-align:center;
+  box-shadow:0 6px 16px #0005,inset 0 0 0 2px #f3c45a;transition:transform .28s cubic-bezier(.3,1.6,.5,1);
+}
+.santa-say b{display:block;font-size:15px;letter-spacing:.04em;color:#1f6b3a}
+.santa-say::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.santa-say.on{transform:translate(-50%,calc(-100% - 10px)) scale(1)}
+.greet{
+  position:absolute;left:0;right:0;bottom:10px;text-align:center;pointer-events:none;
+  opacity:0;transform:translateY(8px);transition:opacity 1.6s ease,transform 1.6s ease;
+}
+.greet.on{opacity:1;transform:none}
+.greet.hide{display:none}
+.greet b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;
+  font-size:clamp(22px,6vw,32px);color:var(--gold);text-shadow:0 0 20px #f2c14e66;line-height:1}
+.greet span{display:block;margin-top:3px;font-size:11px;letter-spacing:.5em;padding-left:.5em;color:#f4efe2cc}
+.tap-hint{position:absolute;right:10px;top:8px;font-size:10.5px;color:#8e98ba;pointer-events:none}
+.tap-hint.left{right:auto;left:10px}
+/* 精簡版按鈕：置中、較矮較窄，把空間留給聖誕樹 */
+.hero-actions{flex:none;display:flex;justify-content:center;gap:8px;padding:8px 12px 10px}
+.hero-actions button{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  border:0;border-radius:999px;padding:6px 13px;
+  font-size:13.5px;font-weight:900;letter-spacing:.03em;white-space:nowrap;
+  transition:transform .12s,box-shadow .12s;
+}
+.hero-actions .i{font-size:1.15em;line-height:1}
+.hero-actions .go{opacity:.7;font-weight:700}
+.hero-actions .primary{
+  color:#5b1a14;background:linear-gradient(180deg,#ffe08a,var(--gold) 55%,var(--gold-deep));
+  box-shadow:0 2px 0 #a8761f,0 4px 10px #0000004d,inset 0 1px 0 #fff6;
+}
+.hero-actions .secondary{
+  color:var(--hero-ink);background:#ffffff14;
+  box-shadow:inset 0 0 0 1.5px #ffe6b0cc,0 2px 0 #5e121c;
+}
+.hero-actions button:active{transform:translateY(2px)}
+.hero-actions .primary:active{box-shadow:0 1px 0 #a8761f,0 3px 8px #0000004d,inset 0 1px 0 #fff6}
+.hero-actions .secondary:active{box-shadow:inset 0 0 0 1.5px #ffe6b0cc,0 1px 0 #5e121c}
+
+/* 標籤列 */
+.sheet{flex:none;margin:10px 10px 0;border-radius:20px;background:var(--card);overflow:hidden;box-shadow:0 8px 22px #0000004d}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 10px 0;padding:4px;border-radius:14px;background:var(--seg)}
+.tab{
+  border:0;background:none;color:var(--tab-off-ink);border-radius:10px;
+  padding:8px 2px;font-size:14.5px;font-weight:700;letter-spacing:.04em;
+  transition:background .2s,color .2s,box-shadow .2s;
+}
+.tab .e{margin-right:3px}
+.tab[aria-selected="true"]{background:#fff;color:var(--accent);box-shadow:0 2px 6px #2a22201f}
+
+/* 內容區：固定高度，內容置中 */
+.panels{height:clamp(160px,25dvh,210px);position:relative}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 20px;overflow:auto}
+.panel[hidden]{display:none}
+.row{display:flex;justify-content:space-evenly;align-items:flex-start;gap:6px}
+.tile{
+  position:relative;flex:0 1 25%;min-width:0;background:none;border:0;padding:0;
+  display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;
+}
+.tile .ic{
+  width:clamp(54px,9dvh,72px);aspect-ratio:1;border-radius:20px;
+  display:grid;place-items:center;font-size:clamp(28px,5dvh,38px);
+  background:var(--bgc,#fff6ef);box-shadow:0 3px 10px #2a25221a,inset 0 0 0 1px #00000008;
+  transition:transform .15s;
+}
+.tile:active .ic{transform:scale(.93)}
+.tile strong{font-size:14px;font-weight:900;line-height:1.25;white-space:nowrap}
+.tile small{color:var(--muted);font-size:11.5px;line-height:1.2;white-space:nowrap}
+.tile.opened .ic::after{
+  content:"✓";position:absolute;top:-4px;left:calc(50% + clamp(18px,3dvh,26px));
+  width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:12px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px #fff;
+}
+.status{margin:0 0 10px;text-align:center;font-size:13px;color:var(--muted)}
+.status.done{color:var(--accent);font-weight:700}
+/* 腦筋急轉彎：一次一張吊牌，點牌看答案，按「下一題」隨機換題 */
+#panel-wish{padding:8px 0 20px}
+.quiz{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:14px;padding:0 14px}
+.tag{
+  --c:#1f6b3a;flex:0 0 auto;width:clamp(128px,38vw,150px);height:100%;max-height:178px;
+  border:0;padding:0;background:none;perspective:700px;position:relative;
+}
+.tag.enter .flip{animation:tagIn .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes tagIn{from{transform:translateY(14px) scale(.9);opacity:0}}
+.side{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-width:0;max-width:170px}
+.side h3{margin:0;font-size:17px;font-weight:900;color:var(--accent);letter-spacing:.04em}
+.side p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.side .btn{padding:9px 18px}
+/* 倒數 5 秒：時間到才能翻面 */
+.tag .t{
+  position:absolute;bottom:5px;left:8px;display:flex;align-items:center;gap:3px;
+  font-size:11.5px;font-weight:900;color:var(--c);
+}
+.tag .t i{
+  width:18px;height:18px;border-radius:50%;font-style:normal;display:grid;place-items:center;color:#fff;font-size:11px;
+  background:conic-gradient(var(--c) calc(var(--p,1)*360deg),#00000014 0);
+}
+.tag.gold .t{color:#b07a00}
+.tag.ready .t{display:none}
+.tag.shake .flip{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.side .count{font-size:22px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.tag::before,.tag::after{ /* 蝴蝶結 */
+  content:"";position:absolute;top:0;width:30px;height:18px;z-index:2;
+  border:4px solid #e9d6a8;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#f6e9c6;
+}
+.tag::before{left:calc(50% - 30px);transform:rotate(-14deg)}
+.tag::after{right:calc(50% - 30px);transform:rotate(14deg)}
+.tag .flip{
+  position:absolute;inset:12px 0 0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1);
+}
+.tag.open .flip{transform:rotateY(180deg)}
+.tag .face{
+  position:absolute;inset:0;border-radius:16px;background:var(--c);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 4px 10px #2a222033;padding:9px 6px 6px;
+}
+.tag .face>div{
+  height:100%;border-radius:12px;background:#f8ecd2;box-shadow:0 2px 0 #00000022;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px 6px;position:relative;
+}
+.tag .face>div::before{ /* 吊牌孔 */
+  content:"";position:absolute;top:5px;left:calc(50% - 6px);width:12px;height:12px;border-radius:50%;
+  background:#f3c45a;box-shadow:inset 0 0 0 3.5px #f3c45a,inset 0 0 0 6px #f8ecd2;
+}
+.tag .q{font-size:clamp(13.5px,3.9vw,15.5px);font-weight:900;line-height:1.35;color:#1d5a32;text-align:center;letter-spacing:.02em}
+.tag .back{transform:rotateY(180deg)}
+.tag .a{font-size:clamp(17px,5vw,21px);font-weight:900;color:var(--c);line-height:1.25;text-align:center}
+.tag .x{margin-top:5px;font-size:11.5px;color:#6f625a;line-height:1.35;text-align:center}
+.tag .n{position:absolute;bottom:4px;right:8px;font-size:10px;color:#b3a48e}
+.tag.green{--c:#1f6b3a}.tag.red{--c:#c0392b}.tag.gold{--c:#e2a514}
+.tag.gold .a{color:#b07a00}
+.actions{display:flex;justify-content:center;gap:8px}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;background:var(--accent);color:#fff}
+.btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fine{position:absolute;left:0;right:0;bottom:4px;margin:0;text-align:center;font-size:10.5px;color:#bdb3ab;letter-spacing:.06em;pointer-events:none}
+
+/* 底部音樂列 */
+.bottombar{flex:none;color:#f4efe2;padding:0 0 env(safe-area-inset-bottom,0px)}
+.bottombar .in{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;min-height:58px}
+.sound{
+  justify-self:center;width:40px;height:40px;border-radius:50%;border:0;font-size:18px;
+  background:#ffffff1a;box-shadow:inset 0 0 0 1.5px #f3c45a99;
+}
+.sound[aria-pressed="true"]{background:var(--gold);box-shadow:0 0 14px #f3c45a88}
+.music{padding:0 8px;min-width:0;text-align:center;line-height:1.35}
+.music span,.music small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music span{font-size:13px;font-weight:700}
+.music small{font-size:11px;color:#b9d3c7}
+
+/* 矮螢幕：收起副標，讓聖誕樹保有空間 */
+@media(max-height:600px){
+  .panels{height:150px}
+  .tag .face>div::before,.tag .n{display:none}
+  .tag .face>div{padding:6px}
+  .status{margin-bottom:6px}
+  .tile small{display:none}
+}
+@media(max-height:680px){
+  .hero .sub{display:none}
+  .hero-top{padding:9px 12px 8px}
+  .hero-actions{padding:6px 12px 8px}
+  .hero-actions button{padding:5px 11px}
+}
+
+/* 對話框 */
+dialog{
+  width:min(440px,92vw);max-height:88dvh;overflow:auto;border:0;border-radius:20px;
+  padding:22px 18px;background:#fff;color:var(--ink);box-shadow:0 20px 60px #0004;
+}
+dialog::backdrop{background:#061b15cc;backdrop-filter:blur(4px)}
+dialog h2{margin:4px 0 10px;font-size:20px}
+.close{float:right;border:0;background:#f3efec;border-radius:50%;width:34px;height:34px;font-size:19px;line-height:1}
+.chat{padding:12px 14px;border-radius:14px;background:#f5f2ef;margin:10px 0;line-height:1.8}
+.answer{background:var(--accent-soft)}
+.blessing{text-align:center;font-size:19px;font-weight:900;color:#8c1d2a}
+#collect{display:block;margin:6px auto 0}
+/* 聖誕祝福卡：收滿 3 個禮物後出現，點封面往上翻開，內頁是祝福語 */
+#wishDialog{width:min(340px,88vw);padding:0;background:none;box-shadow:none;overflow:visible}
+#wishDialog::backdrop{background:#061b15e6}
+.gwrap{position:relative;perspective:1200px;height:300px;transition:transform 1s cubic-bezier(.3,.9,.3,1)}
+.gwrap.open{transform:translateY(150px)}
+.gin,.gface{position:absolute;inset:0;border-radius:18px}
+.gin{
+  background:#fffaf0;color:var(--ink);text-align:center;padding:26px 18px 16px;display:flex;flex-direction:column;justify-content:center;
+  box-shadow:0 20px 50px #0008,inset 0 0 0 2px #f3c45a,inset 0 0 0 8px #fffaf0,inset 0 0 0 9.5px #f3c45a88;
+}
+.gin .to{margin:0;font-size:13px;color:var(--muted);letter-spacing:.1em}
+#wishText{
+  margin:6px 0;font-size:clamp(19px,5.4vw,22px);font-weight:900;line-height:1.6;color:#8c1d2a;
+  min-height:3.4em;display:flex;align-items:center;justify-content:center;padding:4px;text-wrap:balance;
+}
+#wishText .acro{display:flex;flex-direction:column;align-items:center;line-height:1.3}
+#wishText .acro b{font-size:34px;letter-spacing:.18em;padding-left:.18em;color:#1f6b3a;font-family:Georgia,serif}
+#wishText .acro small{font-size:11px;color:var(--muted);letter-spacing:.2em;margin-bottom:4px}
+#wishText .acro em{font-style:italic;font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;font-weight:600;color:#6b3a17}
+#wishText .acro em u{text-decoration:none;color:#d9a334;font-size:1.25em;font-weight:700}
+#wishText .acro>span{margin-top:6px;font-size:19px}
+#wishText.pop{animation:tagIn .4s cubic-bezier(.3,1.4,.5,1)}
+.gin .sign{margin:0 0 12px;font-size:12.5px;color:var(--muted);letter-spacing:.06em;line-height:1.6}
+.gin .actions{gap:8px}
+#wishNotice{min-height:16px;margin:8px 0 0;font-size:12px;color:var(--accent)}
+.gcover{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.35,.1,.25,1);cursor:pointer;border:0;padding:0;background:none}
+.gwrap.open .gcover{transform:rotateX(178deg);cursor:default}
+.gface{backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.gfront{
+  background:radial-gradient(circle,#ffffff26 1.5px,transparent 2px) 0 0/20px 20px,linear-gradient(160deg,#cf3a40,#8c1d2a);
+  box-shadow:0 20px 50px #0008,inset 0 0 0 3px #f3c45a;color:#fff6e3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+.gfront svg{width:120px;height:auto;filter:drop-shadow(0 4px 8px #0006)}
+.gfront b{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:34px;color:var(--gold);line-height:1}
+.gfront span{font-size:13px;letter-spacing:.3em;padding-left:.3em}
+.gfront em{font-style:normal;margin-top:10px;font-size:12.5px;padding:5px 14px;border-radius:999px;background:#0003;animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.gback{transform:rotateX(180deg);
+  background:radial-gradient(circle,#ffffff22 1.4px,transparent 2px) 0 0/18px 18px,linear-gradient(180deg,#25804a,#0f4234);
+  box-shadow:inset 0 0 0 3px #fff;color:#fff;display:grid;place-items:center;font-size:15px;letter-spacing:.2em}
+#wishDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;z-index:5;box-shadow:0 2px 6px #0004}
+.confetti{position:fixed;z-index:60;pointer-events:none;font-size:20px;left:0;top:0}
+/* 拆禮物：禮盒搖一搖 → 蓋子彈開 → 好禮升起 */
+#openDialog{width:min(330px,88vw);text-align:center;padding:18px 18px 20px;border-radius:22px;overflow:visible;
+  background:radial-gradient(circle,#ffffff22 1.4px,transparent 2px) 0 0/20px 20px,linear-gradient(180deg,#25804a,#0f4234);color:#fff;
+  box-shadow:0 20px 50px #0008,inset 0 0 0 3px #f3c45a}
+#openDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;color:var(--ink);box-shadow:0 2px 6px #0004}
+.ostage{position:relative;height:200px}
+.obox{position:absolute;left:50%;bottom:6px;width:130px;height:110px;margin-left:-65px}
+.obase{position:absolute;left:8px;right:8px;bottom:0;height:76px;border-radius:6px;background:linear-gradient(90deg,#c0202c,#e0343c 50%,#b01c27)}
+.obase i,.olid i{position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:linear-gradient(90deg,#d9a334,#ffe08a,#d9a334)}
+.olid{position:absolute;left:0;right:0;top:12px;height:26px;border-radius:6px;background:linear-gradient(90deg,#c8232f,#ef4155 50%,#b8202b);
+  box-shadow:0 4px 6px #0003;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .7s}
+.olid::before,.olid::after{content:"";position:absolute;top:-20px;width:30px;height:22px;border:6px solid #f3c45a;border-radius:50% 50% 40% 40%}
+.olid::before{left:calc(50% - 32px);transform:rotate(-20deg)}.olid::after{right:calc(50% - 32px);transform:rotate(20deg)}
+#openDialog:not(.opened) .obox{animation:shake .25s ease-in-out 3}
+@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+#openDialog.opened .olid{transform:translate(70px,-90px) rotate(35deg);opacity:0}
+#openDialog.opened .obase{transform:translateY(30px);opacity:0;transition:transform .6s .25s,opacity .6s .25s}
+.prize{position:absolute;left:50%;top:10px;width:170px;height:170px;margin-left:-85px;opacity:0;transform:translateY(60px) scale(.3);
+  transition:transform .8s cubic-bezier(.3,1.5,.5,1) .15s,opacity .4s .15s;filter:drop-shadow(0 8px 14px #0007)}
+.prize svg{width:100%;height:100%}
+#openDialog.opened .prize{opacity:1;transform:none}
+#openDialog .pname,#openDialog .pnote{opacity:0;transition:opacity .5s .7s}
+#openDialog.opened .pname,#openDialog.opened .pnote{opacity:1}
+.pname{margin:6px 0 2px;font-size:20px;font-weight:900;color:var(--gold)}
+.pnote{margin:0 0 14px;font-size:13.5px;color:#e6f2ec}
+#openDialog .btn{background:var(--gold);color:#5b1a14}
+.hero-actions .cnt.zero{opacity:.55}
+/* 收禮物：飛向按鈕、按鈕彈跳、提示文字 */
+.fly-gift{position:fixed;left:0;top:0;z-index:55;font-size:30px;pointer-events:none;will-change:transform}
+.pop-text{position:fixed;left:0;top:0;z-index:55;pointer-events:none;font-weight:900;font-size:15px;color:#fff;
+  text-shadow:0 2px 4px #000a,0 0 2px #000;white-space:nowrap}
+.hero-actions .cnt{font-size:.8em;padding:0 6px;border-radius:999px;background:#0000002e;margin-left:2px}
+.hero-actions .bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes bump{40%{transform:scale(1.12)}}
+.toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:58;transform:translate(-50%,20px);opacity:0;
+  width:min(340px,90vw);background:#fffaf0;color:var(--ink);border-radius:14px;padding:10px 14px;font-size:13.5px;line-height:1.6;text-align:center;
+  box-shadow:0 10px 30px #0006,inset 0 0 0 2px #f3c45a;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* 影片：依影片原比例顯示（不留黑邊），外框是四款不同的聖誕卡 */
+#videoDialog{
+  position:relative;width:auto;min-width:240px;max-width:94vw;padding:14px 16px 16px;border-radius:22px;
+  overflow:visible;text-align:center;
+}
+#videoDialog h2{margin:2px 40px 10px;font-size:18px;letter-spacing:.08em}
+#videoDialog .close{position:absolute;top:10px;right:10px;float:none;background:#ffffffcc;z-index:2}
+video{
+  display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:min(70dvh,640px);
+  background:transparent;border-radius:12px;box-shadow:0 0 0 3px #f3c45a,0 10px 22px #0006;
+}
+#videoError{margin:8px 0 0;font-size:13px;color:#fff;text-shadow:0 1px 2px #000a}
+#videoDialog{padding:16px 22px 60px}
+#videoDialog>*{position:relative;z-index:1}
+#videoDialog .vdeco{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:visible;pointer-events:none;background-repeat:repeat}
+.vdeco .a{position:absolute;display:block;width:64px;filter:drop-shadow(0 2px 3px #0005)}
+.vdeco .a svg{display:block;width:100%;height:auto}
+.vdeco .tl{top:-16px;left:-14px}.vdeco .tr{top:-12px;right:46px}
+.vdeco .bl{bottom:-6px;left:-8px}.vdeco .br{bottom:-6px;right:-6px}
+.vdeco .snow{left:0;right:0;bottom:0;height:34px;width:auto;border-radius:0 0 19px 19px;filter:none;
+  background:radial-gradient(60% 120% at 30% 100%,#fff 60%,transparent 61%),radial-gradient(70% 140% at 80% 100%,#fff 58%,transparent 59%),linear-gradient(transparent 55%,#fff 56%)}
+.vdeco .town{left:0;right:0;bottom:0;width:auto;height:46px;filter:none;border-radius:0 0 19px 19px;overflow:hidden}
+.vdeco .town svg{width:100%;height:100%}
+/* 1. 聖誕紅 */
+#videoDialog.xcard-1{color:#fff6e3;border:3px solid #f3c45a;background:linear-gradient(160deg,#cf3a40,#8c1d2a)}
+/* 2. 松綠雪景 */
+#videoDialog.xcard-2{color:#fff;border:3px solid #ffffffd0;background:linear-gradient(180deg,#25804a,#0f4234)}
+#videoDialog.xcard-2 video{box-shadow:0 0 0 3px #fff,0 10px 22px #0006}
+/* 3. 星空小鎮 */
+#videoDialog.xcard-3{color:#f3c45a;border:3px solid #f3c45a;background:linear-gradient(180deg,#0b1a3a,#23367a)}
+/* 4. 拐杖糖紅白斜紋外框＋奶油色卡面 */
+#videoDialog.xcard-4{color:#b8323a;border:10px solid transparent;
+  background:linear-gradient(#fff8ec,#fff8ec) padding-box,repeating-linear-gradient(45deg,#d62839 0 10px,#fff 10px 20px) border-box}
+#videoDialog.xcard-4 #videoError{color:#b8323a;text-shadow:none}
+/* 5. 冰藍冬夜：彩色燈串＋雪人＋聖誕襪 */
+#videoDialog.xcard-5{color:#fff;border:3px solid #cfe9ff;background:linear-gradient(180deg,#3f7fb8,#173a66)}
+#videoDialog.xcard-5 video{box-shadow:0 0 0 3px #cfe9ff,0 10px 22px #0006}
+#videoDialog.xcard-5 h2{margin-top:16px}
+.vdeco .lights{top:-6px;left:6px;right:6px;width:auto;height:30px}
+.vdeco .lights svg{width:100%;height:100%}
+.vdeco .br2{bottom:-2px;right:40px}
+#animDialog{width:min(980px,96vw);height:88dvh;display:none;flex-direction:column;padding:12px}
+#animDialog[open]{display:flex}
+#animDialog .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#animDialog .bar h2{margin:0;font-size:17px;flex:1}
+#animDialog .bar a{color:var(--accent);font-size:14px}
+#animFrame{flex:1;width:100%;border:0;border-radius:10px;background:#0a1633}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-top">
+      <div class="brand">麻豆新樓 泌尿科 ・ 聖誕特輯</div>
+      <h1 id="heroTitle">今年聖誕，願你<em>一切順暢</em></h1>
+      <p class="sub">腎誕快樂・新年快樂・年年順暢</p>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="tree" aria-label="粒子從四面八方盤旋聚合成聖誕樹、燈泡、禮盒與拐杖糖的動畫；點一下可打散再聚合"></canvas>
+      <div class="greet" id="greet"><b>Merry Christmas</b><span>聖誕快樂</span></div>
+      <span class="tap-hint left">點樹打散</span><span class="tap-hint">點聖誕老公公灑禮物・點禮物收下</span>
+    </div>
+    <div class="hero-actions">
+      <button id="heroWish" class="secondary"><span class="i" aria-hidden="true">🎅</span>收禮物<span class="cnt" id="giftCnt">0/3</span><span class="go" aria-hidden="true">›</span></button>
+      <button id="heroGift" class="primary"><span class="i" aria-hidden="true">🎁</span>拆禮物<span class="cnt zero" id="bagCnt">0</span><span class="go" aria-hidden="true">›</span></button>
+    </div>
+  </section>
+
+  <div class="sheet">
+  <nav class="tabs" role="tablist" aria-label="內容分類" id="tabs">
+    <button class="tab" role="tab" id="tab-wish" aria-controls="panel-wish" aria-selected="true"><span class="e">🧠</span>急轉彎</button>
+    <button class="tab" role="tab" id="tab-video" aria-controls="panel-video" aria-selected="false" tabindex="-1"><span class="e">🎬</span>影片</button>
+    <button class="tab" role="tab" id="tab-anim" aria-controls="panel-anim" aria-selected="false" tabindex="-1"><span class="e">✨</span>動畫</button>
+  </nav>
+
+  <div class="panels">
+    <section class="panel" id="panel-wish" role="tabpanel" aria-labelledby="tab-wish">
+      <div class="quiz">
+        <button class="tag" id="tag"></button>
+        <div class="side">
+          <h3>🧠 腦筋急轉彎</h3>
+          <p id="quizHint" aria-live="polite">先想想看，<br>再點吊牌看答案</p>
+          <button class="btn" id="nextQ">下一題 ›</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden>
+      <div class="row">
+        <button class="tile" data-video="1"><span class="ic" style="--bgc:#e8f4ec">🎄</span><strong>祝福 01</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="2"><span class="ic" style="--bgc:#ffeceb">🎅</span><strong>祝福 02</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="3"><span class="ic" style="--bgc:#fff3dc">✨</span><strong>祝福 03</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="4" data-src="media/christmas-4.mp4"><span class="ic" style="--bgc:#e6f3fb">🦖</span><strong>祝福 04</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="5" data-src="media/christmas-5.mp4"><span class="ic" style="--bgc:#f0ecfb">🎆</span><strong>祝福 05</strong><small>▶ 播放</small></button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
+      <div class="row">
+        <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
+        <button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/" data-title="聖誕祝福・基督教版"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>基督教版</small></button>
+        <button class="tile" data-anim="https://yy3114.github.io/Buddhist_Xmas_greetings/" data-title="聖誕祝福・佛教版"><span class="ic" style="--bgc:#ffeceb">🪷</span><strong>聖誕祝福</strong><small>佛教版</small></button>
+        <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
+      </div>
+    </section>
+    <p class="fine">節慶趣味新解・非醫療診斷</p>
+  </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+<div class="bottombar">
+    <div class="in">
+      <button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
+      <div class="music" role="status">
+        <span id="musicName">♫ 聖誕背景音樂（五首隨機）</span>
+        <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
+      </div>
+      <span aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+
+<dialog id="openDialog" aria-label="拆禮物">
+  <button class="close" id="closeOpen" aria-label="關閉">×</button>
+  <div class="ostage">
+    <div class="prize" id="prizeArt"></div>
+    <div class="obox" aria-hidden="true"><div class="olid"><i></i></div><div class="obase"><i></i></div></div>
+  </div>
+  <p class="pname" id="prizeName"></p>
+  <p class="pnote" id="prizeNote"></p>
+  <button class="btn" id="againGift">收下好禮</button>
+</dialog>
+
+<dialog id="wishDialog" aria-label="聖誕祝福卡">
+  <button class="close" id="closeWish" aria-label="關閉">×</button>
+  <div class="gwrap" id="gwrap">
+    <div class="gin">
+      <p class="to">To 親愛的你</p>
+      <p id="wishText" aria-live="polite"></p>
+      <p class="sign">腎誕快樂・新年快樂<br>—— 麻豆新樓 泌尿科</p>
+      <div class="actions">
+        <button class="btn" id="drawWish">✧ 再抽一句</button>
+        <button class="btn ghost" id="copyWish">複製祝福</button>
+      </div>
+      <p id="wishNotice" role="status"></p>
+    </div>
+    <button class="gcover" id="gcover" aria-label="打開聖誕祝福卡">
+      <div class="gface gfront">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M60 10l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#f3c45a"/>
+          <path d="M60 30L34 64h12L26 90h68L74 64h12z" fill="#1f8a4c" stroke="#0d4d2a" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M44 62q16 8 32 0M36 86q24 10 48 0" stroke="#f3c45a" stroke-width="2.5" fill="none"/>
+          <circle cx="52" cy="54" r="3.4" fill="#e63946"/><circle cx="70" cy="72" r="3.4" fill="#5aa9ff"/><circle cx="48" cy="78" r="3.4" fill="#f3c45a"/><circle cx="74" cy="50" r="3" fill="#fff"/>
+          <rect x="54" y="90" width="12" height="12" fill="#6b3a17"/>
+          <rect x="24" y="96" width="20" height="16" fill="#2b59c3"/><rect x="32" y="96" width="4" height="16" fill="#f3c45a"/>
+          <rect x="76" y="94" width="22" height="18" fill="#f3c45a"/><rect x="85" y="94" width="4" height="18" fill="#d62839"/>
+        </svg>
+        <b>Merry Christmas</b><span>聖誕祝福卡</span><em>點一下打開 ›</em>
+      </div>
+      <div class="gface gback">❄ 給你的聖誕祝福 ❄</div>
+    </button>
+  </div>
+</dialog>
+
+<dialog id="videoDialog" aria-labelledby="videoTitle">
+  <div class="vdeco" id="vdeco" aria-hidden="true"></div>
+  <button class="close" id="closeVideo" aria-label="關閉影片">×</button>
+  <h2 id="videoTitle"></h2>
+  <video id="player" controls playsinline preload="none"></video>
+  <p id="videoError" role="status"></p>
+</dialog>
+
+<dialog id="animDialog" aria-labelledby="animTitle">
+  <div class="bar">
+    <h2 id="animTitle">泌尿群島</h2>
+    <a href="#" id="animLink" target="_blank" rel="noopener">另開新頁</a>
+    <button class="close" id="closeAnim" aria-label="關閉動畫">×</button>
+  </div>
+  <iframe id="animFrame" title="聖誕動畫" allow="autoplay; fullscreen"></iframe>
+</dialog>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+
+/* 外部資源：換主機時只需改這一行 */
+const mediaBase="https://miyi-christmas-gifts.formalpanda3.chatgpt.site/media/";
+
+/* ===== 標籤切換 ===== */
+const tabs=[...document.querySelectorAll(".tab")];
+function selectTab(tab,scroll){
+  tabs.forEach(t=>{
+    const on=t===tab;
+    t.setAttribute("aria-selected",String(on));
+    t.tabIndex=on?0:-1;
+    $("#"+t.getAttribute("aria-controls")).hidden=!on;
+  });
+}
+tabs.forEach((t,i)=>{
+  t.onclick=()=>selectTab(t,true);
+  t.onkeydown=e=>{
+    const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
+    if(!d)return;
+    const n=tabs[(i+d+tabs.length)%tabs.length];
+    n.focus();selectTab(n,false);
+  };
+});
+
+/* 點擊對話框外的暗色背景即可關閉 */
+document.querySelectorAll("dialog").forEach(d=>{
+  d.addEventListener("click",e=>{if(e.target===d)d.close()});
+});
+
+/* ===== 腦筋急轉彎：一次一題，點吊牌翻面看答案；「下一題」隨機換題 ===== */
+const riddles=[
+  {c:"green",q:"聖誕夜，<br>最怕什麼<br>客滿？",a:"膀胱",x:"膀胱一客滿<br>就得跑廁所"},
+  {c:"red",q:"結石病人<br>最喜歡聽<br>什麼歌？",a:"歲歲平安",x:"「碎碎」平安<br>石頭碎光光"},
+  {c:"gold",q:"在鹽山<br>小便會<br>怎樣？",a:"尿道炎",x:"尿「到鹽」"},
+  {c:"red",q:"泌尿雙線<br>快遞，卻送<br>同一個地方？",a:"輸尿管<br>＆輸精管",x:"最後都從<br>尿道出門"},
+  {c:"gold",q:"在寵物店<br>買不到<br>什麼鳥飼料？",a:"威而鋼",x:"這種鳥飼料<br>要看泌尿科"},
+  {c:"green",q:"什麼器官<br>不隨著年紀<br>增長而萎縮？",a:"攝護腺",x:"年紀越大<br>反而越大顆"}
+];
+const tagEl=$("#tag"),seen=new Set();
+let qi=-1,bag=[];
+const plain=t=>t.replace(/<br>/g,"");
+function nextIndex(){
+  // 洗牌輪播：一輪 6 題全部出完才重來，且不連續出同一題
+  if(!bag.length){
+    bag=riddles.map((_,i)=>i).filter(i=>i!==qi);
+    for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+    if(qi>=0)bag.push(qi);
+  }
+  return bag.shift();
+}
+const WAIT=5;           // 秒：倒數結束才能看答案
+let timer=0,left=0;
+function hint(html){$("#quizHint").innerHTML=html;}
+function tick(){
+  const t=tagEl.querySelector(".t");
+  if(t){t.querySelector("i").textContent=left;t.style.setProperty("--p",left/WAIT);}
+  if(left>0){hint(`想一想…<br><span class="count">${left}</span> 秒後可看答案`);return;}
+  clearInterval(timer);timer=0;
+  tagEl.classList.add("ready");
+  tagEl.setAttribute("aria-label",plain(riddles[qi].q)+"（時間到，點一下看答案）");
+  hint("⏰ 時間到！<br>點吊牌看答案");
+}
+// 面板看得到時才開始倒數，避免在背景偷偷倒完
+function startTimer(){
+  if(timer||tagEl.classList.contains("ready")||$("#panel-wish").hidden)return;
+  left=WAIT;tick();
+  timer=setInterval(()=>{left--;tick();},1000);
+}
+function showRiddle(){
+  clearInterval(timer);timer=0;
+  qi=nextIndex();
+  const r=riddles[qi];
+  seen.add(qi);
+  tagEl.className="tag "+r.c;
+  tagEl.setAttribute("aria-pressed","false");
+  tagEl.setAttribute("aria-label",plain(r.q)+"（點一下看答案）");
+  tagEl.innerHTML=`<div class="flip">
+    <div class="face front"><div><span class="q">${r.q}</span><span class="t"><i>${WAIT}</i>秒</span><span class="n">${seen.size}/6</span></div></div>
+    <div class="face back"><div><span class="a">${r.a}</span><span class="x">${r.x}</span></div></div>
+  </div>`;
+  void tagEl.offsetWidth;tagEl.classList.add("enter");
+  hint(`想一想…<br><span class="count">${WAIT}</span> 秒後可看答案`);
+  startTimer();
+}
+tagEl.onclick=()=>{
+  if(!tagEl.classList.contains("ready")){
+    tagEl.classList.remove("shake");void tagEl.offsetWidth;tagEl.classList.add("shake");
+    startTimer();
+    return;
+  }
+  const r=riddles[qi],open=tagEl.classList.toggle("open");
+  tagEl.setAttribute("aria-pressed",String(open));
+  tagEl.setAttribute("aria-label",open?`答案：${plain(r.a)}。${plain(r.x)}`:plain(r.q)+"（點一下看答案）");
+  $("#quizHint").innerHTML=open
+    ?(seen.size===riddles.length?"🎉 六題都看過了！<br>還可以再玩一輪":"猜對了嗎？<br>按下一題繼續")
+    :"再想一次？<br>點吊牌看答案";
+};
+$("#nextQ").onclick=showRiddle;
+/* ===== 祝福卡：與腦筋急轉彎無關，主視覺「收下祝福」打開 ===== */
+// 一般祝福語＋BPH 的聖誕新解（縮寫、英文、中文）
+const wishes=[
+  "願你睡得著、吃得下、流得順。",
+  "願你的夜晚，只有好夢，少點起床。",
+  "願你的快樂滿格，煩惱排空。",
+  "願生活有暖流，每天有盼望。",
+  "願你一夜好眠，好夢到天亮。",
+  {k:"BPH",en:"Be Peaceful & Happy",zh:"願你平安喜樂，年年順暢"},
+  {k:"BPH",en:"Blessings, Peace & Health",zh:"祝福、平安、健康"},
+  {k:"BPH",en:"Bring Peace Home",zh:"把平安帶回家"},
+  {k:"BPH",en:"Bright, Peaceful Holidays",zh:"願佳節燦爛、平安"}
+];
+const wishPlain=w=>typeof w==="string"?w:`${w.k}＝${w.en}\n${w.zh}`;
+// 穿插出現：一般祝福與 BPH 新解永遠交替（一般→BPH→一般→BPH…）；
+// 兩類各自洗牌輪流抽，一類全部出完才重洗，重洗後第一則不和上一則相同
+let wishIndex=-1,nextBPH=Math.random()<.5;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const wishBags={plain:[],bph:[]},wishLast={plain:-1,bph:-1};
+function takeWish(kind){
+  const bag=wishBags[kind];
+  if(!bag.length){bag.push(...shuffle(wishes.map((_,i)=>i).filter(i=>(typeof wishes[i]!=="string")===(kind==="bph"))));
+    if(bag.length>1&&bag[0]===wishLast[kind])bag.push(bag.shift());}
+  return wishLast[kind]=bag.shift();
+}
+function drawWish(){
+  wishIndex=takeWish(nextBPH?"bph":"plain");nextBPH=!nextBPH;
+  const el=$("#wishText");
+  const w=wishes[wishIndex];
+  if(typeof w==="string")el.textContent=w;
+  else{                                                    // 縮寫字母放大，對應英文首字母標金色
+    const en=w.en.replace(/\b([A-Z])/g,'<u>$1</u>');
+    el.innerHTML=`<span class="acro"><b>${w.k}</b><small>聖誕新解</small><em>${en}</em><span>${w.zh}</span></span>`;
+  }
+  el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+  $("#wishNotice").textContent="";
+}
+/* ===== 收禮物：接住聖誕老公公灑下的 3 個禮物，就能打開聖誕祝福卡 ===== */
+const NEED=3;let giftsGot=0,toastT=0;
+function toast(msg,ms=3200){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),ms);}
+function showGiftCount(){$("#giftCnt").textContent=`${Math.min(giftsGot,NEED)}/${NEED}`;}
+window.__gotGift=()=>{                       // 由 3D 圖層在禮物飛進按鈕時呼叫
+  giftsGot++;showGiftCount();bagGifts++;showBag();
+  const g2=$("#heroGift");g2.classList.remove("bump");void g2.offsetWidth;g2.classList.add("bump");
+  const b=$("#heroWish");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");
+  if(giftsGot>=NEED)setTimeout(openGreeting,500);
+  else toast(`收到 1 個禮物！按「拆禮物」打開看看；再接住 ${NEED-giftsGot} 個還能打開聖誕卡 🎄`,2600);
+};
+function openGreeting(){
+  drawWish();$("#gwrap").classList.remove("open");$("#wishDialog").showModal();
+  confetti();
+}
+function confetti(){
+  const em=["🎁","⭐","❄️","🎄","✨","🔔"];
+  for(let i=0;i<18;i++){const c=document.createElement("span");c.className="confetti";c.textContent=em[i%em.length];document.body.append(c);
+    const x0=innerWidth/2,y0=innerHeight*.45,a=Math.random()*Math.PI*2,d=120+Math.random()*180;
+    c.animate([{transform:`translate(${x0}px,${y0}px) scale(.3)`,opacity:1},{transform:`translate(${x0+Math.cos(a)*d}px,${y0+Math.sin(a)*d+120}px) scale(1) rotate(${Math.random()*360}deg)`,opacity:0}],
+      {duration:1400+Math.random()*600,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>c.remove();}
+}
+$("#gcover").onclick=()=>{if(!$("#gwrap").classList.contains("open")){$("#gwrap").classList.add("open");confetti();}};
+$("#heroWish").onclick=()=>{
+  if(giftsGot>=NEED){openGreeting();return;}
+  toast(`點聖誕老公公或麋鹿，他會灑下禮物；點一下落下的禮物就能收下。收滿 ${NEED} 個打開聖誕卡！目前 ${giftsGot}/${NEED}`,4200);
+  if(window.__callSanta)window.__callSanta();          // 雪橇不在畫面上時，請他快點飛來
+};
+/* ===== 拆禮物：打開從聖誕老公公那裡收下的禮物，隨機開出 12 種聖誕好禮之一 ===== */
+const PRIZES=(()=>{
+  const V='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">',E='</svg>';
+  const cookie=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#d9a05b" stroke="#a8692e" stroke-width="2"/>`+
+    [[-.4,-.3],[.35,-.2],[0,.35],[-.3,.3],[.4,.35]].map(([a,b])=>`<circle cx="${x+a*r}" cy="${y+b*r}" r="${r*.13}" fill="#4a2a12"/>`).join('');
+  const candy=(x,y,c,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-17 -7l-8 -5v24l8 -5zM17 -7l8 -5v24l8 -5z" fill="${c}" opacity=".85"/>
+    <ellipse cx="0" cy="0" rx="13" ry="9" fill="${c}"/><path d="M-8 -7q8 7 0 14M0 -9q8 9 0 18M8 -7q6 7 0 14" stroke="#fff" stroke-width="2" fill="none" opacity=".75"/></g>`;
+  const cane=(x,y,rot,c)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 50V10a10 10 0 0 1 20 0v4" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M0 50V10a10 10 0 0 1 20 0v4" fill="none" stroke="${c}" stroke-width="8" stroke-dasharray="7 7" stroke-linecap="butt"/></g>`;
+  const gman=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-16" r="9" fill="#b8692e"/><path d="M-9 -6h18l11 6a4 4 0 0 1-2 7l-9-2 3 16a5 5 0 0 1-9 2l-3-10-3 10a5 5 0 0 1-9-2l3-16-9 2a4 4 0 0 1-2-7z" fill="#b8692e"/>
+    <path d="M-4 -14q4 4 8 0M-19 2l2-2 2 2M15 2l2-2 2 2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="-3" cy="-18" r="1.4" fill="#fff"/><circle cx="3" cy="-18" r="1.4" fill="#fff"/>
+    <circle cx="0" cy="0" r="1.8" fill="#e63946"/><circle cx="0" cy="7" r="1.8" fill="#2fb36b"/></g>`;
+  const macaron=(x,y,c)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-5" rx="13" ry="6" fill="${c}"/><rect x="-12" y="-4" width="24" height="5" rx="2" fill="#fff8ec"/><ellipse cx="0" cy="5" rx="13" ry="6" fill="${c}"/></g>`;
+  const coin=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#f3c45a" stroke="#c99a2e" stroke-width="2.5"/><circle r="7.5" fill="none" stroke="#c99a2e" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#a8761f">$</text></g>`;
+  return [
+    {n:"一小堆巧克力豆餅乾",d:"剛出爐的香氣，配牛奶最對味！",svg:V+cookie(40,82,18)+cookie(80,82,18)+cookie(60,58,18)+cookie(60,92,14)+E},
+    {n:"一把繽紛糖果（6 顆）",d:"甜甜的，今年也甜甜的。",svg:V+candy(32,40,'#e63946',-15)+candy(86,36,'#2fb36b',20)+candy(58,62,'#f3c45a',5)+candy(28,88,'#5aa9ff',10)+candy(88,86,'#ff8fab',-20)+candy(58,100,'#9b5de5',0)+E},
+    {n:"拐杖糖（4 支）",d:"紅白條紋，掛在樹上也好看。",svg:V+cane(22,40,-12,'#d62839')+cane(46,34,0,'#2fb36b')+cane(70,36,8,'#d62839')+cane(92,44,18,'#2fb36b')+E},
+    {n:"草莓聖誕蛋糕",d:"切一塊，許一個願。",svg:V+`<rect x="22" y="56" width="76" height="40" rx="8" fill="#fff4ea" stroke="#e7c9a9" stroke-width="2"/><rect x="22" y="70" width="76" height="6" fill="#f6a5b5"/>
+      <path d="M22 60q9 8 19 0t19 0 19 0 19 0" fill="#fff" stroke="#e7c9a9" stroke-width="2"/><path d="M32 56l-2-8 5 4zM60 54l-2-8 5 4zM88 56l-2-8 5 4z" fill="#2fb36b"/>
+      <circle cx="34" cy="52" r="7" fill="#e63946"/><circle cx="60" cy="50" r="7" fill="#e63946"/><circle cx="86" cy="52" r="7" fill="#e63946"/>
+      <rect x="57" y="22" width="6" height="22" fill="#5aa9ff"/><path d="M60 10q6 8 0 12q-6-4 0-12" fill="#ffb02e"/><ellipse cx="60" cy="100" rx="46" ry="6" fill="#0002"/>`+E},
+    {n:"熱拿鐵（一杯）",d:"綿密奶泡拉一顆愛心，暖手又暖心。",svg:V+`<path d="M26 44h62l-6 44a12 12 0 0 1-12 10H44a12 12 0 0 1-12-10z" fill="#fff" stroke="#d9d4cc" stroke-width="2"/>
+      <path d="M88 54h4a11 11 0 0 1 0 22h-5" fill="none" stroke="#fff" stroke-width="6"/><path d="M88 54h4a11 11 0 0 1 0 22h-5" fill="none" stroke="#d9d4cc" stroke-width="1.5"/>
+      <ellipse cx="57" cy="45" rx="31" ry="8" fill="#b9814f"/><ellipse cx="57" cy="45" rx="25" ry="5.6" fill="#d9a86c"/>
+      <path d="M57 49c-9-4-10-9-5-9.6 2.6-.3 4 1.4 5 3 1-1.6 2.4-3.3 5-3 5 .6 4 5.6-5 9.6z" fill="#fff8ec"/>
+      <ellipse cx="57" cy="104" rx="40" ry="5" fill="#e9e2d8"/><path d="M44 30q4-6 0-12M57 30q4-6 0-12M70 30q4-6 0-12" stroke="#c9c2b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>`+E},
+    {n:"薑餅屋",d:"糖霜屋頂、軟糖窗戶，一口一口拆來吃。",svg:V+`<path d="M24 58h72v44H24z" fill="#b8692e" stroke="#4a2a12" stroke-width="2"/><path d="M14 62L60 24l46 38z" fill="#8a4a1e" stroke="#4a2a12" stroke-width="2"/>
+      <path d="M14 62q6 7 11 0t12 0 11 0 12 0 11 0 12 0 11 0 12 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M22 56L60 25l38 31" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M50 102V84a10 10 0 0 1 20 0v18z" fill="#6b3a17" stroke="#fff" stroke-width="2"/><rect x="30" y="72" width="14" height="13" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/><rect x="76" y="72" width="14" height="13" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/>
+      <circle cx="60" cy="46" r="5" fill="#e63946" stroke="#fff" stroke-width="2"/><circle cx="32" cy="64" r="3" fill="#2fb36b"/><circle cx="88" cy="64" r="3" fill="#f3c45a"/>`+E},
+    {n:"薑餅人（3 個）",d:"跑不掉了，乖乖被你收下！",svg:V+gman(32,72,1.15)+gman(60,60,1.35)+gman(88,72,1.15)+E},
+    {n:"棉花糖熱可可",d:"冬天就是要一杯熱熱的。",svg:V+`<path d="M30 46h52v40a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z" fill="#d62839"/><path d="M82 56h6a10 10 0 0 1 0 20h-6" fill="none" stroke="#d62839" stroke-width="6"/>
+      <ellipse cx="56" cy="46" rx="26" ry="7" fill="#6b3a17"/><rect x="40" y="38" width="10" height="9" rx="3" fill="#fff"/><rect x="54" y="36" width="10" height="9" rx="3" fill="#ffe0ea"/><rect x="64" y="40" width="10" height="9" rx="3" fill="#fff"/>
+      <path d="M38 68h36" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/><path d="M48 28q4-6 0-12M60 28q4-6 0-12" stroke="#c9c2b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>`+E},
+    {n:"巧克力禮盒",d:"濃濃可可香，分一顆給身邊的人。",svg:V+`<rect x="18" y="40" width="84" height="56" rx="6" fill="#7a2730" stroke="#4d1219" stroke-width="2"/><rect x="24" y="46" width="72" height="44" rx="4" fill="#f3e3c6"/>
+      ${[0,1,2,3].map(i=>[0,1].map(j=>`<circle cx="${34+i*17}" cy="${58+j*20}" r="7" fill="${(i+j)%2?'#5a3218':'#3a1f0e'}"/><path d="M${30+i*17} ${57+j*20}q4 -4 8 0" stroke="#d8b07a" stroke-width="1.4" fill="none"/>`).join('')).join('')}
+      <rect x="56" y="40" width="8" height="56" fill="#f3c45a" opacity=".85"/><path d="M60 40q-14-14-18-2 4 6 18 2q14 4 18-2-4-12-18 2" fill="#f3c45a"/>`+E},
+    {n:"塞滿禮物的聖誕襪",d:"打開一看，還藏著小驚喜！",svg:V+`<path d="M44 26h32v44l20 14a12 12 0 0 1-10 20H62a18 18 0 0 1-18-18z" fill="#d62839" stroke="#9e1520" stroke-width="2"/>
+      <rect x="40" y="20" width="40" height="14" rx="5" fill="#fff"/><path d="M50 50l4 4M64 46l4 4M54 66l4 4M70 80l4 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      ${cane(66,4,10,'#2fb36b')}<rect x="44" y="8" width="12" height="12" fill="#f3c45a"/><rect x="48" y="8" width="3" height="12" fill="#2b59c3"/>`+E},
+    {n:"雪花水晶球",d:"搖一搖，整個冬天都在裡面。",svg:V+`<circle cx="60" cy="52" r="34" fill="#cfe9ff" opacity=".55" stroke="#9fc8ea" stroke-width="2"/><path d="M60 28L44 56h8L40 74h40L68 56h8z" fill="#1f8a4c"/>
+      <path d="M30 70q30 12 60 0v6q-30 10-60 0z" fill="#fff"/>${[[40,36],[78,40],[50,60],[74,62],[64,32],[44,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}
+      <path d="M30 84h60l6 18H24z" fill="#8a4a1e"/><rect x="34" y="90" width="52" height="4" fill="#f3c45a"/><ellipse cx="48" cy="38" rx="8" ry="4" fill="#fff" opacity=".6" transform="rotate(-30 48 38)"/>`+E},
+    {n:"馬卡龍（5 顆）＋金幣巧克力",d:"繽紛又閃亮，好運跟著來。",svg:V+macaron(30,46,'#ff8fab')+macaron(60,38,'#8fd3a4')+macaron(90,46,'#ffd76a')+macaron(44,74,'#b8a3ff')+macaron(76,74,'#8fc8ff')+coin(30,100)+coin(60,102)+coin(90,100)+E}
+  ];
+})();
+let bagGifts=0;                                           // 已收下、還沒拆的禮物
+function showBag(){$("#bagCnt").textContent=bagGifts;$("#bagCnt").classList.toggle("zero",!bagGifts);}
+let lastPrize=-1;
+function unwrap(){
+  if(!bagGifts){toast("還沒有禮物可以拆喔！先點聖誕老公公，接住他灑下的禮物 🎅",3200);if(window.__callSanta)window.__callSanta();return;}
+  bagGifts--;showBag();
+  let k;do{k=Math.floor(Math.random()*PRIZES.length);}while(k===lastPrize&&PRIZES.length>1);lastPrize=k;
+  const pz=PRIZES[k],d=$("#openDialog");
+  $("#prizeArt").innerHTML=pz.svg;$("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;
+  $("#againGift").textContent=bagGifts?`再拆一個（還有 ${bagGifts} 個）`:"收下好禮";
+  d.classList.remove("opened");if(!d.open)d.showModal();
+  void d.offsetWidth;
+  setTimeout(()=>{d.classList.add("opened");confetti();},750);   // 先搖一搖，再打開
+}
+$("#heroGift").onclick=unwrap;
+$("#againGift").onclick=()=>{if(bagGifts)unwrap();else $("#openDialog").close();};
+$("#closeOpen").onclick=()=>$("#openDialog").close();
+
+$("#drawWish").onclick=drawWish;
+$("#closeWish").onclick=()=>$("#wishDialog").close();
+$("#wishDialog").addEventListener("close",()=>{       // 看完卡片，重新開始收集
+  if(giftsGot>=NEED){giftsGot=0;showGiftCount();if(bagGifts)toast(`你有 ${bagGifts} 個禮物還沒拆，按「🎁 拆禮物」打開看看！`,3200);}
+});
+$("#copyWish").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(
+      wishPlain(wishes[wishIndex])+"\n腎誕快樂・新年快樂\n——麻豆新樓 泌尿科"
+    );
+    $("#wishNotice").textContent="祝福已複製，可以貼給朋友了！";
+  }catch{
+    $("#wishNotice").textContent="請長按祝福文字，選取並複製。";
+  }
+};
+$("#tab-wish").addEventListener("click",startTimer);
+$("#tab-wish").addEventListener("keydown",()=>setTimeout(startTimer));
+showRiddle();
+
+/* ===== 背景音樂 =====
+   五首公版（無版權）聖誕名曲，拍號、調性、速度、配器與節奏型各不相同。
+   每次開啟網頁隨機挑一首（避開上次聽過的那首），先在背景合成成一段可循環的音檔，
+   再用 <audio> 播放：iPhone 靜音鍵開著也聽得到（直接用 Web Audio 會被靜音鍵消音）。 */
+const CH={
+  C:[48,60,64,67],D:[50,62,66,69],Em:[52,59,64,67],F:[53,60,65,69],
+  G:[55,59,62,67],A:[57,61,64,69],Am:[57,60,64,69],B:[47,63,66,69]
+};
+const jb1=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4]];
+const jb2=[[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5]];
+const sn1=[[67,1.5],[69,.5],[67,1],[64,3]];
+const sn2=[[69,2],[69,1],[72,1.5],[71,.5],[69,1]];
+const dh1=[[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1]];
+const dh2=[[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2]];
+const gr1=[[64,1],[71,1],[71,1],[69,1],[67,1],[66,1],[64,1],[62,1],[64,1],[66,1],[67,1],[69,1]];
+
+const tracks=[
+  {
+    name:"Jingle Bells 鈴兒響叮噹",description:"雪橇鈴・鐘琴・輕快進行曲（4/4 快板）",
+    bpm:152,bar:4,lead:"bell",oct:12,leadVol:.16,style:"sleigh",swing:0,
+    melody:[...jb1,...jb2,[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
+            ...jb1,...jb2,[67,1],[67,1],[65,1],[62,1],[60,4]],
+    chords:["C","C","C","C","F","C","D","G","C","C","C","C","F","C","G","C"]
+  },
+  {
+    name:"Silent Night 平安夜",description:"長笛・豎琴琶音・弦樂鋪底（6/8 慢板）",
+    bpm:128,bar:6,lead:"flute",oct:12,leadVol:.13,style:"harp",swing:0,
+    melody:[...sn1,...sn1,[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],
+            ...sn2,...sn1,...sn2,...sn1,
+            [74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],
+            [72,1.5],[67,.5],[64,1],[67,1.5],[65,.5],[62,1],[60,6]],
+    chords:["C","C","G","C","F","C","F","C","G","C","G","C"]
+  },
+  {
+    name:"We Wish You a Merry Christmas",description:"音樂盒・撥弦華爾滋（3/4 圓舞曲）",
+    bpm:168,bar:3,lead:"box",oct:12,leadVol:.15,style:"waltz",swing:0,
+    melody:[[67,1],[67,.5],[69,.5],[67,.5],[66,.5],[64,1],[64,1],[64,1],
+            [69,1],[69,.5],[71,.5],[69,.5],[67,.5],[66,1],[62,1],[62,1],
+            [71,1],[71,.5],[72,.5],[71,.5],[69,.5],[67,1],[64,1],[62,.5],[62,.5],
+            [64,1],[69,1],[66,1],[67,2],[62,1]],
+    chords:["G","C","A","D","B","Em","D","G"]
+  },
+  {
+    name:"Deck the Halls 佈置大廳",description:"電鋼琴・搖擺爵士・行走低音（4/4 Swing）",
+    bpm:120,bar:4,lead:"epiano",oct:12,leadVol:.15,style:"jazz",swing:.17,
+    melody:[...dh1,...dh2,...dh1,...dh2,
+            [62,1.5],[64,.5],[65,1],[62,1],[64,1.5],[65,.5],[67,1],[62,1],
+            [64,.5],[66,.5],[67,1],[69,.5],[71,.5],[72,1],[71,1],[69,1],[67,2],
+            ...dh1,[69,.5],[69,.5],[69,.5],[69,.5],[67,1.5],[65,.5],[64,1],[62,1],[60,2]],
+    chords:["C","C","G","C","C","C","G","C","G","C","D","G","C","C","F","C"]
+  },
+  {
+    name:"God Rest Ye Merry Gentlemen",description:"小調・合成器・搖滾鼓組（4/4 動感）",
+    bpm:132,bar:4,lead:"synth",oct:12,leadVol:.075,style:"rock",swing:0,
+    melody:[...gr1,[71,3],[64,1],...gr1,[71,3],[71,1],
+            [72,1],[69,1],[71,1],[72,1],[74,1],[76,1],[71,1],[69,1],
+            [67,1],[64,1],[66,1],[67,1],[69,2],[67,1],[69,1],
+            [71,1],[69,1],[67,1],[66,1],[64,3],[64,1]],
+    chords:["Em","Em","C","B","Em","Em","C","B","Am","G","Em","Am","B","Em"]
+  }
+];
+
+const VOICES={
+  bell:{w:"sine",p:[[1,1],[2.76,.35],[5.4,.12]],a:.004,perc:1.3},
+  glock:{w:"sine",p:[[1,1],[4,.25]],a:.002,perc:.5},
+  flute:{w:"sine",p:[[1,1],[2,.12],[3,.04]],a:.08,vib:5.2},
+  harp:{w:"triangle",p:[[1,1],[2,.25]],a:.003,perc:1.2},
+  pad:{w:"sawtooth",p:[[1,.5],[1.006,.5]],a:.45,lp:900},
+  box:{w:"sine",p:[[1,1],[3,.3],[6.2,.1]],a:.002,perc:.8},
+  pizz:{w:"triangle",p:[[1,1],[2,.2]],a:.004,perc:.3},
+  epiano:{w:"sine",p:[[1,1],[2,.3],[3,.08]],a:.004,perc:1.1},
+  synth:{w:"sawtooth",p:[[1,.6],[1.01,.6]],a:.01,lp:2400},
+  pluckbass:{w:"triangle",p:[[1,1],[2,.4]],a:.005,perc:.5},
+  bass:{w:"sawtooth",p:[[1,1]],a:.005,lp:650}
+};
+
+function voice(c,type,midi,t,dur,vol,out){
+  const v=VOICES[type],f=440*2**((midi-69)/12);
+  const env=c.createGain();
+  let dest=out;
+  if(v.lp){
+    const lp=c.createBiquadFilter();
+    lp.type="lowpass";lp.frequency.value=v.lp;lp.Q.value=2;
+    lp.connect(out);dest=lp;
+  }
+  env.connect(dest);
+  const d=Math.max(dur,v.a+.03);
+  const end=v.perc?t+v.perc:t+d+.12;
+  env.gain.setValueAtTime(0,t);
+  env.gain.linearRampToValueAtTime(vol,t+v.a);
+  if(v.perc){
+    env.gain.exponentialRampToValueAtTime(.0001,end);
+  }else{
+    env.gain.linearRampToValueAtTime(vol*.8,t+d);
+    env.gain.linearRampToValueAtTime(0,end);
+  }
+  v.p.forEach(([ratio,level])=>{
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=v.w;o.frequency.value=f*ratio;g.gain.value=level;
+    if(v.vib){
+      const lfo=c.createOscillator(),depth=c.createGain();
+      lfo.frequency.value=v.vib;depth.gain.value=f*ratio*.006;
+      lfo.connect(depth);depth.connect(o.frequency);
+      lfo.start(t+.15);lfo.stop(end+.05);
+    }
+    o.connect(g);g.connect(env);o.start(t);o.stop(end+.05);
+  });
+}
+
+let noiseBuf=null;
+function drum(c,kind,t,vol,out){
+  if(kind==="kick"){
+    const o=c.createOscillator(),g=c.createGain();
+    o.frequency.setValueAtTime(150,t);
+    o.frequency.exponentialRampToValueAtTime(45,t+.12);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+    o.connect(g);g.connect(out);o.start(t);o.stop(t+.25);
+    return;
+  }
+  if(kind==="ting"){
+    [2400,3710].forEach((f,i)=>{
+      const o=c.createOscillator(),g=c.createGain();
+      o.frequency.value=f;
+      g.gain.setValueAtTime(vol*(i?.5:1),t);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+      o.connect(g);g.connect(out);o.start(t);o.stop(t+.75);
+    });
+    return;
+  }
+  const spec={
+    snare:{type:"highpass",f:1800,len:.16},
+    hat:{type:"highpass",f:7500,len:.04},
+    sleigh:{type:"bandpass",f:8500,len:.11},
+    brush:{type:"lowpass",f:3500,len:.2,soft:1},
+    ride:{type:"highpass",f:5000,len:.3}
+  }[kind];
+  const src=c.createBufferSource(),flt=c.createBiquadFilter(),g=c.createGain();
+  src.buffer=noiseBuf;flt.type=spec.type;flt.frequency.value=spec.f;
+  g.gain.setValueAtTime(spec.soft?0:vol,t);
+  if(spec.soft)g.gain.linearRampToValueAtTime(vol,t+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t+spec.len);
+  src.connect(flt);flt.connect(g);g.connect(out);
+  src.start(t,Math.random()*.5);src.stop(t+spec.len+.02);
+  if(kind==="snare"){
+    const o=c.createOscillator(),og=c.createGain();
+    o.frequency.value=190;
+    og.gain.setValueAtTime(vol*.6,t);
+    og.gain.exponentialRampToValueAtTime(.0001,t+.08);
+    o.connect(og);og.connect(out);o.start(t);o.stop(t+.1);
+  }
+}
+
+function accompany(c,t,ch,t0,beat,out){
+  const [root,...tri]=ch,at=b=>t0+b*beat;
+  if(t.style==="sleigh"){
+    for(let b=0;b<4;b++){
+      voice(c,"pluckbass",b%2?root+7:root,at(b),beat*.8,.16,out);
+      if(b%2)tri.forEach(n=>voice(c,"pizz",n,at(b),beat*.5,.05,out));
+    }
+    for(let e=0;e<8;e++)drum(c,"sleigh",at(e/2),e%2?.07:.13,out);
+  }else if(t.style==="harp"){
+    tri.forEach(n=>voice(c,"pad",n,at(0),beat*6,.025,out));
+    voice(c,"pluckbass",root,at(0),beat*6,.12,out);
+    [root,tri[1],tri[2],tri[0]+12,tri[2],tri[1]].forEach((n,i)=>{
+      voice(c,"harp",n+12,at(i),beat,.06,out);
+    });
+  }else if(t.style==="waltz"){
+    voice(c,"pizz",root,at(0),beat,.18,out);
+    for(let b=1;b<3;b++)tri.forEach(n=>voice(c,"pizz",n,at(b),beat*.5,.06,out));
+    drum(c,"ting",at(0),.025,out);
+  }else if(t.style==="jazz"){
+    [0,4,7,9].forEach((s,b)=>voice(c,"pluckbass",root+s,at(b),beat*.9,.16,out));
+    [0,1.5+t.swing].forEach(b=>{
+      [...tri,root+21].forEach(n=>voice(c,"epiano",n,at(b),beat*.6,.035,out));
+    });
+    for(let b=0;b<4;b++){
+      drum(c,"ride",at(b),.05,out);
+      if(b%2)drum(c,"brush",at(b),.12,out);
+    }
+    drum(c,"ride",at(1.5+t.swing),.03,out);
+    drum(c,"ride",at(3.5+t.swing),.03,out);
+  }else{ // rock：小調搖滾
+    [0,2,2.5].forEach(b=>drum(c,"kick",at(b),.5,out));
+    [1,3].forEach(b=>drum(c,"snare",at(b),.25,out));
+    for(let e=0;e<8;e++){
+      drum(c,"hat",at(e/2),e%2?.04:.08,out);
+      voice(c,"bass",root,at(e/2),beat*.42,.09,out);
+    }
+    [0,2].forEach(b=>{
+      [root+12,root+19].forEach(n=>voice(c,"synth",n,at(b),beat*1.4,.025,out));
+    });
+  }
+}
+
+async function renderTrack(t){
+  const sr=24000,beat=60/t.bpm;
+  const beats=t.melody.reduce((s,[,d])=>s+d,0);
+  const loop=beats*beat,tail=2.5;
+  const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const c=new Off(1,Math.ceil(sr*(loop+tail)),sr);
+  noiseBuf=c.createBuffer(1,sr,sr);
+  const nd=noiseBuf.getChannelData(0);
+  for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+
+  const out=c.createGain(),comp=c.createDynamicsCompressor();
+  out.gain.value=.6;out.connect(comp);comp.connect(c.destination);
+  const delay=c.createDelay(1),fb=c.createGain(),wet=c.createGain();
+  delay.delayTime.value=t.style==="harp"?.33:.26;
+  fb.gain.value=.28;wet.gain.value=t.style==="harp"?.28:.14;
+  out.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(comp);
+
+  let pos=0;
+  for(const [m,d] of t.melody){
+    if(m){
+      const off=t.swing&&pos%1===.5?t.swing:0;
+      voice(c,t.lead,m+t.oct,(pos+off)*beat,(d-off)*beat*.92,t.leadVol,out);
+    }
+    pos+=d;
+  }
+  for(let b=0;b<beats/t.bar;b++){
+    accompany(c,t,CH[t.chords[b%t.chords.length]],b*t.bar*beat,beat,out);
+  }
+  const buf=await c.startRendering();
+  const data=buf.getChannelData(0),n=Math.round(loop*sr);
+  for(let i=n;i<data.length;i++)data[i-n]+=data[i]; // 尾音接回開頭，循環不斷音
+  let peak=0;
+  for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(data[i]));
+  return wavURL(data.subarray(0,n),sr,peak?.85/peak:1);
+}
+
+function wavURL(data,sr,gain){
+  const n=data.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const s=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+  s(0,"RIFF");v.setUint32(4,36+n*2,true);s(8,"WAVE");s(12,"fmt ");
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);
+  s(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){
+    const x=Math.max(-1,Math.min(1,data[i]*gain));
+    v.setInt16(44+i*2,x*32767,true);
+  }
+  return URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+}
+
+function readStored(key){
+  try{return localStorage.getItem(key)}catch{return null}
+}
+function store(key,value){
+  try{localStorage.setItem(key,String(value))}catch{}
+}
+function choose(previous){
+  const choices=tracks.map((_,i)=>i).filter(i=>i!==previous);
+  return choices[Math.floor(Math.random()*choices.length)];
+}
+
+/* 音樂預設關閉；每按一次開啟，就隨機換一首（不與上一首重複）。
+   下一首會先在背景合成好，按下開關時立即播放，符合手機「需在點擊當下開始播放」的限制。 */
+let enabled=false,videoOpen=false;
+let current=Number(readStored("miyi-last-track")??-1);
+let next=null;            // {index,url}：預先合成好的下一首
+let preparing=null;       // 合成中的 Promise
+let pending=false;        // 已按開啟、但下一首還沒合成完
+const bgm=new Audio();
+bgm.loop=true;
+const player=$("#player");
+// 極短靜音檔：合成未完成時先在點擊當下「解鎖」播放器
+const silence=wavURL(new Float32Array(2400),24000,1);
+
+function labels(message){
+  const t=tracks[current];
+  $("#musicName").textContent=enabled&&t
+    ?`♫ ${t.name}｜${t.description}`
+    :"♫ 聖誕背景音樂（五首隨機）";
+  $("#musicToggle").textContent=enabled?"🔊":"🔇";
+  $("#musicToggle").setAttribute("aria-pressed",String(enabled));
+  $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
+  if(message)$("#musicStatus").textContent=message;
+}
+
+function prepare(){
+  const index=choose(current);
+  preparing=renderTrack(tracks[index])
+    .then(url=>{next={index,url};preparing=null;if(pending)startNext();})
+    .catch(()=>{preparing=null;labels("此瀏覽器無法播放背景音樂");});
+}
+
+function startNext(){
+  pending=false;
+  if(bgm.src.startsWith("blob:")&&bgm.src!==silence)URL.revokeObjectURL(bgm.src);
+  current=next.index;
+  store("miyi-last-track",current);
+  bgm.src=next.url;
+  next=null;
+  labels("");
+  resume();
+  prepare();              // 先準備好下一次要換的曲子
+}
+
+function resume(){
+  if(!enabled||videoOpen||document.hidden||pending)return;
+  bgm.play()
+    .then(()=>labels("正在播放・再按一次關閉，下次開啟會換一首"))
+    .catch(()=>labels("請再按一次 🔇 開啟音樂"));
+}
+
+window.santaVoice=new Audio("media/santa-hohoho.mp3");santaVoice.preload="auto";santaVoice.load();
+let voiceUnlocked=false;
+$("#musicToggle").onclick=()=>{
+  enabled=!enabled;
+  if(enabled&&!voiceUnlocked){voiceUnlocked=true;santaVoice.muted=true;
+    santaVoice.play().then(()=>{santaVoice.pause();santaVoice.currentTime=0;santaVoice.muted=false;}).catch(()=>{santaVoice.muted=false;});}
+  if(!enabled){
+    pending=false;bgm.pause();
+    labels("音樂已關閉・再按一次會換一首播放");
+    return;
+  }
+  if(next){startNext();return;}
+  // 下一首還在合成：先在點擊當下解鎖播放器，合成完自動接上
+  pending=true;
+  bgm.src=silence;bgm.play().catch(()=>{});
+  labels("音樂準備中…");
+  if(!preparing)prepare();
+};
+
+labels("音樂預設關閉，按左下 🔇 開啟");
+prepare();
+
+/* ===== 影片聖誕卡外框插圖（SVG 手繪風：雪花線條、薑餅屋、薑餅人、冬青、松樹、雪景小鎮、拐杖糖） ===== */
+const CARD_ART=(()=>{
+  const flake=(x,y,r,c,w=1.6)=>{let d='';for(let i=0;i<6;i++){const a=i*Math.PI/3,cx=x+r*Math.cos(a),cy=y+r*Math.sin(a),
+      bx=x+r*.55*Math.cos(a),by=y+r*.55*Math.sin(a),l=r*.3;
+      d+=`M${x} ${y}L${cx.toFixed(1)} ${cy.toFixed(1)}M${bx.toFixed(1)} ${by.toFixed(1)}l${(l*Math.cos(a+.8)).toFixed(1)} ${(l*Math.sin(a+.8)).toFixed(1)}M${bx.toFixed(1)} ${by.toFixed(1)}l${(l*Math.cos(a-.8)).toFixed(1)} ${(l*Math.sin(a-.8)).toFixed(1)}`;}
+    return `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;};
+  const star=(x,y,r,c)=>{let p='';for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=-Math.PI/2+i*Math.PI/5;p+=`${(x+rr*Math.cos(a)).toFixed(1)},${(y+rr*Math.sin(a)).toFixed(1)} `;}return `<polygon points="${p}" fill="${c}"/>`;};
+  const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const tree=(x,y,s,c)=>`<path d="M${x} ${y-24*s}L${x+9*s} ${y-12*s}H${x+4*s}L${x+13*s} ${y}H${x-13*s}L${x-4*s} ${y-12*s}H${x-9*s}Z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${x} ${y}v${5*s}" stroke="${c}" stroke-width="1.6"/>`;
+  const cane=(x,y,s,c1,c2)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 30V6a6 6 0 0 1 12 0" fill="none" stroke="${c1}" stroke-width="4.5" stroke-linecap="round"/><path d="M0 30V6a6 6 0 0 1 12 0" fill="none" stroke="${c2}" stroke-width="4.5" stroke-dasharray="4 4"/></g>`;
+  const pattern=(w,h,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`)}")`;
+  // 大型插圖
+  const gman=(c='#b8692e')=>`<svg viewBox="0 0 60 72"><g stroke="#4a2a12" stroke-width="1.2">
+    <circle cx="30" cy="14" r="11" fill="${c}"/><path d="M19 28h22l14 7a5 5 0 0 1-3 9l-11-3 4 20a6 6 0 0 1-11 3l-4-13-4 13a6 6 0 0 1-11-3l4-20-11 3a5 5 0 0 1-3-9z" fill="${c}"/></g>
+    <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M7 38l3-3 3 3M47 38l3-3 3 3M18 63l3-2 3 2M36 63l3-2 3 2"/><path d="M24 18q6 5 12 0"/></g>
+    <circle cx="26" cy="11" r="1.8" fill="#fff"/><circle cx="34" cy="11" r="1.8" fill="#fff"/>
+    <circle cx="30" cy="34" r="2.2" fill="#e63946"/><circle cx="30" cy="42" r="2.2" fill="#2fb36b"/><circle cx="30" cy="50" r="2.2" fill="#f3c45a"/></svg>`;
+  const house=()=>`<svg viewBox="0 0 110 96"><path d="M14 46h82v46H14z" fill="#b8692e" stroke="#4a2a12" stroke-width="1.4"/>
+    <path d="M4 50L55 8l51 42z" fill="#8a4a1e" stroke="#4a2a12" stroke-width="1.4"/>
+    <path d="M4 50q6 7 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 6 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M12 44L55 9l43 35" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="74" y="16" width="12" height="20" fill="#b8692e" stroke="#4a2a12" stroke-width="1.2"/><path d="M73 16h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M45 92V70a10 10 0 0 1 20 0v22z" fill="#6b3a17" stroke="#fff" stroke-width="2"/><circle cx="61" cy="80" r="1.8" fill="#f3c45a"/>
+    <rect x="22" y="58" width="15" height="14" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/><path d="M29.5 58v14M22 65h15" stroke="#fff" stroke-width="1.5"/>
+    <rect x="73" y="58" width="15" height="14" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/><path d="M80.5 58v14M73 65h15" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="55" cy="34" r="5" fill="#e63946" stroke="#fff" stroke-width="1.6"/>
+    ${[20,32,44,66,78,90].map((x,i)=>`<circle cx="${x}" cy="${i%2?51:53}" r="2.4" fill="${['#e63946','#2fb36b','#f3c45a'][i%3]}"/>`).join('')}
+    <path d="M10 92q10-6 22-2t24 0 26 0 20 2" fill="#fff" opacity=".95"/></svg>`;
+  const holly=()=>`<svg viewBox="0 0 80 60"><g fill="#1f8a4c" stroke="#0d4d2a" stroke-width="1.2">
+    <path d="M38 30c-6-4-10-12-24-12 4 3 1 7 5 9-4 1-5 5-2 7 6-1 13-1 21-4z"/><path d="M42 30c6-4 10-12 24-12-4 3-1 7-5 9 4 1 5 5 2 7-6-1-13-1-21-4z"/>
+    <path d="M40 33c-2 6-8 11-6 22 2-4 6-2 8-5 1 4 5 4 6 1-1-6-3-12-8-18z"/></g>
+    <circle cx="36" cy="30" r="5" fill="#e63946"/><circle cx="45" cy="28" r="5" fill="#d62839"/><circle cx="41" cy="36" r="5" fill="#e63946"/>
+    <circle cx="34.5" cy="28.5" r="1.4" fill="#fff9"/><circle cx="43.5" cy="26.5" r="1.4" fill="#fff9"/></svg>`;
+  const village=()=>`<svg viewBox="0 0 300 70" preserveAspectRatio="none"><g fill="#0a1430">
+    <path d="M0 70V40l18-14 18 14v-8h10v-8l16-12 16 12v22l20-16 20 16V30l22-18 22 18v14l16-12 16 12V28l20-16 20 16v14l18-12 18 12V20l16-12 18 12v50z"/></g>
+    ${[[24,48],[60,42],[110,46],[150,40],[200,46],[240,44],[276,36]].map(([x,y])=>`<rect x="${x}" y="${y}" width="6" height="7" fill="#ffd76a"/>`).join('')}
+    <path d="M0 62q40-10 80-2t80 0 80-2 60 4V70H0z" fill="#fff"/></svg>`;
+  const snowman=()=>`<svg viewBox="0 0 70 90"><circle cx="35" cy="64" r="22" fill="#fff" stroke="#cfe0ee" stroke-width="2"/><circle cx="35" cy="32" r="15" fill="#fff" stroke="#cfe0ee" stroke-width="2"/>
+    <rect x="22" y="6" width="26" height="14" rx="2" fill="#1c1c24"/><rect x="16" y="18" width="38" height="5" rx="2" fill="#1c1c24"/><rect x="22" y="13" width="26" height="4" fill="#d62839"/>
+    <circle cx="30" cy="29" r="2" fill="#1c1c24"/><circle cx="40" cy="29" r="2" fill="#1c1c24"/><path d="M35 33l12 3-12 2z" fill="#ff8a1e"/>
+    <path d="M29 39q6 4 12 0" stroke="#1c1c24" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M21 45q14 7 28 0l2 6q-16 7-32 0z" fill="#d62839"/><path d="M42 49l5 14-6 1z" fill="#d62839"/>
+    <circle cx="35" cy="58" r="2.2" fill="#1c1c24"/><circle cx="35" cy="68" r="2.2" fill="#1c1c24"/>
+    <path d="M14 58L2 48M56 58l12-10M5 50l-3-6M65 50l3-6" stroke="#6b3a17" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  const stocking=c=>`<svg viewBox="0 0 44 70"><path d="M8 4v6M8 4q20-6 26 6" stroke="#f3c45a" stroke-width="1.6" fill="none"/>
+    <path d="M10 14h22v30l8 8a9 9 0 0 1-8 14H20a12 12 0 0 1-10-12z" fill="${c}" stroke="#0003" stroke-width="1.4"/>
+    <rect x="7" y="10" width="28" height="10" rx="4" fill="#fff"/><path d="M14 28l4 4M24 34l4 4M16 46l4 4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  const lights=()=>`<svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0 6q25 18 50 0t50 0 50 0 50 0 50 0 50 0" stroke="#2b3a2b" stroke-width="2" fill="none"/>
+    ${Array.from({length:12},(_,i)=>{const x=12.5+i*25,y=6+Math.abs(Math.sin((x/50)*Math.PI))*9,c=['#ff4d5e','#ffd24a','#4fc3ff','#5ee08a','#ff8fd6'][i%5];
+      return `<rect x="${x-2}" y="${y-1}" width="4" height="4" fill="#556"/><ellipse cx="${x}" cy="${y+8}" rx="4.2" ry="6.5" fill="${c}"/><ellipse cx="${x}" cy="${y+8}" rx="9" ry="11" fill="${c}" opacity=".25"/>`;}).join('')}</svg>`;
+  const moon=()=>`<svg viewBox="0 0 40 40"><path d="M27 4a16 16 0 1 0 9 26A13 13 0 0 1 27 4z" fill="#ffe7a0"/></svg>`;
+  return {
+    1:{ // 聖誕紅：雪花線條＋金星＋金色斜線，冬青與薑餅人
+      bg:pattern(120,120,flake(26,28,11,'#ffffffb0')+flake(88,82,8,'#ffffff90')+star(86,22,4,'#f3c45a')+star(24,92,3,'#f3c45a')+dot(58,58,1.6,'#fff9')+
+        `<path d="M0 120L120 0" stroke="#f3c45a30" stroke-width="1"/>`),
+      art:`<i class="a tl">${holly()}</i><i class="a br" style="width:58px">${gman()}</i><i class="a bl" style="width:40px;transform:rotate(-18deg)">${gman('#c77a3a')}</i>`},
+    2:{ // 松綠：飄雪＋松樹線條，雪地上的薑餅屋與薑餅人
+      bg:pattern(110,110,flake(20,22,8,'#ffffffc0',1.4)+tree(80,46,1,'#ffffff70')+dot(52,80,2.2,'#fff')+dot(92,96,1.4,'#fffc')+dot(30,70,1.2,'#fffb')+flake(70,92,5,'#ffffff90',1.2)+dot(98,12,1.6,'#fff')),
+      art:`<i class="a snow"></i><i class="a bl" style="width:96px">${house()}</i><i class="a br" style="width:46px">${gman()}</i><i class="a tr" style="width:30px">${moon()}</i>`},
+    3:{ // 星空夜藍：星星與雪花線條，月亮與雪中小鎮
+      bg:pattern(130,130,star(20,24,3.4,'#f3c45a')+star(96,40,2.4,'#fff')+star(60,100,3,'#f3c45add')+dot(40,64,1.2,'#fff')+dot(112,110,1.4,'#fffb')+flake(100,94,7,'#ffffff60',1.2)+
+        `<path d="M20 24L60 100M96 40L60 100" stroke="#ffffff25" stroke-width="1"/>`),
+      art:`<i class="a tr" style="width:46px">${moon()}</i><i class="a town">${village()}</i><i class="a tl" style="width:34px">${holly()}</i>`},
+    4:{ // 拐杖糖：薑餅人、拐杖糖與冬青交錯的奶油色卡面
+      bg:pattern(120,120,cane(14,10,1,'#fff','#d62839')+cane(78,64,1,'#fff','#2fb36b')+flake(84,24,7,'#d6283960',1.3)+flake(30,88,6,'#2fb36b60',1.3)+dot(56,52,2,'#f3c45a')),
+      art:`<i class="a bl" style="width:52px">${gman()}</i><i class="a br" style="width:84px">${house()}</i><i class="a tl">${holly()}</i>`},
+    5:{ // 冰藍冬夜：上緣彩色燈串、雪花，雪人與掛著的聖誕襪
+      bg:pattern(100,100,flake(22,26,9,'#ffffffb0',1.4)+flake(76,74,6,'#ffffff90',1.2)+dot(70,20,1.6,'#fff')+dot(30,80,1.4,'#fffc')+dot(50,50,1,'#fffa')),
+      art:`<i class="a snow"></i><i class="a lights">${lights()}</i><i class="a bl" style="width:70px">${snowman()}</i><i class="a br" style="width:44px;transform:rotate(8deg)">${stocking('#d62839')}</i><i class="a br2" style="width:38px;transform:rotate(-6deg)">${stocking('#1f8a4c')}</i>`}
+  };
+})();
+
+/* ===== 影片：按下才載入、才播放；播放期間背景音樂暫停 ===== */
+document.querySelectorAll("[data-video]").forEach(button=>{
+  button.onclick=async()=>{
+    videoOpen=true;
+    bgm.pause();
+    if(enabled)labels("影片播放期間，背景音樂暫停");
+    const number=Number(button.dataset.video);
+    $("#videoTitle").textContent=`腎誕祝福 ${String(number).padStart(2,"0")}`;
+    $("#videoError").textContent="";
+    // 有 data-src 的影片放在本站 media/ 資料夾；其他沿用外部主機
+    player.src=button.dataset.src||mediaBase+`christmas-${number}.mp4`;
+    const card=((number-1)%5)+1;                                   // 每支影片一款聖誕卡外框（五款）
+    $("#videoDialog").className="xcard-"+card;
+    $("#vdeco").style.backgroundImage=CARD_ART[card].bg;$("#vdeco").innerHTML=CARD_ART[card].art;
+    $("#videoDialog").showModal();
+    try{await player.play()}
+    catch(e){
+      if(e&&e.name==="NotAllowedError")
+        $("#videoError").textContent="請按影片中的播放鍵開始。";
+    }
+  };
+});
+player.onerror=()=>{
+  if(!player.getAttribute("src"))return; // 關閉時清除來源，不算錯誤
+  $("#videoError").textContent="影片載入失敗，請確認網路後重試。";
+};
+$("#closeVideo").onclick=()=>$("#videoDialog").close();
+$("#videoDialog").addEventListener("close",()=>{
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+  videoOpen=false;
+  resume();
+});
+
+/* ===== 動畫：打開才載入，關閉即卸載；播放期間背景音樂暫停 ===== */
+document.querySelectorAll("[data-anim]").forEach(button=>{
+  button.onclick=()=>{
+    videoOpen=true;
+    bgm.pause();
+    if(enabled)labels("動畫播放期間，背景音樂暫停");
+    $("#animTitle").textContent=button.dataset.title;
+    $("#animFrame").title=button.dataset.title;
+    $("#animLink").href=button.dataset.anim;
+    $("#animFrame").src=button.dataset.anim;
+    $("#animDialog").showModal();
+  };
+});
+$("#closeAnim").onclick=()=>$("#animDialog").close();
+$("#animDialog").addEventListener("close",()=>{
+  $("#animFrame").removeAttribute("src");
+  $("#animFrame").src="about:blank";
+  videoOpen=false;
+  resume();
+});
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){bgm.pause();player.pause();}
+  else resume();
+});
+
+/* ===== 粒子聖誕樹（主視覺） =====
+   粒子從六方高速射入、對撞後盤旋，再依序聚合成聖誕樹、燈泡、禮盒與拐杖糖。
+   點樹可打散再聚合；捲出畫面時暫停，省電。配樂交由頁面的背景音樂處理。 */
+(()=>{
+const stage=document.getElementById('stage');
+const cv=document.getElementById('tree'),ctx=cv.getContext('2d');
+const greet=document.getElementById('greet');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small=Math.min(innerWidth,innerHeight)<600;
+const BUDGET=small?4200:6500,STEPS=10,SW=600,SH=720,DUR=1.7;
+const PI=Math.PI,TAU=PI*2;
+const clamp=v=>v<0?0:v>1?1:v;
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-(1-x)*(1-x)*(1-x);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let seed=20261225;
+const srand=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* 1. 在離屏畫布畫出場景，作為粒子目標
+   共三種場景（聖誕樹、禮盒、拐杖糖都不同），每次打散再聚合就換下一種。
+   樹頂星星位置固定在 (300,86)，讓自轉與光束不受影響。 */
+const sc=document.createElement('canvas');sc.width=SW;sc.height=SH;
+const g=sc.getContext('2d',{willReadFrequently:true});
+const scallopTier=(t,dip=16)=>{
+  g.beginPath();g.moveTo(300,t.apex);g.lineTo(300+t.hw,t.base);
+  const n=Math.max(4,Math.round(t.hw/30)),w=2*t.hw/n;
+  for(let i=0;i<n;i++){const x0=300+t.hw-i*w,x1=x0-w;g.quadraticCurveTo((x0+x1)/2,t.base+dip,x1,t.base);}
+  g.closePath();
+};
+const hwAt=(t,y)=>t.hw*(y-t.apex)/(t.base-t.apex);
+function needles(path,t,dark,light,n){
+  g.save();path();g.clip();
+  for(let i=0;i<n;i++){g.fillStyle=srand()<.55?dark:light;
+    g.beginPath();g.arc(300+(srand()*2-1)*t.hw,t.apex+srand()*(t.base-t.apex+16),2+srand()*5,0,TAU);g.fill();}
+  g.restore();
+}
+function star(c0,c1,inner){
+  g.beginPath();for(let i=0;i<10;i++){const r=i%2?inner:36,a=-PI/2+i*PI/5;g.lineTo(300+r*Math.cos(a),86+r*Math.sin(a));}g.closePath();
+  const sg=g.createRadialGradient(300,86,2,300,86,36);sg.addColorStop(0,c0);sg.addColorStop(1,c1);g.fillStyle=sg;g.fill();
+}
+function ball(x,y,r,c){
+  const gr=g.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);gr.addColorStop(0,c[0]);gr.addColorStop(1,c[1]);
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.fillStyle='#d4ad3a';g.fillRect(x-3,y-r-3,6,4);
+}
+function scatterBalls(tiers,per,cols,lights,minGap=40){
+  const orn=[];
+  tiers.forEach((t,k)=>{let tries=0,made=0;
+    while(made<per[k]&&tries<600){tries++;
+      const y=t.apex+45+srand()*(t.base-t.apex-60),h=hwAt(t,y)-16;if(h<10)continue;
+      const x=300+(srand()*2-1)*h;
+      if(orn.some(o=>Math.hypot(o.x-x,o.y-y)<minGap)||lights.some(l=>Math.hypot(l.x-x,l.y-y)<18))continue;
+      orn.push({x,y});ball(x,y,9+srand()*3,cols[orn.length%cols.length]);made++;}
+  });
+}
+function box(x,y,w,h,col,lid,rib){
+  g.fillStyle=col;g.fillRect(x,y,w,h);
+  g.fillStyle=lid;g.fillRect(x-5,y-2,w+10,h*.22);
+  g.fillStyle=rib;g.fillRect(x+w/2-6,y-2,12,h+2);g.fillRect(x,y+h*.58,w,9);
+  g.strokeStyle=rib;g.lineWidth=5;
+  g.beginPath();g.ellipse(x+w/2-13,y-9,13,7,-.45,0,TAU);g.stroke();
+  g.beginPath();g.ellipse(x+w/2+13,y-9,13,7,.45,0,TAU);g.stroke();
+  g.fillStyle=rib;g.beginPath();g.arc(x+w/2,y-5,5,0,TAU);g.fill();
+}
+function roundBox(x,y,w,h,col,band){ // 圓筒禮盒
+  g.fillStyle=col;g.fillRect(x,y,w,h);
+  g.beginPath();g.ellipse(x+w/2,y,w/2,9,0,0,TAU);g.fill();
+  g.beginPath();g.ellipse(x+w/2,y+h,w/2,9,0,0,PI);g.fill();
+  g.fillStyle=band;g.fillRect(x,y+h*.45,w,8);
+  g.beginPath();g.ellipse(x+w/2,y,w/2-4,6,0,0,TAU);g.fill();
+  g.strokeStyle=band;g.lineWidth=4;g.beginPath();g.moveTo(x+w/2,y-2);g.bezierCurveTo(x+w/2-24,y-34,x+w/2+24,y-34,x+w/2,y-2);g.stroke();
+}
+function cane(x,dir,top,base,stripe){
+  g.beginPath();g.moveTo(x,668);g.lineTo(x,top);
+  if(dir>0)g.arc(x+20,top,20,PI,TAU);else g.arc(x-20,top,20,0,PI,true);
+  g.lineTo(x+dir*40,top+23);
+  g.lineCap='round';g.lineWidth=13;g.strokeStyle=base;g.setLineDash([]);g.stroke();
+  g.lineCap='butt';g.strokeStyle=stripe;g.setLineDash([9,9]);g.stroke();g.setLineDash([]);
+}
+function teddy(px,py,k=1.3){ // 小熊：坐在樹下，戴紅圍巾
+  g.save();g.translate(px,py);g.scale(k,k);const cx=0,by=0;
+  const E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill();};
+  const fur='#d08a4c',light='#f3cf9a';
+  E(cx-22,by-10,13,11,fur);E(cx+22,by-10,13,11,fur);          // 腳
+  E(cx-22,by-10,7,6,light);E(cx+22,by-10,7,6,light);
+  E(cx,by-38,30,32,fur);E(cx,by-34,17,19,light);                // 身體、肚子
+  E(cx-30,by-46,10,17,fur);E(cx+30,by-46,10,17,fur);            // 手
+  E(cx-19,by-102,10,10,fur);E(cx+19,by-102,10,10,fur);          // 耳朵
+  E(cx-19,by-102,5,5,light);E(cx+19,by-102,5,5,light);
+  E(cx,by-84,25,23,fur);                                        // 頭
+  E(cx,by-76,11,8,light);                                       // 口鼻
+  E(cx,by-80,4,3,'#2a1a10');E(cx-9,by-90,3,3.4,'#2a1a10');E(cx+9,by-90,3,3.4,'#2a1a10');
+  g.fillStyle='#ff3b4a';g.fillRect(cx-24,by-64,48,9);g.fillRect(cx+8,by-60,9,22); // 紅圍巾
+  g.restore();
+}
+function ground(){g.fillStyle='rgba(226,236,255,0.92)';g.beginPath();g.ellipse(300,673,290,9,0,0,TAU);g.fill();}
+function garlands(levels,tiers,col,lights,sag=40){
+  levels.forEach(([k,y1],idx)=>{
+    const t=tiers[k],y2=y1+34;
+    let x0=300-hwAt(t,y1)*.92,x2=300+hwAt(t,y2)*.92;
+    if(idx%2){x0=300+hwAt(t,y1)*.92;x2=300-hwAt(t,y2)*.92;}
+    const yc=(y1+y2)/2+sag;
+    g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.moveTo(x0,y1);g.quadraticCurveTo(300,yc,x2,y2);g.stroke();
+    const n=Math.max(4,Math.round(Math.abs(x2-x0)/30));
+    for(let i=0;i<=n;i++){const u=(i+.5)/(n+1),a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;
+      lights.push({x:a*x0+b*300+c*x2,y:a*y1+b*yc+c*y2+4});}
+  });
+}
+
+const SCENES=[
+  // 0. 經典三層樹＋三個方形禮盒＋兩支紅白拐杖糖
+  ()=>{
+    const lights=[],tiers=[{apex:100,base:265,hw:92},{apex:175,base:395,hw:148},{apex:265,base:535,hw:205}];
+    ground();g.fillStyle='#6b3d1d';g.fillRect(274,520,52,92);
+    for(let k=tiers.length-1;k>=0;k--){const t=tiers[k];scallopTier(t);
+      const gr=g.createLinearGradient(0,t.apex,0,t.base);gr.addColorStop(0,'#3ccb76');gr.addColorStop(1,'#0c5a2f');
+      g.fillStyle=gr;g.fill();needles(()=>scallopTier(t),t,'rgba(6,58,28,.55)','rgba(130,235,160,.35)',280);}
+    garlands([[0,176],[0,228],[1,270],[1,342],[2,380],[2,462]],tiers,'#e9b949',lights);
+    scatterBalls(tiers,[3,6,9],[['#ff8080','#c1121f'],['#8fbcff','#1f4fbf'],['#ffe7a0','#d99a00'],['#ffffff','#8f9bb0'],['#e7b0ff','#7b2cbf']],lights);
+    star('#fff6c2','#f5b400',15);
+    box(128,580,110,88,'#d62839','#ef4155','#f2c14e');
+    box(362,594,124,74,'#2b59c3','#3d6fe0','#eef2fa');
+    box(250,620,92,48,'#7b2cbf','#9447d6','#f2c14e');
+    cane(66,1,525,'#ffffff','#e63946');cane(534,-1,525,'#ffffff','#e63946');
+    return lights;
+  },
+  // 1. 五層積雪松樹＋左側疊高禮盒、右側圓筒禮盒＋綠白拐杖糖
+  ()=>{
+    const lights=[],tiers=[{apex:100,base:195,hw:58},{apex:145,base:265,hw:92},{apex:200,base:342,hw:124},{apex:262,base:425,hw:156},{apex:330,base:515,hw:186}];
+    ground();g.fillStyle='#5a3418';g.fillRect(280,500,40,110);
+    for(let k=tiers.length-1;k>=0;k--){const t=tiers[k];scallopTier(t,12);
+      const gr=g.createLinearGradient(0,t.apex,0,t.base);gr.addColorStop(0,'#2a9e66');gr.addColorStop(1,'#08402a');
+      g.fillStyle=gr;g.fill();needles(()=>scallopTier(t,12),t,'rgba(4,40,22,.6)','rgba(110,210,160,.3)',200);
+      // 枝頭積雪
+      g.save();scallopTier(t,12);g.clip();g.fillStyle='rgba(240,248,255,.95)';
+      g.beginPath();g.rect(300-t.hw,t.base-8,t.hw*2,30);g.fill();g.restore();}
+    // 螺旋燈串
+    g.strokeStyle='#ffe27a';g.lineWidth=2.5;g.beginPath();
+    for(let i=0;i<=120;i++){const u=i/120,y=125+u*370,t=tiers.find(T=>y<=T.base)||tiers[4];
+      const x=300+hwAt(t,Math.max(y,t.apex+5))*.88*Math.sin(u*TAU*3.2);i?g.lineTo(x,y):g.moveTo(x,y);
+      if(i%5===2&&Math.cos(u*TAU*3.2)>-.2)lights.push({x,y});}
+    g.stroke();
+    scatterBalls(tiers,[1,2,3,4,5],[['#ffffff','#9aa6bd'],['#ff8080','#c1121f'],['#cfe8ff','#5a8fd6']],lights,36);
+    star('#ffffff','#ffd24a',13);
+    box(96,606,124,62,'#1f8a4c','#27a35b','#e63946');
+    box(118,546,80,56,'#f2c14e','#ffd76a','#c1121f');
+    box(138,500,42,42,'#e63946','#ff5a67','#ffffff');
+    roundBox(432,580,84,88,'#f4f4f4','#d62839');
+    teddy(376,668);
+    cane(560,-1,520,'#ffffff','#1f8a4c');
+    return lights;
+  },
+  // 2. 圓錐緞帶樹＋一排五個彩色小禮盒＋向外勾的紅綠拐杖糖
+  ()=>{
+    const lights=[],t={apex:100,base:545,hw:205};
+    ground();g.fillStyle='#7a4a24';g.fillRect(278,535,44,80);
+    const cone=()=>{g.beginPath();g.moveTo(300,t.apex);g.quadraticCurveTo(300+t.hw*.55,330,300+t.hw,t.base);
+      g.quadraticCurveTo(300,t.base+22,300-t.hw,t.base);g.quadraticCurveTo(300-t.hw*.55,330,300,t.apex);g.closePath();};
+    cone();const gr=g.createLinearGradient(0,t.apex,0,t.base);gr.addColorStop(0,'#33c9a0');gr.addColorStop(1,'#0a5b45');
+    g.fillStyle=gr;g.fill();needles(cone,t,'rgba(3,50,38,.5)','rgba(140,240,210,.3)',300);
+    // 斜向紅色緞帶與交叉點的燈
+    g.save();cone();g.clip();g.strokeStyle='#d62839';g.lineWidth=9;
+    for(let k=0;k<5;k++){const y=170+k*80;g.beginPath();g.moveTo(80,y+70);g.lineTo(520,y-40);g.stroke();
+      for(let x=300-hwAt(t,y)*.8;x<=300+hwAt(t,y)*.8;x+=32){const yy=y+70-(x-80)*110/440;if(yy>t.apex+30&&yy<t.base-10&&Math.abs(x-300)<hwAt(t,yy)*.85)lights.push({x,y:yy});}}
+    g.restore();
+    scatterBalls([t],[16],[['#ffe7a0','#d99a00'],['#e7b0ff','#7b2cbf'],['#ffffff','#8f9bb0']],lights,38);
+    star('#fff1b0','#ff9d00',17);
+    box(62,620,74,48,'#ff8fab','#ffa8be','#ffffff');
+    box(150,600,92,68,'#c1121f','#e0313f','#f2c14e');
+    box(256,622,88,46,'#f2c14e','#ffd76a','#2b59c3');
+    box(358,606,96,62,'#1f8a4c','#27a35b','#f2c14e');
+    box(468,626,70,42,'#2b59c3','#3d6fe0','#ff8fab');
+    cane(40,-1,540,'#e63946','#1f8a4c');cane(560,1,540,'#e63946','#1f8a4c');
+    return lights;
+  }
+];
+
+/* 2. 粒子資料（數量固定，換場景只換目標位置與顏色） */
+const NL=56,NP=BUDGET,N=NP+NL;
+const TX=new Float32Array(N),TY=new Float32Array(N),KIND=new Uint8Array(N),COLS=new Array(N*STEPS),CC=new Array(N);
+const PC=new Float32Array(N),PS=new Float32Array(N),SQ=new Float32Array(N),RF=new Float32Array(N),TH0=new Float32Array(N),
+      WV=new Float32Array(N),N1=new Float32Array(N),N2=new Float32Array(N),DEL=new Float32Array(N),R0=new Float32Array(N),
+      SZ=new Float32Array(N),X=new Float32Array(N),Y=new Float32Array(N),VX=new Float32Array(N),VY=new Float32Array(N),
+      RING=new Float32Array(N),LC=new Uint8Array(N);
+function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return[255*f(0),255*f(8),255*f(4)];}
+const LIGHT_RGB=[[255,90,90],[255,214,90],[90,210,255],[130,255,120],[255,130,230]];
+const PLANES=6;
+for(let i=0;i<N;i++){
+  CC[i]=hsl(rnd(188,268),rnd(70,95),rnd(62,82));
+  let phi,dir;
+  if(Math.random()<.7){const pl=(Math.random()*PLANES)|0;phi=pl*PI/PLANES+.25;dir=pl%2?1:-1;SQ[i]=rnd(.26,.36);RF[i]=.3+.7*Math.sqrt(Math.random());}
+  else{phi=rnd(0,TAU);dir=Math.random()<.5?1:-1;SQ[i]=rnd(.8,1);RF[i]=rnd(.12,1.05);}
+  PC[i]=Math.cos(phi);PS[i]=Math.sin(phi);
+  TH0[i]=rnd(0,TAU);WV[i]=dir*rnd(1.6,4.2);N1[i]=rnd(0,TAU);N2[i]=rnd(0,TAU);R0[i]=rnd(0,.4);
+}
+let scene=-1,maxDel=0,maxStarDel=0;
+function buildScene(v){
+  scene=v;
+  g.clearRect(0,0,SW,SH);
+  let lights=SCENES[v]();
+  const data=g.getImageData(0,0,SW,SH).data;let pts=[];
+  for(let y=0;y<SH;y+=2)for(let x=0;x<SW;x+=2){const i=(y*SW+x)*4;if(data[i+3]>120)pts.push([x,y,data[i],data[i+1],data[i+2]]);}
+  for(let i=pts.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[pts[i],pts[j]]=[pts[j],pts[i]];}
+  // 燈泡數固定：多則均勻取樣，少則循環補齊
+  lights=Array.from({length:NL},(_,k)=>lights[Math.floor(k*lights.length/NL)%lights.length]);
+  maxDel=0;maxStarDel=0;
+  for(let i=0;i<N;i++){
+    let tgc;
+    if(i<NP){const p=pts[i%pts.length];TX[i]=p[0];TY[i]=p[1];tgc=[p[2],p[3],p[4]];
+      KIND[i]=(Math.hypot(p[0]-300,p[1]-86)<40&&p[1]<122)?1:0;}
+    else{const l=lights[i-NP];TX[i]=l.x;TY[i]=l.y;KIND[i]=2;LC[i]=(i-NP)%5;tgc=LIGHT_RGB[LC[i]];}
+    const cc=CC[i];
+    for(let k=0;k<STEPS;k++){const u=k/(STEPS-1);
+      COLS[i*STEPS+k]=`rgb(${(cc[0]+(tgc[0]-cc[0])*u)|0},${(cc[1]+(tgc[1]-cc[1])*u)|0},${(cc[2]+(tgc[2]-cc[2])*u)|0})`;}
+    DEL[i]=(1-TY[i]/SH)*1.15+R0[i]+(KIND[i]===2?.12:0);
+    SZ[i]=KIND[i]===1?2.1:1.25+R0[i]*2;
+    maxDel=Math.max(maxDel,DEL[i]);if(KIND[i]===1)maxStarDel=Math.max(maxStarDel,DEL[i]);
+  }
+}
+const nextScene=()=>buildScene((scene+1)%SCENES.length);
+buildScene(0);
+
+const atoms=[];
+for(let j=0;j<(small?6:9);j++){const phi=rnd(0,TAU);atoms.push({pc:Math.cos(phi),ps:Math.sin(phi),sq:rnd(.3,.6),rf:rnd(.45,.95),th:rnd(0,TAU),w:(j%2?1:-1)*rnd(1.1,1.9),s:rnd(11,18),spin:rnd(0,TAU)});}
+
+function glow(r,gg,b){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+  const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`rgba(${r},${gg},${b},1)`);gr.addColorStop(.25,`rgba(${r},${gg},${b},.45)`);gr.addColorStop(1,`rgba(${r},${gg},${b},0)`);
+  x.fillStyle=gr;x.fillRect(0,0,64,64);return c;}
+const LGLOW=LIGHT_RGB.map(c=>glow(...c)),GOLD=glow(255,205,90),CYAN=glow(120,220,255),WHITE=glow(255,255,255);
+
+const flakes=[];for(let i=0;i<(small?60:110);i++)flakes.push({x:Math.random(),y:Math.random(),v:rnd(.02,.07),d:rnd(0,TAU),r:rnd(.6,1.8)});
+let sparks=[];
+let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[],flights=0;
+window.__callSanta=()=>{if(!santa)santaClock=Math.max(santaClock,santaNext-.4);};
+// 點到聖誕老公公或麋鹿：揮手、灑禮物、Ho Ho Ho! Merry Christmas!（1.8 秒內不重複觸發）
+window.__tapSanta=()=>{
+  if(!santa||!santa.pos||!S3.ready)return;
+  if(santa.tapT!==undefined&&santa.t-santa.tapT<1.8)return;
+  santa.tapT=santa.t;
+  dropGifts(S3.team.position.clone(),santa.vel||new S3.T.Vector3());
+  santaSays(true);
+};
+// 雪橇造型（面朝右，原點在雪橇中心；f=-1 時左右翻轉）：四隻麋鹿兩兩並排＋聖誕老公公
+function drawSleigh(x,y,k,f,alpha,tt,rot=0){
+  ctx.save();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=alpha;
+  ctx.translate(x,y);ctx.rotate(rot);ctx.scale(k*f,k);
+  const E=(px,py,rx,ry,c,rot=0)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(px,py,rx,ry,rot,0,TAU);ctx.fill();};
+  const C=(px,py,r,c)=>E(px,py,r,r,c);
+  const L=(pts,c,w,cap='round')=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap=cap;ctx.lineJoin='round';ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();};
+  const P=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill();};
+
+  // 一隻麋鹿：far=遠側（較暗）；lead=領頭紅鼻子
+  function deer(dx,dy,far,lead,ph){
+    const c=far?{b:'#8a5732',d:'#5e3a1f',l:'#cdb08a',a:'#cfae7a'}:{b:'#b47a4b',d:'#7e4f2b',l:'#f0dcbc',a:'#ecd09a'};
+    const s=Math.sin(tt*9+ph),s2=Math.sin(tt*9+ph+1.6);
+    const leg=(hx,hy,a1,a2)=>{const kx=hx+Math.sin(a1)*8,ky=hy+Math.cos(a1)*8,fx=kx+Math.sin(a1+a2)*8,fy=ky+Math.cos(a1+a2)*8;
+      L([[hx,hy],[kx,ky],[fx,fy]],c.d,2.6);L([[fx,fy],[fx+1.5,fy+1.2]],'#2b1a0e',3);};
+    // 後腳、前腳（奔馳姿勢，前後交錯）
+    leg(dx-12,dy+5,.5+s*.55,-.7);leg(dx-8,dy+5,.2+s2*.55,-.6);
+    leg(dx+11,dy+5,-.6-s*.6,.9);leg(dx+15,dy+4,-.3-s2*.6,.9);
+    // 身體：臀、胸、腹
+    E(dx,dy,19,8.5,c.b);E(dx-13,dy-1,9,8,c.b);E(dx+12,dy+.5,9.5,8,c.b);
+    E(dx+1,dy+5.5,13,3,c.l);E(dx-20,dy-4,3.5,2.4,'#fff6e8',-.5);       // 腹、白尾
+    // 脖子與頭
+    P([[dx+9,dy-6],[dx+19,dy-5],[dx+30,dy-19],[dx+23,dy-23]],c.b);
+    E(dx+28,dy-21,7,5.2,c.b,-.35);E(dx+34.5,dy-17.5,4.6,3.3,c.d,-.25);  // 頭、口鼻
+    E(dx+23,dy-25,3.6,1.8,c.d,-.9);                                        // 耳
+    C(dx+29.5,dy-22.5,1.1,'#1a0f08');                                     // 眼
+    // 分岔鹿角
+    L([[dx+25,dy-26],[dx+22,dy-35],[dx+16,dy-40]],c.a,1.8);L([[dx+22,dy-35],[dx+26,dy-41]],c.a,1.6);L([[dx+19,dy-38],[dx+18,dy-44]],c.a,1.4);
+    L([[dx+27,dy-26],[dx+28,dy-36],[dx+34,dy-41]],c.a,1.8);L([[dx+28,dy-34],[dx+33,dy-35]],c.a,1.5);
+    // 項圈與金鈴
+    L([[dx+13,dy-7],[dx+19,dy-3]],'#c0262e',3);C(dx+17,dy-1.5,1.6,'#f3c45a');
+    L([[dx-6,dy-7],[dx-6,dy+7]],'#c0262e',2.2);                          // 胸帶
+    if(lead){C(dx+38.5,dy-17,2.6,'#ff2d3d');ctx.globalAlpha=alpha*.45;C(dx+38.5,dy-17,6,'#ff4455');ctx.globalAlpha=alpha;}
+    else C(dx+38.6,dy-17,1.6,'#2b1a0e');
+  }
+
+  // 韁繩與牽引帶（先畫，被鹿蓋住）
+  L([[30,-6],[68,-8],[128,-14]],'#f3c45a',1.2);L([[30,-4],[74,-1],[134,-6]],'#e2b04a',1.2);
+  // 遠側兩隻（較暗、略高）→ 近側兩隻
+  deer(78,-7,true,false,1.1);deer(140,-13,true,false,2.3);
+  deer(70,0,false,false,0);deer(132,-6,false,true,1.7);
+
+  // 禮物袋（露出禮物）
+  ctx.fillStyle='#2b59c3';ctx.fillRect(-35,-38,9,9);ctx.fillStyle='#f3c45a';ctx.fillRect(-26,-41,8,11);ctx.fillStyle='#1f8a4c';ctx.fillRect(-19,-37,8,8);
+  E(-25,-20,15,15,'#7a4b22');E(-27,-24,8,6,'#8f5d2e');L([[-33,-32],[-17,-32]],'#4d2e12',2.4);
+
+  // 聖誕老公公
+  E(-3,-16,13,13,'#d4202c');                                   // 身體
+  E(-5,-10,9,7,'#e63946');                                     // 衣服亮面
+  L([[-15,-7],[9,-7]],'#2a1a12',3.2);ctx.fillStyle='#f3c45a';ctx.fillRect(-5,-9,5,4);     // 腰帶、金扣
+  L([[-14,-3],[10,-3]],'#ffffff',3);                           // 下擺白毛
+  L([[4,-20],[16,-14],[24,-9]],'#d4202c',5);L([[16,-14],[18,-13]],'#ffffff',4.5);C(25,-9,3,'#2a1a12'); // 手臂、袖口、手套
+  E(3,-33,6.6,7,'#f7cfac');                                    // 臉
+  C(6.5,-31,1.6,'#ff9aa2');C(5.6,-35,1,'#2a1a12');C(9.6,-32.5,1.6,'#f0a888');  // 腮紅、眼、鼻
+  ctx.fillStyle='#ffffff';ctx.beginPath();                    // 鬍子
+  ctx.moveTo(-3,-31);ctx.quadraticCurveTo(-3,-17,6,-18);ctx.quadraticCurveTo(12,-20,10,-29);ctx.quadraticCurveTo(4,-26,-3,-31);ctx.fill();
+  E(8,-29.5,3.6,1.6,'#ffffff');                                // 八字鬍
+  ctx.fillStyle='#d4202c';ctx.beginPath();                    // 帽子（向後垂）
+  ctx.moveTo(-4,-38);ctx.quadraticCurveTo(2,-52,12,-39);ctx.lineTo(-4,-38);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-2,-46);ctx.quadraticCurveTo(-10,-52,-14,-44);ctx.lineTo(-7,-42);ctx.fill();
+  C(-15,-43,3.2,'#ffffff');L([[-5,-38],[12,-38.5]],'#ffffff',3.6); // 帽球、帽緣
+
+  // 雪橇本體：高背捲尾、前端渦捲
+  const g1=ctx.createLinearGradient(0,-24,0,12);g1.addColorStop(0,'#e0343c');g1.addColorStop(1,'#8e1520');
+  ctx.fillStyle=g1;ctx.beginPath();
+  ctx.moveTo(-40,-24);ctx.quadraticCurveTo(-46,-30,-40,-34);ctx.quadraticCurveTo(-32,-34,-34,-26);
+  ctx.lineTo(-30,-6);ctx.lineTo(16,-6);ctx.quadraticCurveTo(30,-6,32,-20);ctx.quadraticCurveTo(38,-28,44,-22);
+  ctx.quadraticCurveTo(46,-14,38,-12);ctx.quadraticCurveTo(38,4,26,10);ctx.lineTo(-30,10);ctx.quadraticCurveTo(-40,6,-40,-24);
+  ctx.closePath();ctx.fill();
+  L([[-36,-26],[-32,-6],[16,-6],[30,-12]],'#f3c45a',1.8);       // 上緣金線
+  ctx.strokeStyle='#f3c45a';ctx.lineWidth=1.4;ctx.beginPath();   // 側面金色渦紋
+  ctx.moveTo(-22,4);ctx.bezierCurveTo(-18,-4,-6,-4,-6,2);ctx.bezierCurveTo(-6,6,-12,6,-12,2);
+  ctx.moveTo(4,4);ctx.bezierCurveTo(8,-4,20,-4,20,2);ctx.bezierCurveTo(20,6,14,6,14,2);ctx.stroke();
+  C(-40,-29,2,'#f3c45a');C(40,-18,2,'#f3c45a');
+  // 支架與滑板（前端捲起）
+  L([[-26,10],[-26,19]],'#d9a334',2.2);L([[0,10],[0,19]],'#d9a334',2.2);L([[22,10],[22,19]],'#d9a334',2.2);
+  ctx.strokeStyle='#f3c45a';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(-44,19);ctx.lineTo(34,19);ctx.quadraticCurveTo(48,19,48,9);ctx.quadraticCurveTo(48,3,43,5);ctx.stroke();
+  ctx.restore();
+  ctx.globalCompositeOperation='lighter';
+}
+
+/* ===== 立體雪橇（Three.js）：聖誕老公公、雪橇與四隻麋鹿皆為有厚度的 3D 模型 =====
+   疊在粒子畫布上方的透明 WebGL 圖層；繞樹盤旋時會自然看到側面、正面與背面。
+   Three.js 載入失敗或裝置不支援 WebGL 時，退回原本的平面造型。 */
+const S3={ready:false,loading:false,failed:false};
+function load3D(){
+  if(S3.loading||S3.ready||S3.failed)return;
+  S3.loading=true;
+  const done=()=>{try{init3D();S3.ready=true;}catch(e){S3.failed=true;}};
+  if(window.THREE){done();return;}
+  const sc=document.createElement('script');
+  sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  sc.onload=done;sc.onerror=()=>{S3.failed=true;};
+  document.head.append(sc);
+}
+function init3D(){
+  const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
+  // 全螢幕透明圖層：雪橇可以飛出聖誕樹的框框，越過整個頁面
+  const cvs=document.createElement('canvas');cvs.className='sleigh3d';cvs.style.opacity='0';document.body.append(cvs);
+  const tcv=document.createElement('canvas');tcv.className='sleigh-trail';document.body.append(tcv);
+  S3.tcv=tcv;S3.tctx=tcv.getContext('2d');
+  const r=new T.WebGLRenderer({canvas:cvs,alpha:true,antialias:true});
+  r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setClearColor(0x000000,0);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,1,8000);
+  scene.add(new T.HemisphereLight(0xfff3e0,0x1b2a4a,.55));
+  const key=new T.DirectionalLight(0xffe6c0,.95);key.position.set(-.6,1.2,1);scene.add(key);
+  const rim=new T.DirectionalLight(0x9fd4ff,.7);rim.position.set(.8,.4,-1.2);scene.add(rim);
+  const starL=new T.PointLight(0xffcf70,1.2,0,2);scene.add(starL);
+
+  const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:0},o));
+  const SPH=new T.SphereGeometry(1,22,16),CYL=new T.CylinderGeometry(1,1,1,12);
+  const ell=(p,m,x,y,z,a,b=a,c=a,rz=0)=>{const o=new T.Mesh(SPH,m);o.position.set(x,y,z);o.scale.set(a,b,c);o.rotation.z=rz;p.add(o);return o;};
+  const rod=(p,m,a,b,r1,r2=r1)=>{const d=b.clone().sub(a),o=new T.Mesh(new T.CylinderGeometry(r2,r1,d.length(),10),m);
+    o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());p.add(o);return o;};
+  const ring=(p,m,pos,axis,R,t)=>{const o=new T.Mesh(new T.TorusGeometry(R,t,10,28),m);o.position.copy(pos);
+    o.quaternion.setFromUnitVectors(V(0,0,1),axis.clone().normalize());p.add(o);return o;};
+  const boxM=(p,m,x,y,z,w,h,d)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o;};
+
+  const gold=M(0xf3c45a,{metalness:.85,roughness:.28}),red=M(0xc81e2c,{roughness:.45}),
+        white=M(0xfafafa,{roughness:.95}),black=M(0x1c1410,{roughness:.6}),skin=M(0xf6c9a2,{roughness:.7}),
+        fur=M(0xa9713f,{roughness:.85}),furD=M(0x6b4122,{roughness:.85}),furL=M(0xefdcbc,{roughness:.95}),
+        antler=M(0xe6cf9f,{roughness:.5}),hoof=M(0x2a1a0e,{roughness:.5}),
+        noseR=M(0xff2233,{emissive:0xff1122,emissiveIntensity:1.4,roughness:.3});
+
+  const team=new T.Group();scene.add(team);
+
+  // —— 雪橇：側面輪廓擠出成實心，邊緣倒角 ——
+  const sh=new T.Shape();
+  sh.moveTo(-40,24);sh.quadraticCurveTo(-46,30,-40,34);sh.quadraticCurveTo(-32,34,-34,26);sh.lineTo(-30,6);sh.lineTo(16,6);
+  sh.quadraticCurveTo(30,6,32,20);sh.quadraticCurveTo(38,28,44,22);sh.quadraticCurveTo(46,14,38,12);
+  sh.quadraticCurveTo(38,-4,26,-10);sh.lineTo(-30,-10);sh.quadraticCurveTo(-40,-6,-40,24);
+  const bodyG=new T.ExtrudeGeometry(sh,{depth:28,bevelEnabled:true,bevelThickness:2.5,bevelSize:2,bevelSegments:3,curveSegments:16});
+  bodyG.translate(0,0,-14);
+  team.add(new T.Mesh(bodyG,M(0xc0202c,{roughness:.32,metalness:.15})));
+  const tube=(pts,R,m)=>{const c=new T.CatmullRomCurve3(pts);const o=new T.Mesh(new T.TubeGeometry(c,48,R,8,false),m);team.add(o);return o;};
+  [-16.6,16.6].forEach(z=>{
+    tube([V(-38,28,z),V(-33,8,z),V(16,8,z),V(31,16,z),V(42,25,z)],1.1,gold);          // 上緣金邊
+    tube([V(-20,-2,z),V(-14,4,z),V(-8,0,z),V(-12,-4,z)],.8,gold);                     // 側面渦紋
+    tube([V(6,-2,z),V(12,4,z),V(18,0,z),V(14,-4,z)],.8,gold);
+  });
+  [-13,13].forEach(z=>{
+    tube([V(-46,-20,z),V(0,-20,z),V(34,-20,z),V(46,-17,z),V(49,-9,z),V(44,-5,z)],1.5,gold); // 滑板前端捲起
+    [-26,0,22].forEach(x=>rod(team,gold,V(x,-9,z),V(x,-20,z),1.1));
+  });
+
+  // —— 禮物袋與禮物 ——
+  ell(team,M(0x7a4b22,{roughness:.95}),-25,20,0,13,14,12);
+  ell(team,M(0x5e3716,{roughness:.95}),-27,33,0,6,3,6);
+  boxM(team,M(0x2b59c3),-29,36,-4,7,7,7).rotation.y=.4;
+  boxM(team,M(0xf2c14e,{metalness:.3,roughness:.4}),-22,38,3,6,9,6).rotation.y=-.3;
+  boxM(team,M(0x1f8a4c),-32,34,5,6,6,6).rotation.y=.8;
+
+  // —— 精緻版聖誕老公公（獨立群組，可下車、轉身、揮手） ——
+  const velvet=M(0xc4161f,{roughness:.62}),velvetD=M(0x9e0f18,{roughness:.66}),
+        furW=M(0xfdfbf6,{roughness:1}),leather=M(0x16100c,{roughness:.32,metalness:.1}),
+        glove=M(0x1d1712,{roughness:.55}),skinS=M(0xf7c6a0,{roughness:.62}),
+        blush=M(0xf59a9a,{roughness:.8}),noseM=M(0xe9877b,{roughness:.45}),
+        eyeW=M(0xffffff,{roughness:.2}),eyeB=M(0x2a1c12,{roughness:.15}),glassM=M(0xe8c060,{metalness:.9,roughness:.2});
+  const santaG=new T.Group();team.add(santaG);
+  // 大衣：旋轉成形（下擺外擴、肚子圓潤、肩膀收窄）
+  const coatPts=[[0,3],[12.6,3.2],[13.6,7],[14.2,12],[14,17],[12.6,22],[10.4,27],[7.6,30.5],[4,32.2],[0,32.6]].map(([r,y])=>new T.Vector2(r,y));
+  const coat=new T.Mesh(new T.LatheGeometry(coatPts,36),velvet);coat.position.set(-3,0,0);coat.scale.set(1,1,.92);santaG.add(coat);
+  ring(santaG,furW,V(-3,4,0),V(0,1,0),12.6,2.7);                                 // 下擺白毛
+  for(let i=0;i<5;i++)ell(santaG,furW,10.6-Math.abs(i-2)*.5,7+i*5.2,0,2.6,3.2,2.3);// 前襟白毛
+  ring(santaG,leather,V(-3,15,0),V(0,1,0),13.9,1.9);                             // 皮帶
+  boxM(santaG,gold,11,15,0,1.8,5.2,6);boxM(santaG,leather,11.6,15,0,1,3,3.6);     // 金色皮帶扣
+  ring(santaG,furW,V(-3,30,0),V(0,1,0),6.8,2.6);                                 // 毛領
+  // 腿：髖關節＋膝關節（坐→站可伸直），皮靴有毛邊
+  const hips=[-1,1].map(s=>{
+    const hip=new T.Group();hip.position.set(-1,8,s*5.6);santaG.add(hip);
+    rod(hip,velvet,V(0,0,0),V(10.5,0,0),4.9,4.4);ell(hip,velvet,0,0,0,4.9);
+    const knee=new T.Group();knee.position.set(10.5,0,0);hip.add(knee);
+    ell(knee,velvet,0,0,0,4.4);rod(knee,velvet,V(0,0,0),V(0,-7,0),4.2,3.8);
+    ring(knee,furW,V(0,-7.2,0),V(0,1,0),3.9,1.4);
+    ell(knee,leather,1.6,-10.4,0,5,3,3.4);ell(knee,leather,.2,-8.6,0,3.6,2.8,3.2);// 靴子
+    hip.userData.knee=knee;return hip;});
+  // 手臂：肩→肘→手，袖口白毛、連指手套有拇指
+  const arms=[-1,1].map(s=>{
+    const arm=new T.Group();arm.position.set(-1,27,s*10.4);santaG.add(arm);
+    ell(arm,velvet,0,0,0,4.6);
+    rod(arm,velvet,V(0,0,0),V(7,-5,-s*.8),4.2,3.8);ell(arm,velvet,7,-5,-s*.8,3.8);
+    rod(arm,velvet,V(7,-5,-s*.8),V(14,-6.5,-s*1.8),3.8,3.4);
+    ring(arm,furW,V(14.4,-6.6,-s*1.9),V(1,-.2,0),3.4,1.5);
+    ell(arm,glove,17.6,-7.2,-s*2.2,3.4,3,2.9);ell(arm,glove,17,-5.4,-s*(2.2-1.6),1.4,2,1.3,.4); // 手套、拇指
+    return arm;});
+  // 頭部
+  const head=new T.Group();head.position.set(2.5,37.5,0);santaG.add(head);
+  ell(head,skinS,0,0,0,7.2,7.6,7);
+  ell(head,skinS,0,.4,6.7,1.6,2.2,1.2);ell(head,skinS,0,.4,-6.7,1.6,2.2,1.2);      // 耳朵
+  [-1,1].forEach(s=>{
+    ell(head,eyeW,6.1,1.8,s*2.6,.9,1.25,1.05);ell(head,eyeB,6.8,1.7,s*2.6,.55,.75,.62);
+    ell(head,eyeW,7.15,2.1,s*2.45,.18);                                            // 眼睛高光
+    ring(head,glassM,V(6.9,1.6,s*2.7),V(1,0,0),2.1,.32);                           // 圓框金邊眼鏡
+    ell(head,furW,5.8,4.4,s*2.9,2.6,1.1,1.6,s*.15);                                // 濃密白眉
+    ell(head,blush,5.4,-1.4,s*4.2,1.9,1.5,1.2);                                     // 腮紅
+    ell(head,furW,-1.5,-1,s*6.4,3.2,4.4,2.4);ell(head,furW,-5,0,s*4.8,3.2,4.4,2.6); // 兩側白髮
+  });
+  rod(head,glassM,V(7.4,1.8,-.7),V(7.4,1.8,.7),.3);                                 // 鏡架鼻樑
+  ell(head,noseM,7.6,-.6,0,2,1.8,1.9);                                              // 圓鼻子
+  ell(head,furW,6.6,-2.6,2.4,3.2,1.7,2.6,-.25);ell(head,furW,6.6,-2.6,-2.4,3.2,1.7,2.6,-.25); // 八字鬍
+  ell(head,furW,8,-3.5,4.9,1.6,1.2,1.6);ell(head,furW,8,-3.5,-4.9,1.6,1.2,1.6);     // 鬍尾上翹
+  [[4.6,-6,0,5.4,5,6],[4,-8,2.6,4,4.4,3.4],[4,-8,-2.6,4,4.4,3.4],[4.6,-10.6,0,4,4.6,4.2],
+   [3,-12.8,1.2,3,3.6,3],[3,-12.8,-1.2,3,3.6,3],[2.6,-14.8,0,2.4,2.8,2.4],[2,-4.6,5.2,2.8,3.6,2.4],[2,-4.6,-5.2,2.8,3.6,2.4]]
+    .forEach(([x,y,z,a,b,c])=>ell(head,furW,x,y,z,a,b,c));                          // 蓬鬆大鬍子
+  // 聖誕帽：四段漸細、向後彎垂，毛邊與毛球
+  const hatPts=[V(-.5,6.4,0),V(-2.5,11.5,0),V(-6,15,0),V(-10.5,16,0),V(-14,13.5,0)],hatR=[7.4,5.8,4,2.5,1.4];
+  for(let i=0;i<4;i++)rod(head,velvet,hatPts[i],hatPts[i+1],hatR[i],hatR[i+1]),ell(head,velvet,hatPts[i+1].x,hatPts[i+1].y,0,hatR[i+1]);
+  ring(head,furW,V(-.3,6.2,0),V(-.2,1,0),7.2,2.4);                                  // 帽緣白毛
+  ell(head,furW,-14.6,12.6,0,3);ell(head,furW,-13.4,11.2,1.2,1.8);ell(head,furW,-15.6,11.6,-1,1.8); // 毛球
+
+  // —— 四隻麋鹿（兩兩並排） ——
+  const deers=[];
+  function deer(px,py,pz,lead,ph){
+    const g=new T.Group();g.position.set(px,py,pz);team.add(g);
+    ell(g,fur,0,0,0,20,9.5,8.5);ell(g,fur,11,1,0,9.8,9.6,8.6);ell(g,fur,-12,.5,0,9.5,9.4,8.4);
+    ell(g,furL,1,-5.5,0,14,3.6,6.8);ell(g,furL,-21,4,0,3.2,2.4,2.4);
+    rod(g,fur,V(12,4,0),V(22,18,0),5.6,4.4);                                    // 脖子
+    ell(g,fur,26,20,0,7.6,6,5.6,-.35);ell(g,furD,33,17,0,4.8,3.6,3.6,-.2);       // 頭、口鼻
+    ell(g,lead?noseR:hoof,37.6,17,0,lead?2.4:1.6);                              // 鼻子（領頭紅鼻）
+    [-1,1].forEach(s=>{
+      ell(g,black,29.6,21.6,s*4.4,1.1);                                         // 眼
+      ell(g,furD,22,25,s*4.6,3.6,1.6,1.4,.5);                                   // 耳
+      const a0=V(24,25,s*2.6),a1=V(21,35,s*6),a2=V(15,41,s*7.5);                // 分岔鹿角
+      rod(g,antler,a0,a1,1);rod(g,antler,a1,a2,.8);rod(g,antler,a1,V(26,42,s*7),.7);rod(g,antler,V(18,38.4,s*6.8),V(17,45,s*8),.6);
+    });
+    ring(g,red,V(14.5,6.5,0),V(.6,.8,0),5.6,1.3);ell(g,gold,17.5,2.5,0,1.9);     // 項圈、金鈴
+    ring(g,red,V(5,0,0),V(1,0,0),9.6,1);                                        // 胸帶
+    const legs=[];
+    [[10,1,.6,-.9],[-11,-1,-.5,.7]].forEach(([lx,front,h0,k0])=>[-1,1].forEach(s=>{
+      const hip=new T.Group();hip.position.set(lx,-5,s*4.8);g.add(hip);
+      rod(hip,fur,V(0,0,0),V(0,-9.5,0),2.2,3);
+      const knee=new T.Group();knee.position.set(0,-9.5,0);hip.add(knee);
+      rod(knee,furD,V(0,0,0),V(0,-9,0),1.4,1.8);ell(knee,hoof,.6,-9.6,0,2.1,1.3,1.8);
+      legs.push({hip,knee,front,h0,k0,off:s>0?0:.9});
+    }));
+    deers.push({g,legs,ph,py});
+  }
+  deer(74,-2,12,false,1.1);deer(132,-6,12,false,2.3);
+  deer(74,-2,-12,false,0);deer(132,-6,-12,true,1.7);
+  // 韁繩：手 → 後排項圈 → 前排項圈
+  [-1,1].forEach(s=>{
+    rod(team,gold,V(16.6,19.8,s*8.2),V(91,4.5,s*12),.45);
+    rod(team,gold,V(94,0,s*12),V(149,0.5,s*12),.45);
+  });
+
+  const teamMats=new Set();team.traverse(o=>{if(o.material)teamMats.add(o.material);});
+  const hitM=new T.MeshBasicMaterial({visible:false});
+  const hit1=new T.Mesh(new T.BoxGeometry(110,90,60),hitM);hit1.position.set(-2,16,0);team.add(hit1);       // 雪橇＋聖誕老公公
+  const hit2=new T.Mesh(new T.BoxGeometry(140,80,60),hitM);hit2.position.set(110,6,0);team.add(hit2);       // 麋鹿
+  const ray=new T.Raycaster();
+  const hit3=new T.Mesh(new T.BoxGeometry(40,64,40),hitM);hit3.position.set(0,24,0);santaG.add(hit3);   // 下車走動時的聖誕老公公
+  // 按下時判定有沒有點到；真正的動作（含播放笑聲）放在 click 裡執行：
+  // 手機瀏覽器只把「手指離開／click」當作允許播放聲音的手勢，第一次點擊才會有聲音
+  S3.hitM=hitM;S3.hitSphere=new T.SphereGeometry(1,10,8);
+  let pending=null;
+  document.addEventListener('pointerdown',e=>{
+    pending=null;
+    if(!S3.ready||document.querySelector('dialog[open]'))return;
+    ray.setFromCamera({x:e.clientX/S3.w*2-1,y:-(e.clientY/S3.h)*2+1},cam);
+    if(S3.gifts.length){                                    // 先看有沒有點中落下的禮物
+      const hs=ray.intersectObjects(S3.gifts.map(o=>o.hit));
+      if(hs.length){e.stopPropagation();pending={type:'gift',obj:hs[0].object,x:e.clientX,y:e.clientY};return;}
+      // 沒點中但很接近：算「差一點」，也不讓底下的聖誕樹被打散
+      let best=null,bd=70;                                  // 點在禮物附近：很近算接到，稍遠算「差一點」
+      S3.gifts.forEach(o=>{const v=o.g.position.clone().project(cam),d=Math.hypot((v.x+1)/2*S3.w-e.clientX,(1-v.y)/2*S3.h-e.clientY);if(d<bd){bd=d;best=o;}});
+      if(best){e.stopPropagation();pending=bd<38?{type:'gift',obj:best.hit,x:e.clientX,y:e.clientY}:{type:'near',x:e.clientX,y:e.clientY};return;}
+    }
+    if(!team.visible||!window.__tapSanta)return;
+    if(ray.intersectObjects([hit1,hit2,hit3]).length){
+      e.stopPropagation();pending={type:'santa'};           // 不讓聖誕樹收到這次按壓（不會被打散）
+    }
+  },true);
+  document.addEventListener('click',e=>{
+    if(!pending)return;
+    const pd=pending;pending=null;e.preventDefault();e.stopPropagation();   // 不讓底下的按鈕收到這次點擊
+    if(pd.type==='santa')window.__tapSanta();else if(pd.type==='near')popText(pd.x,pd.y,'差一點！','#fff');else catchGift(pd);
+  },true);
+  const say=document.createElement('div');say.className='santa-say';say.setAttribute('aria-hidden','true');
+  say.innerHTML='Ho Ho Ho！<b>MERRY CHRISTMAS！</b>';document.body.append(say);
+  Object.assign(S3,{T,r,scene,cam,cvs,team,deers,starL,teamMats,say,gifts:[],w:0,h:0,santaG,hips,arms,head,
+    giftBox:new T.BoxGeometry(1,1,1),giftBow:new T.TorusGeometry(1,.38,8,18)});
+}
+
+/* 視窗大小改變時，同步 3D 畫布與鏡頭（世界座標：x＝螢幕 x，y＝負的螢幕 y，z＝朝鏡頭為正） */
+function ensureView(){
+  const {r,cam}=S3,VW=innerWidth,VH=innerHeight;
+  if(S3.w===VW&&S3.h===VH)return;
+  S3.w=VW;S3.h=VH;r.setSize(VW,VH,false);
+  const dpr=Math.min(2,devicePixelRatio||1);S3.tcv.width=VW*dpr;S3.tcv.height=VH*dpr;S3.tctx.setTransform(dpr,0,0,dpr,0,0);
+  cam.aspect=VW/VH;cam.far=40000;const d=(VH/2)/Math.tan(cam.fov*PI/360),e=.2;
+  cam.position.set(VW/2,-VH/2+d*Math.sin(e),d*Math.cos(e));cam.lookAt(VW/2,-VH/2,0);cam.updateProjectionMatrix();
+}
+/* 規劃一趟航線（不急轉彎）：
+   直線入場 ─(切線相接)→ 橢圓弧盤旋/巡航 ─(切線相接)→ 直線離場
+   入場點與離場點都選在橢圓上「切線剛好朝向該方向」的位置，所以接縫處方向連續、沒有折角；
+   全程等速，只有飛向/飛出遠方深處或鏡頭的長直線段會平滑加速（速度連續）。 */
+function makeFlight(mode){
+  ensureView();
+  const T=S3.T,V=(x,y,z)=>new T.Vector3(x,y,z),VW=S3.w,VH=S3.h,cam=S3.cam;
+  const rc=stage.getBoundingClientRect(),ar=document.querySelector('.app').getBoundingClientRect();
+  const dir=Math.random()<.5?1:-1;
+  let E;
+  if(mode==='page'){
+    const yTop=rc.top+H*.2,yBot=Math.min(VH-70,ar.bottom-70),Rx=ar.width*.4,cx=ar.left+ar.width/2,cy=(yTop+yBot)/2,Ry=(yBot-yTop)/2;
+    E=(th)=>V(cx+Rx*Math.cos(th),-(cy+Ry*Math.sin(th)),70*Math.sin(th));
+  }else{
+    const Rx=Math.max(W*.42,Math.min(VW*.52,W*.7)),Rz=Rx*.55,cx=rc.left+CX,y0=-(rc.top+OY+190*S);
+    E=(th,f)=>V(cx+Rx*Math.cos(th),y0+Math.pow(Math.sin(f*PI),2)*H*.24,Rz*Math.sin(th));
+  }
+  // 切線朝向指定方向的角度（橢圓速度 ∝ dir·(−Rx sinθ, …, Rz cosθ)）
+  const thFor=need=>need==='+x'?-dir*PI/2:need==='-x'?dir*PI/2:need==='+z'?(dir>0?0:PI):(dir>0?PI:0);
+  const ein=(mode==='page'?['left','right']:['left','right','deep'])[(Math.random()*(mode==='page'?2:3))|0];
+  const eout=(mode==='page'?['left','right']:['left','right','deep','camera'])[(Math.random()*(mode==='page'?2:4))|0];
+  const thS=thFor(ein==='left'?'+x':ein==='right'?'-x':'+z');
+  const thE=thFor(eout==='left'?'-x':eout==='right'?'+x':eout==='deep'?'-z':'+z');
+  let span=((thE-thS)*dir%TAU+TAU)%TAU;
+  if(span<1.2*PI)span+=TAU;                                   // 至少盤旋大半圈以上
+  // 弧長表：等速前進
+  const N=480,len=[0];let prev=E(thS,0);
+  for(let i=1;i<=N;i++){const p=E(thS+dir*span*i/N,i/N);len.push(len[i-1]+p.distanceTo(prev));prev=p;}
+  const Larc=len[N];
+  const arcAt=s=>{let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(len[m]<s)lo=m;else hi=m;}
+    const f=(lo+(s-len[lo])/Math.max(1e-6,len[hi]-len[lo]))/N;return E(thS+dir*span*f,f);};
+  const J0=E(thS,0),J1=E(thE,1);
+  const t0=arcAt(Math.min(1,Larc*.001)).sub(J0).normalize();            // 入弧切線
+  const t1=J1.clone().sub(arcAt(Larc*.999)).normalize();                  // 出弧切線
+  const off=Math.max(260,Math.min(W,560)*.6);
+  const v=110*Math.max(.8,Math.min(W,560)/400);                          // 巡航速度
+  const lineLen=(J,tg,kind)=>kind==='left'?(J.x+off)/Math.max(.2,Math.abs(tg.x)):kind==='right'?(VW+off-J.x)/Math.max(.2,Math.abs(tg.x))
+    :kind==='deep'?16000:(cam.position.z+500-J.z)/Math.max(.2,Math.abs(tg.z));
+  const Lin=lineLen(J0,t0,ein),Lout=lineLen(J1,t1,eout);
+  const acc=k=>k==='deep'||k==='camera'?.9:0;                            // 長直線段平滑加速
+  const segT=(L,a)=>a?Math.log(1+a*L/v)/a:L/v,dist=(tau,a)=>a?v/a*(Math.exp(a*tau)-1):v*tau;
+  // 懸停：約一半航次，在畫面中、且在樹前方的位置，平滑減速停住 → 停留 → 平滑加速離開
+  const Td=1.4,Th=9.2,Ta=1.4;let sp=-1;
+  if(Math.random()<.55){
+    const cand=[];
+    for(let f=.2;f<=.75;f+=.05){const q=arcAt(f*Larc),pr=q.clone().project(cam);
+      if(Math.abs(pr.x)<.6&&Math.abs(pr.y)<.8&&(mode==='page'||q.z>0))cand.push(f*Larc);}     // 從這裡滑翔降落到地面
+    if(cand.length)sp=cand[(Math.random()*cand.length)|0];
+  }
+  const tp=sp<0?Infinity:sp/v;
+  const arcS=t=>{                                         // 主航段經過時間 → 已飛距離（速度連續）
+    if(t<tp)return v*t;
+    const k=t-tp;
+    if(k<Td){const x=k/Td;return sp+v*Td*(x-x*x*x+x*x*x*x/2);}
+    if(k<Td+Th)return sp+v*Td/2;
+    if(k<Td+Th+Ta){const x=(k-Td-Th)/Ta;return sp+v*Td/2+v*Ta*(x*x*x-x*x*x*x/2);}
+    return sp+v*Td/2+v*Ta/2+v*(k-Td-Th-Ta);
+  };
+  const Tarc=Larc/v+(sp<0?0:(Td+Ta)/2+Th),Tin=segT(Lin,acc(ein)),Tout=segT(Lout,acc(eout));
+  const pos=t=>{
+    if(t<Tin)return J0.clone().addScaledVector(t0,-dist(Tin-t,acc(ein)));
+    if(t<Tin+Tarc)return arcAt(Math.min(Larc,arcS(t-Tin)));
+    return J1.clone().addScaledVector(t1,dist(Math.min(t,Tin+Tarc+Tout)-Tin-Tarc,acc(eout)));
+  };
+  // 幾何切線（不受速度影響，停住時方向也穩定）
+  const dirAt=t=>{
+    if(t<Tin)return t0.clone();
+    if(t<Tin+Tarc){const s=Math.min(Larc,arcS(t-Tin));return arcAt(Math.min(Larc,s+2)).sub(arcAt(Math.max(0,s-2))).normalize();}
+    return t1.clone();
+  };
+  const hold0=Tin+tp+Td;                                  // 開始停住的時間
+  // 降落在下方白色卡片（雪地）上緣；滑板貼地
+  const sheet=document.querySelector('.sheet').getBoundingClientRect(),tk=Math.min(W,560)/560*1.08;
+  const land=V(ar.left+ar.width*rnd(.36,.5),-sheet.top+21*tk,0);
+  const hoverW=t=>{                                       // 懸停權重 0→1→0（平滑）
+    if(sp<0)return 0;const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+    return ss((t-(hold0-Td))/Td)*(1-ss((t-(hold0+Th))/Ta));
+  };
+  // 灑禮物時機：主航段中隨機 1～2 次
+  return {pos,dirAt,hoverW,hold0,land,Th:sp<0?0:Th,dur:Tin+Tarc+Tout,mode,ein,eout,bank:0,pitch:0,yawT:null};
+}
+
+/* 每格更新雪橇；朝向取自軌跡切線，傾斜與俯仰再經低通濾波，轉向絕不突兀 */
+function update3D(fl,t,dt){
+  const {T,cam,team,deers,starL}=S3;
+  ensureView();
+  const rc=stage.getBoundingClientRect();
+  const hw0=fl.hoverW(t);
+  const at=tt=>{const q=fl.pos(tt),w=fl.hoverW(tt);return w>0?q.lerp(fl.land,w):q;};   // 降落／起飛
+  const p=at(t),a=at(Math.max(0,t-.04)),b=at(t+.04);
+  const vx=b.x-a.x,vy=b.y-a.y,vz=b.z-a.z;
+  const yawAt=tt=>{const d=fl.dirAt(Math.max(0,tt));return Math.atan2(-d.z,d.x);};
+  const dg=fl.dirAt(t);let yaw=Math.atan2(-dg.z,dg.x);
+  let dy=yawAt(t+.3)-yawAt(t-.3);dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  // 懸停：機身慢慢轉成側面朝鏡頭（選最近的 0 或 π）
+  const hw=fl.hoverW(t);
+  if(hw>0){
+    if(fl.yawT===null)fl.yawT=Math.cos(yaw)>=0?0:PI;
+    let d=fl.yawT-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*hw;
+  }
+  const k=1-Math.exp(-dt*2.2);
+  fl.bank+=(Math.max(-.32,Math.min(.32,-dy*.55))*(1-hw)-fl.bank)*k;         // 依轉彎率向內傾斜（平滑）
+  fl.pitch+=(Math.max(-.5,Math.min(.5,Math.atan2(dg.y,Math.hypot(dg.x,dg.z)+1e-6)))*(1-hw)-fl.pitch)*k;
+  poseSanta(fl,t);
+  team.visible=true;
+  team.position.set(p.x,p.y+Math.sin(t*2.2)*2*(1-hw0),p.z);   // 落地後不再上下飄
+  team.rotation.order='YXZ';team.rotation.set(fl.bank,yaw,fl.pitch);
+  team.scale.setScalar(Math.min(W,560)/560*1.08);
+  starL.position.set(rc.left+OX+300*S,-(rc.top+OY+86*S),20);
+  // 麋鹿奔跑：懸停時放慢、步幅變小（原地踏空）
+  fl.gp=(fl.gp||0)+dt*9*(1-.85*hw);const amp=1-.95*hw;       // 落地後麋鹿站好
+  deers.forEach(d=>{
+    d.g.position.y=d.py+Math.sin(fl.gp+d.ph)*1.3*amp;
+    d.legs.forEach(l=>{const s=Math.sin(fl.gp+d.ph+l.off)*amp;
+      l.hip.rotation.z=l.h0+s*(l.front>0?.6:.55);l.knee.rotation.z=l.k0+(l.front>0?-.3:.3)*Math.max(0,s);});
+  });
+  // 只在「繞到樹後方」略暗、「飛進極遠深處」隱入夜色；畫面中不淡入淡出
+  const dist=cam.position.z-p.z;
+  const far=Math.max(0,Math.min(1,1-(dist-6000)/9000));
+  const behind=fl.mode==='tree'&&p.z<0&&p.z>-600?1-.3*Math.min(1,-p.z/300):1;
+  setTeamOpacity(far*behind);
+  fl.vel=new T.Vector3(vx,vy,vz).multiplyScalar(1/.08);
+  // 灑禮物＋笑聲：只在雪橇清楚出現在畫面中時
+  fl.p=p;
+  if(p.z>cam.position.z-200)return null;
+  const q=new T.Vector3(-46,-4,0);team.localToWorld(q);q.project(cam);
+  return {x:(q.x+1)/2*S3.w,y:(1-q.y)/2*S3.h,a:far};
+}
+/* 聖誕老公公動作：坐著 →（懸停時）跳下車站到靠鏡頭那側、轉身 → 揮手 → 回到座位 */
+function poseSanta(fl,t){
+  const {santaG,hips,arms,head}=S3,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  // 懸停動作時間軸（秒）：0–0.9 跳下車｜0.9–3.1 往鏡頭走近｜3.1–5.3 揮手｜5.3–5.8 轉身
+  //                     5.8–8.0 走回雪橇｜8.0–8.3 轉回｜8.3–9.2 跳上車坐好
+  const WALK=fl.walkD===undefined?0:fl.walkD;             // 走近的距離（越近越大；不出畫面）
+  const walkAt=x=>ss((x-.9)/2.2)*(1-ss((x-5.8)/2.2));
+  let e=0,wave=0,turn=0,walk=0,mv=0,h=-1;
+  if(fl.Th){
+    h=t-fl.hold0;const Th=fl.Th;
+    e=ss(h/.9)*(1-ss((h-(Th-.9))/.9));
+    walk=walkAt(h);mv=Math.min(1,Math.abs(walkAt(h+.05)-walkAt(h-.05))*9);   // 走路中的程度
+    wave=ss((h-3.1)/.4)*(1-ss((h-5.0)/.4));
+    turn=ss((h-5.3)/.5)*(1-ss((h-8.0)/.3));
+  }
+  if(fl.tapT!==undefined){const k=t-fl.tapT;wave=Math.max(wave,ss(k/.35)*(1-ss((k-1.9)/.45)));if(h<0||e<.01)h=k;}  // 被點到：揮手
+  const side=(fl.yawT===null?Math.cos(S3.team.rotation.y):Math.cos(fl.yawT))>=0?1:-1;  // 朝鏡頭的那一側
+  if(fl.Th&&h>.5&&fl.walkD===undefined){                    // 落地後算一次：最多能往前走多遠而不出畫面
+    const T=S3.T,cam=S3.cam,inView=v=>{v.project(cam);return Math.abs(v.x)<.86&&v.y<.9&&v.y>-.78;};
+    let d=Math.min(520,cam.position.z*.42);
+    while(d>0){const z=side*(30+d);
+      if(inView(S3.team.localToWorld(new T.Vector3(8,66,z)))&&inView(S3.team.localToWorld(new T.Vector3(8,-16,z)))
+        &&inView(S3.team.localToWorld(new T.Vector3(8,30,z+side*22)))&&inView(S3.team.localToWorld(new T.Vector3(8,30,z-side*22))))break;
+      d-=20;}
+    fl.walkD=Math.max(0,d);
+    // 腳底的螢幕位置要等於原本站的地面線：二分搜尋抬高量
+    const footY=z=>{const v=S3.team.localToWorld(new T.Vector3(8,-16,z)).project(cam);return v.y;};
+    const y0=footY(side*30);let lo=0,hi=400;
+    for(let i=0;i<24;i++){const m=(lo+hi)/2,v=S3.team.localToWorld(new T.Vector3(8,-16+m,side*(30+fl.walkD))).project(cam).y;if(v<y0)lo=m;else hi=m;}
+    fl.walkLift=(lo+hi)/2;
+    // 抬高後頭頂仍要在畫面內，否則縮短距離
+    while(fl.walkD>0){const z=side*(30+fl.walkD),v=S3.team.localToWorld(new T.Vector3(8,66+fl.walkLift,z)).project(cam);if(v.y<.9)break;fl.walkD-=20;fl.walkLift*=.95;}
+  }
+  const step=h*8.5,bob=Math.abs(Math.sin(step))*2.4*mv;
+  const zz=side*(30*e+WALK*walk);
+  santaG.position.set(8*e,-6*e+Math.sin(e*PI)*10+bob+(fl.walkLift||0)*walk,zz);
+  santaG.rotation.y=-side*PI/2*e+PI*turn;                          // 面向鏡頭；走回時轉身背對
+  santaG.rotation.z=Math.sin(step)*.05*mv;                         // 走路時身體微微左右晃
+  hips.forEach((hp,i)=>{const sw=Math.sin(step+i*PI)*.5*mv;
+    hp.rotation.z=-PI/2*e+sw;hp.userData.knee.rotation.z=PI/2*e+Math.max(0,-sw)*.9;});  // 坐→站、走路抬腿
+  const wi=side>0?1:0,wa=arms[wi],other=arms[1-wi],out=wi?1:-1;
+  const swing=(i)=>Math.sin(step+i*PI+PI)*.45*mv;                  // 走路擺手
+  wa.rotation.set((out*.75+Math.sin(h*7.5)*.45)*wave,0,1.55*wave+(-.5*e+swing(wi))*(1-wave));
+  other.rotation.set(0,0,-.5*e+swing(1-wi));
+  head.rotation.z=Math.sin(h*3)*.12*wave;head.rotation.x=Math.sin(h*2.2)*.1*wave;
+}
+function setTeamOpacity(o){
+  if(S3.teamOp===o)return;S3.teamOp=o;
+  S3.teamMats.forEach(m=>{m.transparent=o<1;m.opacity=o;});
+}
+
+/* 從雪橇灑下的立體禮物：受重力落下、翻滾，掉出畫面底部才消失 */
+function dropGifts(p,vel){
+  const T=S3.T,cols=[0xd62839,0x2b59c3,0x1f8a4c,0xf2c14e,0x7b2cbf,0xff8fab];
+  const n=4+((Math.random()*3)|0);       // 每次灑 4～6 個
+  for(let i=0;i<n;i++)setTimeout(()=>{
+    if(!S3.ready)return;
+    const g=new T.Group(),sz=rnd(11,15),c=cols[(Math.random()*cols.length)|0];
+    const box=new T.Mesh(S3.giftBox,new T.MeshStandardMaterial({color:c,roughness:.45}));box.scale.setScalar(sz);g.add(box);
+    const rib=new T.MeshStandardMaterial({color:c===0xf2c14e?0xc1121f:0xf3c45a,metalness:.6,roughness:.3});
+    const r1=new T.Mesh(S3.giftBox,rib);r1.scale.set(sz*1.04,sz*1.04,sz*.22);g.add(r1);
+    const r2=new T.Mesh(S3.giftBox,rib);r2.scale.set(sz*.22,sz*1.04,sz*1.04);g.add(r2);
+    const bow=new T.Mesh(S3.giftBow,rib);bow.scale.setScalar(sz*.28);bow.position.y=sz*.62;g.add(bow);
+    const tp=S3.team.localToWorld(new T.Vector3(-26,10,rnd(-8,8)));       // 從禮物袋位置掉出
+    g.position.copy(tp);
+    S3.scene.add(g);
+    const hs=new T.Mesh(S3.hitSphere,S3.hitM);hs.scale.setScalar(sz*2.4);g.add(hs);    // 命中範圍比禮物大一圈
+    S3.gifts.push({g,hit:hs,v:vel.clone().multiplyScalar(.35).add(new T.Vector3(rnd(-25,25),rnd(10,40),rnd(-25,25))),
+      w:new T.Vector3(rnd(-3,3),rnd(-3,3),rnd(-3,3)),life:0});
+  },i*rnd(140,260));
+}
+/* 接禮物：點中約八成五機率接住（一點點難度）；沒接住會滑開，可以再點 */
+function catchGift(pd){
+  const i=S3.gifts.findIndex(o=>o.hit===pd.obj);if(i<0)return;
+  const o=S3.gifts[i];
+  if(Math.random()>=.85){                                   // 滑掉了：輕輕彈開
+    o.v.x+=rnd(-50,50);o.v.y+=rnd(30,60);o.w.multiplyScalar(1.6);
+    popText(pd.x,pd.y,['差一點！','滑掉了～'][(Math.random()*2)|0],'#fff');return;
+  }
+  {
+    S3.scene.remove(o.g);S3.gifts.splice(i,1);
+    const b=document.getElementById('heroWish').getBoundingClientRect(),bx=b.left+b.width*.18,by=b.top+b.height/2;
+    const f=document.createElement('span');f.className='fly-gift';f.textContent='🎁';document.body.append(f);
+    f.animate([{transform:`translate(${pd.x-15}px,${pd.y-15}px) scale(1.3)`},{transform:`translate(${(pd.x+bx)/2-15}px,${Math.min(pd.y,by)-80}px) scale(1.1)`},
+      {transform:`translate(${bx-15}px,${by-15}px) scale(.5)`,opacity:.4}],{duration:800,easing:'ease-in-out'}).onfinish=()=>{f.remove();window.__gotGift&&window.__gotGift();};
+    popText(pd.x,pd.y,'接到了！🎉','#ffe08a');
+  }
+}
+function popText(x,y,t,c){
+  const el=document.createElement('span');el.className='pop-text';el.textContent=t;el.style.color=c;document.body.append(el);
+  el.animate([{transform:`translate(${x}px,${y-10}px) translate(-50%,-100%) scale(.7)`,opacity:0},{transform:`translate(${x}px,${y-30}px) translate(-50%,-100%) scale(1.1)`,opacity:1,offset:.25},
+    {transform:`translate(${x}px,${y-70}px) translate(-50%,-100%) scale(1)`,opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>el.remove();
+}
+function updateGifts(dt){
+  const T=S3.T,cam=S3.cam;
+  S3.gifts=S3.gifts.filter(o=>{
+    o.life+=dt;o.v.y-=125*dt;            // 落得稍慢，來得及點
+    o.g.position.addScaledVector(o.v,dt);
+    o.g.rotation.x+=o.w.x*dt;o.g.rotation.y+=o.w.y*dt;o.g.rotation.z+=o.w.z*dt;
+    const sp=o.g.position.clone().project(cam);
+    if(sp.y<-1.15||o.life>9){S3.scene.remove(o.g);o.g.traverse(m=>m.material&&m.material!==S3.hitM&&m.material.dispose());return false;}
+    return true;
+  });
+}
+
+/* 「Ho Ho Ho！MERRY CHRISTMAS！」：對話泡泡跟著聖誕老公公，聲音只在已開啟聲音（🔊）時播放 */
+function santaSays(force){
+  const el=S3.say;
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  S3.sayUntil=performance.now()+4500;
+  // 聖誕老公公的聲音：使用提供的錄音檔，只在已開啟聲音（🔊）時播放；說話時背景音樂自動調小
+  try{
+    if((force||(typeof enabled!=='undefined'&&enabled))&&window.santaVoice){
+      const v=window.santaVoice;v.currentTime=0;v.muted=false;
+      if(typeof bgm!=='undefined'){bgm.volume=.3;v.onended=()=>{bgm.volume=1;};}
+      v.play().catch(()=>{if(typeof bgm!=='undefined')bgm.volume=1;});
+    }
+  }catch(e){}
+}
+function updateSay(){
+  const el=S3.say;
+  if(!el.classList.contains('on'))return;
+  if(performance.now()>S3.sayUntil||!S3.team.visible){el.classList.remove('on');return;}
+  const T=S3.T,h=S3.team.localToWorld(new T.Vector3(3,56,0)).project(S3.cam);
+  // 泡泡不超出螢幕邊緣
+  const bw=el.offsetWidth/2+8,bh=el.offsetHeight+18;
+  el.style.left=Math.max(bw,Math.min(S3.w-bw,(h.x+1)/2*S3.w))+'px';
+  el.style.top=Math.max(bh,Math.min(S3.h-8,(1-h.y)/2*S3.h))+'px';
+}
+function render3D(){S3.r.render(S3.scene,S3.cam);}
+function hide3D(){
+  if(!S3.ready)return;
+  S3.team.visible=false;S3.say.classList.remove('on');
+  if(!S3.gifts.length&&S3.cvs.style.opacity!=='0'){S3.cvs.style.opacity='0';S3.r.clear();}
+}
+
+
+/* 3. 版面：依主視覺框的大小 */
+let W=1,H=1,S=1,OX=0,OY=0,CX=0,CY=0,R=1;
+function resize(){
+  W=stage.clientWidth;H=stage.clientHeight;const DPR=Math.min(2,devicePixelRatio||1);
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
+  const roomy=H>=250;greet.classList.toggle('hide',!roomy);
+  const avail=H-(roomy?66:8);S=Math.min(W/630,avail/740);
+  OX=(W-SW*S)/2;OY=4+(avail-SH*S)*.5;
+  CX=OX+300*S;CY=OY+380*S;R=Math.min(W,H)*.46;
+  ctx.fillStyle='#050816';ctx.fillRect(0,0,W,H);
+}
+new ResizeObserver(resize).observe(stage);resize();
+
+/* 4. 時間軸 */
+let mode=0,T=0,Ta=3.2,doneAt=0,starAt=0,done=false,flashed=false,flash=0;
+function setTimes(){doneAt=Ta+maxDel+DUR;starAt=Ta+maxStarDel+DUR;done=false;flashed=false;flash=0;greet.classList.remove('on');sparks=[];}
+function explode(mx,my){
+  for(let i=0;i<N;i++){const dx=X[i]-mx,dy=Y[i]-my,d=Math.hypot(dx,dy)+1,sp=rnd(10,26)/(1+d/420);
+    const rx=X[i]-CX,ry=Y[i]-CY,r=Math.hypot(rx,ry)+1,sg=WV[i]>0?1:-1;
+    VX[i]=dx/d*sp-ry/r*6*sg;VY[i]=dy/d*sp+rx/r*6*sg;RING[i]=R*RF[i];}
+  nextScene();   // 聚合成另一種聖誕樹、禮盒與拐杖糖
+  mode=1;T=0;Ta=1.5;setTimes();
+}
+const TC=.6;let shock=0,debris=[];
+const DIRA=new Float32Array(N),ARR=new Float32Array(N),BW=new Float32Array(N);
+for(let i=0;i<N;i++){const k=i%6;DIRA[i]=k*PI/3+.26+rnd(-.05,.05);ARR[i]=TC+rnd(0,.07);BW[i]=rnd(-1,1)*Math.random();}
+
+function start(){
+  greet.classList.remove('on');debris=[];shock=0;
+  mode=0;T=0;Ta=2.9;setTimes();
+  if(reduce){T=doneAt+.01;flashed=true;}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#050816';ctx.fillRect(0,0,W,H);
+}
+window.replayTree=()=>{nextScene();start();};
+cv.addEventListener('pointerdown',e=>{
+  if(reduce||mode===0&&T<doneAt)return;
+  const r=cv.getBoundingClientRect();explode(e.clientX-r.left,e.clientY-r.top);
+});
+
+/* 5. 繪製（只在畫面可見時執行） */
+let visible=false,started=false,raf=0,last=0;
+new IntersectionObserver(es=>{
+  visible=es[0].isIntersecting;
+  if(visible&&!started){started=true;start();}
+  if(visible&&!raf){last=performance.now();raf=requestAnimationFrame(frame);}
+},{threshold:.15}).observe(stage);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&visible&&!raf){last=performance.now();raf=requestAnimationFrame(frame);}
+});
+
+function frame(now){
+  raf=0;
+  if(!visible||document.hidden)return;
+  const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+  if(!reduce)T+=dt;
+  const f=dt*60,t=T;
+  const G=clamp((t-Ta)/(doneAt-Ta));
+  const fade=reduce?1:.14+.76*G*G;
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle=`rgba(5,8,22,${fade})`;ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+
+  if(!done&&t>=doneAt)done=true;
+  if(!flashed&&t>=starAt){flashed=true;flash=1;}
+  if(t>doneAt-.6)greet.classList.add('on');
+
+  const damp=Math.pow(.972,f);
+  const scx=OX+300*S,scy=OY+86*S;
+  // 樹頂星星成形後開始自轉
+  // 樹頂星星繞垂直軸做 360 度立體自轉（正面→側面→背面→正面）
+  const spin=Math.max(0,t-starAt)*.5,sc0=Math.cos(spin),sn0=Math.sin(spin);
+  for(let i=0;i<N;i++){
+    const tx=OX+TX[i]*S,ty=OY+TY[i]*S;
+    const E=t<=Ta?0:ease(clamp((t-Ta-DEL[i])/DUR));
+    let x,y;
+    if(E>=1&&KIND[i]===1){
+      const dx=tx-scx;
+      x=scx+dx*sc0;y=ty;                                    // 轉到側面時變窄，像真的立體星星在轉
+    }else if(E>=1){
+      const sw=TY[i]<540?Math.sin(t*.9+TY[i]*.012)*.9*S*(1-TY[i]/560):0;
+      x=tx+sw;y=ty;
+    }else{
+      let sx,sy;
+      if(mode===0){
+        const ta=t-ARR[i];
+        if(ta<0){
+          const d=-ta*Math.hypot(W,H)*.62/TC,ca=Math.cos(DIRA[i]),sa=Math.sin(DIRA[i]),w=BW[i]*26*Math.max(1,S)*(.25+d/Math.hypot(W,H));
+          sx=CX+ca*d-sa*w;sy=CY+sa*d+ca*w;
+        }else{
+          const en=clamp(ta/.55),ee=eo(en);
+          const rad=R*RF[i]*ee*(1+.25*Math.sin(en*PI)),th=TH0[i]+WV[i]*t;
+          const lx=rad*Math.cos(th),ly=rad*Math.sin(th)*SQ[i];
+          sx=CX+lx*PC[i]-ly*PS[i]+14*ee*Math.sin(t*1.7+N1[i]);
+          sy=CY+lx*PS[i]+ly*PC[i]+14*ee*Math.cos(t*1.3+N2[i]);
+        }
+      }else{
+        const rx=X[i]-CX,ry=Y[i]-CY,r=Math.hypot(rx,ry)+1,sg=WV[i]>0?1:-1;
+        if(E===0){
+          VX[i]+=(-ry/r*.55*sg-rx/r*(r-RING[i])*.004)*f;
+          VY[i]+=(rx/r*.55*sg-ry/r*(r-RING[i])*.004)*f;
+          VX[i]*=damp;VY[i]*=damp;
+        }
+        X[i]+=VX[i]*f*(1-E);Y[i]+=VY[i]*f*(1-E);
+        sx=X[i];sy=Y[i];
+      }
+      if(E>0){
+        const rs=Math.hypot(sx-CX,sy-CY),as=Math.atan2(sy-CY,sx-CX);
+        const rt=Math.hypot(tx-CX,ty-CY),at=Math.atan2(ty-CY,tx-CX);
+        let da=at-as;while(da>PI)da-=TAU;while(da<-PI)da+=TAU;
+        const sg=WV[i]>0?1:-1;
+        const a=as+(da+TAU*sg)*E,rr=rs+(rt-rs)*E;
+        x=CX+rr*Math.cos(a);y=CY+rr*Math.sin(a);
+      }else{x=sx;y=sy;}
+    }
+    if(mode===0||E>=1){X[i]=x;Y[i]=y;}
+    if(mode===0&&t<ARR[i])continue;
+    const ci=i*STEPS+Math.round(E*(STEPS-1));
+    if(KIND[i]===2){
+      const tw=E>=1?.45+.55*(.5+.5*Math.sin(t*3.2-(i-NP)*.55)):.85;
+      const gr=(E>=1?11:7)*Math.max(.7,S)*(.7+.5*tw);
+      ctx.globalAlpha=tw;ctx.drawImage(LGLOW[LC[i]],x-gr,y-gr,gr*2,gr*2);
+      ctx.globalAlpha=1;ctx.fillStyle=E>=1?'#fff':COLS[ci];ctx.fillRect(x-1.3,y-1.3,2.6,2.6);
+    }else{
+      const s=SZ[i]*Math.max(1,S)*(E>=1?1:.9);
+      ctx.globalAlpha=KIND[i]===1&&E>=1?.75+.25*Math.sin(t*2.4+i):.92;
+      ctx.fillStyle=COLS[ci];ctx.fillRect(x-s/2,y-s/2,s,s);
+    }
+  }
+  ctx.globalAlpha=1;
+
+  // 原子：盤旋後飛入星星
+  atoms.forEach((A,j)=>{
+    const ea=t<=Ta?0:ease(clamp((t-Ta-.35-j*.09)/2.1));
+    if(ea>=1)return;
+    const intro=mode===0?clamp((t-TC)*1.2):clamp(t*2);
+    if(intro<=0)return;
+    const rad=R*A.rf*(mode===0?eo(intro):1+2.2*(1-intro)),th=A.th+A.w*t;
+    const lx=rad*Math.cos(th),ly=rad*Math.sin(th)*A.sq;
+    let x=CX+lx*A.pc-ly*A.ps,y=CY+lx*A.ps+ly*A.pc;
+    x+=(scx-x)*ea;y+=(scy-y)*ea;
+    const s=A.s*Math.max(.8,S)*(1-ea*.7),al=(1-ea*ea)*intro;
+    ctx.save();ctx.translate(x,y);ctx.globalAlpha=al;
+    ctx.drawImage(CYAN,-s,-s,s*2,s*2);
+    ctx.strokeStyle='rgba(150,225,255,.55)';ctx.lineWidth=1;ctx.fillStyle='#fff';
+    for(let k=0;k<3;k++){
+      ctx.save();ctx.rotate(A.spin+t*.8+k*PI/3);
+      ctx.beginPath();ctx.ellipse(0,0,s*1.15,s*.38,0,0,TAU);ctx.stroke();
+      const ea2=t*7+k*2.1;ctx.fillRect(s*1.15*Math.cos(ea2)-1.4,s*.38*Math.sin(ea2)-1.4,2.8,2.8);
+      ctx.restore();
+    }
+    ctx.restore();
+  });
+
+  // 六道白光從六方射向中心
+  if(mode===0&&!reduce&&t<TC){
+    const dg=Math.hypot(W,H),q=t/TC;
+    for(let k=0;k<6;k++){
+      const a=k*PI/3+.26,ca=Math.cos(a),sa=Math.sin(a),dist=dg*.62*(1-q);
+      const hx=CX+ca*dist,hy=CY+sa*dist,tl=dg*.22*Math.min(1,q*4+.2);
+      const gr=ctx.createLinearGradient(hx,hy,hx+ca*tl,hy+sa*tl);
+      gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.strokeStyle=gr;ctx.lineCap='round';
+      ctx.lineWidth=.9*Math.max(1,S);ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+ca*tl,hy+sa*tl);ctx.stroke();
+      const r1=7*Math.max(1,S);ctx.drawImage(WHITE,hx-r1,hy-r1,r1*2,r1*2);
+    }
+  }
+
+  // 對撞瞬間：閃光＋衝擊波＋碎片
+  if(mode===0&&!reduce&&t>=TC&&t-dt<TC){shock=1;
+    for(let k=0;k<(small?140:240);k++){const a=rnd(0,TAU),v=rnd(200,900);debris.push({x:CX,y:CY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.5,1.1),h:rnd(20,60)});}}
+  if(shock>0){const dg=Math.hypot(W,H),q=1-shock;
+    ctx.globalAlpha=shock*shock;const fr=dg*(.12+q*.35);ctx.drawImage(WHITE,CX-fr,CY-fr,fr*2,fr*2);ctx.drawImage(GOLD,CX-fr*.7,CY-fr*.7,fr*1.4,fr*1.4);
+    ctx.globalAlpha=shock*.8;ctx.lineWidth=3*shock+1;ctx.strokeStyle='#ffe2a0';ctx.beginPath();ctx.arc(CX,CY,q*dg*.55+6,0,TAU);ctx.stroke();
+    ctx.strokeStyle='#9fe6ff';ctx.beginPath();ctx.ellipse(CX,CY,q*dg*.7+8,(q*dg*.7+8)*.3,-.35,0,TAU);ctx.stroke();
+    ctx.globalAlpha=1;shock=Math.max(0,shock-dt*1.2);}
+  if(debris.length){debris=debris.filter(d=>(d.l-=dt)>0);
+    for(const d of debris){const x0=d.x,y0=d.y;d.vx*=Math.pow(.2,dt);d.vy*=Math.pow(.2,dt);d.x+=d.vx*dt;d.y+=d.vy*dt;
+      ctx.globalAlpha=Math.min(1,d.l*1.5);ctx.strokeStyle=`hsl(${d.h},100%,75%)`;ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(x0-(d.x-x0)*2,y0-(d.y-y0)*2);ctx.lineTo(d.x,d.y);ctx.stroke();}
+    ctx.globalAlpha=1;}
+
+  // 燈塔光束：5 道光束長在星星上，跟著星星做 360 度立體旋轉；
+  // 轉到正對鏡頭時，光束直射過來，畫面中心爆出一陣強光
+  if(t>=starAt){
+    const k=Math.min(1,(t-starAt)/1.2),L=Math.hypot(W,H)*.9,roll=(t-starAt)*.18;
+    let toCam=0;
+    Array.from({length:5},(_,n)=>n*TAU/5+roll).forEach(off=>{
+      const bx=Math.cos(off)*sc0,by=Math.sin(off),bz=Math.cos(off)*sn0;   // 光束在 3D 中的方向（z＝朝鏡頭）
+      const len=Math.hypot(bx,by);                                     // 投影到畫面上的長度（朝鏡頭時變短）
+      toCam=Math.max(toCam,bz);
+      const ang=Math.atan2(by,bx),w=Math.min(.5,.07/Math.max(.14,len));   // 越朝鏡頭越短越寬
+      const a=k*(.8+.2*Math.sin(t*3+off))*(bz<0?.35+.65*(1+bz):1);       // 朝後方的光束被星星擋住、較暗
+      const Lb=L*(.06+.94*len);
+      const gb=ctx.createRadialGradient(scx,scy,0,scx,scy,Lb);
+      gb.addColorStop(0,'rgba(255,236,170,.8)');gb.addColorStop(.15,'rgba(255,214,110,.34)');
+      gb.addColorStop(.5,'rgba(255,200,90,.08)');gb.addColorStop(1,'rgba(255,200,90,0)');
+      ctx.fillStyle=gb;ctx.globalAlpha=a;
+      ctx.beginPath();ctx.moveTo(scx,scy);
+      ctx.lineTo(scx+Lb*Math.cos(ang-w),scy+Lb*Math.sin(ang-w));
+      ctx.lineTo(scx+Lb*Math.cos(ang+w),scy+Lb*Math.sin(ang+w));
+      ctx.closePath();ctx.fill();
+    });
+    // 光束射向鏡頭：強光
+    const f=Math.pow(Math.max(0,toCam),6)*k;
+    if(f>.01){
+      const base=Math.max(.8,S),rr=(90+260*f)*base;
+      ctx.globalAlpha=f*.9;ctx.drawImage(GOLD,scx-rr,scy-rr,rr*2,rr*2);
+      ctx.globalAlpha=f*.7;const r2=rr*.55;ctx.drawImage(WHITE,scx-r2,scy-r2,r2*2,r2*2);
+    }
+    ctx.globalAlpha=1;
+  }
+
+  // 星星光暈與閃光
+  if(t>=starAt-.3){
+    const base=Math.max(.8,S),p=.75+.25*Math.sin(t*2.2);
+    const rr=(58+flash*120)*base*p;
+    ctx.globalAlpha=Math.min(1,.55+flash);ctx.drawImage(GOLD,scx-rr,scy-rr,rr*2,rr*2);
+    if(flash>0){ctx.globalAlpha=flash*.8;ctx.strokeStyle='#ffe9a8';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(scx,scy,(1-flash)*260*base+10,0,TAU);ctx.stroke();
+      flash=Math.max(0,flash-dt*.9);}
+    ctx.globalAlpha=1;
+  }
+
+  // 完成後星光閃爍
+  if(done&&!reduce){
+    for(let k=0;k<3;k++){const i=(Math.random()*NP)|0;if(KIND[i]===0&&Math.random()<.6)sparks.push({x:OX+TX[i]*S,y:OY+TY[i]*S,l:1});}
+    sparks=sparks.filter(s=>(s.l-=dt*1.6)>0);
+    ctx.strokeStyle='#fff';ctx.lineWidth=1;
+    sparks.forEach(s=>{const a=Math.sin(s.l*PI),r=5*a*Math.max(.8,S);ctx.globalAlpha=a*.9;
+      ctx.beginPath();ctx.moveTo(s.x-r,s.y);ctx.lineTo(s.x+r,s.y);ctx.moveTo(s.x,s.y-r);ctx.lineTo(s.x,s.y+r);ctx.stroke();
+      ctx.drawImage(WHITE,s.x-r,s.y-r,r*2,r*2);});
+    ctx.globalAlpha=1;
+  }
+
+  // 聖誕老公公與麋鹿雪橇：樹成形後隨機出現，繞著樹頂上空盤旋一圈
+  if(!reduce){
+    santaClock+=dt;
+    if(done)load3D();                                   // 樹成形後才載入 3D 模型，不拖慢開場
+    if(!santa&&done&&santaClock>=santaNext&&(S3.ready||S3.failed)){
+      // 航線輪流：繞樹盤旋 → 整頁巡航 → 繞樹盤旋…（3D 不可用時只繞樹）
+      const mode=S3.ready&&(flights++%2)?'page':'tree';
+      santa={t:0,mode,dur:rnd(8,10),dir:Math.random()<.5?1:-1,th0:rnd(0,TAU)};
+      if(S3.ready)Object.assign(santa,makeFlight(mode));   // 3D：直線入場→盤旋/巡航→直線離場，切線相接不急轉
+    }
+    if(santa){
+      santa.t+=dt;
+      const q=santa.t/santa.dur;
+      if(q>=1){santa=null;santaClock=0;santaNext=rnd(6,15);hide3D();}
+      else{
+        // 絲滑處理：位置、大小、朝向、傾斜、透明度全部是時間的連續函數，沒有任何瞬間跳變
+        const ss=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v);};
+        const th=santa.th0+santa.dir*q*TAU;              // 等角速度盤旋
+        const ax=W*.4,by=Math.min(H*.11,48),cy=OY+190*S;
+        const x=CX+ax*Math.cos(th),y=cy+by*Math.sin(th)-Math.sin(q*PI)*H*.06;
+        const depth=.5+.5*Math.sin(th);                 // 1＝在樹前方，0＝繞到樹後方
+        const vx=-santa.dir*Math.sin(th);              // 水平速度（-1～1）
+        const vy=santa.dir*Math.cos(th)*by/ax;          // 垂直速度（相對）
+        // 轉彎：在左右兩端以「側身轉向」方式連續壓扁再翻面，而不是瞬間左右翻轉
+        const face=Math.tanh(vx*2.4);
+        const k=Math.min(W,560)/560*(.6+.4*depth)*.92*(.9+.1*ss(santa.t/1.6));
+        const bank=Math.max(-.28,Math.min(.28,Math.atan2(vy,Math.abs(vx)+.35)*.6))*face; // 隨轉向連續變化
+        // 淡入淡出：前後各 1.4 秒 smoothstep 曲線
+        const fade=ss(santa.t/1.4)*ss((santa.dur-santa.t)/1.4);
+        // 金色星塵尾跡：依移動距離均勻補點，連成一條平順的尾巴
+        let tx0=x-face*40*k,ty0=y+8*k;
+        let ta=fade;
+        if(santa.pos){
+          const rear=update3D(santa,santa.t,dt);
+          if(rear){tx0=rear.x;ty0=rear.y;ta=rear.a;}else{tx0=undefined;}
+        }else drawSleigh(x,y,k,face,fade*(.55+.45*depth),santa.t,bank);  // 3D 不可用時的平面備案
+        if(tx0===undefined){santa.px=undefined;}
+        else if(santa.px!==undefined){
+          const n=Math.max(1,Math.round(Math.hypot(tx0-santa.px,ty0-santa.py)/3));
+          for(let j=1;j<=n;j++)trail.push({x:santa.px+(tx0-santa.px)*j/n+rnd(-1.5,1.5),y:santa.py+(ty0-santa.py)*j/n+rnd(-1.5,1.5),l:1,a:ta,vx:rnd(-4,4),vy:rnd(3,10)});
+        }
+        if(tx0!==undefined){santa.px=tx0;santa.py=ty0;}
+      }
+    }
+    // 3D 圖層：雪橇飛行中或還有禮物在落下時才繪製
+    if(S3.ready){
+      if((santa&&santa.pos)||S3.gifts.length){
+        if(!(santa&&santa.pos))S3.team.visible=false;
+        updateGifts(dt);updateSay();S3.cvs.style.opacity='1';render3D();
+      }else hide3D();
+    }
+    // 星塵尾跡：3D 模式畫在全螢幕圖層（視窗座標），平面備案畫在樹的畫布
+    const tc=S3.ready?S3.tctx:ctx;
+    if(S3.ready){tc.clearRect(0,0,S3.w||innerWidth,S3.h||innerHeight);tc.globalCompositeOperation='lighter';}
+    if(trail.length){
+      trail=trail.filter(p=>(p.l-=dt*.9)>0);
+      for(const p of trail){p.x+=p.vx*dt;p.y+=p.vy*dt;
+        const r=5*(.4+.6*p.l)*Math.max(.7,S);tc.globalAlpha=p.l*p.l*.45*p.a;tc.drawImage(GOLD,p.x-r,p.y-r,r*2,r*2);}
+      tc.globalAlpha=1;
+    }
+  }
+
+  // 雪
+  ctx.fillStyle='#dfe8ff';
+  flakes.forEach(fl=>{if(!reduce){fl.y+=fl.v*dt;fl.d+=dt*.8;if(fl.y>1.02){fl.y=-.02;fl.x=Math.random();}}
+    ctx.globalAlpha=.25+.4*G;ctx.beginPath();ctx.arc(fl.x*W+Math.sin(fl.d)*12,fl.y*H,fl.r,0,TAU);ctx.fill();});
+  ctx.globalAlpha=1;
+
+  raf=requestAnimationFrame(frame);
+}
+})();
+
+document.getElementById("replayTree").onclick=()=>window.replayTree();
+</script>
+</body>
+</html>
