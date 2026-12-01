@@ -261,9 +261,39 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .wcard .sign{margin:0 0 14px;font-size:12.5px;color:var(--muted);letter-spacing:.08em}
 .wcard .actions{gap:10px}
 #wishNotice{min-height:18px;margin:10px 0 0;font-size:12.5px;color:var(--accent)}
-#videoDialog{width:min(800px,95vw)}
-video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10px}
-#videoError{color:#c0392b}
+/* 影片：依影片原比例顯示（不留黑邊），外框是四款不同的聖誕卡 */
+#videoDialog{
+  position:relative;width:auto;min-width:240px;max-width:94vw;padding:14px 16px 16px;border-radius:22px;
+  overflow:visible;text-align:center;
+}
+#videoDialog h2{margin:2px 40px 10px;font-size:18px;letter-spacing:.08em}
+#videoDialog .close{position:absolute;top:10px;right:10px;float:none;background:#ffffffcc;z-index:2}
+video{
+  display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:min(70dvh,640px);
+  background:transparent;border-radius:12px;box-shadow:0 0 0 3px #f3c45a,0 10px 22px #0006;
+}
+#videoError{margin:8px 0 0;font-size:13px;color:#fff;text-shadow:0 1px 2px #000a}
+#videoDialog::before,#videoDialog::after{position:absolute;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 3px #0006)}
+#videoDialog::before{top:-14px;left:-10px}
+#videoDialog::after{bottom:-14px;right:-10px}
+/* 1. 聖誕紅＋金邊＋點點 */
+#videoDialog.xcard-1{color:#fff6e3;border:3px solid #f3c45a;
+  background:radial-gradient(circle,#ffffff2a 1.6px,transparent 2.2px) 0 0/22px 22px,linear-gradient(160deg,#cf3a40,#8c1d2a)}
+#videoDialog.xcard-1::before{content:"🎄"}#videoDialog.xcard-1::after{content:"🔔"}
+/* 2. 松綠＋雪花 */
+#videoDialog.xcard-2{color:#fff;border:3px solid #ffffffd0;
+  background:radial-gradient(circle,#ffffff66 1.4px,transparent 2px) 0 0/20px 20px,radial-gradient(circle,#ffffff38 1px,transparent 1.6px) 10px 10px/20px 20px,linear-gradient(180deg,#25804a,#0f4234)}
+#videoDialog.xcard-2::before{content:"❄️"}#videoDialog.xcard-2::after{content:"⛄"}
+#videoDialog.xcard-2 video{box-shadow:0 0 0 3px #fff,0 10px 22px #0006}
+/* 3. 星空夜藍＋金星 */
+#videoDialog.xcard-3{color:#f3c45a;border:3px solid #f3c45a;
+  background:radial-gradient(circle at 30% 40%,#fff8 1px,transparent 1.6px) 0 0/34px 34px,radial-gradient(circle at 70% 70%,#f3c45aaa 1.4px,transparent 2px) 0 0/48px 48px,linear-gradient(180deg,#0b1a3a,#23367a)}
+#videoDialog.xcard-3::before{content:"⭐"}#videoDialog.xcard-3::after{content:"🌙"}
+/* 4. 拐杖糖紅白斜紋外框＋奶油色卡面 */
+#videoDialog.xcard-4{color:#b8323a;border:10px solid transparent;
+  background:linear-gradient(#fff8ec,#fff8ec) padding-box,repeating-linear-gradient(45deg,#d62839 0 10px,#fff 10px 20px) border-box}
+#videoDialog.xcard-4::before{content:"🎁"}#videoDialog.xcard-4::after{content:"🍬"}
+#videoDialog.xcard-4 #videoError{color:#b8323a;text-shadow:none}
 #animDialog{width:min(980px,96vw);height:88dvh;display:none;flex-direction:column;padding:12px}
 #animDialog[open]{display:flex}
 #animDialog .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -934,6 +964,7 @@ document.querySelectorAll("[data-video]").forEach(button=>{
     $("#videoError").textContent="";
     // 有 data-src 的影片放在本站 media/ 資料夾；其他沿用外部主機
     player.src=button.dataset.src||mediaBase+`christmas-${number}.mp4`;
+    $("#videoDialog").className="xcard-"+(((number-1)%4)+1);   // 每支影片一款聖誕卡外框
     $("#videoDialog").showModal();
     try{await player.play()}
     catch(e){
