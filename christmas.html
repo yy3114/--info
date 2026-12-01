@@ -82,6 +82,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   font-size:clamp(22px,6vw,32px);color:var(--gold);text-shadow:0 0 20px #f2c14e66;line-height:1}
 .greet span{display:block;margin-top:3px;font-size:11px;letter-spacing:.5em;padding-left:.5em;color:#f4efe2cc}
 .tap-hint{position:absolute;right:10px;top:8px;font-size:10.5px;color:#8e98ba;pointer-events:none}
+.tap-hint.left{right:auto;left:10px}
 /* 精簡版按鈕：置中、較矮較窄，把空間留給聖誕樹 */
 .hero-actions{flex:none;display:flex;justify-content:center;gap:8px;padding:8px 12px 10px}
 .hero-actions button{
@@ -386,7 +387,7 @@ video{
     <div class="stage" id="stage">
       <canvas id="tree" aria-label="粒子從四面八方盤旋聚合成聖誕樹、燈泡、禮盒與拐杖糖的動畫；點一下可打散再聚合"></canvas>
       <div class="greet" id="greet"><b>Merry Christmas</b><span>聖誕快樂</span></div>
-      <span class="tap-hint">點樹打散・點聖誕老公公灑禮物・點禮物收下</span>
+      <span class="tap-hint left">點樹打散</span><span class="tap-hint">點聖誕老公公灑禮物・點禮物收下</span>
     </div>
     <div class="hero-actions">
       <button id="heroWish" class="secondary"><span class="i" aria-hidden="true">🎅</span>收禮物<span class="cnt" id="giftCnt">0/3</span><span class="go" aria-hidden="true">›</span></button>
