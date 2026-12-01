@@ -984,110 +984,191 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 let seed=20261225;
 const srand=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
-/* 1. 在離屏畫布畫出場景，作為粒子目標 */
+/* 1. 在離屏畫布畫出場景，作為粒子目標
+   共三種場景（聖誕樹、禮盒、拐杖糖都不同），每次打散再聚合就換下一種。
+   樹頂星星位置固定在 (300,86)，讓自轉與光束不受影響。 */
 const sc=document.createElement('canvas');sc.width=SW;sc.height=SH;
 const g=sc.getContext('2d',{willReadFrequently:true});
-const tiers=[{apex:100,base:265,hw:92},{apex:175,base:395,hw:148},{apex:265,base:535,hw:205}];
-const hwAt=(t,y)=>t.hw*(y-t.apex)/(t.base-t.apex);
-function tierPath(t){
+const scallopTier=(t,dip=16)=>{
   g.beginPath();g.moveTo(300,t.apex);g.lineTo(300+t.hw,t.base);
-  const n=7,w=2*t.hw/n;
-  for(let i=0;i<n;i++){const x0=300+t.hw-i*w,x1=x0-w;g.quadraticCurveTo((x0+x1)/2,t.base+16,x1,t.base);}
+  const n=Math.max(4,Math.round(t.hw/30)),w=2*t.hw/n;
+  for(let i=0;i<n;i++){const x0=300+t.hw-i*w,x1=x0-w;g.quadraticCurveTo((x0+x1)/2,t.base+dip,x1,t.base);}
   g.closePath();
+};
+const hwAt=(t,y)=>t.hw*(y-t.apex)/(t.base-t.apex);
+function needles(path,t,dark,light,n){
+  g.save();path();g.clip();
+  for(let i=0;i<n;i++){g.fillStyle=srand()<.55?dark:light;
+    g.beginPath();g.arc(300+(srand()*2-1)*t.hw,t.apex+srand()*(t.base-t.apex+16),2+srand()*5,0,TAU);g.fill();}
+  g.restore();
 }
-const lights=[];
-(function drawScene(){
-  g.fillStyle='rgba(226,236,255,0.92)';g.beginPath();g.ellipse(300,673,290,9,0,0,TAU);g.fill();
-  g.fillStyle='#6b3d1d';g.fillRect(274,520,52,92);
-  for(let k=tiers.length-1;k>=0;k--){
-    const t=tiers[k];tierPath(t);
-    const gr=g.createLinearGradient(0,t.apex,0,t.base);gr.addColorStop(0,'#3ccb76');gr.addColorStop(1,'#0c5a2f');
-    g.fillStyle=gr;g.fill();
-    g.save();tierPath(t);g.clip();
-    for(let i=0;i<280;i++){g.fillStyle=srand()<.55?'rgba(6,58,28,.55)':'rgba(130,235,160,.35)';
-      g.beginPath();g.arc(300+(srand()*2-1)*t.hw,t.apex+srand()*(t.base-t.apex+16),2+srand()*5,0,TAU);g.fill();}
-    g.restore();
-  }
-  const levels=[[0,176],[0,228],[1,270],[1,342],[2,380],[2,462]];
-  levels.forEach(([k,y1],idx)=>{
-    const t=tiers[k],y2=y1+34;
-    let x0=300-hwAt(t,y1)*.92,x2=300+hwAt(t,y2)*.92;
-    if(idx%2){x0=300+hwAt(t,y1)*.92;x2=300-hwAt(t,y2)*.92;}
-    const yc=(y1+y2)/2+40;
-    g.strokeStyle='#e9b949';g.lineWidth=3;g.beginPath();g.moveTo(x0,y1);g.quadraticCurveTo(300,yc,x2,y2);g.stroke();
-    const n=Math.max(4,Math.round(Math.abs(x2-x0)/30));
-    for(let i=0;i<=n;i++){const u=(i+.5)/(n+1),a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;
-      lights.push({x:a*x0+b*300+c*x2,y:a*y1+b*yc+c*y2+4});}
-  });
-  const oc=[['#ff8080','#c1121f'],['#8fbcff','#1f4fbf'],['#ffe7a0','#d99a00'],['#ffffff','#8f9bb0'],['#e7b0ff','#7b2cbf']];
-  const orn=[],per=[3,6,9];
+function star(c0,c1,inner){
+  g.beginPath();for(let i=0;i<10;i++){const r=i%2?inner:36,a=-PI/2+i*PI/5;g.lineTo(300+r*Math.cos(a),86+r*Math.sin(a));}g.closePath();
+  const sg=g.createRadialGradient(300,86,2,300,86,36);sg.addColorStop(0,c0);sg.addColorStop(1,c1);g.fillStyle=sg;g.fill();
+}
+function ball(x,y,r,c){
+  const gr=g.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);gr.addColorStop(0,c[0]);gr.addColorStop(1,c[1]);
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.fillStyle='#d4ad3a';g.fillRect(x-3,y-r-3,6,4);
+}
+function scatterBalls(tiers,per,cols,lights,minGap=40){
+  const orn=[];
   tiers.forEach((t,k)=>{let tries=0,made=0;
     while(made<per[k]&&tries<600){tries++;
       const y=t.apex+45+srand()*(t.base-t.apex-60),h=hwAt(t,y)-16;if(h<10)continue;
       const x=300+(srand()*2-1)*h;
-      if(orn.some(o=>Math.hypot(o.x-x,o.y-y)<40))continue;
-      if(lights.some(l=>Math.hypot(l.x-x,l.y-y)<18))continue;
-      orn.push({x,y,r:9+srand()*3,c:oc[orn.length%oc.length]});made++;}
+      if(orn.some(o=>Math.hypot(o.x-x,o.y-y)<minGap)||lights.some(l=>Math.hypot(l.x-x,l.y-y)<18))continue;
+      orn.push({x,y});ball(x,y,9+srand()*3,cols[orn.length%cols.length]);made++;}
   });
-  orn.forEach(o=>{const gr=g.createRadialGradient(o.x-o.r*.35,o.y-o.r*.35,1,o.x,o.y,o.r);
-    gr.addColorStop(0,o.c[0]);gr.addColorStop(1,o.c[1]);g.fillStyle=gr;g.beginPath();g.arc(o.x,o.y,o.r,0,TAU);g.fill();
-    g.fillStyle='#d4ad3a';g.fillRect(o.x-3,o.y-o.r-3,6,4);});
-  g.beginPath();for(let i=0;i<10;i++){const r=i%2?15:36,a=-PI/2+i*PI/5;g.lineTo(300+r*Math.cos(a),86+r*Math.sin(a));}g.closePath();
-  const sg=g.createRadialGradient(300,86,2,300,86,36);sg.addColorStop(0,'#fff6c2');sg.addColorStop(1,'#f5b400');g.fillStyle=sg;g.fill();
-  const box=(x,y,w,h,col,lid,rib)=>{
-    g.fillStyle=col;g.fillRect(x,y,w,h);
-    g.fillStyle=lid;g.fillRect(x-5,y-2,w+10,h*.22);
-    g.fillStyle=rib;g.fillRect(x+w/2-6,y-2,12,h+2);g.fillRect(x,y+h*.58,w,9);
-    g.strokeStyle=rib;g.lineWidth=5;
-    g.beginPath();g.ellipse(x+w/2-13,y-9,13,7,-.45,0,TAU);g.stroke();
-    g.beginPath();g.ellipse(x+w/2+13,y-9,13,7,.45,0,TAU);g.stroke();
-    g.fillStyle=rib;g.beginPath();g.arc(x+w/2,y-5,5,0,TAU);g.fill();
-  };
-  box(128,580,110,88,'#d62839','#ef4155','#f2c14e');
-  box(362,594,124,74,'#2b59c3','#3d6fe0','#eef2fa');
-  box(250,620,92,48,'#7b2cbf','#9447d6','#f2c14e');
-  const cane=(x,dir)=>{
-    g.beginPath();g.moveTo(x,668);g.lineTo(x,525);
-    if(dir>0)g.arc(x+20,525,20,PI,TAU);else g.arc(x-20,525,20,0,PI,true);
-    g.lineTo(x+dir*40,548);
-    g.lineCap='round';g.lineWidth=13;g.strokeStyle='#ffffff';g.setLineDash([]);g.stroke();
-    g.lineCap='butt';g.strokeStyle='#e63946';g.setLineDash([9,9]);g.stroke();g.setLineDash([]);
-  };
-  cane(66,1);cane(534,-1);
-})();
+}
+function box(x,y,w,h,col,lid,rib){
+  g.fillStyle=col;g.fillRect(x,y,w,h);
+  g.fillStyle=lid;g.fillRect(x-5,y-2,w+10,h*.22);
+  g.fillStyle=rib;g.fillRect(x+w/2-6,y-2,12,h+2);g.fillRect(x,y+h*.58,w,9);
+  g.strokeStyle=rib;g.lineWidth=5;
+  g.beginPath();g.ellipse(x+w/2-13,y-9,13,7,-.45,0,TAU);g.stroke();
+  g.beginPath();g.ellipse(x+w/2+13,y-9,13,7,.45,0,TAU);g.stroke();
+  g.fillStyle=rib;g.beginPath();g.arc(x+w/2,y-5,5,0,TAU);g.fill();
+}
+function roundBox(x,y,w,h,col,band){ // 圓筒禮盒
+  g.fillStyle=col;g.fillRect(x,y,w,h);
+  g.beginPath();g.ellipse(x+w/2,y,w/2,9,0,0,TAU);g.fill();
+  g.beginPath();g.ellipse(x+w/2,y+h,w/2,9,0,0,PI);g.fill();
+  g.fillStyle=band;g.fillRect(x,y+h*.45,w,8);
+  g.beginPath();g.ellipse(x+w/2,y,w/2-4,6,0,0,TAU);g.fill();
+  g.strokeStyle=band;g.lineWidth=4;g.beginPath();g.moveTo(x+w/2,y-2);g.bezierCurveTo(x+w/2-24,y-34,x+w/2+24,y-34,x+w/2,y-2);g.stroke();
+}
+function cane(x,dir,top,base,stripe){
+  g.beginPath();g.moveTo(x,668);g.lineTo(x,top);
+  if(dir>0)g.arc(x+20,top,20,PI,TAU);else g.arc(x-20,top,20,0,PI,true);
+  g.lineTo(x+dir*40,top+23);
+  g.lineCap='round';g.lineWidth=13;g.strokeStyle=base;g.setLineDash([]);g.stroke();
+  g.lineCap='butt';g.strokeStyle=stripe;g.setLineDash([9,9]);g.stroke();g.setLineDash([]);
+}
+function ground(){g.fillStyle='rgba(226,236,255,0.92)';g.beginPath();g.ellipse(300,673,290,9,0,0,TAU);g.fill();}
+function garlands(levels,tiers,col,lights,sag=40){
+  levels.forEach(([k,y1],idx)=>{
+    const t=tiers[k],y2=y1+34;
+    let x0=300-hwAt(t,y1)*.92,x2=300+hwAt(t,y2)*.92;
+    if(idx%2){x0=300+hwAt(t,y1)*.92;x2=300-hwAt(t,y2)*.92;}
+    const yc=(y1+y2)/2+sag;
+    g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.moveTo(x0,y1);g.quadraticCurveTo(300,yc,x2,y2);g.stroke();
+    const n=Math.max(4,Math.round(Math.abs(x2-x0)/30));
+    for(let i=0;i<=n;i++){const u=(i+.5)/(n+1),a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;
+      lights.push({x:a*x0+b*300+c*x2,y:a*y1+b*yc+c*y2+4});}
+  });
+}
 
-const data=g.getImageData(0,0,SW,SH).data;let pts=[];
-for(let y=0;y<SH;y+=2)for(let x=0;x<SW;x+=2){const i=(y*SW+x)*4;if(data[i+3]>120)pts.push([x,y,data[i],data[i+1],data[i+2]]);}
-for(let i=pts.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[pts[i],pts[j]]=[pts[j],pts[i]];}
-pts=pts.slice(0,BUDGET);
+const SCENES=[
+  // 0. 經典三層樹＋三個方形禮盒＋兩支紅白拐杖糖
+  ()=>{
+    const lights=[],tiers=[{apex:100,base:265,hw:92},{apex:175,base:395,hw:148},{apex:265,base:535,hw:205}];
+    ground();g.fillStyle='#6b3d1d';g.fillRect(274,520,52,92);
+    for(let k=tiers.length-1;k>=0;k--){const t=tiers[k];scallopTier(t);
+      const gr=g.createLinearGradient(0,t.apex,0,t.base);gr.addColorStop(0,'#3ccb76');gr.addColorStop(1,'#0c5a2f');
+      g.fillStyle=gr;g.fill();needles(()=>scallopTier(t),t,'rgba(6,58,28,.55)','rgba(130,235,160,.35)',280);}
+    garlands([[0,176],[0,228],[1,270],[1,342],[2,380],[2,462]],tiers,'#e9b949',lights);
+    scatterBalls(tiers,[3,6,9],[['#ff8080','#c1121f'],['#8fbcff','#1f4fbf'],['#ffe7a0','#d99a00'],['#ffffff','#8f9bb0'],['#e7b0ff','#7b2cbf']],lights);
+    star('#fff6c2','#f5b400',15);
+    box(128,580,110,88,'#d62839','#ef4155','#f2c14e');
+    box(362,594,124,74,'#2b59c3','#3d6fe0','#eef2fa');
+    box(250,620,92,48,'#7b2cbf','#9447d6','#f2c14e');
+    cane(66,1,525,'#ffffff','#e63946');cane(534,-1,525,'#ffffff','#e63946');
+    return lights;
+  },
+  // 1. 五層積雪松樹＋左側疊高禮盒、右側圓筒禮盒＋綠白拐杖糖
+  ()=>{
+    const lights=[],tiers=[{apex:100,base:195,hw:58},{apex:145,base:265,hw:92},{apex:200,base:342,hw:124},{apex:262,base:425,hw:156},{apex:330,base:515,hw:186}];
+    ground();g.fillStyle='#5a3418';g.fillRect(280,500,40,110);
+    for(let k=tiers.length-1;k>=0;k--){const t=tiers[k];scallopTier(t,12);
+      const gr=g.createLinearGradient(0,t.apex,0,t.base);gr.addColorStop(0,'#2a9e66');gr.addColorStop(1,'#08402a');
+      g.fillStyle=gr;g.fill();needles(()=>scallopTier(t,12),t,'rgba(4,40,22,.6)','rgba(110,210,160,.3)',200);
+      // 枝頭積雪
+      g.save();scallopTier(t,12);g.clip();g.fillStyle='rgba(240,248,255,.95)';
+      g.beginPath();g.rect(300-t.hw,t.base-8,t.hw*2,30);g.fill();g.restore();}
+    // 螺旋燈串
+    g.strokeStyle='#ffe27a';g.lineWidth=2.5;g.beginPath();
+    for(let i=0;i<=120;i++){const u=i/120,y=125+u*370,t=tiers.find(T=>y<=T.base)||tiers[4];
+      const x=300+hwAt(t,Math.max(y,t.apex+5))*.88*Math.sin(u*TAU*3.2);i?g.lineTo(x,y):g.moveTo(x,y);
+      if(i%5===2&&Math.cos(u*TAU*3.2)>-.2)lights.push({x,y});}
+    g.stroke();
+    scatterBalls(tiers,[1,2,3,4,5],[['#ffffff','#9aa6bd'],['#ff8080','#c1121f'],['#cfe8ff','#5a8fd6']],lights,36);
+    star('#ffffff','#ffd24a',13);
+    box(96,606,124,62,'#1f8a4c','#27a35b','#e63946');
+    box(118,546,80,56,'#f2c14e','#ffd76a','#c1121f');
+    box(138,500,42,42,'#e63946','#ff5a67','#ffffff');
+    roundBox(388,572,92,96,'#f4f4f4','#d62839');
+    cane(528,-1,520,'#ffffff','#1f8a4c');
+    return lights;
+  },
+  // 2. 圓錐緞帶樹＋一排五個彩色小禮盒＋向外勾的紅綠拐杖糖
+  ()=>{
+    const lights=[],t={apex:100,base:545,hw:205};
+    ground();g.fillStyle='#7a4a24';g.fillRect(278,535,44,80);
+    const cone=()=>{g.beginPath();g.moveTo(300,t.apex);g.quadraticCurveTo(300+t.hw*.55,330,300+t.hw,t.base);
+      g.quadraticCurveTo(300,t.base+22,300-t.hw,t.base);g.quadraticCurveTo(300-t.hw*.55,330,300,t.apex);g.closePath();};
+    cone();const gr=g.createLinearGradient(0,t.apex,0,t.base);gr.addColorStop(0,'#33c9a0');gr.addColorStop(1,'#0a5b45');
+    g.fillStyle=gr;g.fill();needles(cone,t,'rgba(3,50,38,.5)','rgba(140,240,210,.3)',300);
+    // 斜向紅色緞帶與交叉點的燈
+    g.save();cone();g.clip();g.strokeStyle='#d62839';g.lineWidth=9;
+    for(let k=0;k<5;k++){const y=170+k*80;g.beginPath();g.moveTo(80,y+70);g.lineTo(520,y-40);g.stroke();
+      for(let x=300-hwAt(t,y)*.8;x<=300+hwAt(t,y)*.8;x+=32){const yy=y+70-(x-80)*110/440;if(yy>t.apex+30&&yy<t.base-10&&Math.abs(x-300)<hwAt(t,yy)*.85)lights.push({x,y:yy});}}
+    g.restore();
+    scatterBalls([t],[16],[['#ffe7a0','#d99a00'],['#e7b0ff','#7b2cbf'],['#ffffff','#8f9bb0']],lights,38);
+    star('#fff1b0','#ff9d00',17);
+    box(62,620,74,48,'#ff8fab','#ffa8be','#ffffff');
+    box(150,600,92,68,'#c1121f','#e0313f','#f2c14e');
+    box(256,622,88,46,'#f2c14e','#ffd76a','#2b59c3');
+    box(358,606,96,62,'#1f8a4c','#27a35b','#f2c14e');
+    box(468,626,70,42,'#2b59c3','#3d6fe0','#ff8fab');
+    cane(40,-1,540,'#e63946','#1f8a4c');cane(560,1,540,'#e63946','#1f8a4c');
+    return lights;
+  }
+];
 
-/* 2. 粒子資料 */
-const NP=pts.length,NL=lights.length,N=NP+NL;
-const TX=new Float32Array(N),TY=new Float32Array(N),KIND=new Uint8Array(N),COLS=new Array(N*STEPS);
+/* 2. 粒子資料（數量固定，換場景只換目標位置與顏色） */
+const NL=56,NP=BUDGET,N=NP+NL;
+const TX=new Float32Array(N),TY=new Float32Array(N),KIND=new Uint8Array(N),COLS=new Array(N*STEPS),CC=new Array(N);
 const PC=new Float32Array(N),PS=new Float32Array(N),SQ=new Float32Array(N),RF=new Float32Array(N),TH0=new Float32Array(N),
-      WV=new Float32Array(N),N1=new Float32Array(N),N2=new Float32Array(N),DEL=new Float32Array(N),
+      WV=new Float32Array(N),N1=new Float32Array(N),N2=new Float32Array(N),DEL=new Float32Array(N),R0=new Float32Array(N),
       SZ=new Float32Array(N),X=new Float32Array(N),Y=new Float32Array(N),VX=new Float32Array(N),VY=new Float32Array(N),
       RING=new Float32Array(N),LC=new Uint8Array(N);
 function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return[255*f(0),255*f(8),255*f(4)];}
 const LIGHT_RGB=[[255,90,90],[255,214,90],[90,210,255],[130,255,120],[255,130,230]];
 const PLANES=6;
 for(let i=0;i<N;i++){
-  let tgc;
-  if(i<NP){const p=pts[i];TX[i]=p[0];TY[i]=p[1];tgc=[p[2],p[3],p[4]];
-    KIND[i]=(Math.hypot(p[0]-300,p[1]-86)<40&&p[1]<122)?1:0;}
-  else{const l=lights[i-NP];TX[i]=l.x;TY[i]=l.y;KIND[i]=2;LC[i]=(i-NP)%5;tgc=LIGHT_RGB[LC[i]];}
-  const cc=hsl(rnd(188,268),rnd(70,95),rnd(62,82));
-  for(let k=0;k<STEPS;k++){const u=k/(STEPS-1);
-    COLS[i*STEPS+k]=`rgb(${(cc[0]+(tgc[0]-cc[0])*u)|0},${(cc[1]+(tgc[1]-cc[1])*u)|0},${(cc[2]+(tgc[2]-cc[2])*u)|0})`;}
+  CC[i]=hsl(rnd(188,268),rnd(70,95),rnd(62,82));
   let phi,dir;
   if(Math.random()<.7){const pl=(Math.random()*PLANES)|0;phi=pl*PI/PLANES+.25;dir=pl%2?1:-1;SQ[i]=rnd(.26,.36);RF[i]=.3+.7*Math.sqrt(Math.random());}
   else{phi=rnd(0,TAU);dir=Math.random()<.5?1:-1;SQ[i]=rnd(.8,1);RF[i]=rnd(.12,1.05);}
   PC[i]=Math.cos(phi);PS[i]=Math.sin(phi);
-  TH0[i]=rnd(0,TAU);WV[i]=dir*rnd(1.6,4.2);N1[i]=rnd(0,TAU);N2[i]=rnd(0,TAU);
-  DEL[i]=(1-TY[i]/SH)*1.15+rnd(0,.4)+(KIND[i]===2?.12:0);
-  SZ[i]=KIND[i]===1?2.1:rnd(1.25,2.05);
+  TH0[i]=rnd(0,TAU);WV[i]=dir*rnd(1.6,4.2);N1[i]=rnd(0,TAU);N2[i]=rnd(0,TAU);R0[i]=rnd(0,.4);
 }
-let maxDel=0,maxStarDel=0;for(let i=0;i<N;i++){maxDel=Math.max(maxDel,DEL[i]);if(KIND[i]===1)maxStarDel=Math.max(maxStarDel,DEL[i]);}
+let scene=-1,maxDel=0,maxStarDel=0;
+function buildScene(v){
+  scene=v;
+  g.clearRect(0,0,SW,SH);
+  let lights=SCENES[v]();
+  const data=g.getImageData(0,0,SW,SH).data;let pts=[];
+  for(let y=0;y<SH;y+=2)for(let x=0;x<SW;x+=2){const i=(y*SW+x)*4;if(data[i+3]>120)pts.push([x,y,data[i],data[i+1],data[i+2]]);}
+  for(let i=pts.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[pts[i],pts[j]]=[pts[j],pts[i]];}
+  // 燈泡數固定：多則均勻取樣，少則循環補齊
+  lights=Array.from({length:NL},(_,k)=>lights[Math.floor(k*lights.length/NL)%lights.length]);
+  maxDel=0;maxStarDel=0;
+  for(let i=0;i<N;i++){
+    let tgc;
+    if(i<NP){const p=pts[i%pts.length];TX[i]=p[0];TY[i]=p[1];tgc=[p[2],p[3],p[4]];
+      KIND[i]=(Math.hypot(p[0]-300,p[1]-86)<40&&p[1]<122)?1:0;}
+    else{const l=lights[i-NP];TX[i]=l.x;TY[i]=l.y;KIND[i]=2;LC[i]=(i-NP)%5;tgc=LIGHT_RGB[LC[i]];}
+    const cc=CC[i];
+    for(let k=0;k<STEPS;k++){const u=k/(STEPS-1);
+      COLS[i*STEPS+k]=`rgb(${(cc[0]+(tgc[0]-cc[0])*u)|0},${(cc[1]+(tgc[1]-cc[1])*u)|0},${(cc[2]+(tgc[2]-cc[2])*u)|0})`;}
+    DEL[i]=(1-TY[i]/SH)*1.15+R0[i]+(KIND[i]===2?.12:0);
+    SZ[i]=KIND[i]===1?2.1:1.25+R0[i]*2;
+    maxDel=Math.max(maxDel,DEL[i]);if(KIND[i]===1)maxStarDel=Math.max(maxStarDel,DEL[i]);
+  }
+}
+const nextScene=()=>buildScene((scene+1)%SCENES.length);
+buildScene(0);
 
 const atoms=[];
 for(let j=0;j<(small?6:9);j++){const phi=rnd(0,TAU);atoms.push({pc:Math.cos(phi),ps:Math.sin(phi),sq:rnd(.3,.6),rf:rnd(.45,.95),th:rnd(0,TAU),w:(j%2?1:-1)*rnd(1.1,1.9),s:rnd(11,18),spin:rnd(0,TAU)});}
@@ -1120,6 +1201,7 @@ function explode(mx,my){
   for(let i=0;i<N;i++){const dx=X[i]-mx,dy=Y[i]-my,d=Math.hypot(dx,dy)+1,sp=rnd(10,26)/(1+d/420);
     const rx=X[i]-CX,ry=Y[i]-CY,r=Math.hypot(rx,ry)+1,sg=WV[i]>0?1:-1;
     VX[i]=dx/d*sp-ry/r*6*sg;VY[i]=dy/d*sp+rx/r*6*sg;RING[i]=R*RF[i];}
+  nextScene();   // 聚合成另一種聖誕樹、禮盒與拐杖糖
   mode=1;T=0;Ta=1.5;setTimes();
 }
 const TC=.6;let shock=0,debris=[];
@@ -1132,7 +1214,7 @@ function start(){
   if(reduce){T=doneAt+.01;flashed=true;}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#050816';ctx.fillRect(0,0,W,H);
 }
-window.replayTree=start;
+window.replayTree=()=>{nextScene();start();};
 cv.addEventListener('pointerdown',e=>{
   if(reduce||mode===0&&T<doneAt)return;
   const r=cv.getBoundingClientRect();explode(e.clientX-r.left,e.clientY-r.top);
