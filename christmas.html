@@ -273,26 +273,27 @@ video{
   background:transparent;border-radius:12px;box-shadow:0 0 0 3px #f3c45a,0 10px 22px #0006;
 }
 #videoError{margin:8px 0 0;font-size:13px;color:#fff;text-shadow:0 1px 2px #000a}
-#videoDialog::before,#videoDialog::after{position:absolute;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 3px #0006)}
-#videoDialog::before{top:-14px;left:-10px}
-#videoDialog::after{bottom:-14px;right:-10px}
-/* 1. 聖誕紅＋金邊＋點點 */
-#videoDialog.xcard-1{color:#fff6e3;border:3px solid #f3c45a;
-  background:radial-gradient(circle,#ffffff2a 1.6px,transparent 2.2px) 0 0/22px 22px,linear-gradient(160deg,#cf3a40,#8c1d2a)}
-#videoDialog.xcard-1::before{content:"🎄"}#videoDialog.xcard-1::after{content:"🔔"}
-/* 2. 松綠＋雪花 */
-#videoDialog.xcard-2{color:#fff;border:3px solid #ffffffd0;
-  background:radial-gradient(circle,#ffffff66 1.4px,transparent 2px) 0 0/20px 20px,radial-gradient(circle,#ffffff38 1px,transparent 1.6px) 10px 10px/20px 20px,linear-gradient(180deg,#25804a,#0f4234)}
-#videoDialog.xcard-2::before{content:"❄️"}#videoDialog.xcard-2::after{content:"⛄"}
+#videoDialog{padding:16px 22px 60px}
+#videoDialog>*{position:relative;z-index:1}
+#videoDialog .vdeco{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:visible;pointer-events:none;background-repeat:repeat}
+.vdeco .a{position:absolute;display:block;width:64px;filter:drop-shadow(0 2px 3px #0005)}
+.vdeco .a svg{display:block;width:100%;height:auto}
+.vdeco .tl{top:-16px;left:-14px}.vdeco .tr{top:-12px;right:46px}
+.vdeco .bl{bottom:-6px;left:-8px}.vdeco .br{bottom:-6px;right:-6px}
+.vdeco .snow{left:0;right:0;bottom:0;height:34px;width:auto;border-radius:0 0 19px 19px;filter:none;
+  background:radial-gradient(60% 120% at 30% 100%,#fff 60%,transparent 61%),radial-gradient(70% 140% at 80% 100%,#fff 58%,transparent 59%),linear-gradient(transparent 55%,#fff 56%)}
+.vdeco .town{left:0;right:0;bottom:0;width:auto;height:46px;filter:none;border-radius:0 0 19px 19px;overflow:hidden}
+.vdeco .town svg{width:100%;height:100%}
+/* 1. 聖誕紅 */
+#videoDialog.xcard-1{color:#fff6e3;border:3px solid #f3c45a;background:linear-gradient(160deg,#cf3a40,#8c1d2a)}
+/* 2. 松綠雪景 */
+#videoDialog.xcard-2{color:#fff;border:3px solid #ffffffd0;background:linear-gradient(180deg,#25804a,#0f4234)}
 #videoDialog.xcard-2 video{box-shadow:0 0 0 3px #fff,0 10px 22px #0006}
-/* 3. 星空夜藍＋金星 */
-#videoDialog.xcard-3{color:#f3c45a;border:3px solid #f3c45a;
-  background:radial-gradient(circle at 30% 40%,#fff8 1px,transparent 1.6px) 0 0/34px 34px,radial-gradient(circle at 70% 70%,#f3c45aaa 1.4px,transparent 2px) 0 0/48px 48px,linear-gradient(180deg,#0b1a3a,#23367a)}
-#videoDialog.xcard-3::before{content:"⭐"}#videoDialog.xcard-3::after{content:"🌙"}
+/* 3. 星空小鎮 */
+#videoDialog.xcard-3{color:#f3c45a;border:3px solid #f3c45a;background:linear-gradient(180deg,#0b1a3a,#23367a)}
 /* 4. 拐杖糖紅白斜紋外框＋奶油色卡面 */
 #videoDialog.xcard-4{color:#b8323a;border:10px solid transparent;
   background:linear-gradient(#fff8ec,#fff8ec) padding-box,repeating-linear-gradient(45deg,#d62839 0 10px,#fff 10px 20px) border-box}
-#videoDialog.xcard-4::before{content:"🎁"}#videoDialog.xcard-4::after{content:"🍬"}
 #videoDialog.xcard-4 #videoError{color:#b8323a;text-shadow:none}
 #animDialog{width:min(980px,96vw);height:88dvh;display:none;flex-direction:column;padding:12px}
 #animDialog[open]{display:flex}
@@ -412,6 +413,7 @@ video{
 </dialog>
 
 <dialog id="videoDialog" aria-labelledby="videoTitle">
+  <div class="vdeco" id="vdeco" aria-hidden="true"></div>
   <button class="close" id="closeVideo" aria-label="關閉影片">×</button>
   <h2 id="videoTitle"></h2>
   <video id="player" controls playsinline preload="none"></video>
@@ -953,6 +955,62 @@ $("#musicToggle").onclick=()=>{
 labels("音樂預設關閉，按左下 🔇 開啟");
 prepare();
 
+/* ===== 影片聖誕卡外框插圖（SVG 手繪風：雪花線條、薑餅屋、薑餅人、冬青、松樹、雪景小鎮、拐杖糖） ===== */
+const CARD_ART=(()=>{
+  const flake=(x,y,r,c,w=1.6)=>{let d='';for(let i=0;i<6;i++){const a=i*Math.PI/3,cx=x+r*Math.cos(a),cy=y+r*Math.sin(a),
+      bx=x+r*.55*Math.cos(a),by=y+r*.55*Math.sin(a),l=r*.3;
+      d+=`M${x} ${y}L${cx.toFixed(1)} ${cy.toFixed(1)}M${bx.toFixed(1)} ${by.toFixed(1)}l${(l*Math.cos(a+.8)).toFixed(1)} ${(l*Math.sin(a+.8)).toFixed(1)}M${bx.toFixed(1)} ${by.toFixed(1)}l${(l*Math.cos(a-.8)).toFixed(1)} ${(l*Math.sin(a-.8)).toFixed(1)}`;}
+    return `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;};
+  const star=(x,y,r,c)=>{let p='';for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=-Math.PI/2+i*Math.PI/5;p+=`${(x+rr*Math.cos(a)).toFixed(1)},${(y+rr*Math.sin(a)).toFixed(1)} `;}return `<polygon points="${p}" fill="${c}"/>`;};
+  const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const tree=(x,y,s,c)=>`<path d="M${x} ${y-24*s}L${x+9*s} ${y-12*s}H${x+4*s}L${x+13*s} ${y}H${x-13*s}L${x-4*s} ${y-12*s}H${x-9*s}Z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${x} ${y}v${5*s}" stroke="${c}" stroke-width="1.6"/>`;
+  const cane=(x,y,s,c1,c2)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 30V6a6 6 0 0 1 12 0" fill="none" stroke="${c1}" stroke-width="4.5" stroke-linecap="round"/><path d="M0 30V6a6 6 0 0 1 12 0" fill="none" stroke="${c2}" stroke-width="4.5" stroke-dasharray="4 4"/></g>`;
+  const pattern=(w,h,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`)}")`;
+  // 大型插圖
+  const gman=(c='#b8692e')=>`<svg viewBox="0 0 60 72"><g stroke="#4a2a12" stroke-width="1.2">
+    <circle cx="30" cy="14" r="11" fill="${c}"/><path d="M19 28h22l14 7a5 5 0 0 1-3 9l-11-3 4 20a6 6 0 0 1-11 3l-4-13-4 13a6 6 0 0 1-11-3l4-20-11 3a5 5 0 0 1-3-9z" fill="${c}"/></g>
+    <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M7 38l3-3 3 3M47 38l3-3 3 3M18 63l3-2 3 2M36 63l3-2 3 2"/><path d="M24 18q6 5 12 0"/></g>
+    <circle cx="26" cy="11" r="1.8" fill="#fff"/><circle cx="34" cy="11" r="1.8" fill="#fff"/>
+    <circle cx="30" cy="34" r="2.2" fill="#e63946"/><circle cx="30" cy="42" r="2.2" fill="#2fb36b"/><circle cx="30" cy="50" r="2.2" fill="#f3c45a"/></svg>`;
+  const house=()=>`<svg viewBox="0 0 110 96"><path d="M14 46h82v46H14z" fill="#b8692e" stroke="#4a2a12" stroke-width="1.4"/>
+    <path d="M4 50L55 8l51 42z" fill="#8a4a1e" stroke="#4a2a12" stroke-width="1.4"/>
+    <path d="M4 50q6 7 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 6 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M12 44L55 9l43 35" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="74" y="16" width="12" height="20" fill="#b8692e" stroke="#4a2a12" stroke-width="1.2"/><path d="M73 16h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M45 92V70a10 10 0 0 1 20 0v22z" fill="#6b3a17" stroke="#fff" stroke-width="2"/><circle cx="61" cy="80" r="1.8" fill="#f3c45a"/>
+    <rect x="22" y="58" width="15" height="14" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/><path d="M29.5 58v14M22 65h15" stroke="#fff" stroke-width="1.5"/>
+    <rect x="73" y="58" width="15" height="14" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/><path d="M80.5 58v14M73 65h15" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="55" cy="34" r="5" fill="#e63946" stroke="#fff" stroke-width="1.6"/>
+    ${[20,32,44,66,78,90].map((x,i)=>`<circle cx="${x}" cy="${i%2?51:53}" r="2.4" fill="${['#e63946','#2fb36b','#f3c45a'][i%3]}"/>`).join('')}
+    <path d="M10 92q10-6 22-2t24 0 26 0 20 2" fill="#fff" opacity=".95"/></svg>`;
+  const holly=()=>`<svg viewBox="0 0 80 60"><g fill="#1f8a4c" stroke="#0d4d2a" stroke-width="1.2">
+    <path d="M38 30c-6-4-10-12-24-12 4 3 1 7 5 9-4 1-5 5-2 7 6-1 13-1 21-4z"/><path d="M42 30c6-4 10-12 24-12-4 3-1 7-5 9 4 1 5 5 2 7-6-1-13-1-21-4z"/>
+    <path d="M40 33c-2 6-8 11-6 22 2-4 6-2 8-5 1 4 5 4 6 1-1-6-3-12-8-18z"/></g>
+    <circle cx="36" cy="30" r="5" fill="#e63946"/><circle cx="45" cy="28" r="5" fill="#d62839"/><circle cx="41" cy="36" r="5" fill="#e63946"/>
+    <circle cx="34.5" cy="28.5" r="1.4" fill="#fff9"/><circle cx="43.5" cy="26.5" r="1.4" fill="#fff9"/></svg>`;
+  const village=()=>`<svg viewBox="0 0 300 70" preserveAspectRatio="none"><g fill="#0a1430">
+    <path d="M0 70V40l18-14 18 14v-8h10v-8l16-12 16 12v22l20-16 20 16V30l22-18 22 18v14l16-12 16 12V28l20-16 20 16v14l18-12 18 12V20l16-12 18 12v50z"/></g>
+    ${[[24,48],[60,42],[110,46],[150,40],[200,46],[240,44],[276,36]].map(([x,y])=>`<rect x="${x}" y="${y}" width="6" height="7" fill="#ffd76a"/>`).join('')}
+    <path d="M0 62q40-10 80-2t80 0 80-2 60 4V70H0z" fill="#fff"/></svg>`;
+  const moon=()=>`<svg viewBox="0 0 40 40"><path d="M27 4a16 16 0 1 0 9 26A13 13 0 0 1 27 4z" fill="#ffe7a0"/></svg>`;
+  return {
+    1:{ // 聖誕紅：雪花線條＋金星＋金色斜線，冬青與薑餅人
+      bg:pattern(120,120,flake(26,28,11,'#ffffffb0')+flake(88,82,8,'#ffffff90')+star(86,22,4,'#f3c45a')+star(24,92,3,'#f3c45a')+dot(58,58,1.6,'#fff9')+
+        `<path d="M0 120L120 0" stroke="#f3c45a30" stroke-width="1"/>`),
+      art:`<i class="a tl">${holly()}</i><i class="a br" style="width:58px">${gman()}</i><i class="a bl" style="width:40px;transform:rotate(-18deg)">${gman('#c77a3a')}</i>`},
+    2:{ // 松綠：飄雪＋松樹線條，雪地上的薑餅屋與薑餅人
+      bg:pattern(110,110,flake(20,22,8,'#ffffffc0',1.4)+tree(80,46,1,'#ffffff70')+dot(52,80,2.2,'#fff')+dot(92,96,1.4,'#fffc')+dot(30,70,1.2,'#fffb')+flake(70,92,5,'#ffffff90',1.2)+dot(98,12,1.6,'#fff')),
+      art:`<i class="a snow"></i><i class="a bl" style="width:96px">${house()}</i><i class="a br" style="width:46px">${gman()}</i><i class="a tr" style="width:30px">${moon()}</i>`},
+    3:{ // 星空夜藍：星星與雪花線條，月亮與雪中小鎮
+      bg:pattern(130,130,star(20,24,3.4,'#f3c45a')+star(96,40,2.4,'#fff')+star(60,100,3,'#f3c45add')+dot(40,64,1.2,'#fff')+dot(112,110,1.4,'#fffb')+flake(100,94,7,'#ffffff60',1.2)+
+        `<path d="M20 24L60 100M96 40L60 100" stroke="#ffffff25" stroke-width="1"/>`),
+      art:`<i class="a tr" style="width:46px">${moon()}</i><i class="a town">${village()}</i><i class="a tl" style="width:34px">${holly()}</i>`},
+    4:{ // 拐杖糖：薑餅人、拐杖糖與冬青交錯的奶油色卡面
+      bg:pattern(120,120,cane(14,10,1,'#fff','#d62839')+cane(78,64,1,'#fff','#2fb36b')+flake(84,24,7,'#d6283960',1.3)+flake(30,88,6,'#2fb36b60',1.3)+dot(56,52,2,'#f3c45a')),
+      art:`<i class="a bl" style="width:52px">${gman()}</i><i class="a br" style="width:84px">${house()}</i><i class="a tl">${holly()}</i>`}
+  };
+})();
+
 /* ===== 影片：按下才載入、才播放；播放期間背景音樂暫停 ===== */
 document.querySelectorAll("[data-video]").forEach(button=>{
   button.onclick=async()=>{
@@ -964,7 +1022,9 @@ document.querySelectorAll("[data-video]").forEach(button=>{
     $("#videoError").textContent="";
     // 有 data-src 的影片放在本站 media/ 資料夾；其他沿用外部主機
     player.src=button.dataset.src||mediaBase+`christmas-${number}.mp4`;
-    $("#videoDialog").className="xcard-"+(((number-1)%4)+1);   // 每支影片一款聖誕卡外框
+    const card=((number-1)%4)+1;                                   // 每支影片一款聖誕卡外框
+    $("#videoDialog").className="xcard-"+card;
+    $("#vdeco").style.backgroundImage=CARD_ART[card].bg;$("#vdeco").innerHTML=CARD_ART[card].art;
     $("#videoDialog").showModal();
     try{await player.play()}
     catch(e){
