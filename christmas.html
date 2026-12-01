@@ -63,6 +63,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
 .sleigh3d,.sleigh-trail{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:40}
 .sleigh-trail{z-index:39}
+.santa-say{
+  position:fixed;z-index:41;left:0;top:0;pointer-events:none;white-space:nowrap;
+  transform:translate(-50%,calc(-100% - 10px)) scale(0);transform-origin:50% 100%;
+  background:#fff;color:#b8323a;border-radius:16px;padding:6px 12px;font-weight:900;font-size:13px;line-height:1.3;text-align:center;
+  box-shadow:0 6px 16px #0005,inset 0 0 0 2px #f3c45a;transition:transform .28s cubic-bezier(.3,1.6,.5,1);
+}
+.santa-say b{display:block;font-size:15px;letter-spacing:.04em;color:#1f6b3a}
+.santa-say::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.santa-say.on{transform:translate(-50%,calc(-100% - 10px)) scale(1)}
 .greet{
   position:absolute;left:0;right:0;bottom:10px;text-align:center;pointer-events:none;
   opacity:0;transform:translateY(8px);transition:opacity 1.6s ease,transform 1.6s ease;
@@ -1412,7 +1421,11 @@ function init3D(){
     rod(team,gold,V(94,0,s*12),V(149,0.5,s*12),.45);
   });
 
-  Object.assign(S3,{T,r,scene,cam,cvs,team,deers,starL,w:0,h:0});
+  const teamMats=new Set();team.traverse(o=>{if(o.material)teamMats.add(o.material);});
+  const say=document.createElement('div');say.className='santa-say';say.setAttribute('aria-hidden','true');
+  say.innerHTML='Ho Ho Ho！<b>MERRY CHRISTMAS！</b>';document.body.append(say);
+  Object.assign(S3,{T,r,scene,cam,cvs,team,deers,starL,teamMats,say,gifts:[],w:0,h:0,
+    giftBox:new T.BoxGeometry(1,1,1),giftBow:new T.TorusGeometry(1,.38,8,18)});
 }
 
 /* 視窗大小改變時，同步 3D 畫布與鏡頭（世界座標：x＝螢幕 x，y＝負的螢幕 y，z＝朝鏡頭為正） */
@@ -1424,69 +1437,165 @@ function ensureView(){
   cam.aspect=VW/VH;cam.far=40000;const d=(VH/2)/Math.tan(cam.fov*PI/360),e=.2;
   cam.position.set(VW/2,-VH/2+d*Math.sin(e),d*Math.cos(e));cam.lookAt(VW/2,-VH/2,0);cam.updateProjectionMatrix();
 }
-/* 規劃一趟航線：入場（畫面外左右／遠方深處）→ 盤旋或整頁巡航 → 離場（飛出左右／飛進深處／直衝鏡頭）
-   全程是一條平滑的 3D 曲線，沒有任何淡入淡出 */
+/* 規劃一趟航線（不急轉彎）：
+   直線入場 ─(切線相接)→ 橢圓弧盤旋/巡航 ─(切線相接)→ 直線離場
+   入場點與離場點都選在橢圓上「切線剛好朝向該方向」的位置，所以接縫處方向連續、沒有折角；
+   全程等速，只有飛向/飛出遠方深處或鏡頭的長直線段會平滑加速（速度連續）。 */
 function makeFlight(mode){
   ensureView();
   const T=S3.T,V=(x,y,z)=>new T.Vector3(x,y,z),VW=S3.w,VH=S3.h,cam=S3.cam;
   const rc=stage.getBoundingClientRect(),ar=document.querySelector('.app').getBoundingClientRect();
-  const dir=Math.random()<.5?1:-1,th0=rnd(0,TAU),pts=[];
-  const off=Math.max(260,Math.min(W,560)*.55),yHi=-(rc.top+H*.25);
-  const side=s=>V(s<0?-off:VW+off,yHi+rnd(-50,30),rnd(-120,80));
-  const deep=()=>V(VW*rnd(.3,.7),yHi+rnd(20,90),-16000);
-  // 入場
-  const ein=['left','right','deep'][(Math.random()*3)|0];
-  pts.push(ein==='deep'?deep():side(ein==='left'?-1:1));
-  // 主航段（9 個點繞一整圈）
-  for(let k=0;k<=8;k++){
-    const th=th0+dir*k*TAU/8,u=k/8;
-    if(mode==='page'){
-      const yTop=rc.top+H*.2,yBot=Math.min(VH-70,ar.bottom-70),Rx=ar.width*.4;
-      pts.push(V(ar.left+ar.width/2+Rx*Math.cos(th),-((yTop+yBot)/2+(yBot-yTop)/2*Math.sin(th)),70*Math.sin(th)));
-    }else{
-      const Rx=Math.max(W*.42,Math.min(VW*.52,W*.7)),Rz=Rx*.55;
-      pts.push(V(rc.left+CX+Rx*Math.cos(th),-(rc.top+OY+190*S)+Math.sin(u*PI)*H*.24,Rz*Math.sin(th)));
-    }
+  const dir=Math.random()<.5?1:-1;
+  let E;
+  if(mode==='page'){
+    const yTop=rc.top+H*.2,yBot=Math.min(VH-70,ar.bottom-70),Rx=ar.width*.4,cx=ar.left+ar.width/2,cy=(yTop+yBot)/2,Ry=(yBot-yTop)/2;
+    E=(th)=>V(cx+Rx*Math.cos(th),-(cy+Ry*Math.sin(th)),70*Math.sin(th));
+  }else{
+    const Rx=Math.max(W*.42,Math.min(VW*.52,W*.7)),Rz=Rx*.55,cx=rc.left+CX,y0=-(rc.top+OY+190*S);
+    E=(th,f)=>V(cx+Rx*Math.cos(th),y0+Math.pow(Math.sin(f*PI),2)*H*.24,Rz*Math.sin(th));
   }
-  // 離場
-  const eout=['left','right','deep','camera'][(Math.random()*4)|0];
-  if(eout==='camera'){                                   // 直衝鏡頭：越過鏡頭後方才結束
-    const c=cam.position;pts.push(V(c.x+rnd(-40,40),c.y-60,c.z*.55),V(c.x,c.y-20,c.z+500));
-  }else pts.push(eout==='deep'?deep():side(eout==='left'?-1:1));
-  const curve=new T.CatmullRomCurve3(pts,false,'centripetal');
-  const dur=(mode==='page'?13:11)+(ein==='deep'?1.5:0)+(eout==='deep'?1.5:0);
-  return {curve,dur,mode,ein,eout};
+  // 切線朝向指定方向的角度（橢圓速度 ∝ dir·(−Rx sinθ, …, Rz cosθ)）
+  const thFor=need=>need==='+x'?-dir*PI/2:need==='-x'?dir*PI/2:need==='+z'?(dir>0?0:PI):(dir>0?PI:0);
+  const ein=(mode==='page'?['left','right']:['left','right','deep'])[(Math.random()*(mode==='page'?2:3))|0];
+  const eout=(mode==='page'?['left','right']:['left','right','deep','camera'])[(Math.random()*(mode==='page'?2:4))|0];
+  const thS=thFor(ein==='left'?'+x':ein==='right'?'-x':'+z');
+  const thE=thFor(eout==='left'?'-x':eout==='right'?'+x':eout==='deep'?'-z':'+z');
+  let span=((thE-thS)*dir%TAU+TAU)%TAU;
+  if(span<1.2*PI)span+=TAU;                                   // 至少盤旋大半圈以上
+  // 弧長表：等速前進
+  const N=480,len=[0];let prev=E(thS,0);
+  for(let i=1;i<=N;i++){const p=E(thS+dir*span*i/N,i/N);len.push(len[i-1]+p.distanceTo(prev));prev=p;}
+  const Larc=len[N];
+  const arcAt=s=>{let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(len[m]<s)lo=m;else hi=m;}
+    const f=(lo+(s-len[lo])/Math.max(1e-6,len[hi]-len[lo]))/N;return E(thS+dir*span*f,f);};
+  const J0=E(thS,0),J1=E(thE,1);
+  const t0=arcAt(Math.min(1,Larc*.001)).sub(J0).normalize();            // 入弧切線
+  const t1=J1.clone().sub(arcAt(Larc*.999)).normalize();                  // 出弧切線
+  const off=Math.max(260,Math.min(W,560)*.6);
+  const v=110*Math.max(.8,Math.min(W,560)/400);                          // 巡航速度
+  const lineLen=(J,tg,kind)=>kind==='left'?(J.x+off)/Math.max(.2,Math.abs(tg.x)):kind==='right'?(VW+off-J.x)/Math.max(.2,Math.abs(tg.x))
+    :kind==='deep'?16000:(cam.position.z+500-J.z)/Math.max(.2,Math.abs(tg.z));
+  const Lin=lineLen(J0,t0,ein),Lout=lineLen(J1,t1,eout);
+  const acc=k=>k==='deep'||k==='camera'?.9:0;                            // 長直線段平滑加速
+  const segT=(L,a)=>a?Math.log(1+a*L/v)/a:L/v,dist=(tau,a)=>a?v/a*(Math.exp(a*tau)-1):v*tau;
+  const Tin=segT(Lin,acc(ein)),Tarc=Larc/v,Tout=segT(Lout,acc(eout));
+  const pos=t=>{
+    if(t<Tin)return J0.clone().addScaledVector(t0,-dist(Tin-t,acc(ein)));
+    if(t<Tin+Tarc)return arcAt(v*(t-Tin));
+    return J1.clone().addScaledVector(t1,dist(Math.min(t,Tin+Tarc+Tout)-Tin-Tarc,acc(eout)));
+  };
+  // 灑禮物時機：主航段中隨機 1～2 次
+  const drops=[Tin+Tarc*rnd(.15,.45)];if(Math.random()<.6)drops.push(Tin+Tarc*rnd(.6,.85));
+  return {pos,dur:Tin+Tarc+Tout,mode,ein,eout,drops,said:false,bank:0,pitch:0};
 }
-/* 每格更新：位置與朝向都取自同一條平滑曲線；回傳雪橇尾端的螢幕座標（給星塵尾跡用） */
-function update3D(o){
-  const {T,r,cam,team,cvs,deers,starL}=S3;
+
+/* 每格更新雪橇；朝向取自軌跡切線，傾斜與俯仰再經低通濾波，轉向絕不突兀 */
+function update3D(fl,t,dt){
+  const {T,cam,team,deers,starL}=S3;
   ensureView();
-  const rc=stage.getBoundingClientRect(),u=Math.min(1,o.u);
-  const p=o.curve.getPoint(u),tg=o.curve.getTangent(u),tg2=o.curve.getTangent(Math.min(1,u+.01));
-  const yaw=Math.atan2(-tg.z,tg.x),yaw2=Math.atan2(-tg2.z,tg2.x);
-  let dy=yaw2-yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
-  const pitch=Math.max(-.55,Math.min(.55,Math.atan2(tg.y,Math.hypot(tg.x,tg.z)+1e-6)));
-  const bank=Math.max(-.35,Math.min(.35,-dy*3));                     // 轉彎時向內傾斜
-  team.position.set(p.x,p.y+Math.sin(o.t*2.2)*2,p.z);
-  team.rotation.order='YXZ';team.rotation.set(bank,yaw,pitch);
-  team.scale.setScalar(Math.min(W,560)/560*1.08);                      // 遠近大小交給透視
+  const rc=stage.getBoundingClientRect();
+  const p=fl.pos(t),a=fl.pos(Math.max(0,t-.04)),b=fl.pos(t+.04);
+  const vx=b.x-a.x,vy=b.y-a.y,vz=b.z-a.z;
+  const yawAt=tt=>{const q1=fl.pos(Math.max(0,tt-.04)),q2=fl.pos(tt+.04);return Math.atan2(-(q2.z-q1.z),q2.x-q1.x);};
+  const yaw=Math.atan2(-vz,vx);
+  let dy=yawAt(t+.3)-yawAt(Math.max(0,t-.3));dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  const k=1-Math.exp(-dt*2.2);
+  fl.bank+=(Math.max(-.32,Math.min(.32,-dy*.55))-fl.bank)*k;               // 依轉彎率向內傾斜（平滑）
+  fl.pitch+=(Math.max(-.5,Math.min(.5,Math.atan2(vy,Math.hypot(vx,vz)+1e-6)))-fl.pitch)*k;
+  team.visible=true;
+  team.position.set(p.x,p.y+Math.sin(t*2.2)*2,p.z);
+  team.rotation.order='YXZ';team.rotation.set(fl.bank,yaw,fl.pitch);
+  team.scale.setScalar(Math.min(W,560)/560*1.08);
   starL.position.set(rc.left+OX+300*S,-(rc.top+OY+86*S),20);
   deers.forEach(d=>{
-    d.g.position.y=d.py+Math.sin(o.t*9+d.ph)*1.3;
-    d.legs.forEach(l=>{const s=Math.sin(o.t*9+d.ph+l.off);
+    d.g.position.y=d.py+Math.sin(t*9+d.ph)*1.3;
+    d.legs.forEach(l=>{const s=Math.sin(t*9+d.ph+l.off);
       l.hip.rotation.z=l.h0+s*(l.front>0?.6:.55);l.knee.rotation.z=l.k0+(l.front>0?-.3:.3)*Math.max(0,s);});
   });
-  // 只有「繞到樹後方」時稍微變暗，以及飛進極遠深處時隱入夜色；畫面中不做淡入淡出
+  // 只在「繞到樹後方」略暗、「飛進極遠深處」隱入夜色；畫面中不淡入淡出
   const dist=cam.position.z-p.z;
   const far=Math.max(0,Math.min(1,1-(dist-6000)/9000));
-  const behind=o.mode==='tree'&&p.z<0?1-.35*Math.min(1,-p.z/300):1;
-  cvs.style.opacity=String(far*behind);
-  r.render(S3.scene,cam);
-  if(p.z>cam.position.z-200)return null;                                // 已貼近或越過鏡頭，不再留尾跡
+  const behind=fl.mode==='tree'&&p.z<0&&p.z>-600?1-.3*Math.min(1,-p.z/300):1;
+  setTeamOpacity(far*behind);
+  fl.vel=new T.Vector3(vx,vy,vz).multiplyScalar(1/.08);
+  // 灑禮物＋笑聲：只在雪橇清楚出現在畫面中時
+  const sp=p.clone().project(cam),onScreen=Math.abs(sp.x)<.85&&Math.abs(sp.y)<.85&&p.z<cam.position.z-500&&p.z>-1500;
+  if(fl.drops.length&&t>=fl.drops[0]){
+    fl.drops.shift();
+    if(onScreen){dropGifts(p,fl.vel);if(!fl.said){fl.said=true;santaSays();}}
+  }
+  if(p.z>cam.position.z-200)return null;
   const q=new T.Vector3(-46,-4,0);team.localToWorld(q);q.project(cam);
   return {x:(q.x+1)/2*S3.w,y:(1-q.y)/2*S3.h,a:far};
 }
-function hide3D(){if(S3.ready&&S3.cvs.style.opacity!=='0'){S3.cvs.style.opacity='0';S3.r.clear();}}
+function setTeamOpacity(o){
+  if(S3.teamOp===o)return;S3.teamOp=o;
+  S3.teamMats.forEach(m=>{m.transparent=o<1;m.opacity=o;});
+}
+
+/* 從雪橇灑下的立體禮物：受重力落下、翻滾，掉出畫面底部才消失 */
+function dropGifts(p,vel){
+  const T=S3.T,cols=[0xd62839,0x2b59c3,0x1f8a4c,0xf2c14e,0x7b2cbf,0xff8fab];
+  const n=3+((Math.random()*3)|0);
+  for(let i=0;i<n;i++)setTimeout(()=>{
+    if(!S3.ready)return;
+    const g=new T.Group(),sz=rnd(7,11),c=cols[(Math.random()*cols.length)|0];
+    const box=new T.Mesh(S3.giftBox,new T.MeshStandardMaterial({color:c,roughness:.45}));box.scale.setScalar(sz);g.add(box);
+    const rib=new T.MeshStandardMaterial({color:c===0xf2c14e?0xc1121f:0xf3c45a,metalness:.6,roughness:.3});
+    const r1=new T.Mesh(S3.giftBox,rib);r1.scale.set(sz*1.04,sz*1.04,sz*.22);g.add(r1);
+    const r2=new T.Mesh(S3.giftBox,rib);r2.scale.set(sz*.22,sz*1.04,sz*1.04);g.add(r2);
+    const bow=new T.Mesh(S3.giftBow,rib);bow.scale.setScalar(sz*.28);bow.position.y=sz*.62;g.add(bow);
+    const tp=S3.team.localToWorld(new T.Vector3(-26,10,rnd(-8,8)));       // 從禮物袋位置掉出
+    g.position.copy(tp);
+    S3.scene.add(g);
+    S3.gifts.push({g,v:vel.clone().multiplyScalar(.35).add(new T.Vector3(rnd(-25,25),rnd(10,40),rnd(-25,25))),
+      w:new T.Vector3(rnd(-3,3),rnd(-3,3),rnd(-3,3)),life:0});
+  },i*rnd(140,260));
+}
+function updateGifts(dt){
+  const T=S3.T,cam=S3.cam;
+  S3.gifts=S3.gifts.filter(o=>{
+    o.life+=dt;o.v.y-=240*dt;
+    o.g.position.addScaledVector(o.v,dt);
+    o.g.rotation.x+=o.w.x*dt;o.g.rotation.y+=o.w.y*dt;o.g.rotation.z+=o.w.z*dt;
+    const sp=o.g.position.clone().project(cam);
+    if(sp.y<-1.15||o.life>9){S3.scene.remove(o.g);o.g.traverse(m=>m.material&&m.material.dispose());return false;}
+    return true;
+  });
+}
+
+/* 「Ho Ho Ho！MERRY CHRISTMAS！」：對話泡泡跟著聖誕老公公，聲音只在已開啟聲音（🔊）時播放 */
+function santaSays(){
+  const el=S3.say;
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  S3.sayUntil=performance.now()+3000;
+  try{
+    if(typeof enabled!=='undefined'&&enabled&&'speechSynthesis' in window){
+      const u=new SpeechSynthesisUtterance('Ho ho ho! Merry Christmas!');
+      u.lang='en-US';u.pitch=.45;u.rate=.82;u.volume=1;
+      const vs=speechSynthesis.getVoices(),pick=vs.find(x=>/en/i.test(x.lang)&&/male|daniel|fred|alex|ralph|guy|david|james/i.test(x.name))||vs.find(x=>/en/i.test(x.lang));
+      if(pick)u.voice=pick;
+      if(typeof bgm!=='undefined'){const v0=bgm.volume;bgm.volume=.35;u.onend=u.onerror=()=>{bgm.volume=v0;};}
+      speechSynthesis.cancel();speechSynthesis.speak(u);
+    }
+  }catch(e){}
+}
+function updateSay(){
+  const el=S3.say;
+  if(!el.classList.contains('on'))return;
+  if(performance.now()>S3.sayUntil||!S3.team.visible){el.classList.remove('on');return;}
+  const T=S3.T,h=S3.team.localToWorld(new T.Vector3(3,56,0)).project(S3.cam);
+  // 泡泡不超出螢幕邊緣
+  const bw=el.offsetWidth/2+8,bh=el.offsetHeight+18;
+  el.style.left=Math.max(bw,Math.min(S3.w-bw,(h.x+1)/2*S3.w))+'px';
+  el.style.top=Math.max(bh,Math.min(S3.h-8,(1-h.y)/2*S3.h))+'px';
+}
+function render3D(){S3.r.render(S3.scene,S3.cam);}
+function hide3D(){
+  if(!S3.ready)return;
+  S3.team.visible=false;S3.say.classList.remove('on');
+  if(!S3.gifts.length&&S3.cvs.style.opacity!=='0'){S3.cvs.style.opacity='0';S3.r.clear();}
+}
 
 
 /* 3. 版面：依主視覺框的大小 */
@@ -1718,7 +1827,7 @@ function frame(now){
       // 航線輪流：繞樹盤旋 → 整頁巡航 → 繞樹盤旋…（3D 不可用時只繞樹）
       const mode=S3.ready&&(flights++%2)?'page':'tree';
       santa={t:0,mode,dur:rnd(8,10),dir:Math.random()<.5?1:-1,th0:rnd(0,TAU)};
-      if(S3.ready)Object.assign(santa,makeFlight(mode));   // 3D：入場→盤旋/巡航→離場的完整航線
+      if(S3.ready)Object.assign(santa,makeFlight(mode));   // 3D：直線入場→盤旋/巡航→直線離場，切線相接不急轉
     }
     if(santa){
       santa.t+=dt;
@@ -1742,8 +1851,8 @@ function frame(now){
         // 金色星塵尾跡：依移動距離均勻補點，連成一條平順的尾巴
         let tx0=x-face*40*k,ty0=y+8*k;
         let ta=fade;
-        if(santa.curve){
-          const rear=update3D({curve:santa.curve,u:q,t:santa.t,mode:santa.mode});
+        if(santa.pos){
+          const rear=update3D(santa,santa.t,dt);
           if(rear){tx0=rear.x;ty0=rear.y;ta=rear.a;}else{tx0=undefined;}
         }else drawSleigh(x,y,k,face,fade*(.55+.45*depth),santa.t,bank);  // 3D 不可用時的平面備案
         if(tx0===undefined){santa.px=undefined;}
@@ -1753,6 +1862,13 @@ function frame(now){
         }
         if(tx0!==undefined){santa.px=tx0;santa.py=ty0;}
       }
+    }
+    // 3D 圖層：雪橇飛行中或還有禮物在落下時才繪製
+    if(S3.ready){
+      if((santa&&santa.pos)||S3.gifts.length){
+        if(!(santa&&santa.pos))S3.team.visible=false;
+        updateGifts(dt);updateSay();S3.cvs.style.opacity='1';render3D();
+      }else hide3D();
     }
     // 星塵尾跡：3D 模式畫在全螢幕圖層（視窗座標），平面備案畫在樹的畫布
     const tc=S3.ready?S3.tctx:ctx;
