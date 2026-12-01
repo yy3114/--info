@@ -128,11 +128,50 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 }
 .status{margin:0 0 10px;text-align:center;font-size:13px;color:var(--muted)}
 .status.done{color:var(--accent);font-weight:700}
-#wish{font-size:clamp(17px,5vw,21px);font-weight:900;color:#8c1d2a;line-height:1.5;margin:0 0 12px;text-align:center}
+/* 猜謎吊牌：左右滑動，點一下翻面看答案 */
+#panel-wish{padding:4px 0 18px;justify-content:flex-start}
+.quiz-hint{margin:2px 0 4px;text-align:center;font-size:11.5px;color:var(--muted)}
+.tags{
+  flex:1;min-height:0;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;
+  padding:4px 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none;
+}
+.tags::-webkit-scrollbar{display:none}
+.tag{
+  --c:#1f6b3a;flex:0 0 auto;width:clamp(118px,34vw,140px);height:100%;max-height:175px;
+  scroll-snap-align:center;border:0;padding:0;background:none;perspective:700px;position:relative;
+}
+.tag::before,.tag::after{ /* 蝴蝶結 */
+  content:"";position:absolute;top:0;width:30px;height:18px;z-index:2;
+  border:4px solid #e9d6a8;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#f6e9c6;
+}
+.tag::before{left:calc(50% - 30px);transform:rotate(-14deg)}
+.tag::after{right:calc(50% - 30px);transform:rotate(14deg)}
+.tag .flip{
+  position:absolute;inset:12px 0 0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1);
+}
+.tag.open .flip{transform:rotateY(180deg)}
+.tag .face{
+  position:absolute;inset:0;border-radius:16px;background:var(--c);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 4px 10px #2a222033;padding:9px 6px 6px;
+}
+.tag .face>div{
+  height:100%;border-radius:12px;background:#f8ecd2;box-shadow:0 2px 0 #00000022;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px 6px;position:relative;
+}
+.tag .face>div::before{ /* 吊牌孔 */
+  content:"";position:absolute;top:5px;left:calc(50% - 6px);width:12px;height:12px;border-radius:50%;
+  background:#f3c45a;box-shadow:inset 0 0 0 3.5px #f3c45a,inset 0 0 0 6px #f8ecd2;
+}
+.tag .q{font-size:clamp(13.5px,3.9vw,15.5px);font-weight:900;line-height:1.35;color:#1d5a32;text-align:center;letter-spacing:.02em}
+.tag .back{transform:rotateY(180deg)}
+.tag .a{font-size:clamp(17px,5vw,21px);font-weight:900;color:var(--c);line-height:1.25;text-align:center}
+.tag .x{margin-top:5px;font-size:11.5px;color:#6f625a;line-height:1.35;text-align:center}
+.tag .n{position:absolute;bottom:4px;right:8px;font-size:10px;color:#b3a48e}
+.tag.green{--c:#1f6b3a}.tag.red{--c:#c0392b}.tag.gold{--c:#e2a514}
+.tag.gold .a{color:#b07a00}
 .actions{display:flex;justify-content:center;gap:8px}
 .btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;background:var(--accent);color:#fff}
 .btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
-#notice{position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font-size:12px;color:var(--accent)}
 .fine{position:absolute;left:0;right:0;bottom:4px;margin:0;text-align:center;font-size:10.5px;color:#bdb3ab;letter-spacing:.06em;pointer-events:none}
 
 /* 底部音樂列 */
@@ -151,6 +190,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 /* 矮螢幕：收起副標，讓聖誕樹保有空間 */
 @media(max-height:600px){
   .panels{height:150px}
+  .tag .face>div::before,.tag .n{display:none}
+  .tag .face>div{padding:6px}
   .status{margin-bottom:6px}
   .tile small{display:none}
 }
@@ -203,7 +244,7 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
       <span class="tap-hint">點樹：打散再聚合</span>
     </div>
     <div class="hero-actions">
-      <button id="heroWish" class="secondary"><span class="i" aria-hidden="true">💌</span>收下祝福<span class="go" aria-hidden="true">›</span></button>
+      <button id="heroWish" class="secondary"><span class="i" aria-hidden="true">💡</span>泌尿猜謎<span class="go" aria-hidden="true">›</span></button>
       <button id="heroGift" class="primary"><span class="i" aria-hidden="true">🎁</span>拆禮物試手氣<span class="go" aria-hidden="true">›</span></button>
     </div>
   </section>
@@ -211,7 +252,7 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
   <div class="sheet">
   <nav class="tabs" role="tablist" aria-label="內容分類" id="tabs">
     <button class="tab" role="tab" id="tab-gift" aria-controls="panel-gift" aria-selected="true"><span class="e">🎁</span>禮物</button>
-    <button class="tab" role="tab" id="tab-wish" aria-controls="panel-wish" aria-selected="false" tabindex="-1"><span class="e">💌</span>祝福</button>
+    <button class="tab" role="tab" id="tab-wish" aria-controls="panel-wish" aria-selected="false" tabindex="-1"><span class="e">💡</span>猜謎</button>
     <button class="tab" role="tab" id="tab-video" aria-controls="panel-video" aria-selected="false" tabindex="-1"><span class="e">🎬</span>影片</button>
     <button class="tab" role="tab" id="tab-anim" aria-controls="panel-anim" aria-selected="false" tabindex="-1"><span class="e">✨</span>動畫</button>
   </nav>
@@ -227,12 +268,8 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
     </section>
 
     <section class="panel" id="panel-wish" role="tabpanel" aria-labelledby="tab-wish" hidden>
-      <p id="wish" aria-live="polite">願你睡得著、吃得下、流得順。</p>
-      <div class="actions">
-        <button class="btn" id="draw">✧ 再抽一句</button>
-        <button class="btn ghost" id="copy">複製祝福</button>
-      </div>
-      <p id="notice" role="status"></p>
+      <p class="quiz-hint" id="quizHint">點吊牌看答案・左右滑還有 6 題</p>
+      <div class="tags" id="tags"></div>
     </section>
 
     <section class="panel" id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden>
@@ -368,7 +405,6 @@ $("#collect").onclick=()=>{
   received.add(currentGift);
   document.querySelector(`[data-gift="${currentGift}"]`).classList.add("opened");
   updateProgress();
-  $("#wish").textContent=gifts[currentGift].wish;
   $("#giftDialog").close();
 };
 // 試手氣：優先抽還沒拆過的禮物
@@ -384,32 +420,45 @@ document.querySelectorAll("dialog").forEach(d=>{
   d.addEventListener("click",e=>{if(e.target===d)d.close()});
 });
 
-/* ===== 祝福 ===== */
-const wishes=[
-  "願你睡得著、吃得下、流得順。",
-  "願你的夜晚，只有好夢，少點起床。",
-  "願你平安、常笑、豐盛有餘。",
-  "願你的快樂滿格，煩惱排空。",
-  "願你平安喜樂，年年順暢。",
-  "願生活有暖流，每天有盼望。"
+/* ===== 泌尿猜謎：點吊牌翻面看答案 ===== */
+const riddles=[
+  {c:"green",q:"聖誕夜，<br>最怕什麼<br>客滿？",a:"膀胱",x:"膀胱一客滿<br>就得跑廁所"},
+  {c:"red",q:"結石病人<br>最喜歡聽<br>什麼歌？",a:"歲歲平安",x:"「碎碎」平安<br>石頭碎光光"},
+  {c:"gold",q:"在鹽山<br>小便會<br>怎樣？",a:"尿道炎",x:"尿「到鹽」"},
+  {c:"red",q:"泌尿雙線<br>快遞，卻送<br>同一個地方？",a:"輸尿管<br>＆輸精管",x:"最後都從<br>尿道出門"},
+  {c:"gold",q:"在寵物店<br>買不到<br>什麼鳥飼料？",a:"威而鋼",x:"這種鳥飼料<br>要看泌尿科"},
+  {c:"green",q:"什麼器官<br>不隨著年紀<br>增長而萎縮？",a:"攝護腺",x:"年紀越大<br>反而越大顆"}
 ];
-let wishIndex=0;
-function drawWish(){
-  wishIndex=(wishIndex+1+Math.floor(Math.random()*(wishes.length-1)))%wishes.length;
-  $("#wish").textContent=wishes[wishIndex];
-  $("#notice").textContent="";
-}
-$("#draw").onclick=drawWish;
-$("#heroWish").onclick=()=>{drawWish();selectTab($("#tab-wish"),true);};
-$("#copy").onclick=async()=>{
-  try{
-    await navigator.clipboard.writeText(
-      $("#wish").textContent+"\n腎誕快樂・新年快樂\n——麻豆新樓 泌尿科"
-    );
-    $("#notice").textContent="祝福已複製！";
-  }catch{
-    $("#notice").textContent="請長按祝福文字，選取並複製。";
-  }
+const tagsEl=$("#tags"),solved=new Set();
+riddles.forEach((r,i)=>{
+  const b=document.createElement("button");
+  b.className="tag "+r.c;
+  b.setAttribute("aria-pressed","false");
+  b.setAttribute("aria-label",r.q.replace(/<br>/g,"")+"（點一下看答案）");
+  b.innerHTML=`<div class="flip">
+    <div class="face front"><div><span class="q">${r.q}</span><span class="n">${i+1}/6</span></div></div>
+    <div class="face back"><div><span class="a">${r.a}</span><span class="x">${r.x}</span></div></div>
+  </div>`;
+  b.onclick=()=>{
+    const open=b.classList.toggle("open");
+    b.setAttribute("aria-pressed",String(open));
+    b.setAttribute("aria-label",open
+      ?`答案：${r.a.replace(/<br>/g,"")}。${r.x.replace(/<br>/g,"")}`
+      :r.q.replace(/<br>/g,"")+"（點一下看答案）");
+    if(open)solved.add(i);
+    $("#quizHint").textContent=solved.size===riddles.length
+      ?"🎉 六題全部解開！腎誕快樂！"
+      :`已解開 ${solved.size} / 6・再點一下翻回題目`;
+  };
+  tagsEl.append(b);
+});
+// 主視覺按鈕：切到猜謎，隨機捲到一題還沒解開的
+$("#heroWish").onclick=()=>{
+  selectTab($("#tab-wish"),false);
+  const left=riddles.map((_,i)=>i).filter(i=>!solved.has(i));
+  const i=left.length?left[Math.floor(Math.random()*left.length)]:0;
+  const t=tagsEl.children[i];
+  tagsEl.scrollTo({left:t.offsetLeft-(tagsEl.clientWidth-t.offsetWidth)/2,behavior:"smooth"});
 };
 
 /* ===== 背景音樂 =====
