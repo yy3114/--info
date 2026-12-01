@@ -736,9 +736,11 @@ const PRIZES=(()=>{
       <path d="M22 60q9 8 19 0t19 0 19 0 19 0" fill="#fff" stroke="#e7c9a9" stroke-width="2"/><path d="M32 56l-2-8 5 4zM60 54l-2-8 5 4zM88 56l-2-8 5 4z" fill="#2fb36b"/>
       <circle cx="34" cy="52" r="7" fill="#e63946"/><circle cx="60" cy="50" r="7" fill="#e63946"/><circle cx="86" cy="52" r="7" fill="#e63946"/>
       <rect x="57" y="22" width="6" height="22" fill="#5aa9ff"/><path d="M60 10q6 8 0 12q-6-4 0-12" fill="#ffb02e"/><ellipse cx="60" cy="100" rx="46" ry="6" fill="#0002"/>`+E},
-    {n:"星巴克咖啡（一杯）",d:"暖手又暖心，提神過個好節。",svg:V+`<path d="M38 36h44l-6 66H44z" fill="#fff" stroke="#d9d4cc" stroke-width="2"/><rect x="34" y="28" width="52" height="10" rx="4" fill="#f4f1ec" stroke="#d9d4cc" stroke-width="2"/>
-      <path d="M40 52h40l-1.6 22H41.6z" fill="#c69c6d"/><circle cx="60" cy="63" r="9" fill="#00704a"/><path d="M60 57l1.8 4 4.2.4-3.2 2.8 1 4.2-3.8-2.2-3.8 2.2 1-4.2-3.2-2.8 4.2-.4z" fill="#fff"/>
-      <path d="M50 22q4-6 0-12M60 22q4-6 0-12M70 22q4-6 0-12" stroke="#c9c2b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>`+E},
+    {n:"熱拿鐵（一杯）",d:"綿密奶泡拉一顆愛心，暖手又暖心。",svg:V+`<path d="M26 44h62l-6 44a12 12 0 0 1-12 10H44a12 12 0 0 1-12-10z" fill="#fff" stroke="#d9d4cc" stroke-width="2"/>
+      <path d="M88 54h4a11 11 0 0 1 0 22h-5" fill="none" stroke="#fff" stroke-width="6"/><path d="M88 54h4a11 11 0 0 1 0 22h-5" fill="none" stroke="#d9d4cc" stroke-width="1.5"/>
+      <ellipse cx="57" cy="45" rx="31" ry="8" fill="#b9814f"/><ellipse cx="57" cy="45" rx="25" ry="5.6" fill="#d9a86c"/>
+      <path d="M57 49c-9-4-10-9-5-9.6 2.6-.3 4 1.4 5 3 1-1.6 2.4-3.3 5-3 5 .6 4 5.6-5 9.6z" fill="#fff8ec"/>
+      <ellipse cx="57" cy="104" rx="40" ry="5" fill="#e9e2d8"/><path d="M44 30q4-6 0-12M57 30q4-6 0-12M70 30q4-6 0-12" stroke="#c9c2b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>`+E},
     {n:"薑餅屋",d:"糖霜屋頂、軟糖窗戶，一口一口拆來吃。",svg:V+`<path d="M24 58h72v44H24z" fill="#b8692e" stroke="#4a2a12" stroke-width="2"/><path d="M14 62L60 24l46 38z" fill="#8a4a1e" stroke="#4a2a12" stroke-width="2"/>
       <path d="M14 62q6 7 11 0t12 0 11 0 12 0 11 0 12 0 11 0 12 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M22 56L60 25l38 31" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
       <path d="M50 102V84a10 10 0 0 1 20 0v18z" fill="#6b3a17" stroke="#fff" stroke-width="2"/><rect x="30" y="72" width="14" height="13" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/><rect x="76" y="72" width="14" height="13" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/>
@@ -1823,7 +1825,7 @@ function makeFlight(mode){
   if(Math.random()<.55){
     const cand=[];
     for(let f=.2;f<=.75;f+=.05){const q=arcAt(f*Larc),pr=q.clone().project(cam);
-      if(Math.abs(pr.x)<.35&&Math.abs(pr.y)<.55&&(mode==='page'||q.z>0))cand.push(f*Larc);}   // 停在畫面中央附近，走近時才不會出框
+      if(Math.abs(pr.x)<.6&&Math.abs(pr.y)<.8&&(mode==='page'||q.z>0))cand.push(f*Larc);}     // 從這裡滑翔降落到地面
     if(cand.length)sp=cand[(Math.random()*cand.length)|0];
   }
   const tp=sp<0?Infinity:sp/v;
@@ -1848,12 +1850,15 @@ function makeFlight(mode){
     return t1.clone();
   };
   const hold0=Tin+tp+Td;                                  // 開始停住的時間
+  // 降落在下方白色卡片（雪地）上緣；滑板貼地
+  const sheet=document.querySelector('.sheet').getBoundingClientRect(),tk=Math.min(W,560)/560*1.08;
+  const land=V(ar.left+ar.width*rnd(.36,.5),-sheet.top+21*tk,0);
   const hoverW=t=>{                                       // 懸停權重 0→1→0（平滑）
     if(sp<0)return 0;const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
     return ss((t-(hold0-Td))/Td)*(1-ss((t-(hold0+Th))/Ta));
   };
   // 灑禮物時機：主航段中隨機 1～2 次
-  return {pos,dirAt,hoverW,hold0,Th:sp<0?0:Th,dur:Tin+Tarc+Tout,mode,ein,eout,bank:0,pitch:0,yawT:null};
+  return {pos,dirAt,hoverW,hold0,land,Th:sp<0?0:Th,dur:Tin+Tarc+Tout,mode,ein,eout,bank:0,pitch:0,yawT:null};
 }
 
 /* 每格更新雪橇；朝向取自軌跡切線，傾斜與俯仰再經低通濾波，轉向絕不突兀 */
@@ -1861,7 +1866,9 @@ function update3D(fl,t,dt){
   const {T,cam,team,deers,starL}=S3;
   ensureView();
   const rc=stage.getBoundingClientRect();
-  const p=fl.pos(t),a=fl.pos(Math.max(0,t-.04)),b=fl.pos(t+.04);
+  const hw0=fl.hoverW(t);
+  const at=tt=>{const q=fl.pos(tt),w=fl.hoverW(tt);return w>0?q.lerp(fl.land,w):q;};   // 降落／起飛
+  const p=at(t),a=at(Math.max(0,t-.04)),b=at(t+.04);
   const vx=b.x-a.x,vy=b.y-a.y,vz=b.z-a.z;
   const yawAt=tt=>{const d=fl.dirAt(Math.max(0,tt));return Math.atan2(-d.z,d.x);};
   const dg=fl.dirAt(t);let yaw=Math.atan2(-dg.z,dg.x);
@@ -1877,14 +1884,14 @@ function update3D(fl,t,dt){
   fl.pitch+=(Math.max(-.5,Math.min(.5,Math.atan2(dg.y,Math.hypot(dg.x,dg.z)+1e-6)))*(1-hw)-fl.pitch)*k;
   poseSanta(fl,t);
   team.visible=true;
-  team.position.set(p.x,p.y+Math.sin(t*2.2)*2,p.z);
+  team.position.set(p.x,p.y+Math.sin(t*2.2)*2*(1-hw0),p.z);   // 落地後不再上下飄
   team.rotation.order='YXZ';team.rotation.set(fl.bank,yaw,fl.pitch);
   team.scale.setScalar(Math.min(W,560)/560*1.08);
   starL.position.set(rc.left+OX+300*S,-(rc.top+OY+86*S),20);
   // 麋鹿奔跑：懸停時放慢、步幅變小（原地踏空）
-  fl.gp=(fl.gp||0)+dt*9*(1-.6*hw);const amp=1-.55*hw;
+  fl.gp=(fl.gp||0)+dt*9*(1-.85*hw);const amp=1-.95*hw;       // 落地後麋鹿站好
   deers.forEach(d=>{
-    d.g.position.y=d.py+Math.sin(fl.gp+d.ph)*1.3;
+    d.g.position.y=d.py+Math.sin(fl.gp+d.ph)*1.3*amp;
     d.legs.forEach(l=>{const s=Math.sin(fl.gp+d.ph+l.off)*amp;
       l.hip.rotation.z=l.h0+s*(l.front>0?.6:.55);l.knee.rotation.z=l.k0+(l.front>0?-.3:.3)*Math.max(0,s);});
   });
@@ -1905,7 +1912,7 @@ function poseSanta(fl,t){
   const {santaG,hips,arms,head}=S3,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
   // 懸停動作時間軸（秒）：0–0.9 跳下車｜0.9–3.1 往鏡頭走近｜3.1–5.3 揮手｜5.3–5.8 轉身
   //                     5.8–8.0 走回雪橇｜8.0–8.3 轉回｜8.3–9.2 跳上車坐好
-  const WALK=Math.min(520,S3.cam.position.z*.42);           // 走近的距離（越近越大）
+  const WALK=fl.walkD===undefined?0:fl.walkD;             // 走近的距離（越近越大；不出畫面）
   const walkAt=x=>ss((x-.9)/2.2)*(1-ss((x-5.8)/2.2));
   let e=0,wave=0,turn=0,walk=0,mv=0,h=-1;
   if(fl.Th){
@@ -1917,8 +1924,25 @@ function poseSanta(fl,t){
   }
   if(fl.tapT!==undefined){const k=t-fl.tapT;wave=Math.max(wave,ss(k/.35)*(1-ss((k-1.9)/.45)));if(h<0||e<.01)h=k;}  // 被點到：揮手
   const side=(fl.yawT===null?Math.cos(S3.team.rotation.y):Math.cos(fl.yawT))>=0?1:-1;  // 朝鏡頭的那一側
+  if(fl.Th&&h>.5&&fl.walkD===undefined){                    // 落地後算一次：最多能往前走多遠而不出畫面
+    const T=S3.T,cam=S3.cam,inView=v=>{v.project(cam);return Math.abs(v.x)<.86&&v.y<.9&&v.y>-.78;};
+    let d=Math.min(520,cam.position.z*.42);
+    while(d>0){const z=side*(30+d);
+      if(inView(S3.team.localToWorld(new T.Vector3(8,66,z)))&&inView(S3.team.localToWorld(new T.Vector3(8,-16,z)))
+        &&inView(S3.team.localToWorld(new T.Vector3(8,30,z+side*22)))&&inView(S3.team.localToWorld(new T.Vector3(8,30,z-side*22))))break;
+      d-=20;}
+    fl.walkD=Math.max(0,d);
+    // 腳底的螢幕位置要等於原本站的地面線：二分搜尋抬高量
+    const footY=z=>{const v=S3.team.localToWorld(new T.Vector3(8,-16,z)).project(cam);return v.y;};
+    const y0=footY(side*30);let lo=0,hi=400;
+    for(let i=0;i<24;i++){const m=(lo+hi)/2,v=S3.team.localToWorld(new T.Vector3(8,-16+m,side*(30+fl.walkD))).project(cam).y;if(v<y0)lo=m;else hi=m;}
+    fl.walkLift=(lo+hi)/2;
+    // 抬高後頭頂仍要在畫面內，否則縮短距離
+    while(fl.walkD>0){const z=side*(30+fl.walkD),v=S3.team.localToWorld(new T.Vector3(8,66+fl.walkLift,z)).project(cam);if(v.y<.9)break;fl.walkD-=20;fl.walkLift*=.95;}
+  }
   const step=h*8.5,bob=Math.abs(Math.sin(step))*2.4*mv;
-  santaG.position.set(8*e,-6*e+Math.sin(e*PI)*10+bob,side*(30*e+WALK*walk));
+  const zz=side*(30*e+WALK*walk);
+  santaG.position.set(8*e,-6*e+Math.sin(e*PI)*10+bob+(fl.walkLift||0)*walk,zz);
   santaG.rotation.y=-side*PI/2*e+PI*turn;                          // 面向鏡頭；走回時轉身背對
   santaG.rotation.z=Math.sin(step)*.05*mv;                         // 走路時身體微微左右晃
   hips.forEach((hp,i)=>{const sw=Math.sin(step+i*PI)*.5*mv;
