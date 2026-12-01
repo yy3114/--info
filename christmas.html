@@ -2225,12 +2225,12 @@ function frame(now){
       ctx.beginPath();ctx.moveTo(x0-(d.x-x0)*2,y0-(d.y-y0)*2);ctx.lineTo(d.x,d.y);ctx.stroke();}
     ctx.globalAlpha=1;}
 
-  // 燈塔光束：6 道光束長在星星上，跟著星星做 360 度立體旋轉；
+  // 燈塔光束：5 道光束長在星星上，跟著星星做 360 度立體旋轉；
   // 轉到正對鏡頭時，光束直射過來，畫面中心爆出一陣強光
   if(t>=starAt){
     const k=Math.min(1,(t-starAt)/1.2),L=Math.hypot(W,H)*.9,roll=(t-starAt)*.18;
     let toCam=0;
-    Array.from({length:6},(_,n)=>n*TAU/6+roll).forEach(off=>{
+    Array.from({length:5},(_,n)=>n*TAU/5+roll).forEach(off=>{
       const bx=Math.cos(off)*sc0,by=Math.sin(off),bz=Math.cos(off)*sn0;   // 光束在 3D 中的方向（z＝朝鏡頭）
       const len=Math.hypot(bx,by);                                     // 投影到畫面上的長度（朝鏡頭時變短）
       toCam=Math.max(toCam,bz);
@@ -2246,14 +2246,12 @@ function frame(now){
       ctx.lineTo(scx+Lb*Math.cos(ang+w),scy+Lb*Math.sin(ang+w));
       ctx.closePath();ctx.fill();
     });
-    // 光束射向鏡頭：強光與十字星芒
+    // 光束射向鏡頭：強光
     const f=Math.pow(Math.max(0,toCam),6)*k;
     if(f>.01){
       const base=Math.max(.8,S),rr=(90+260*f)*base;
       ctx.globalAlpha=f*.9;ctx.drawImage(GOLD,scx-rr,scy-rr,rr*2,rr*2);
       ctx.globalAlpha=f*.7;const r2=rr*.55;ctx.drawImage(WHITE,scx-r2,scy-r2,r2*2,r2*2);
-      ctx.strokeStyle='rgba(255,245,210,.9)';ctx.lineWidth=2*base;ctx.globalAlpha=f*.8;
-      ctx.beginPath();ctx.moveTo(scx-rr*1.3,scy);ctx.lineTo(scx+rr*1.3,scy);ctx.moveTo(scx,scy-rr*.9);ctx.lineTo(scx,scy+rr*.9);ctx.stroke();
     }
     ctx.globalAlpha=1;
   }
