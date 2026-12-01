@@ -419,7 +419,7 @@ video{
       <div class="row">
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
         <button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/" data-title="聖誕祝福・基督教版"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>基督教版</small></button>
-        <button class="tile" data-anim="https://yy3114.github.io/Buddhist_Xmas_greetings/" data-title="聖誕祝福・佛道版"><span class="ic" style="--bgc:#ffeceb">🪷</span><strong>聖誕祝福</strong><small>佛道版</small></button>
+        <button class="tile" data-anim="https://yy3114.github.io/Buddhist_Xmas_greetings/" data-title="聖誕祝福・佛教版"><span class="ic" style="--bgc:#ffeceb">🪷</span><strong>聖誕祝福</strong><small>佛教版</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
       </div>
     </section>
@@ -614,11 +614,19 @@ const wishes=[
   {k:"BPH",en:"Bright, Peaceful Holidays",zh:"願佳節燦爛、平安"}
 ];
 const wishPlain=w=>typeof w==="string"?w:`${w.k}＝${w.en}\n${w.zh}`;
-let wishIndex=-1;
+// 穿插出現：一般祝福與 BPH 新解永遠交替（一般→BPH→一般→BPH…）；
+// 兩類各自洗牌輪流抽，一類全部出完才重洗，重洗後第一則不和上一則相同
+let wishIndex=-1,nextBPH=Math.random()<.5;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const wishBags={plain:[],bph:[]},wishLast={plain:-1,bph:-1};
+function takeWish(kind){
+  const bag=wishBags[kind];
+  if(!bag.length){bag.push(...shuffle(wishes.map((_,i)=>i).filter(i=>(typeof wishes[i]!=="string")===(kind==="bph"))));
+    if(bag.length>1&&bag[0]===wishLast[kind])bag.push(bag.shift());}
+  return wishLast[kind]=bag.shift();
+}
 function drawWish(){
-  wishIndex=wishIndex<0
-    ?Math.floor(Math.random()*wishes.length)
-    :(wishIndex+1+Math.floor(Math.random()*(wishes.length-1)))%wishes.length;
+  wishIndex=takeWish(nextBPH?"bph":"plain");nextBPH=!nextBPH;
   const el=$("#wishText");
   const w=wishes[wishIndex];
   if(typeof w==="string")el.textContent=w;
