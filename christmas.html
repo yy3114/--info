@@ -229,8 +229,8 @@ video{display:block;width:100%;max-height:68dvh;background:#000;border-radius:10
 
   <footer>
     <h2>腎誕快樂・新年快樂</h2>
-    <p>男士們，聖誕快樂，年年順暢。</p>
-    <p>泌醫 ｜ 感謝主</p>
+    <p>聖誕快樂，年年順暢。</p>
+    <p>麻豆新樓 泌尿科</p>
     <small>節慶趣味新解・非醫療診斷</small>
   </footer>
 </main>
@@ -383,7 +383,7 @@ $("#heroWish").onclick=()=>{drawWish();selectTab($("#tab-wish"),true);};
 $("#copy").onclick=async()=>{
   try{
     await navigator.clipboard.writeText(
-      $("#wish").textContent+"\n腎誕快樂・新年快樂\n——泌醫｜感謝主"
+      $("#wish").textContent+"\n腎誕快樂・新年快樂\n——麻豆新樓 泌尿科"
     );
     $("#notice").textContent="祝福已複製！";
   }catch{
