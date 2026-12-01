@@ -240,27 +240,53 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .answer{background:var(--accent-soft)}
 .blessing{text-align:center;font-size:19px;font-weight:900;color:#8c1d2a}
 #collect{display:block;margin:6px auto 0}
-/* 祝福卡（主視覺「收下祝福」） */
-#wishDialog{width:min(380px,90vw);padding:0;background:none;box-shadow:none;overflow:visible}
-.wcard{
-  position:relative;border-radius:22px;padding:30px 20px 20px;text-align:center;color:var(--ink);
-  background:#fffaf0;border:10px solid var(--accent);
-  box-shadow:0 20px 50px #0007,inset 0 0 0 2px #f3c45a,inset 0 0 0 7px #fffaf0,inset 0 0 0 8.5px #f3c45a88;
+/* 聖誕祝福卡：收滿 3 個禮物後出現，點封面往上翻開，內頁是祝福語 */
+#wishDialog{width:min(340px,88vw);padding:0;background:none;box-shadow:none;overflow:visible}
+#wishDialog::backdrop{background:#061b15e6}
+.gwrap{position:relative;perspective:1200px;height:300px;transition:transform 1s cubic-bezier(.3,.9,.3,1)}
+.gwrap.open{transform:translateY(150px)}
+.gin,.gface{position:absolute;inset:0;border-radius:18px}
+.gin{
+  background:#fffaf0;color:var(--ink);text-align:center;padding:26px 18px 16px;display:flex;flex-direction:column;justify-content:center;
+  box-shadow:0 20px 50px #0008,inset 0 0 0 2px #f3c45a,inset 0 0 0 8px #fffaf0,inset 0 0 0 9.5px #f3c45a88;
 }
-.wcard .close{position:absolute;top:8px;right:8px;float:none;background:#fff}
-.wcard .ribbon{
-  position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;
-  background:linear-gradient(180deg,#ffe08a,var(--gold) 55%,var(--gold-deep));color:#5b1a14;
-  font-weight:900;font-size:15px;letter-spacing:.1em;padding:7px 18px;border-radius:999px;box-shadow:0 4px 10px #0004;
-}
+.gin .to{margin:0;font-size:13px;color:var(--muted);letter-spacing:.1em}
 #wishText{
-  margin:8px 0 6px;font-size:clamp(19px,5.4vw,22px);font-weight:900;line-height:1.6;color:#8c1d2a;
-  min-height:3.4em;display:flex;align-items:center;justify-content:center;padding:6px 4px;text-wrap:balance;
+  margin:6px 0;font-size:clamp(19px,5.4vw,22px);font-weight:900;line-height:1.6;color:#8c1d2a;
+  min-height:3.4em;display:flex;align-items:center;justify-content:center;padding:4px;text-wrap:balance;
 }
 #wishText.pop{animation:tagIn .4s cubic-bezier(.3,1.4,.5,1)}
-.wcard .sign{margin:0 0 14px;font-size:12.5px;color:var(--muted);letter-spacing:.08em}
-.wcard .actions{gap:10px}
-#wishNotice{min-height:18px;margin:10px 0 0;font-size:12.5px;color:var(--accent)}
+.gin .sign{margin:0 0 12px;font-size:12.5px;color:var(--muted);letter-spacing:.06em;line-height:1.6}
+.gin .actions{gap:8px}
+#wishNotice{min-height:16px;margin:8px 0 0;font-size:12px;color:var(--accent)}
+.gcover{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.35,.1,.25,1);cursor:pointer;border:0;padding:0;background:none}
+.gwrap.open .gcover{transform:rotateX(178deg);cursor:default}
+.gface{backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.gfront{
+  background:radial-gradient(circle,#ffffff26 1.5px,transparent 2px) 0 0/20px 20px,linear-gradient(160deg,#cf3a40,#8c1d2a);
+  box-shadow:0 20px 50px #0008,inset 0 0 0 3px #f3c45a;color:#fff6e3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+.gfront svg{width:120px;height:auto;filter:drop-shadow(0 4px 8px #0006)}
+.gfront b{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:34px;color:var(--gold);line-height:1}
+.gfront span{font-size:13px;letter-spacing:.3em;padding-left:.3em}
+.gfront em{font-style:normal;margin-top:10px;font-size:12.5px;padding:5px 14px;border-radius:999px;background:#0003;animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.gback{transform:rotateX(180deg);
+  background:radial-gradient(circle,#ffffff22 1.4px,transparent 2px) 0 0/18px 18px,linear-gradient(180deg,#25804a,#0f4234);
+  box-shadow:inset 0 0 0 3px #fff;color:#fff;display:grid;place-items:center;font-size:15px;letter-spacing:.2em}
+#wishDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;z-index:5;box-shadow:0 2px 6px #0004}
+.confetti{position:fixed;z-index:60;pointer-events:none;font-size:20px;left:0;top:0}
+/* 收禮物：飛向按鈕、按鈕彈跳、提示文字 */
+.fly-gift{position:fixed;left:0;top:0;z-index:55;font-size:30px;pointer-events:none;will-change:transform}
+.pop-text{position:fixed;left:0;top:0;z-index:55;pointer-events:none;font-weight:900;font-size:15px;color:#fff;
+  text-shadow:0 2px 4px #000a,0 0 2px #000;white-space:nowrap}
+.hero-actions .cnt{font-size:.8em;padding:1px 7px;border-radius:999px;background:#0000002e;margin-left:2px}
+.hero-actions .bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes bump{40%{transform:scale(1.12)}}
+.toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:58;transform:translate(-50%,20px);opacity:0;
+  width:min(340px,90vw);background:#fffaf0;color:var(--ink);border-radius:14px;padding:10px 14px;font-size:13.5px;line-height:1.6;text-align:center;
+  box-shadow:0 10px 30px #0006,inset 0 0 0 2px #f3c45a;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 /* 影片：依影片原比例顯示（不留黑邊），外框是四款不同的聖誕卡 */
 #videoDialog{
   position:relative;width:auto;min-width:240px;max-width:94vw;padding:14px 16px 16px;border-radius:22px;
@@ -319,10 +345,10 @@ video{
     <div class="stage" id="stage">
       <canvas id="tree" aria-label="粒子從四面八方盤旋聚合成聖誕樹、燈泡、禮盒與拐杖糖的動畫；點一下可打散再聚合"></canvas>
       <div class="greet" id="greet"><b>Merry Christmas</b><span>聖誕快樂</span></div>
-      <span class="tap-hint">點樹：打散再聚合・點聖誕老公公：收禮物</span>
+      <span class="tap-hint">點樹打散・點聖誕老公公灑禮物・點禮物收下</span>
     </div>
     <div class="hero-actions">
-      <button id="heroWish" class="secondary"><span class="i" aria-hidden="true">💌</span>收下祝福<span class="go" aria-hidden="true">›</span></button>
+      <button id="heroWish" class="secondary"><span class="i" aria-hidden="true">🎅</span>收下禮物<span class="cnt" id="giftCnt">0/3</span><span class="go" aria-hidden="true">›</span></button>
       <button id="heroGift" class="primary"><span class="i" aria-hidden="true">🎁</span>拆禮物試手氣<span class="go" aria-hidden="true">›</span></button>
     </div>
   </section>
@@ -377,7 +403,8 @@ video{
   </div>
   </div>
 
-  <div class="bottombar">
+  <div class="toast" id="toast" role="status"></div>
+<div class="bottombar">
     <div class="in">
       <button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
       <div class="music" role="status">
@@ -399,16 +426,33 @@ video{
 </dialog>
 
 <dialog id="wishDialog" aria-label="聖誕祝福卡">
-  <div class="wcard">
-    <span class="ribbon">💌 聖誕祝福卡</span>
-    <button class="close" id="closeWish" aria-label="關閉">×</button>
-    <p id="wishText" aria-live="polite"></p>
-    <p class="sign">腎誕快樂・新年快樂 —— 麻豆新樓 泌尿科</p>
-    <div class="actions">
-      <button class="btn" id="drawWish">✧ 再抽一句</button>
-      <button class="btn ghost" id="copyWish">複製祝福</button>
+  <button class="close" id="closeWish" aria-label="關閉">×</button>
+  <div class="gwrap" id="gwrap">
+    <div class="gin">
+      <p class="to">To 親愛的你</p>
+      <p id="wishText" aria-live="polite"></p>
+      <p class="sign">腎誕快樂・新年快樂<br>—— 麻豆新樓 泌尿科</p>
+      <div class="actions">
+        <button class="btn" id="drawWish">✧ 再抽一句</button>
+        <button class="btn ghost" id="copyWish">複製祝福</button>
+      </div>
+      <p id="wishNotice" role="status"></p>
     </div>
-    <p id="wishNotice" role="status"></p>
+    <button class="gcover" id="gcover" aria-label="打開聖誕祝福卡">
+      <div class="gface gfront">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M60 10l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#f3c45a"/>
+          <path d="M60 30L34 64h12L26 90h68L74 64h12z" fill="#1f8a4c" stroke="#0d4d2a" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M44 62q16 8 32 0M36 86q24 10 48 0" stroke="#f3c45a" stroke-width="2.5" fill="none"/>
+          <circle cx="52" cy="54" r="3.4" fill="#e63946"/><circle cx="70" cy="72" r="3.4" fill="#5aa9ff"/><circle cx="48" cy="78" r="3.4" fill="#f3c45a"/><circle cx="74" cy="50" r="3" fill="#fff"/>
+          <rect x="54" y="90" width="12" height="12" fill="#6b3a17"/>
+          <rect x="24" y="96" width="20" height="16" fill="#2b59c3"/><rect x="32" y="96" width="4" height="16" fill="#f3c45a"/>
+          <rect x="76" y="94" width="22" height="18" fill="#f3c45a"/><rect x="85" y="94" width="4" height="18" fill="#d62839"/>
+        </svg>
+        <b>Merry Christmas</b><span>聖誕祝福卡</span><em>點一下打開 ›</em>
+      </div>
+      <div class="gface gback">❄ 給你的聖誕祝福 ❄</div>
+    </button>
   </div>
 </dialog>
 
@@ -609,9 +653,38 @@ function drawWish(){
   el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
   $("#wishNotice").textContent="";
 }
-$("#heroWish").onclick=()=>{drawWish();$("#wishDialog").showModal();};
+/* ===== 收下禮物：接住聖誕老公公灑下的 3 個禮物，就能打開聖誕祝福卡 ===== */
+const NEED=3;let giftsGot=0,toastT=0;
+function toast(msg,ms=3200){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),ms);}
+function showGiftCount(){$("#giftCnt").textContent=`${Math.min(giftsGot,NEED)}/${NEED}`;}
+window.__gotGift=()=>{                       // 由 3D 圖層在禮物飛進按鈕時呼叫
+  giftsGot++;showGiftCount();
+  const b=$("#heroWish");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");
+  if(giftsGot>=NEED)setTimeout(openGreeting,500);
+  else toast(`收到 1 個禮物！再接住 ${NEED-giftsGot} 個就能打開聖誕卡 🎄`,2200);
+};
+function openGreeting(){
+  drawWish();$("#gwrap").classList.remove("open");$("#wishDialog").showModal();
+  confetti();
+}
+function confetti(){
+  const em=["🎁","⭐","❄️","🎄","✨","🔔"];
+  for(let i=0;i<18;i++){const c=document.createElement("span");c.className="confetti";c.textContent=em[i%em.length];document.body.append(c);
+    const x0=innerWidth/2,y0=innerHeight*.45,a=Math.random()*Math.PI*2,d=120+Math.random()*180;
+    c.animate([{transform:`translate(${x0}px,${y0}px) scale(.3)`,opacity:1},{transform:`translate(${x0+Math.cos(a)*d}px,${y0+Math.sin(a)*d+120}px) scale(1) rotate(${Math.random()*360}deg)`,opacity:0}],
+      {duration:1400+Math.random()*600,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>c.remove();}
+}
+$("#gcover").onclick=()=>{if(!$("#gwrap").classList.contains("open")){$("#gwrap").classList.add("open");confetti();}};
+$("#heroWish").onclick=()=>{
+  if(giftsGot>=NEED){openGreeting();return;}
+  toast(`點聖誕老公公或麋鹿，他會灑下禮物；點中落下的禮物才能收下（不一定每次接得到喔）。收滿 ${NEED} 個打開聖誕卡！目前 ${giftsGot}/${NEED}`,4200);
+  if(window.__callSanta)window.__callSanta();          // 雪橇不在畫面上時，請他快點飛來
+};
 $("#drawWish").onclick=drawWish;
 $("#closeWish").onclick=()=>$("#wishDialog").close();
+$("#wishDialog").addEventListener("close",()=>{       // 看完卡片，重新開始收集
+  if(giftsGot>=NEED){giftsGot=0;showGiftCount();}
+});
 $("#copyWish").onclick=async()=>{
   try{
     await navigator.clipboard.writeText(
@@ -1304,6 +1377,7 @@ const LGLOW=LIGHT_RGB.map(c=>glow(...c)),GOLD=glow(255,205,90),CYAN=glow(120,220
 const flakes=[];for(let i=0;i<(small?60:110);i++)flakes.push({x:Math.random(),y:Math.random(),v:rnd(.02,.07),d:rnd(0,TAU),r:rnd(.6,1.8)});
 let sparks=[];
 let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[],flights=0;
+window.__callSanta=()=>{if(!santa)santaClock=Math.max(santaClock,santaNext-.4);};
 // 點到聖誕老公公或麋鹿：揮手、灑禮物、Ho Ho Ho! Merry Christmas!（1.8 秒內不重複觸發）
 window.__tapSanta=()=>{
   if(!santa||!santa.pos||!S3.ready)return;
@@ -1567,19 +1641,28 @@ function init3D(){
   const hit3=new T.Mesh(new T.BoxGeometry(40,64,40),hitM);hit3.position.set(0,24,0);santaG.add(hit3);   // 下車走動時的聖誕老公公
   // 按下時判定有沒有點到；真正的動作（含播放笑聲）放在 click 裡執行：
   // 手機瀏覽器只把「手指離開／click」當作允許播放聲音的手勢，第一次點擊才會有聲音
-  let pending=false;
+  S3.hitM=hitM;S3.hitSphere=new T.SphereGeometry(1,10,8);
+  let pending=null;
   document.addEventListener('pointerdown',e=>{
-    pending=false;
-    if(!S3.ready||!team.visible||!window.__tapSanta)return;
+    pending=null;
+    if(!S3.ready||document.querySelector('dialog[open]'))return;
     ray.setFromCamera({x:e.clientX/S3.w*2-1,y:-(e.clientY/S3.h)*2+1},cam);
+    if(S3.gifts.length){                                    // 先看有沒有點中落下的禮物
+      const hs=ray.intersectObjects(S3.gifts.map(o=>o.hit));
+      if(hs.length){e.stopPropagation();pending={type:'gift',obj:hs[0].object,x:e.clientX,y:e.clientY};return;}
+      // 沒點中但很接近：算「差一點」，也不讓底下的聖誕樹被打散
+      const near=S3.gifts.some(o=>{const v=o.g.position.clone().project(cam);return Math.hypot((v.x+1)/2*S3.w-e.clientX,(1-v.y)/2*S3.h-e.clientY)<70;});
+      if(near){e.stopPropagation();pending={type:'near',x:e.clientX,y:e.clientY};return;}
+    }
+    if(!team.visible||!window.__tapSanta)return;
     if(ray.intersectObjects([hit1,hit2,hit3]).length){
-      e.stopPropagation();pending=true;                     // 不讓聖誕樹收到這次按壓（不會被打散）
+      e.stopPropagation();pending={type:'santa'};           // 不讓聖誕樹收到這次按壓（不會被打散）
     }
   },true);
   document.addEventListener('click',e=>{
     if(!pending)return;
-    pending=false;e.preventDefault();e.stopPropagation();   // 不讓底下的按鈕收到這次點擊
-    window.__tapSanta();
+    const pd=pending;pending=null;e.preventDefault();e.stopPropagation();   // 不讓底下的按鈕收到這次點擊
+    if(pd.type==='santa')window.__tapSanta();else if(pd.type==='near')popText(pd.x,pd.y,'差一點！','#fff');else catchGift(pd);
   },true);
   const say=document.createElement('div');say.className='santa-say';say.setAttribute('aria-hidden','true');
   say.innerHTML='Ho Ho Ho！<b>MERRY CHRISTMAS！</b>';document.body.append(say);
@@ -1759,7 +1842,7 @@ function dropGifts(p,vel){
   const n=3+((Math.random()*3)|0);
   for(let i=0;i<n;i++)setTimeout(()=>{
     if(!S3.ready)return;
-    const g=new T.Group(),sz=rnd(7,11),c=cols[(Math.random()*cols.length)|0];
+    const g=new T.Group(),sz=rnd(11,15),c=cols[(Math.random()*cols.length)|0];
     const box=new T.Mesh(S3.giftBox,new T.MeshStandardMaterial({color:c,roughness:.45}));box.scale.setScalar(sz);g.add(box);
     const rib=new T.MeshStandardMaterial({color:c===0xf2c14e?0xc1121f:0xf3c45a,metalness:.6,roughness:.3});
     const r1=new T.Mesh(S3.giftBox,rib);r1.scale.set(sz*1.04,sz*1.04,sz*.22);g.add(r1);
@@ -1768,18 +1851,40 @@ function dropGifts(p,vel){
     const tp=S3.team.localToWorld(new T.Vector3(-26,10,rnd(-8,8)));       // 從禮物袋位置掉出
     g.position.copy(tp);
     S3.scene.add(g);
-    S3.gifts.push({g,v:vel.clone().multiplyScalar(.35).add(new T.Vector3(rnd(-25,25),rnd(10,40),rnd(-25,25))),
+    const hs=new T.Mesh(S3.hitSphere,S3.hitM);hs.scale.setScalar(sz*1.45);g.add(hs);   // 命中範圍只比禮物大一點
+    S3.gifts.push({g,hit:hs,v:vel.clone().multiplyScalar(.35).add(new T.Vector3(rnd(-25,25),rnd(10,40),rnd(-25,25))),
       w:new T.Vector3(rnd(-3,3),rnd(-3,3),rnd(-3,3)),life:0});
   },i*rnd(140,260));
+}
+/* 接禮物：點中也只有約七成機率接住（有一點難度）；沒接住會被彈開，可以再試 */
+function catchGift(pd){
+  const i=S3.gifts.findIndex(o=>o.hit===pd.obj);if(i<0)return;
+  const o=S3.gifts[i];
+  if(Math.random()<.7){
+    S3.scene.remove(o.g);S3.gifts.splice(i,1);
+    const b=document.getElementById('heroWish').getBoundingClientRect(),bx=b.left+b.width*.18,by=b.top+b.height/2;
+    const f=document.createElement('span');f.className='fly-gift';f.textContent='🎁';document.body.append(f);
+    f.animate([{transform:`translate(${pd.x-15}px,${pd.y-15}px) scale(1.3)`},{transform:`translate(${(pd.x+bx)/2-15}px,${Math.min(pd.y,by)-80}px) scale(1.1)`},
+      {transform:`translate(${bx-15}px,${by-15}px) scale(.5)`,opacity:.4}],{duration:800,easing:'ease-in-out'}).onfinish=()=>{f.remove();window.__gotGift&&window.__gotGift();};
+    popText(pd.x,pd.y,'接到了！🎉','#ffe08a');
+  }else{
+    o.v.x+=rnd(-120,120);o.v.y+=rnd(60,120);o.w.multiplyScalar(2.5);   // 從指尖滑開
+    popText(pd.x,pd.y,['差一點！','滑掉了～','再試一次！'][(Math.random()*3)|0],'#fff');
+  }
+}
+function popText(x,y,t,c){
+  const el=document.createElement('span');el.className='pop-text';el.textContent=t;el.style.color=c;document.body.append(el);
+  el.animate([{transform:`translate(${x}px,${y-10}px) translate(-50%,-100%) scale(.7)`,opacity:0},{transform:`translate(${x}px,${y-30}px) translate(-50%,-100%) scale(1.1)`,opacity:1,offset:.25},
+    {transform:`translate(${x}px,${y-70}px) translate(-50%,-100%) scale(1)`,opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>el.remove();
 }
 function updateGifts(dt){
   const T=S3.T,cam=S3.cam;
   S3.gifts=S3.gifts.filter(o=>{
-    o.life+=dt;o.v.y-=240*dt;
+    o.life+=dt;o.v.y-=210*dt;
     o.g.position.addScaledVector(o.v,dt);
     o.g.rotation.x+=o.w.x*dt;o.g.rotation.y+=o.w.y*dt;o.g.rotation.z+=o.w.z*dt;
     const sp=o.g.position.clone().project(cam);
-    if(sp.y<-1.15||o.life>9){S3.scene.remove(o.g);o.g.traverse(m=>m.material&&m.material.dispose());return false;}
+    if(sp.y<-1.15||o.life>9){S3.scene.remove(o.g);o.g.traverse(m=>m.material&&m.material!==S3.hitM&&m.material.dispose());return false;}
     return true;
   });
 }
