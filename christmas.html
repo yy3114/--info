@@ -1168,7 +1168,7 @@ function frame(now){
   const damp=Math.pow(.972,f);
   const scx=OX+300*S,scy=OY+86*S;
   // 樹頂星星成形後開始自轉
-  const spin=Math.max(0,t-starAt)*1.1,sc0=Math.cos(spin),sn0=Math.sin(spin);
+  const spin=Math.max(0,t-starAt)*.45,sc0=Math.cos(spin),sn0=Math.sin(spin);
   for(let i=0;i<N;i++){
     const tx=OX+TX[i]*S,ty=OY+TY[i]*S;
     const E=t<=Ta?0:ease(clamp((t-Ta-DEL[i])/DUR));
@@ -1281,12 +1281,13 @@ function frame(now){
 
   // 燈塔光束：星星成形後，光芒繞著星星旋轉掃射
   if(t>=starAt){
-    const k=Math.min(1,(t-starAt)/1.2),L=Math.hypot(W,H)*.9,rot=(t-starAt)*.9;
+    const k=Math.min(1,(t-starAt)/1.2),L=Math.hypot(W,H)*.9,rot=(t-starAt)*.32;
     const gb=ctx.createRadialGradient(scx,scy,0,scx,scy,L);
     gb.addColorStop(0,'rgba(255,236,170,.75)');gb.addColorStop(.12,'rgba(255,214,110,.32)');
     gb.addColorStop(.45,'rgba(255,200,90,.08)');gb.addColorStop(1,'rgba(255,200,90,0)');
     ctx.fillStyle=gb;
-    [[0,.10,1],[PI,.10,1],[PI/2,.06,.45],[-PI/2,.06,.45]].forEach(([off,w,a])=>{
+    // 360 度放射：12 道光束平均分布，長短強弱交錯
+    Array.from({length:12},(_,n)=>[n*TAU/12,n%2?.045:.075,n%2?.4:.85]).forEach(([off,w,a])=>{
       const ang=rot+off;
       ctx.globalAlpha=k*a*(.8+.2*Math.sin(t*3+off));
       ctx.beginPath();ctx.moveTo(scx,scy);
