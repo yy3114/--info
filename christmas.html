@@ -1199,7 +1199,7 @@ const LGLOW=LIGHT_RGB.map(c=>glow(...c)),GOLD=glow(255,205,90),CYAN=glow(120,220
 
 const flakes=[];for(let i=0;i<(small?60:110);i++)flakes.push({x:Math.random(),y:Math.random(),v:rnd(.02,.07),d:rnd(0,TAU),r:rnd(.6,1.8)});
 let sparks=[];
-let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[];
+let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[],flights=0;
 // 雪橇造型（面朝右，原點在雪橇中心；f=-1 時左右翻轉）：四隻麋鹿兩兩並排＋聖誕老公公
 function drawSleigh(x,y,k,f,alpha,tt,rot=0){
   ctx.save();
@@ -1425,15 +1425,28 @@ function update3D(o){
     cam.aspect=VW/VH;const d=(VH/2)/Math.tan(cam.fov*PI/360),e=.2;
     cam.position.set(VW/2,-VH/2+d*Math.sin(e),d*Math.cos(e));cam.lookAt(VW/2,-VH/2,0);cam.updateProjectionMatrix();
   }
-  // 軌道比框框大：左右甩出框外，中段往上飛越框頂
-  const Rx=Math.max(W*.42,Math.min(VW*.52,W*.7)),Rz=Rx*.55,cy=OY+190*S;
-  const x=rc.left+CX+Rx*Math.cos(o.th),z=Rz*Math.sin(o.th);
-  const y=-(rc.top+cy)+Math.sin(o.q*PI)*H*.24+Math.sin(o.t*2.2)*2;
-  const vx=-Rx*Math.sin(o.th)*o.dir,vz=Rz*Math.cos(o.th)*o.dir;
+  // 兩種航線（皆為時間的平滑函數）：
+  //  tree：繞聖誕樹盤旋，左右甩出框外、中段飛越框頂
+  //  page：大圈巡航整頁，從上方俯衝到下方的標籤與內容區，再拉升回來
+  const ar=document.querySelector('.app').getBoundingClientRect();
+  const P=q=>{
+    const th=o.th0+o.dir*q*TAU;
+    if(o.mode==='page'){
+      const yTop=rc.top+H*.2,yBot=Math.min(VH-70,ar.bottom-70),Rx=ar.width*.4;
+      return [ar.left+ar.width/2+Rx*Math.cos(th),-((yTop+yBot)/2+(yBot-yTop)/2*Math.sin(th)),70*Math.sin(th),th];
+    }
+    const Rx=Math.max(W*.42,Math.min(VW*.52,W*.7)),Rz=Rx*.55,cy=OY+190*S;
+    return [rc.left+CX+Rx*Math.cos(th),-(rc.top+cy)+Math.sin(q*PI)*H*.24,Rz*Math.sin(th),th];
+  };
+  const [x,y0,z,th]=P(o.q),a=P(o.q-.002),b=P(o.q+.002);
+  const vx=b[0]-a[0],vy=b[1]-a[1],vz=b[2]-a[2];
+  const y=y0+Math.sin(o.t*2.2)*2;
   team.position.set(x,y,z);
   team.rotation.order='YXZ';
-  team.rotation.set(-.22*o.dir,Math.atan2(-vz,vx),Math.cos(o.q*PI)*.1);           // 偏航、向內傾斜、爬升俯仰
-  team.scale.setScalar(Math.min(W,560)/560*1.08*(.85+.3*(.5+.5*Math.sin(o.th))));  // 繞到前方較大
+  const pitch=Math.max(-.55,Math.min(.55,Math.atan2(vy,Math.hypot(vx,vz)+1e-6)));  // 俯衝／爬升時機頭跟著上下
+  team.rotation.set((o.mode==='page'?-.15:-.22)*o.dir,Math.atan2(-vz,vx),pitch);    // 向內傾斜、偏航、俯仰
+  const near=o.mode==='page'?1+z/500:.85+.3*(.5+.5*Math.sin(th));                   // 越靠近鏡頭越大
+  team.scale.setScalar(Math.min(W,560)/560*1.08*near);
   starL.position.set(rc.left+OX+300*S,-(rc.top+OY+86*S),20);
   // 麋鹿奔馳
   deers.forEach(d=>{
@@ -1675,7 +1688,9 @@ function frame(now){
     santaClock+=dt;
     if(done)load3D();                                   // 樹成形後才載入 3D 模型，不拖慢開場
     if(!santa&&done&&santaClock>=santaNext&&(S3.ready||S3.failed)){
-      santa={t:0,dur:rnd(8,10),dir:Math.random()<.5?1:-1,th0:rnd(0,TAU)};
+      // 航線輪流：繞樹盤旋 → 整頁巡航 → 繞樹盤旋…（3D 不可用時只繞樹）
+      const mode=S3.ready&&(flights++%2)?'page':'tree';
+      santa={t:0,mode,dur:mode==='page'?rnd(11,13):rnd(8,10),dir:Math.random()<.5?1:-1,th0:rnd(0,TAU)};
     }
     if(santa){
       santa.t+=dt;
@@ -1699,7 +1714,8 @@ function frame(now){
         // 金色星塵尾跡：依移動距離均勻補點，連成一條平順的尾巴
         let tx0=x-face*40*k,ty0=y+8*k;
         if(S3.ready){
-          const rear=update3D({th,q,t:santa.t,dir:santa.dir,alpha:fade*(.6+.4*depth)});
+          const rear=update3D({th0:santa.th0,q,t:santa.t,dir:santa.dir,mode:santa.mode,
+            alpha:santa.mode==='page'?fade:fade*(.6+.4*depth)});
           tx0=rear.x;ty0=rear.y;
         }else drawSleigh(x,y,k,face,fade*(.55+.45*depth),santa.t,bank);  // 3D 不可用時的平面備案
         if(santa.px!==undefined){
