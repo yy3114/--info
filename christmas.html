@@ -1846,16 +1846,21 @@ function init3D(){
   function deer(px,py,pz,lead,ph){
     const g=new T.Group();g.position.set(px,py,pz);team.add(g);
     ell(g,fur,0,0,0,20,9.5,8.5);ell(g,fur,11,1,0,9.8,9.6,8.6);ell(g,fur,-12,.5,0,9.5,9.4,8.4);
-    ell(g,furL,1,-5.5,0,14,3.6,6.8);ell(g,furL,-21,4,0,3.2,2.4,2.4);
-    rod(g,fur,V(12,4,0),V(22,18,0),5.6,4.4);                                    // 脖子
-    ell(g,fur,26,20,0,7.6,6,5.6,-.35);ell(g,furD,33,17,0,4.8,3.6,3.6,-.2);       // 頭、口鼻
-    ell(g,lead?noseR:hoof,37.6,17,0,lead?2.4:1.6);                              // 鼻子（領頭紅鼻）
+    ell(g,furL,1,-5.5,0,14,3.6,6.8);
+    const hg=new T.Group();hg.position.set(12,4,0);g.add(hg);                   // 頭部群組（支點在脖子根部）
+    const H0=V(12,4,0),hv=(x,y,z)=>V(x,y,z).sub(H0);
+    rod(hg,fur,hv(12,4,0),hv(22,18,0),5.6,4.4);                                 // 脖子
+    ell(hg,fur,14,16,0,7.6,6,5.6,-.35);ell(hg,furD,21,13,0,4.8,3.6,3.6,-.2);     // 頭、口鼻
+    ell(hg,lead?noseR:hoof,25.6,13,0,lead?2.4:1.6);                             // 鼻子（領頭紅鼻）
+    const ears=[];
     [-1,1].forEach(s=>{
-      ell(g,black,29.6,21.6,s*4.4,1.1);                                         // 眼
-      ell(g,furD,22,25,s*4.6,3.6,1.6,1.4,.5);                                   // 耳
-      const a0=V(24,25,s*2.6),a1=V(21,35,s*6),a2=V(15,41,s*7.5);                // 分岔鹿角
-      rod(g,antler,a0,a1,1);rod(g,antler,a1,a2,.8);rod(g,antler,a1,V(26,42,s*7),.7);rod(g,antler,V(18,38.4,s*6.8),V(17,45,s*8),.6);
+      ell(hg,black,17.6,17.6,s*4.4,1.1);                                        // 眼
+      const ear=new T.Group();ear.position.set(10,21,s*4.6);hg.add(ear);ears.push(ear);
+      ell(ear,furD,0,0,0,3.6,1.6,1.4,.5);                                       // 耳（可以抖動）
+      const a0=hv(24,25,s*2.6),a1=hv(21,35,s*6),a2=hv(15,41,s*7.5);             // 分岔鹿角
+      rod(hg,antler,a0,a1,1);rod(hg,antler,a1,a2,.8);rod(hg,antler,a1,hv(26,42,s*7),.7);rod(hg,antler,hv(18,38.4,s*6.8),hv(17,45,s*8),.6);
     });
+    const tail=new T.Group();tail.position.set(-20,3,0);g.add(tail);
     ring(g,red,V(14.5,6.5,0),V(.6,.8,0),5.6,1.3);ell(g,gold,17.5,2.5,0,1.9);     // 項圈、金鈴
     ring(g,red,V(5,0,0),V(1,0,0),9.6,1);                                        // 胸帶
     const legs=[];
@@ -1866,7 +1871,8 @@ function init3D(){
       rod(knee,furD,V(0,0,0),V(0,-9,0),1.4,1.8);ell(knee,hoof,.6,-9.6,0,2.1,1.3,1.8);
       legs.push({hip,knee,front,h0,k0,off:s>0?0:.9});
     }));
-    deers.push({g,legs,ph,py});
+    ell(tail,furL,-1,1,0,3.2,2.4,2.4);                                          // 白尾（可以甩動）
+    deers.push({g,legs,ph,py,hg,ears,tail});
   }
   // 六隻麋鹿：三對並排，最前面那隻是紅鼻子
   deer(74,-2,12,false,1.1);deer(132,-6,12,false,2.3);deer(190,-10,12,false,.6);
@@ -2069,10 +2075,19 @@ function update3D(fl,t,dt){
   starL.position.set(rc.left+OX+300*S,-(rc.top+OY+86*S),20);
   // 麋鹿奔跑：懸停時放慢、步幅變小（原地踏空）
   fl.gp=(fl.gp||0)+dt*9*(1-.85*hw);const amp=1-.95*hw;       // 落地後麋鹿站好
+  const pk=(x,n)=>Math.pow(Math.max(0,Math.sin(x)),n);       // 偶發的小動作（尖峰）
   deers.forEach(d=>{
-    d.g.position.y=d.py+Math.sin(fl.gp+d.ph)*1.3*amp;
-    d.legs.forEach(l=>{const s=Math.sin(fl.gp+d.ph+l.off)*amp;
-      l.hip.rotation.z=l.h0+s*(l.front>0?.6:.55);l.knee.rotation.z=l.k0+(l.front>0?-.3:.3)*Math.max(0,s);});
+    const ph=d.ph,id=hw;                                        // id：落地程度 0～1
+    d.g.position.y=d.py+Math.sin(fl.gp+ph)*1.3*amp+Math.sin(t*2.1+ph)*.35*id;   // 呼吸起伏
+    d.g.scale.y=1+Math.sin(t*2.1+ph)*.012*id;
+    // 頭：慢慢左右張望、偶爾低頭聞雪再抬起
+    d.hg.rotation.y=id*(.32*Math.sin(t*.55+ph*2.3)+.18*pk(t*.37+ph*4,6)*Math.sign(Math.sin(ph*7)));
+    d.hg.rotation.z=id*(.05*Math.sin(t*1.4+ph)-.38*pk(t*.42+ph*3.1,10));
+    d.ears.forEach((e,i)=>{e.rotation.x=id*.6*pk(t*1.9+ph*5+i*1.3,18)*(i?1:-1);});
+    d.tail.rotation.y=id*.9*pk(t*1.6+ph*2,14)*Math.sin(t*22);
+    d.legs.forEach(l=>{const s=Math.sin(fl.gp+ph+l.off)*amp;
+      const paw=l.front>0&&l.off===0?id*pk(t*.8+ph*3.7,16):0;   // 前腳偶爾刨一下雪
+      l.hip.rotation.z=l.h0+s*(l.front>0?.6:.55)-paw*.7;l.knee.rotation.z=l.k0+(l.front>0?-.3:.3)*Math.max(0,s)+paw*.9;});
   });
   // 只在「繞到樹後方」略暗、「飛進極遠深處」隱入夜色；畫面中不淡入淡出
   const dist=cam.position.z-p.z;
