@@ -64,6 +64,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .sleigh3d,.sleigh-trail{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:40}
 .sleigh-trail{z-index:39}
 .snow-out{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:37}
+.snow-sweep{position:fixed;left:0;right:0;z-index:38;touch-action:none;cursor:grab}
 .santa-say{
   position:fixed;z-index:41;left:0;top:0;pointer-events:none;white-space:nowrap;
   transform:translate(-50%,calc(-100% - 10px)) scale(0);transform-origin:50% 100%;
@@ -452,7 +453,7 @@ video{
     <div class="in">
       <button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
       <div class="music" role="status">
-        <span id="musicName">♫ 聖誕背景音樂（六首隨機）</span>
+        <span id="musicName">♫ 聖誕背景音樂（七首隨機）</span>
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
       </div>
       <span aria-hidden="true"></span>
@@ -793,7 +794,7 @@ $("#tab-wish").addEventListener("keydown",()=>setTimeout(startTimer));
 showRiddle();
 
 /* ===== 背景音樂 =====
-   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋兩首原創錄音。
+   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋三首原創錄音。
    每次開啟網頁隨機挑一首（避開上次聽過的那首），先在背景合成成一段可循環的音檔，
    再用 <audio> 播放：iPhone 靜音鍵開著也聽得到（直接用 Web Audio 會被靜音鍵消音）。 */
 const CH={
@@ -850,6 +851,10 @@ const tracks=[
   {
     name:"Snowlit Village 雪夜小鎮",description:"原創歌曲・雪光小鎮",
     src:"media/snowlit-village.mp3"
+  },
+  {
+    name:"Feast of Light 光之盛宴",description:"原創歌曲・燈火佳節",
+    src:"media/feast-of-light.mp3"
   }
 ];
 
@@ -1066,7 +1071,7 @@ function labels(message){
   const t=tracks[current];
   $("#musicName").textContent=enabled&&t
     ?`♫ ${t.name}｜${t.description}`
-    :"♫ 聖誕背景音樂（六首隨機）";
+    :"♫ 聖誕背景音樂（七首隨機）";
   $("#musicToggle").textContent=enabled?"🔊":"🔇";
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
@@ -1493,7 +1498,28 @@ for(let i=0;i<BN;i++)bank[i]=15+bseed[i]*3.5;
 const bankAt=(x,VW)=>{const u=Math.max(0,Math.min(BN-1.001,x/VW*(BN-1))),i=u|0,f=u-i;return bank[i]*(1-f)+bank[i+1]*f;};
 function addSnow(x,VW,amt){const c=x/VW*(BN-1);for(let k=-3;k<=3;k++){const i=Math.round(c)+k;if(i<0||i>=BN)continue;
   bank[i]=Math.min(BMAX+bseed[i]*2,bank[i]+amt*Math.exp(-k*k/3));}}
+let puffs=[],sweepHinted=false;
+// 手指滑過積雪：該處的雪被撥掉、揚起雪粉（積雪區域上方放一條透明的感應帶）
+const sweepZone=document.createElement('div');sweepZone.className='snow-sweep';sweepZone.setAttribute('aria-hidden','true');document.body.append(sweepZone);
+let swiping=false,lastSX=null;
+function placeSweep(){const bar=document.querySelector('.bottombar');if(!bar)return;const top=bar.getBoundingClientRect().top;
+  const h=Math.max(...bank)+14;sweepZone.style.top=(top+2-h)+'px';sweepZone.style.height=h+'px';}
+function sweepAt(x,y){
+  const VW=innerWidth,c=x/VW*(BN-1);
+  const bar=document.querySelector('.bottombar'),base=bar.getBoundingClientRect().top+2;
+  for(let k=-4;k<=4;k++){const i=Math.round(c)+k;if(i<0||i>=BN)continue;
+    const cut=bank[i]*(.75*Math.exp(-k*k/6));
+    if(cut>.4)for(let n=0;n<Math.min(3,cut/2);n++)puffs.push({x:i/(BN-1)*VW+rnd(-3,3),y:base-bank[i]+rnd(0,4),vx:rnd(-90,90)+(lastSX!==null?(x-lastSX)*4:0),vy:rnd(-160,-60),r:rnd(1,2.4),l:1});
+    bank[i]=Math.max(0,bank[i]-cut);}
+  if(puffs.length>220)puffs.splice(0,puffs.length-220);
+}
+sweepZone.addEventListener('pointerdown',e=>{swiping=true;lastSX=e.clientX;sweepZone.setPointerCapture(e.pointerId);sweepAt(e.clientX,e.clientY);});
+sweepZone.addEventListener('pointermove',e=>{if(!swiping)return;
+  const steps=Math.max(1,Math.ceil(Math.abs(e.clientX-lastSX)/6));            // 滑得快也不會漏掉中間的雪
+  for(let j=1;j<=steps;j++)sweepAt(lastSX+(e.clientX-lastSX)*j/steps,e.clientY);lastSX=e.clientX;});
+['pointerup','pointercancel'].forEach(t=>sweepZone.addEventListener(t,()=>{swiping=false;lastSX=null;}));
 function drawBank(VW,base){
+  placeSweep();
   const pts=[];for(let i=0;i<BN;i++)pts.push([i/(BN-1)*VW,base-bank[i]]);
   const path=()=>{octx.beginPath();octx.moveTo(-2,base);octx.lineTo(pts[0][0]-2,pts[0][1]);
     for(let i=1;i<BN;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];octx.quadraticCurveTo(x0,y0,(x0+x1)/2,(y0+y1)/2);}
@@ -1538,8 +1564,15 @@ function snowOut(dt){
     return true;
   });
   octx.globalAlpha=1;
+  // 被撥起的雪粉
+  puffs=puffs.filter(q=>(q.l-=dt*1.6)>0);
+  for(const q of puffs){q.vy+=260*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+    octx.globalAlpha=q.l*.9;octx.fillStyle='#fff';octx.beginPath();octx.arc(q.x,q.y,q.r,0,TAU);octx.fill();}
+  octx.globalAlpha=1;
+  // 積雪太多時提示一次可以用手指撥掉
+  if(!sweepHinted&&Math.max(...bank)>28){sweepHinted=true;if(typeof toast==='function')toast("積雪越來越厚了！用手指在下方積雪上滑一滑，就能把雪撥掉 ❄️",3600);}
   // 積雪會極緩慢地「沉降」，不會無限變高
-  for(let i=0;i<BN;i++)bank[i]=Math.max(14+bseed[i]*3,bank[i]-dt*.05);
+  for(let i=0;i<BN;i++){const fl=14+bseed[i]*3;if(bank[i]>fl)bank[i]=Math.max(fl,bank[i]-dt*.05);}   // 堆太高時慢慢沉降
   drawBank(VW,base);
 }
 let sparks=[];
