@@ -1868,18 +1868,20 @@ function init3D(){
     }));
     deers.push({g,legs,ph,py});
   }
-  deer(74,-2,12,false,1.1);deer(132,-6,12,false,2.3);
-  deer(74,-2,-12,false,0);deer(132,-6,-12,true,1.7);
+  // 六隻麋鹿：三對並排，最前面那隻是紅鼻子
+  deer(74,-2,12,false,1.1);deer(132,-6,12,false,2.3);deer(190,-10,12,false,.6);
+  deer(74,-2,-12,false,0);deer(132,-6,-12,false,1.7);deer(190,-10,-12,true,2.9);
   // 韁繩：手 → 後排項圈 → 前排項圈
   [-1,1].forEach(s=>{
     rod(team,gold,V(16.6,19.8,s*8.2),V(91,4.5,s*12),.45);
     rod(team,gold,V(94,0,s*12),V(149,0.5,s*12),.45);
+    rod(team,gold,V(152,-4,s*12),V(207,-3.5,s*12),.45);
   });
 
   const teamMats=new Set();team.traverse(o=>{if(o.material)teamMats.add(o.material);});
   const hitM=new T.MeshBasicMaterial({visible:false});
   const hit1=new T.Mesh(new T.BoxGeometry(110,90,60),hitM);hit1.position.set(-2,16,0);team.add(hit1);       // 雪橇＋聖誕老公公
-  const hit2=new T.Mesh(new T.BoxGeometry(140,80,60),hitM);hit2.position.set(110,6,0);team.add(hit2);       // 麋鹿
+  const hit2=new T.Mesh(new T.BoxGeometry(200,80,60),hitM);hit2.position.set(140,4,0);team.add(hit2);       // 麋鹿
   const ray=new T.Raycaster();
   const hit3=new T.Mesh(new T.BoxGeometry(40,64,40),hitM);hit3.position.set(0,24,0);santaG.add(hit3);   // 下車走動時的聖誕老公公
   // 按下時判定有沒有點到；真正的動作（含播放笑聲）放在 click 裡執行：
@@ -1980,13 +1982,13 @@ function makeFlight(mode){
   //   → 在地面往前加速 → 以約 20° 緩緩爬升，從另一側飛出畫面。全程都在往前飛，不會垂直升降。
   if(Math.random()<.5){
     const VW=S3.w,dir=Math.random()<.5?1:-1,vv=v*1.05;
-    const Lx=ar.left+ar.width*(dir>0?.58:.42);                         // 停在畫面中間略偏前進方向
+    const Lx=ar.left+ar.width*(dir>0?.34:.66);                         // 雪橇停在偏後方，前面三對麋鹿才不會超出畫面
     // 降落地點隨機：下方白色卡片上緣，或螢幕最下方的積雪上
     let gy=gyCard,onSnow=false;
     const bar=document.querySelector('.bottombar');
     if(bar&&Math.random()<.5){onSnow=true;gy=-(bar.getBoundingClientRect().top+2-bankAt(Lx,innerWidth)+2)+21*tk;}
     const L=V(Lx,gy,0),L1=L.clone().add(V(-dir*SL,0,0)),L2=L.clone().add(V(dir*SL,0,0));
-    const offIn=Math.max(260,170*tk+80),xIn=dir>0?-offIn:VW+offIn,xOut=dir>0?VW+offIn:-offIn;
+    const offIn=Math.max(300,230*tk+80),xIn=dir>0?-offIn:VW+offIn,xOut=dir>0?VW+offIn:-offIn;
     const hIn=Math.abs(L1.x-xIn),hOut=Math.abs(xOut-L2.x);
     const P0=V(xIn,gy+hIn*Math.tan(25*PI/180),-220),P3=V(xOut,gy+hOut*Math.tan(20*PI/180),-160);
     const dIn=P0.clone().sub(L1),dOut=P3.clone().sub(L2);
