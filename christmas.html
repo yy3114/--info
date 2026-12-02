@@ -792,7 +792,7 @@ $("#tab-wish").addEventListener("keydown",()=>setTimeout(startTimer));
 showRiddle();
 
 /* ===== 背景音樂 =====
-   五首公版（無版權）聖誕名曲，拍號、調性、速度、配器與節奏型各不相同。
+   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋一首原創錄音。
    每次開啟網頁隨機挑一首（避開上次聽過的那首），先在背景合成成一段可循環的音檔，
    再用 <audio> 播放：iPhone 靜音鍵開著也聽得到（直接用 Web Audio 會被靜音鍵消音）。 */
 const CH={
@@ -805,7 +805,6 @@ const sn1=[[67,1.5],[69,.5],[67,1],[64,3]];
 const sn2=[[69,2],[69,1],[72,1.5],[71,.5],[69,1]];
 const dh1=[[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1]];
 const dh2=[[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2]];
-const gr1=[[64,1],[71,1],[71,1],[69,1],[67,1],[66,1],[64,1],[62,1],[64,1],[66,1],[67,1],[69,1]];
 
 const tracks=[
   {
@@ -843,13 +842,9 @@ const tracks=[
     chords:["C","C","G","C","C","C","G","C","G","C","D","G","C","C","F","C"]
   },
   {
-    name:"God Rest Ye Merry Gentlemen",description:"小調・合成器・搖滾鼓組（4/4 動感）",
-    bpm:132,bar:4,lead:"synth",oct:12,leadVol:.075,style:"rock",swing:0,
-    melody:[...gr1,[71,3],[64,1],...gr1,[71,3],[71,1],
-            [72,1],[69,1],[71,1],[72,1],[74,1],[76,1],[71,1],[69,1],
-            [67,1],[64,1],[66,1],[67,1],[69,2],[67,1],[69,1],
-            [71,1],[69,1],[67,1],[66,1],[64,3],[64,1]],
-    chords:["Em","Em","C","B","Em","Em","C","B","Am","G","Em","Am","B","Em"]
+    // 錄好的原創歌曲（Suno 製作），直接播放音檔，不需即時合成
+    name:"Sleigh Bell Waltz 雪橇鈴圓舞曲",description:"原創歌曲・雪橇鈴華爾滋",
+    src:"media/sleigh-bell-waltz.mp3"
   }
 ];
 
@@ -987,6 +982,7 @@ function accompany(c,t,ch,t0,beat,out){
 }
 
 async function renderTrack(t){
+  if(t.src)return t.src;                                    // 音檔曲目直接使用
   const sr=24000,beat=60/t.bpm;
   const beats=t.melody.reduce((s,[,d])=>s+d,0);
   const loop=beats*beat,tail=2.5;
