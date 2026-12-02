@@ -451,7 +451,7 @@ video{
     <div class="in">
       <button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
       <div class="music" role="status">
-        <span id="musicName">♫ 聖誕背景音樂（五首隨機）</span>
+        <span id="musicName">♫ 聖誕背景音樂（六首隨機）</span>
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
       </div>
       <span aria-hidden="true"></span>
@@ -792,7 +792,7 @@ $("#tab-wish").addEventListener("keydown",()=>setTimeout(startTimer));
 showRiddle();
 
 /* ===== 背景音樂 =====
-   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋一首原創錄音。
+   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋兩首原創錄音。
    每次開啟網頁隨機挑一首（避開上次聽過的那首），先在背景合成成一段可循環的音檔，
    再用 <audio> 播放：iPhone 靜音鍵開著也聽得到（直接用 Web Audio 會被靜音鍵消音）。 */
 const CH={
@@ -845,6 +845,10 @@ const tracks=[
     // 錄好的原創歌曲（Suno 製作），直接播放音檔，不需即時合成
     name:"Sleigh Bell Waltz 雪橇鈴圓舞曲",description:"原創歌曲・雪橇鈴華爾滋",
     src:"media/sleigh-bell-waltz.mp3?v=2"
+  },
+  {
+    name:"Snowlit Village 雪光小鎮",description:"原創歌曲・雪夜小鎮",
+    src:"media/snowlit-village.mp3"
   }
 ];
 
@@ -1061,7 +1065,7 @@ function labels(message){
   const t=tracks[current];
   $("#musicName").textContent=enabled&&t
     ?`♫ ${t.name}｜${t.description}`
-    :"♫ 聖誕背景音樂（五首隨機）";
+    :"♫ 聖誕背景音樂（六首隨機）";
   $("#musicToggle").textContent=enabled?"🔊":"🔇";
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
