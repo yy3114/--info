@@ -119,7 +119,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
 /* 內容區：固定高度，內容置中 */
 .panels{height:clamp(160px,25dvh,210px);position:relative}
-.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 20px;overflow:auto}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 38px;overflow:auto}
 .panel[hidden]{display:none}
 .row{display:flex;justify-content:space-evenly;align-items:flex-start;gap:6px}
 .tile{
@@ -143,7 +143,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .status{margin:0 0 10px;text-align:center;font-size:13px;color:var(--muted)}
 .status.done{color:var(--accent);font-weight:700}
 /* 腦筋急轉彎：一次一張吊牌，點牌看答案，按「下一題」隨機換題 */
-#panel-wish{padding:8px 0 20px}
+#panel-wish{padding:8px 0 40px}
 .quiz{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:14px;padding:0 14px}
 .tag{
   --c:#1f6b3a;flex:0 0 auto;width:clamp(128px,38vw,150px);height:100%;max-height:178px;
@@ -210,7 +210,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .actions{display:flex;justify-content:center;gap:8px}
 .btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;background:var(--accent);color:#fff}
 .btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.fine{position:absolute;left:0;right:0;bottom:4px;margin:0;text-align:center;font-size:10.5px;color:#bdb3ab;letter-spacing:.06em;pointer-events:none}
+.fine{position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font-size:10.5px;color:#bdb3ab;letter-spacing:.06em;pointer-events:none}
 
 /* 底部音樂列 */
 .bottombar{flex:none;color:#f4efe2;padding:0 0 env(safe-area-inset-bottom,0px)}
@@ -1487,14 +1487,38 @@ const flakes=[];for(let i=0;i<(small?60:110);i++)flakes.push({x:Math.random(),y:
 // 飄出框框的雪花：畫在全螢幕透明圖層，偶爾從聖誕樹框內飄出，落到下方頁面
 const ocv=document.createElement('canvas');ocv.className='snow-out';ocv.setAttribute('aria-hidden','true');document.body.append(ocv);
 const octx=ocv.getContext('2d');let outFlakes=[],outNext=1.5,ow=0,oh=0;
+// 螢幕下方的積雪：落下的雪花會慢慢堆高（有上限），表面有起伏與反光
+const BN=72,bank=new Float32Array(BN),BMAX=34,bseed=[...Array(BN)].map((_,i)=>Math.sin(i*1.7)*.5+Math.sin(i*.43)*.8);
+for(let i=0;i<BN;i++)bank[i]=15+bseed[i]*3.5;
+const bankAt=(x,VW)=>{const u=Math.max(0,Math.min(BN-1.001,x/VW*(BN-1))),i=u|0,f=u-i;return bank[i]*(1-f)+bank[i+1]*f;};
+function addSnow(x,VW,amt){const c=x/VW*(BN-1);for(let k=-3;k<=3;k++){const i=Math.round(c)+k;if(i<0||i>=BN)continue;
+  bank[i]=Math.min(BMAX+bseed[i]*2,bank[i]+amt*Math.exp(-k*k/3));}}
+function drawBank(VW,base){
+  const pts=[];for(let i=0;i<BN;i++)pts.push([i/(BN-1)*VW,base-bank[i]]);
+  const path=()=>{octx.beginPath();octx.moveTo(-2,base);octx.lineTo(pts[0][0]-2,pts[0][1]);
+    for(let i=1;i<BN;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];octx.quadraticCurveTo(x0,y0,(x0+x1)/2,(y0+y1)/2);}
+    octx.lineTo(VW+2,pts[BN-1][1]);octx.lineTo(VW+2,base);octx.closePath();};
+  octx.save();octx.globalAlpha=1;
+  octx.shadowColor='rgba(60,90,140,.35)';octx.shadowBlur=8;octx.shadowOffsetY=-1;
+  const g=octx.createLinearGradient(0,base-BMAX-4,0,base+6);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#eef5ff');g.addColorStop(1,'#c9dbf2');
+  octx.fillStyle=g;path();octx.fill();octx.restore();
+  // 表面淡藍陰影線與閃光
+  octx.save();octx.strokeStyle='rgba(120,155,205,.75)';octx.lineWidth=1.6;octx.beginPath();
+  for(let i=0;i<BN;i++){const [x,y]=pts[i];i?octx.lineTo(x,y+1):octx.moveTo(x,y+1);}octx.stroke();
+  const tt=performance.now()/1000;octx.fillStyle='#fff';
+  for(let i=2;i<BN-2;i+=5){const tw=.5+.5*Math.sin(tt*2.3+i*1.9);if(tw<.75)continue;const [x,y]=pts[i];
+    octx.globalAlpha=(tw-.75)*4;octx.beginPath();octx.arc(x+3,y+4,1.1,0,TAU);octx.fill();}
+  octx.restore();
+}
 function snowOut(dt){
   const VW=innerWidth,VH=innerHeight;
   if(ow!==VW||oh!==VH){ow=VW;oh=VH;const pr=Math.min(2,devicePixelRatio||1);ocv.width=VW*pr;ocv.height=VH*pr;octx.setTransform(pr,0,0,pr,0,0);}
   octx.clearRect(0,0,VW,VH);
-  if(reduce)return;
+  const barEl=document.querySelector('.bottombar'),base=barEl?barEl.getBoundingClientRect().top+2:VH;   // 積雪底部貼著音樂列上緣，不蓋到文字
+  if(reduce){drawBank(VW,base);return;}
   outNext-=dt;
-  if(outNext<=0&&outFlakes.length<14){                     // 每 0.6～2 秒飄出一片
-    outNext=rnd(.6,2);const r=stage.getBoundingClientRect(),side=Math.random();
+  if(outNext<=0&&outFlakes.length<18){                     // 每 0.4～1.4 秒飄出一片
+    outNext=rnd(.4,1.4);const r=stage.getBoundingClientRect(),side=Math.random();
     // 從框的下緣或左右兩側附近冒出，帶一點風往外飄
     const x=side<.6?r.left+rnd(.05,.95)*r.width:(side<.8?r.left+rnd(2,14):r.right-rnd(2,14));
     const y=side<.6?r.bottom-rnd(10,40):r.top+rnd(.2,.9)*r.height;
@@ -1503,8 +1527,9 @@ function snowOut(dt){
   }
   outFlakes=outFlakes.filter(f=>{
     f.l+=dt;f.d+=dt*1.6;f.x+=(f.wx+Math.sin(f.d)*10)*dt;f.y+=f.vy*dt;
-    const fade=Math.min(1,f.l/.5)*Math.max(0,Math.min(1,(VH-40-f.y)/120));   // 出現時淡入、接近畫面底部淡出
-    if(fade<=0&&f.l>.5)return false;
+    const fade=Math.min(1,f.l/.5);                       // 出現時淡入
+    if(f.y>=base-bankAt(f.x,VW)+f.r){addSnow(f.x,VW,1.3);return false;}   // 落到積雪上，堆高一點
+    if(f.x<-20||f.x>VW+20)return false;
     octx.globalAlpha=f.a*fade;
     // 白色雪花加淡藍外緣：在紅色卡片與白色卡片上都看得到
     octx.fillStyle='rgba(150,185,230,.35)';octx.beginPath();octx.arc(f.x,f.y,f.r*2.2,0,TAU);octx.fill();
@@ -1513,6 +1538,9 @@ function snowOut(dt){
     return true;
   });
   octx.globalAlpha=1;
+  // 積雪會極緩慢地「沉降」，不會無限變高
+  for(let i=0;i<BN;i++)bank[i]=Math.max(14+bseed[i]*3,bank[i]-dt*.05);
+  drawBank(VW,base);
 }
 let sparks=[];
 let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[],flights=0;
