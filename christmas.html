@@ -198,8 +198,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .tag.green{--c:#1f6b3a}.tag.red{--c:#c0392b}.tag.gold{--c:#e2a514}
 .tag.gold .a{color:#b07a00}
 .tag.adult{--c:#7b2cbf}
-.tag .r18{position:absolute;top:18px;left:6px;font-size:10px;font-weight:900;color:#fff;background:#d62839;border-radius:999px;padding:1px 6px;letter-spacing:.05em}
-.tag .r18.big{position:static;font-size:15px;padding:3px 12px;margin-bottom:6px}
+.r18 svg{display:block;width:100%;height:100%}
+.tag .r18{position:absolute;top:16px;left:6px;width:26px;height:26px}
+.tag .r18.big{position:static;width:54px;height:54px;margin:14px 0 4px}
+.r18.inl{display:inline-block;width:20px;height:20px;vertical-align:-5px}
 .tag.adult .q{color:#5a1f8a}
 .agebtns{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .btn.sm{padding:7px 12px;font-size:13px;margin:0}
@@ -559,6 +561,10 @@ const riddles=[
   {c:"adult",adult:1,q:"一群男生<br>聚在一起，<br>猜一個器官",a:"陽具",x:"「陽」聚<br>一群陽剛男生"},
   {c:"adult",adult:1,q:"一群女生<br>聚在一起，<br>猜一種保健品",a:"B 群",x:"一群女生<br>＝「B」群"}
 ];
+// 18 禁標誌（紅圈＋黑色 18＋紅色斜線）
+const NO18='<svg class="no18" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#f00" stroke-width="10"/>'+
+  '<text x="50" y="68" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="50" fill="#000" letter-spacing="-2">18</text>'+
+  '<path d="M20 20L80 80" stroke="#f00" stroke-width="10"/></svg>';
 let adultOK=null;                                  // null＝還沒問；true／false＝已回答
 try{const v=sessionStorage.getItem("adult18");if(v)adultOK=v==="1";}catch{}
 const pool=()=>riddles.map((_,i)=>i).filter(i=>!riddles[i].adult||adultOK!==false);
@@ -603,7 +609,7 @@ function showRiddle(){
   if(r.adult&&adultOK===null){askAge(r);return;}       // 18 禁題：先問年齡
   tagEl.setAttribute("aria-label",(r.adult?"18 禁題目：":"")+plain(r.q)+"（點一下看答案）");
   tagEl.innerHTML=`<div class="flip">
-    <div class="face front"><div>${r.adult?'<span class="r18">18禁</span>':''}<span class="q">${r.q}</span><span class="t"><i>${WAIT}</i>秒</span><span class="n">${seen.size}/${pool().length}</span></div></div>
+    <div class="face front"><div>${r.adult?'<span class="r18">'+NO18+'</span>':''}<span class="q">${r.q}</span><span class="t"><i>${WAIT}</i>秒</span><span class="n">${seen.size}/${pool().length}</span></div></div>
     <div class="face back"><div><span class="a">${r.a}</span><span class="x">${r.x}</span></div></div>
   </div>`;
   void tagEl.offsetWidth;tagEl.classList.add("enter");
@@ -614,9 +620,9 @@ function showRiddle(){
 function askAge(r){
   tagEl.classList.add("gate");
   tagEl.setAttribute("aria-label","18 禁題目，請先確認年齡");
-  tagEl.innerHTML=`<div class="flip"><div class="face front"><div><span class="r18 big">18禁</span><span class="q">以下題目<br>限滿 18 歲<br>觀看</span></div></div></div>`;
+  tagEl.innerHTML=`<div class="flip"><div class="face front"><div><span class="r18 big">${NO18}</span><span class="q">以下題目<br>限滿 18 歲<br>觀看</span></div></div></div>`;
   void tagEl.offsetWidth;tagEl.classList.add("enter");
-  hint(`🔞 你已滿 18 歲嗎？<span class="agebtns"><button class="btn sm" id="age18y">已滿 18 歲</button><button class="btn ghost sm" id="age18n">未滿 18 歲</button></span>`);
+  hint(`<span class="r18 inl">${NO18}</span> 你已滿 18 歲嗎？<span class="agebtns"><button class="btn sm" id="age18y">已滿 18 歲</button><button class="btn ghost sm" id="age18n">未滿 18 歲</button></span>`);
   $("#age18y").onclick=()=>{adultOK=true;try{sessionStorage.setItem("adult18","1")}catch{};seen.delete(qi);tagEl.classList.remove("gate");qi=riddles.indexOf(r);bag.unshift(qi);qi=-1;showRiddle();};
   $("#age18n").onclick=()=>{adultOK=false;try{sessionStorage.setItem("adult18","0")}catch{};seen.delete(qi);tagEl.classList.remove("gate");showRiddle();};
 }
