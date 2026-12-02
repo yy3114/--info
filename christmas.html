@@ -1499,6 +1499,13 @@ const bankAt=(x,VW)=>{const u=Math.max(0,Math.min(BN-1.001,x/VW*(BN-1))),i=u|0,f
 function addSnow(x,VW,amt){const c=x/VW*(BN-1);for(let k=-3;k<=3;k++){const i=Math.round(c)+k;if(i<0||i>=BN)continue;
   bank[i]=Math.min(BMAX+bseed[i]*2,bank[i]+amt*Math.exp(-k*k/3));}}
 let puffs=[],sweepHinted=false;
+// 雪橇在積雪上滑行：後方揚起雪花、雪面被壓低一點
+function kickSnow(x,k,dt){
+  const VW=innerWidth,bar=document.querySelector('.bottombar');if(!bar)return;const base=bar.getBoundingClientRect().top+2;
+  const i=Math.round(x/VW*(BN-1));if(i>=0&&i<BN)bank[i]=Math.max(4,bank[i]-dt*6*k);
+  for(let n=0;n<Math.ceil(5*k);n++)puffs.push({x:x+rnd(-8,8),y:base-bankAt(x,VW)+rnd(0,3),vx:rnd(-60,60),vy:rnd(-130,-40)*k,r:rnd(.9,2),l:1});
+  if(puffs.length>220)puffs.splice(0,puffs.length-220);
+}
 // 手指滑過積雪：該處的雪被撥掉、揚起雪粉（積雪區域上方放一條透明的感應帶）
 const sweepZone=document.createElement('div');sweepZone.className='snow-sweep';sweepZone.setAttribute('aria-hidden','true');document.body.append(sweepZone);
 let swiping=false,lastSX=null;
@@ -1926,7 +1933,7 @@ function makeFlight(mode){
   let Tg=2.8;const Ts=1.3,Th=9.2;                        // 滑翔／滑行／停留 秒數
   const tk=Math.min(W,560)/560*1.08,vg=v*.75;             // 雪橇縮放、著地速度
   const sheet=document.querySelector('.sheet').getBoundingClientRect();
-  const gy=-sheet.top+21*tk;                              // 地面高度（下方白色卡片上緣）
+  const gyCard=-sheet.top+21*tk;                          // 地面高度（下方白色卡片上緣）
   const SL=vg*Ts/2;                                        // 著地後滑行距離（減速到 0）
   const tan=sx=>arcAt(Math.min(Larc,sx+2)).sub(arcAt(Math.max(0,sx-2))).normalize();
   const herm=(p0,m0,p1,m1,T,u)=>{const u2=u*u,u3=u2*u;              // Hermite 曲線（位置與速度都連續）
@@ -1938,6 +1945,10 @@ function makeFlight(mode){
   if(Math.random()<.5){
     const VW=S3.w,dir=Math.random()<.5?1:-1,vv=v*1.05;
     const Lx=ar.left+ar.width*(dir>0?.58:.42);                         // 停在畫面中間略偏前進方向
+    // 降落地點隨機：下方白色卡片上緣，或螢幕最下方的積雪上
+    let gy=gyCard,onSnow=false;
+    const bar=document.querySelector('.bottombar');
+    if(bar&&Math.random()<.5){onSnow=true;gy=-(bar.getBoundingClientRect().top+2-bankAt(Lx,innerWidth)+2)+21*tk;}
     const L=V(Lx,gy,0),L1=L.clone().add(V(-dir*SL,0,0)),L2=L.clone().add(V(dir*SL,0,0));
     const offIn=Math.max(260,170*tk+80),xIn=dir>0?-offIn:VW+offIn,xOut=dir>0?VW+offIn:-offIn;
     const hIn=Math.abs(L1.x-xIn),hOut=Math.abs(xOut-L2.x);
@@ -1956,7 +1967,7 @@ function makeFlight(mode){
     };
     const ldir=t=>{const d=lpos(t+.05).sub(lpos(Math.max(0,t-.05)));return d.length()>.5?d.normalize():V(dir,0,0);};
     const hold0=t3,ssw=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-    return {Tg:Ta,pos:lpos,dirAt:ldir,hold0,land:L,Th,
+    return {Tg:Ta,pos:lpos,dirAt:ldir,hold0,land:L,Th,onSnow,dir,slideT:[t2,t3,t4,t5],
       hoverW:t=>ssw((t-(t2-.6))/.6)*(1-ssw((t-t5)/.6)),
       dur:t6+1.2,mode:'page',ein:dir>0?'left':'right',eout:dir>0?'right':'left',bank:0,pitch:0,yawT:null};
   }
@@ -1999,6 +2010,9 @@ function update3D(fl,t,dt){
   fl.bank+=(Math.max(-.32,Math.min(.32,-dy*.55))*(1-hw)-fl.bank)*k;         // 依轉彎率向內傾斜（平滑）
   fl.pitch+=(Math.max(-.5,Math.min(.5,Math.atan2(dg.y,Math.hypot(dg.x,dg.z)+1e-6)))*(1-hw)-fl.pitch)*k;
   poseSanta(fl,t);
+  if(fl.onSnow&&typeof kickSnow==='function'){const [a,b,c,d]=fl.slideT;
+    const k=t>=a&&t<b?1-(t-a)/(b-a):t>=c&&t<d?(t-c)/(d-c):0;            // 滑行速度（0～1）
+    if(k>.08){const r=S3.team.localToWorld(new S3.T.Vector3(fl.dir>0?-40:40,-20,0)).project(cam);kickSnow((r.x+1)/2*S3.w,k,dt);}}
   team.visible=true;
   team.position.set(p.x,p.y+Math.sin(t*2.2)*2*(1-hw0),p.z);   // 落地後不再上下飄
   team.rotation.order='YXZ';team.rotation.set(fl.bank,yaw,fl.pitch);
