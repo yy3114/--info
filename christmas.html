@@ -416,7 +416,7 @@ video{
       <div class="quiz">
         <button class="tag" id="tag"></button>
         <div class="side">
-          <h3>🧠 腦筋急轉彎</h3>
+          <h3 id="quizTitle">🧠 腦筋急轉彎</h3>
           <p id="quizHint" aria-live="polite">先想想看，<br>再點吊牌看答案</p>
           <button class="btn" id="nextQ">下一題 ›</button>
         </div>
@@ -607,6 +607,7 @@ function showRiddle(){
   seen.add(qi);
   tagEl.className="tag "+r.c;
   tagEl.setAttribute("aria-pressed","false");
+  $("#quizTitle").hidden=!!r.adult;                  // 18 禁卡片旁不顯示「腦筋急轉彎」
   if(r.adult&&adultOK===null){askAge(r);return;}       // 18 禁題：先問年齡
   tagEl.setAttribute("aria-label",(r.adult?"18 禁題目：":"")+plain(r.q)+"（點一下看答案）");
   tagEl.innerHTML=`<div class="flip">
