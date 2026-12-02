@@ -2003,7 +2003,9 @@ function makeFlight(mode){
     };
     const ldir=t=>{const d=lpos(t+.05).sub(lpos(Math.max(0,t-.05)));return d.length()>.5?d.normalize():V(dir,0,0);};
     const hold0=t3,ssw=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-    return {Tg:Ta,pos:lpos,dirAt:ldir,hold0,land:L,Th,onSnow,dir,slideT:[t2,t3,t4,t5],
+    // 著地面在螢幕上的高度（每格重新取：積雪被撥掉或壓低時，雪橇也跟著貼合）
+    const surfY=onSnow?x=>bar.getBoundingClientRect().top+2-bankAt(x,innerWidth):()=>document.querySelector('.sheet').getBoundingClientRect().top;
+    return {Tg:Ta,pos:lpos,dirAt:ldir,hold0,land:L,Th,onSnow,dir,surfY,slideT:[t2,t3,t4,t5],
       hoverW:t=>ssw((t-(t2-.6))/.6)*(1-ssw((t-t5)/.6)),
       dur:t6+1.2,mode:'page',ein:dir>0?'left':'right',eout:dir>0?'right':'left',bank:0,pitch:0,yawT:null};
   }
@@ -2051,6 +2053,15 @@ function update3D(fl,t,dt){
     if(k>.08){const r=S3.team.localToWorld(new S3.T.Vector3(fl.dir>0?-40:40,-20,0)).project(cam);kickSnow((r.x+1)/2*S3.w,k,dt);}}
   team.visible=true;
   team.position.set(p.x,p.y+Math.sin(t*2.2)*2*(1-hw0),p.z);   // 落地後不再上下飄
+  // 著地時讓滑板底部剛好貼在地面（積雪／卡片上緣）上：依螢幕投影反推高度，消除鏡頭俯角造成的空隙
+  if(fl.surfY&&hw0>0){
+    team.rotation.order='YXZ';
+    const sc=Math.min(W,560)/560*1.08,T=S3.T,v3=new T.Vector3();
+    const footY=y=>{v3.set(p.x,y-21.6*sc,p.z).project(cam);return (1-v3.y)/2*S3.h;};
+    const want=fl.surfY(p.x);let lo=p.y-200,hi=p.y+200;
+    for(let i=0;i<22;i++){const m=(lo+hi)/2;if(footY(m)>want)lo=m;else hi=m;}
+    const yFit=(lo+hi)/2;team.position.y=p.y+(yFit-p.y)*hw0;
+  }
   team.rotation.order='YXZ';team.rotation.set(fl.bank,yaw,fl.pitch);
   team.scale.setScalar(Math.min(W,560)/560*1.08);
   starL.position.set(rc.left+OX+300*S,-(rc.top+OY+86*S),20);
