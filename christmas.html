@@ -526,7 +526,7 @@ video{
     <div class="in">
       <button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
       <div class="music" role="status">
-        <span id="musicName">♫ 聖誕背景音樂（十首隨機）</span>
+        <span id="musicName">♫ 聖誕背景音樂（十首依序）</span>
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
       </div>
       <div class="bar-r">
@@ -1444,7 +1444,7 @@ function labels(message){
   const t=tracks[current];
   $("#musicName").textContent=enabled&&t
     ?`♫ ${t.name}｜${t.description}`
-    :"♫ 聖誕背景音樂（十首隨機）";
+    :"♫ 聖誕背景音樂（十首依序）";
   $("#musicToggle").textContent=enabled?"🔊":"🔇";
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
@@ -1453,7 +1453,7 @@ function labels(message){
 }
 
 function prepare(){
-  const index=choose(current);
+  const index=(current+1+tracks.length)%tracks.length;      // 依序：1→2→…→10→1
   preparing=renderTrack(tracks[index])
     .then(url=>{next={index,url};preparing=null;if(pending)startNext();})
     .catch(()=>{preparing=null;labels("此瀏覽器無法播放背景音樂");});
