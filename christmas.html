@@ -327,6 +327,11 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .lyr .part{margin:14px 0 2px;font-size:11.5px;letter-spacing:.14em;font-weight:900}
 .lyr .part.m{color:#8fc8ff}.lyr .part.f{color:#ffb3c7}.lyr .part.d{color:var(--gold)}
 .lyr p{margin:0}
+.lyr p.kl{cursor:pointer;transition:color .35s,opacity .35s,transform .35s,text-shadow .35s;transform-origin:left center;border-radius:6px}
+.lyr p.kl.past{opacity:.45}
+.lyr p.kl.cur{color:#ffe08a;opacity:1;transform:scale(1.06);text-shadow:0 0 10px #f3c45a99}
+#bonusDialog .lyr p.kl.cur{color:#ff9be0;text-shadow:0 0 12px #ff5cc8cc}
+.lyr p.kl.cur{font-weight:900}
 .lyr .cue{font-size:11.5px;font-style:italic;color:#b9c6dc;margin:-2px 0 2px}
 #bonusDialog{width:min(380px,92vw);max-height:88dvh;padding:18px 18px 14px;border-radius:22px;display:none;flex-direction:column;
   background:radial-gradient(circle,#ffffff14 1.2px,transparent 1.8px) 0 0/18px 18px,linear-gradient(180deg,#3b1450,#170824);color:#f4efe2;
@@ -1599,6 +1604,44 @@ function lyricSnow(dlg){
   dlg.startSnow=start;
 }
 lyricSnow($("#bonusDialog"));lyricSnow($("#lyricsDialog"));
+/* ===== 歌詞隨歌曲進行變色（卡拉 OK 式） =====
+   沒有逐句時間碼，所以依「歌詞字數＋段落間奏」把每一句平均分配到歌曲的演唱時段（扣掉前奏與尾奏）。
+   目前這句會亮金色並放大，唱過的變淡，畫面自動捲動跟著走；點任何一句可以跳到那裡。 */
+function karaoke(dlg,box,scroller,getAudio){
+  let lines=[],raf=0,userScroll=0;
+  scroller.addEventListener("touchstart",()=>userScroll=performance.now(),{passive:true});
+  scroller.addEventListener("wheel",()=>userScroll=performance.now(),{passive:true});
+  function build(){
+    lines=[];let w=0,gap=0;
+    const walk=document.createTreeWalker(box,NodeFilter.SHOW_ELEMENT);let n;
+    while((n=walk.nextNode())){
+      if(n.tagName==="P"){const len=n.textContent.trim().length;if(!len)continue;w+=gap;gap=0;lines.push({el:n,w0:w,w1:w+1+len/14});w+=1+len/14;}
+      else if(n.classList.contains("gap")||n.classList.contains("sec-sep")||n.classList.contains("part")||(n.classList.contains("stz")&&lines.length))gap=Math.max(gap,lines.length?1.6:0);
+    }
+    lines.total=w;
+    lines.forEach(L=>{L.el.classList.add("kl");L.el.onclick=()=>{const a=getAudio(),T=timing(a);if(T)a.currentTime=T.t0+L.w0/lines.total*(T.t1-T.t0)+.05;};});
+  }
+  const timing=a=>{const d=a&&a.duration;if(!d||!isFinite(d))return null;return {t0:Math.max(6,d*.07),t1:d-Math.max(6,d*.08)};};
+  function tick(){
+    raf=0;if(!dlg.open)return;
+    const a=getAudio(),T=timing(a);
+    if(T&&lines.length){
+      const x=(a.currentTime-T.t0)/(T.t1-T.t0)*lines.total;let cur=-1;
+      lines.forEach((L,i)=>{if(x>=L.w0)cur=i;});
+      if(x<0)cur=-1;
+      lines.forEach((L,i)=>{L.el.classList.toggle("cur",i===cur&&x<L.w1+1.6);L.el.classList.toggle("past",i<cur||(i===cur&&x>=L.w1+1.6));});
+      if(cur>=0&&cur!==lines.last&&performance.now()-userScroll>3500){
+        const el=lines[cur].el,top=el.offsetTop-scroller.offsetTop-scroller.clientHeight*.35;
+        scroller.scrollTo({top,behavior:"smooth"});}
+      lines.last=cur;
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  dlg.karaokeStart=()=>{build();lines.last=-2;userScroll=0;if(!raf)raf=requestAnimationFrame(tick);};
+}
+karaoke($("#bonusDialog"),$("#bonusText"),$("#bonusText"),()=>$("#bonusAudio"));
+karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm);
+["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.karaokeStart&&d.karaokeStart();};});
 // 打開歌詞卡時啟動雪花
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.startSnow&&d.startSnow();};});
 $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
