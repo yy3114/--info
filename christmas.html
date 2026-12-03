@@ -329,6 +329,16 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .lyr p{margin:0}
 .lyr p.kl{cursor:pointer;transition:color .35s,opacity .35s,transform .35s,text-shadow .35s;transform-origin:left center;border-radius:6px}
 .lyr p.kl.past{opacity:.45}
+.sync-btn{position:absolute;top:12px;right:54px;z-index:4;border:0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;background:#ffffff26;color:#fff;box-shadow:inset 0 0 0 1px #ffffff55}
+.sync-bar{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:#0b0614ee;box-shadow:0 -6px 20px #0008}
+.sync-bar[hidden]{display:none}
+.sync-tap{border:0;border-radius:14px;padding:14px 10px;font-size:17px;font-weight:900;background:linear-gradient(180deg,#ffe08a,#f3c45a);color:#5b1a14;display:flex;flex-direction:column;align-items:center;gap:3px}
+.sync-tap small{font-size:11.5px;font-weight:700;opacity:.8;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-tap:active{transform:scale(.97)}
+.sync-x,.sync-copy{border:0;border-radius:10px;padding:8px;font-size:13px;font-weight:700;background:#ffffff22;color:#fff}
+.sync-copy{background:#f3c45a;color:#5b1a14}
+.sync-done{font-size:12.5px;color:#fff;line-height:1.6;text-align:center}
+.sync-bar textarea{height:90px;border-radius:8px;border:0;padding:6px;font-size:11px;background:#fff;color:#222}
 .lyr p.kl.cur{color:#ffe08a;opacity:1;transform:scale(1.06);text-shadow:0 0 10px #f3c45a99}
 #bonusDialog .lyr p.kl.cur{color:#ff9be0;text-shadow:0 0 12px #ff5cc8cc}
 .lyr p.kl.cur{font-weight:900}
@@ -1515,7 +1525,7 @@ function openBonus(k){
     return '<div class="sec">'+stanzas.map(st=>'<div class="stz">'+st.split("\n").map(x=>`<p>${esc(x.trim())}</p>`).join("")+'</div>').join("")+'</div>';
   }).join('<div class="sec-sep"></div>');$("#bonusText").scrollTop=0;
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
-  $("#bonusDialog").balloons=k===0;                         // 〈我的告白氣球〉才飄氣球
+  $("#bonusDialog").balloons=k===0;bonusKey=b.name;                         // 〈我的告白氣球〉才飄氣球
   a.src=b.src;$("#bonusDialog").showModal();a.play().catch(()=>{});
 }
 // 歌詞：依段落標示男聲／女聲／合唱
@@ -1607,10 +1617,21 @@ lyricSnow($("#bonusDialog"));lyricSnow($("#lyricsDialog"));
 /* ===== 歌詞隨歌曲進行變色（卡拉 OK 式） =====
    沒有逐句時間碼，所以依「歌詞字數＋段落間奏」把每一句平均分配到歌曲的演唱時段（扣掉前奏與尾奏）。
    目前這句會亮金色並放大，唱過的變淡，畫面自動捲動跟著走；點任何一句可以跳到那裡。 */
-function karaoke(dlg,box,scroller,getAudio){
-  let lines=[],raf=0,userScroll=0;
+// 已對好的逐句時間碼（秒）：有的話照時間碼點亮；沒有的話用字數估算
+const LYRIC_TIMES={};
+const fmtT=t=>{const m=Math.floor(t/60),x=t-m*60;return m+":"+(x<10?"0":"")+x.toFixed(1);};
+function karaoke(dlg,box,scroller,getAudio,getKey){
+  let lines=[],raf=0,userScroll=0,times=null,sync=null;
   scroller.addEventListener("touchstart",()=>userScroll=performance.now(),{passive:true});
   scroller.addEventListener("wheel",()=>userScroll=performance.now(),{passive:true});
+  // 對時工具：邊聽邊點，記下每一句開始的時間
+  const sbtn=document.createElement("button");sbtn.className="sync-btn";sbtn.textContent="🎯 對時";dlg.append(sbtn);
+  const bar=document.createElement("div");bar.className="sync-bar";bar.hidden=true;dlg.append(bar);
+  function loadTimes(){
+    const k=getKey();let t=LYRIC_TIMES[k];
+    try{const v=localStorage.getItem("lt:"+k);if(v)t=JSON.parse(v);}catch{}
+    times=Array.isArray(t)&&t.length===lines.length?t:null;
+  }
   function build(){
     lines=[];let w=0,gap=0;
     const walk=document.createTreeWalker(box,NodeFilter.SHOW_ELEMENT);let n;
@@ -1618,18 +1639,24 @@ function karaoke(dlg,box,scroller,getAudio){
       if(n.tagName==="P"){const len=n.textContent.trim().length;if(!len)continue;w+=gap;gap=0;lines.push({el:n,w0:w,w1:w+1+len/14});w+=1+len/14;}
       else if(n.classList.contains("gap")||n.classList.contains("sec-sep")||n.classList.contains("part")||(n.classList.contains("stz")&&lines.length))gap=Math.max(gap,lines.length?1.6:0);
     }
-    lines.total=w;
-    lines.forEach(L=>{L.el.classList.add("kl");L.el.onclick=()=>{const a=getAudio(),T=timing(a);if(T)a.currentTime=T.t0+L.w0/lines.total*(T.t1-T.t0)+.05;};});
+    lines.total=w;loadTimes();
+    lines.forEach((L,i)=>{L.el.classList.add("kl");L.el.onclick=()=>{if(sync)return;const a=getAudio(),st=startOf(i,a);if(st!=null)a.currentTime=st+.02;};});
   }
   const timing=a=>{const d=a&&a.duration;if(!d||!isFinite(d))return null;return {t0:Math.min(8,Math.max(3,d*.04)),t1:d-Math.max(5,d*.06)};};
+  const startOf=(i,a)=>{if(times)return times[i];const T=timing(a);return T?T.t0+lines[i].w0/lines.total*(T.t1-T.t0):null;};
+  function curIndex(a){
+    if(sync)return sync.rec.length-1;
+    const t=a.currentTime;
+    if(times){let c=0;times.forEach((x,i)=>{if(t>=x-.15)c=i;});return c;}
+    const T=timing(a);if(!T)return -1;
+    const x=(t-T.t0)/(T.t1-T.t0)*lines.total;let c=0;lines.forEach((L,i)=>{if(x>=L.w0)c=i;});return c;
+  }
   function tick(){
     raf=0;if(!dlg.open)return;
-    const a=getAudio(),T=timing(a);
-    if(T&&lines.length){
-      const x=(a.currentTime-T.t0)/(T.t1-T.t0)*lines.total;let cur=-1;
-      lines.forEach((L,i)=>{if(x>=L.w0)cur=i;});
-      if(x<0)cur=0;                                          // 前奏時先點亮第一句，表示即將開始
-      lines.forEach((L,i)=>{L.el.classList.toggle("cur",i===cur&&x<L.w1+1.6);L.el.classList.toggle("past",i<cur||(i===cur&&x>=L.w1+1.6));});
+    const a=getAudio();
+    if(a&&lines.length){
+      const cur=curIndex(a);
+      lines.forEach((L,i)=>{L.el.classList.toggle("cur",i===cur);L.el.classList.toggle("past",i<cur);});
       if(cur>=0&&cur!==lines.last&&performance.now()-userScroll>3500){
         const el=lines[cur].el,top=el.offsetTop-scroller.offsetTop-scroller.clientHeight*.35;
         scroller.scrollTo({top,behavior:"smooth"});}
@@ -1637,11 +1664,30 @@ function karaoke(dlg,box,scroller,getAudio){
     }
     raf=requestAnimationFrame(tick);
   }
+  function syncBar(){
+    if(!sync){bar.hidden=true;return;}
+    bar.hidden=false;
+    if(sync.rec.length<lines.length){
+      const nx=lines[sync.rec.length].el.textContent.trim();
+      bar.innerHTML=`<button class="sync-tap">👆 下一句開始唱時點這裡<small>${sync.rec.length+1}/${lines.length}：${nx.replace(/[<>&]/g,"")}</small></button><button class="sync-x">取消</button>`;
+      bar.querySelector(".sync-tap").onclick=()=>{const a=getAudio();sync.rec.push(+a.currentTime.toFixed(2));userScroll=0;syncBar();};
+      bar.querySelector(".sync-x").onclick=()=>{sync=null;syncBar();};
+    }else{
+      times=sync.rec.slice();try{localStorage.setItem("lt:"+getKey(),JSON.stringify(times));}catch{}
+      const txt=lines.map((L,i)=>fmtT(times[i])+" "+L.el.textContent.trim()).join("\n");
+      bar.innerHTML=`<div class="sync-done">✅ 對時完成！這支手機已套用。<br>把下面的時間碼傳給 Claude，就能讓所有人都對準。</div><textarea readonly>${txt.replace(/[<>&]/g,"")}</textarea><button class="sync-copy">複製時間碼</button><button class="sync-x">關閉</button>`;
+      bar.querySelector(".sync-copy").onclick=async e=>{try{await navigator.clipboard.writeText("【"+getKey()+"】\n"+txt);e.target.textContent="已複製 ✓";}catch{bar.querySelector("textarea").select();}};
+      bar.querySelector(".sync-x").onclick=()=>{sync=null;syncBar();};
+    }
+  }
+  sbtn.onclick=()=>{const a=getAudio();sync={rec:[]};a.currentTime=0;a.play().catch(()=>{});scroller.scrollTo({top:0});syncBar();};
+  dlg.addEventListener("close",()=>{sync=null;syncBar();});
   dlg.karaokeStart=()=>{
-    const a=getAudio();setTimeout(()=>{if(dlg.open&&a&&a.paused&&a===$("#bonusAudio"))a.play().catch(()=>{});},600);build();lines.last=-2;userScroll=0;if(!raf)raf=requestAnimationFrame(tick);};
+    const a=getAudio();setTimeout(()=>{if(dlg.open&&a&&a.paused&&a===$("#bonusAudio"))a.play().catch(()=>{});},600);build();lines.last=-2;userScroll=0;sync=null;syncBar();if(!raf)raf=requestAnimationFrame(tick);};
 }
-karaoke($("#bonusDialog"),$("#bonusText"),$("#bonusText"),()=>$("#bonusAudio"));
-karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm);
+let bonusKey="";
+karaoke($("#bonusDialog"),$("#bonusText"),$("#bonusText"),()=>$("#bonusAudio"),()=>bonusKey);
+karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm,()=>(tracks[current]||{}).name||"");
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.karaokeStart&&d.karaokeStart();};});
 // 打開歌詞卡時啟動雪花
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.startSnow&&d.startSnow();};});
