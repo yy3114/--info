@@ -816,9 +816,9 @@ Rule of Nines 畫遍全身
 const NO18='<svg class="no18" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#f00" stroke-width="10"/>'+
   '<text x="50" y="68" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="50" fill="#000" letter-spacing="-2">18</text>'+
   '<path d="M20 20L80 80" stroke="#f00" stroke-width="10"/></svg>';
-let adultOK=null;                                  // null＝還沒問；true／false＝已回答
-try{const v=sessionStorage.getItem("adult18");if(v)adultOK=v==="1";}catch{}
-const pool=()=>riddles.map((_,i)=>i).filter(i=>!riddles[i].adult||adultOK!==false);
+// 18 禁題每次出現都先顯示封面並詢問年齡（不記住上次的回答）
+let adultOK=false,adultPass=-1;                    // adultPass：剛按「已滿 18 歲」的那一題
+const pool=()=>riddles.map((_,i)=>i);
 const tagEl=$("#tag"),seen=new Set();
 let qi=-1,bag=[];
 const plain=t=>t.replace(/<br>/g,"");
@@ -858,7 +858,8 @@ function showRiddle(){
   tagEl.className="tag "+r.c;
   tagEl.setAttribute("aria-pressed","false");
   $("#quizTitle").hidden=!!r.adult;                  // 18 禁卡片旁不顯示「腦筋急轉彎」
-  if(r.adult&&adultOK===null){askAge(r);return;}       // 18 禁題：先問年齡
+  if(r.adult&&adultPass!==qi){adultOK=false;askAge(r);return;}   // 18 禁題：每次都先問年齡
+  adultPass=-1;adultOK=!!r.adult;
   tagEl.setAttribute("aria-label",(r.adult?"18 禁題目：":"")+plain(r.q)+"（點一下看答案）");
   tagEl.innerHTML=`<div class="flip">
     <div class="face front"><div>${r.adult?'<span class="r18">'+NO18+'</span>':''}<span class="q">${r.q}</span><span class="t"><i>${WAIT}</i>秒</span><span class="n">${seen.size}/${pool().length}</span></div></div>
@@ -875,8 +876,8 @@ function askAge(r){
   tagEl.innerHTML=`<div class="flip"><div class="face front"><div><span class="r18 big">${NO18}</span></div></div></div>`;
   void tagEl.offsetWidth;tagEl.classList.add("enter");
   hint(`<span class="r18 inl">${NO18}</span> 你已滿 18 歲嗎？<span class="agebtns"><button class="btn sm" id="age18y">已滿 18 歲</button><button class="btn ghost sm" id="age18n">未滿 18 歲</button></span>`);
-  $("#age18y").onclick=()=>{adultOK=true;try{sessionStorage.setItem("adult18","1")}catch{};seen.delete(qi);tagEl.classList.remove("gate");qi=riddles.indexOf(r);bag.unshift(qi);qi=-1;showRiddle();};
-  $("#age18n").onclick=()=>{adultOK=false;try{sessionStorage.setItem("adult18","0")}catch{};seen.delete(qi);tagEl.classList.remove("gate");showRiddle();};
+  $("#age18y").onclick=()=>{const k=riddles.indexOf(r);adultPass=k;seen.delete(qi);tagEl.classList.remove("gate");bag.unshift(k);qi=-1;showRiddle();};
+  $("#age18n").onclick=()=>{adultOK=false;seen.delete(qi);tagEl.classList.remove("gate");showRiddle();};
 }
 tagEl.onclick=()=>{
   if(tagEl.classList.contains("gate")){tagEl.classList.remove("shake");void tagEl.offsetWidth;tagEl.classList.add("shake");return;}
@@ -1491,7 +1492,7 @@ let bonusPrev=false;
 function openBonus(k){
   const b=BONUS[k],a=$("#bonusAudio");
   $("#bonusTitle").textContent="🎵 "+b.name;$("#bonusSub").textContent=b.sub;
-  $("#bonusText").innerHTML=renderLyrics(b.lyrics);$("#bonusText").scrollTop=0;
+  $("#bonusText").innerHTML=renderLyrics(b.lyrics.split("\n").filter(l=>!/^\s*\[.*\]\s*$/.test(l)).join("\n").replace(/^\n+/,"").replace(/\n{3,}/g,"\n\n"));$("#bonusText").scrollTop=0;
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
   a.src=b.src;$("#bonusDialog").showModal();a.play().catch(()=>{});
 }
