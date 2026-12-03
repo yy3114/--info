@@ -1564,13 +1564,22 @@ sweepZone.addEventListener('pointermove',e=>{if(!swiping)return;
 function drawBank(VW,base){
   placeSweep();
   const pts=[];for(let i=0;i<BN;i++)pts.push([i/(BN-1)*VW,base-bank[i]]);
-  const path=()=>{octx.beginPath();octx.moveTo(-2,base);octx.lineTo(pts[0][0]-2,pts[0][1]);
+  // 積雪下緣「入侵」音樂列：垂下一圈不規則的雪簷（厚度跟著積雪，撥掉雪就一起變薄）
+  const lip=i=>Math.min(13,bank[i]*.5)*(.55+.45*(.5+.5*Math.sin(i*1.37+bseed[i]*2)));
+  const low=[];for(let i=0;i<BN;i++)low.push([i/(BN-1)*VW,base+lip(i)]);
+  const path=()=>{octx.beginPath();octx.moveTo(-2,low[0][1]);octx.lineTo(pts[0][0]-2,pts[0][1]);
     for(let i=1;i<BN;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];octx.quadraticCurveTo(x0,y0,(x0+x1)/2,(y0+y1)/2);}
-    octx.lineTo(VW+2,pts[BN-1][1]);octx.lineTo(VW+2,base);octx.closePath();};
+    octx.lineTo(VW+2,pts[BN-1][1]);octx.lineTo(VW+2,low[BN-1][1]);
+    for(let i=BN-2;i>=0;i--){const [x0,y0]=low[i+1],[x1,y1]=low[i];octx.quadraticCurveTo(x0,y0,(x0+x1)/2,(y0+y1)/2);}
+    octx.closePath();};
   octx.save();octx.globalAlpha=1;
   octx.shadowColor='rgba(60,90,140,.35)';octx.shadowBlur=8;octx.shadowOffsetY=-1;
-  const g=octx.createLinearGradient(0,base-BMAX-4,0,base+6);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#eef5ff');g.addColorStop(1,'#c9dbf2');
+  const g=octx.createLinearGradient(0,base-BMAX-4,0,base+14);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#eef5ff');g.addColorStop(1,'#c9dbf2');
   octx.fillStyle=g;path();octx.fill();octx.restore();
+  octx.save();octx.fillStyle='rgba(225,238,255,.92)';
+  for(let i=4;i<BN-3;i+=9){const L=Math.min(9,bank[i]*.45)*(.6+.4*Math.abs(Math.sin(i*2.3)));if(L<2.5)continue;const [x,y]=low[i];
+    octx.beginPath();octx.moveTo(x-2.2,y-1);octx.lineTo(x+2.2,y-1);octx.lineTo(x+.3,y+L);octx.closePath();octx.fill();}
+  octx.restore();
   // 表面淡藍陰影線與閃光
   octx.save();octx.strokeStyle='rgba(120,155,205,.75)';octx.lineWidth=1.6;octx.beginPath();
   for(let i=0;i<BN;i++){const [x,y]=pts[i];i?octx.lineTo(x,y+1):octx.moveTo(x,y+1);}octx.stroke();
