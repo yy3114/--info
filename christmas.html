@@ -1533,7 +1533,14 @@ function lyricSnow(dlg){
       c.moveTo(0,-r*.45);c.lineTo(r*.22,-r*.62);c.moveTo(0,-r*.45);c.lineTo(-r*.22,-r*.62);
       c.moveTo(0,-r*.72);c.lineTo(r*.14,-r*.84);c.moveTo(0,-r*.72);c.lineTo(-r*.14,-r*.84);c.stroke();}
     c.restore();};
-  let balloons=[],nextB=1.5;
+  let balloons=[],nextB=1.5,bornB=0,hearts=[];
+  function popHeart(x,y,[c1,c2]){
+    const n=46,p=[];
+    for(let i=0;i<n;i++){const t=i/n*Math.PI*2,hx=16*Math.pow(Math.sin(t),3),hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+      const a=Math.random()*Math.PI*2,d=20+Math.random()*30;
+      p.push({hx,hy,ex:Math.cos(a)*d,ey:Math.sin(a)*d,col:[c1,c2,"#fff","#ff4d7a"][i%4],z:3+Math.random()*2.5,r:Math.random()*6,vr:(Math.random()-.5)*12,a:.8+Math.random()*.2});}
+    hearts.push({x,y,t:0,s:2.1,p});
+  }
   // 保險套形狀的氣球：圓頂上方一個小儲精囊、下緣一圈捲邊、綁著彎曲的線
   const condomBalloon=(x,y,k,rot,[c1,c2])=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(k,k);c.globalAlpha=.88;
     const g=c.createLinearGradient(-18,0,18,0);g.addColorStop(0,c2);g.addColorStop(.45,c1);g.addColorStop(1,c2);
@@ -1562,13 +1569,31 @@ function lyricSnow(dlg){
     if(dlg.balloons){
       if(!reduce&&balloons.length<3&&(nextB-=dt)<=0){nextB=5+Math.random()*5;
         const cols=[["#ff8fb1","#ff5c8a"],["#ffd1dc","#ff8fab"],["#c9a7ff","#9b6bff"],["#9fe3c4","#3fbf86"]];
-        balloons.push({x:w*(.15+Math.random()*.7),y:h+70,vy:24+Math.random()*12,sw:Math.random()*6.28,s:.38+Math.random()*.42,c:cols[(Math.random()*cols.length)|0]});}
-      balloons.forEach(b=>{if(!reduce){b.y-=b.vy*dt;b.sw+=dt*1.1;}condomBalloon(b.x+Math.sin(b.sw)*14,b.y,b.s,Math.sin(b.sw)*.12,b.c);});
-      balloons=balloons.filter(b=>b.y>-110);
+        const willPop=bornB++===1||Math.random()<.22;           // 第二顆一定會破，之後約兩成會破
+        balloons.push({x:w*(.15+Math.random()*.7),y:h+70,vy:24+Math.random()*12,sw:Math.random()*6.28,s:.38+Math.random()*.42,c:cols[(Math.random()*cols.length)|0],
+          popY:willPop?h*(.3+Math.random()*.3):-1e9});}
+      balloons.forEach(b=>{if(!reduce){b.y-=b.vy*dt;b.sw+=dt*1.1;}
+        const bx=b.x+Math.sin(b.sw)*14;
+        if(b.y<b.popY){b.dead=true;popHeart(bx,b.y-10*b.s,b.c);return;}       // 破掉 → 碎片聚成愛心
+        condomBalloon(bx,b.y,b.s,Math.sin(b.sw)*.12,b.c);});
+      balloons=balloons.filter(b=>!b.dead&&b.y>-110);
+      // 愛心碎片：先炸開，再飛向愛心形狀排好、跳動一下，最後慢慢淡出飄落
+      hearts=hearts.filter(H=>(H.t+=dt)<4.2);
+      hearts.forEach(H=>{
+        const e=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+        if(H.t<.18){c.save();c.globalAlpha=1-H.t/.18;c.fillStyle="#fff";c.beginPath();c.arc(H.x,H.y,14+H.t*120,0,Math.PI*2);c.fill();c.restore();}
+        const fade=H.t<3?1:1-(H.t-3)/1.2,beat=1+.08*Math.max(0,Math.sin((H.t-1.2)*9))*(H.t>1.2&&H.t<2?1:0);
+        H.p.forEach(q=>{
+          const k=e((H.t-.15)/.9),bx=H.x+q.ex*e(H.t/.25),by=H.y+q.ey*e(H.t/.25);
+          const tx=H.x+q.hx*H.s*beat,ty=H.y+q.hy*H.s*beat+(H.t>3?(H.t-3)*30:0);
+          const x=bx*(1-k)+tx*k,y=by*(1-k)+ty*k;
+          c.save();c.globalAlpha=fade*q.a;c.fillStyle=q.col;c.shadowColor=q.col;c.shadowBlur=6;
+          c.translate(x,y);c.rotate(q.r+H.t*q.vr*(1-k));c.fillRect(-q.z/2,-q.z/2,q.z,q.z*.7);c.restore();});
+      });
     }
     if(!reduce)raf=requestAnimationFrame(frame);
   }
-  const start=()=>{flakes=[];balloons=[];nextB=2+Math.random()*2;last=0;w=h=0;
+  const start=()=>{flakes=[];balloons=[];hearts=[];bornB=0;nextB=2+Math.random()*2;last=0;w=h=0;
     requestAnimationFrame(()=>{w=dlg.clientWidth;h=dlg.clientHeight;const pr=Math.min(2,devicePixelRatio||1);cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);
       for(let i=0;i<16;i++)flakes.push(spawn(true));if(!raf)raf=requestAnimationFrame(frame);});};
   dlg.startSnow=start;
