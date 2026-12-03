@@ -327,7 +327,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .lyr .part{margin:14px 0 2px;font-size:11.5px;letter-spacing:.14em;font-weight:900}
 .lyr .part.m{color:#8fc8ff}.lyr .part.f{color:#ffb3c7}.lyr .part.d{color:var(--gold)}
 .lyr p{margin:0}
-.lyr p.kl{cursor:pointer;transition:color .35s,opacity .35s,transform .35s,text-shadow .35s;transform-origin:left center;border-radius:6px}
+.lyr>*{transform:translate3d(0,var(--fy,0px),0)}
+.lyr p.kl{cursor:pointer;transition:color .35s,opacity .35s,scale .35s,text-shadow .35s;transform-origin:left center;border-radius:6px}
 .lyr p.kl.past{opacity:.45}
 .sync-btn{position:absolute;top:12px;right:54px;z-index:4;border:0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;background:#ffffff26;color:#fff;box-shadow:inset 0 0 0 1px #ffffff55}
 .sync-btn[hidden]{display:none}
@@ -341,7 +342,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .sync-copy{background:#f3c45a;color:#5b1a14}
 .sync-done{font-size:12.5px;color:#fff;line-height:1.6;text-align:center}
 .sync-bar textarea{height:90px;border-radius:8px;border:0;padding:6px;font-size:11px;background:#fff;color:#222}
-.lyr p.kl.cur{color:#ffe08a;opacity:1;transform:scale(1.06);text-shadow:0 0 10px #f3c45a99}
+.lyr p.kl.cur{color:#ffe08a;opacity:1;scale:1.06;text-shadow:0 0 10px #f3c45a99}
 #bonusDialog .lyr p.kl.cur{color:#ff9be0;text-shadow:0 0 12px #ff5cc8cc}
 .lyr p.kl.cur{font-weight:900}
 .lyr .cue{font-size:11.5px;font-style:italic;color:#b9c6dc;margin:-2px 0 2px}
@@ -1558,14 +1559,18 @@ function buildMural(){
     const fx=m.fx.map(([kind,l,t,w,h,bg,an])=>`<div class="${kind}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;${bg?`background:${bg};`:""}animation:${an}"></div>`).join("");
     return `<div class="pnl" style="background-image:url(${m.src})">${figs}${fx}<div class="shade"></div></div>`;
   }).join("");
-  $("#bonusText").addEventListener("scroll",syncMural,{passive:true});
+  $("#bonusDialog").onFrame=syncMural;                     // 每一格畫面同步，不靠 scroll 事件
   addEventListener("resize",syncMural);
 }
 // 歌詞捲到哪，壁畫就跟著移到相對位置：開頭是第一幅頂端，結尾是第三幅底部
-function syncMural(){
+let muralY=null;
+function syncMural(dt){
   const sc=$("#bonusText"),st=$("#muralStack"),m=$("#mural");if(m.hidden)return;
-  const range=Math.max(1,sc.scrollHeight-sc.clientHeight),p=Math.min(1,Math.max(0,sc.scrollTop/range));
-  st.style.transform=`translateY(${-(st.offsetHeight-m.clientHeight)*p}px)`;
+  const sub=parseFloat(sc.style.getPropertyValue("--fy"))||0;          // 含次像素的實際捲動位置
+  const range=Math.max(1,sc.scrollHeight-sc.clientHeight),p=Math.min(1,Math.max(0,(sc.scrollTop-sub)/range));
+  const tgt=-(st.offsetHeight-m.clientHeight)*p;
+  if(muralY==null||typeof dt!=="number")muralY=tgt;else muralY+=(tgt-muralY)*(1-Math.exp(-dt*5));   // 阻尼追隨，消除殘留頓點
+  st.style.transform=`translate3d(0,${muralY.toFixed(2)}px,0)`;
 }
 // 只留歌詞本文（不顯示 [段落／提示詞]）；段落與小節之間都空一行
 function plainLyrics(text){
@@ -1606,7 +1611,7 @@ function openBonus(k){
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
   $("#bonusDialog").balloons=k===0;bonusKey=b.name;
   $("#bonusDialog").classList.toggle("rhapsody",k===1);
-  $("#mural").hidden=k!==1;if(k===1){buildMural();requestAnimationFrame(syncMural);}                // 〈泌醫狂想曲〉底部淡淡的石柱圖                         // 〈我的告白氣球〉才飄氣球
+  $("#mural").hidden=k!==1;if(k===1){buildMural();muralY=null;requestAnimationFrame(()=>syncMural());}                // 〈泌醫狂想曲〉底部淡淡的石柱圖                         // 〈我的告白氣球〉才飄氣球
   a.src=b.src;$("#bonusDialog").showModal();a.play().catch(()=>{});
 }
 // 歌詞：依段落標示男聲／女聲／合唱
@@ -1875,17 +1880,38 @@ function karaoke(dlg,box,scroller,getAudio,getKey){
     const T=timing(a);if(!T)return -1;
     const x=(t-T.t0)/(T.t1-T.t0)*lines.total;let c=0;lines.forEach((L,i)=>{if(x>=L.w0)c=i;});return c;
   }
-  function tick(){
+  // 絲滑捲動：
+  //  1) 自己維持一個連續的播放時鐘（瀏覽器回報的 currentTime 常常每 0.25 秒才跳一次）
+  //  2) 依時鐘在「這一句」與「下一句」之間連續內插出捲動位置（不是每換一句才跳一次）
+  //  3) 再經過一層阻尼追隨，轉折處也不會有頓點
+  let clk=0,fy=null,lastNow=0;
+  function tick(now){
     raf=0;if(!dlg.open)return;
+    const dt=Math.min(.1,lastNow?(now-lastNow)/1000:.016);lastNow=now;
     const a=getAudio();
     if(a&&lines.length){
+      if(a.paused||sync)clk=a.currentTime;
+      else{clk+=dt*(a.playbackRate||1);const d=a.currentTime-clk;if(Math.abs(d)>.6)clk=a.currentTime;else clk+=d*Math.min(1,dt*2);}
       const cur=curIndex(a);
       lines.forEach((L,i)=>{L.el.classList.toggle("cur",i===cur);L.el.classList.toggle("past",i<cur);});
-      if(cur>=0&&cur!==lines.last&&performance.now()-userScroll>3500){
-        const el=lines[cur].el,top=el.offsetTop-scroller.offsetTop-scroller.clientHeight*.35;
-        scroller.scrollTo({top,behavior:"smooth"});}
       lines.last=cur;
+      const user=performance.now()-userScroll<3500;
+      if(user||sync){fy=null;scroller.style.setProperty("--fy","0px");}
+      else{
+        const i=Math.max(0,cur),s0=startOf(i,a),s1=i+1<lines.length?startOf(i+1,a):(a.duration||s0+4);
+        const f=s0==null||s1==null||s1<=s0?0:Math.min(1,Math.max(0,(clk-s0)/(s1-s0)));
+        const top=el=>{let y=0,n=el;while(n&&n!==scroller&&n!==dlg){y+=n.offsetTop;n=n.offsetParent;}return n===dlg?y-scroller.offsetTop:y;};
+        const y0=top(lines[i].el),y1=i+1<lines.length?top(lines[i+1].el):y0;
+        const target=y0+(y1-y0)*f-scroller.clientHeight*.35;
+        const max=scroller.scrollHeight-scroller.clientHeight,tgt=Math.max(0,Math.min(max,target));
+        if(fy==null)fy=scroller.scrollTop;
+        fy+=(tgt-fy)*(1-Math.exp(-dt*3.2));
+        // scrollTop 只能是整數像素（會一格一格跳）→ 整數部分交給 scrollTop，小數部分用 transform 補上，達到次像素的連續移動
+        const ip=Math.floor(fy);if(scroller.scrollTop!==ip)scroller.scrollTop=ip;
+        scroller.style.setProperty("--fy",(-(fy-scroller.scrollTop)).toFixed(3)+"px");
+      }
     }
+    if(dlg.onFrame)dlg.onFrame(dt);
     raf=requestAnimationFrame(tick);
   }
   function syncBar(){
@@ -1907,7 +1933,7 @@ function karaoke(dlg,box,scroller,getAudio,getKey){
   sbtn.onclick=()=>{const a=getAudio();sync={rec:[]};a.currentTime=0;a.play().catch(()=>{});scroller.scrollTo({top:0});syncBar();};
   dlg.addEventListener("close",()=>{sync=null;syncBar();});
   dlg.karaokeStart=()=>{
-    const a=getAudio();setTimeout(()=>{if(dlg.open&&a&&a.paused&&a===$("#bonusAudio"))a.play().catch(()=>{});},600);build();lines.last=-2;userScroll=0;sync=null;syncBar();if(!raf)raf=requestAnimationFrame(tick);};
+    const a=getAudio();setTimeout(()=>{if(dlg.open&&a&&a.paused&&a===$("#bonusAudio"))a.play().catch(()=>{});},600);build();lines.last=-2;userScroll=0;fy=null;clk=a?a.currentTime:0;lastNow=0;sync=null;syncBar();if(!raf)raf=requestAnimationFrame(tick);};
 }
 let bonusKey="";
 karaoke($("#bonusDialog"),$("#bonusText"),$("#bonusText"),()=>$("#bonusAudio"),()=>bonusKey);
