@@ -1587,6 +1587,13 @@ function lyricSnow(dlg){
     else if(pose==="guard"){ax=neck[0]+8;ay=neck[1]+10;wa=-1.5;}                      // 兵器直立站崗
     else if(pose==="kata"){const q=ph*3;ax=neck[0]+10*Math.cos(q);ay=neck[1]+2+8*Math.sin(q);wa=q*1.3;}
     else {ax=neck[0]+8;ay=neck[1]+8-sw*3;wa=pose==="flee"?2.6:-.5;}
+    if(pose==="climb"||pose==="hang"){                                  // 雙手往上抓（攀爬交替／垂降握繩）
+      const p=pose==="climb"?Math.sin(ph*9):0;
+      c.beginPath();c.moveTo(...neck);c.lineTo(neck[0]+5,neck[1]-14-p*5);c.moveTo(...neck);c.lineTo(neck[0]-4,neck[1]-14+p*5);c.stroke();
+      c.restore();
+      const sx=x,sy=y-52*k;c.save();c.font=`900 ${Math.round(13*k)}px sans-serif`;c.textAlign="center";c.fillStyle=col;c.shadowColor=col;c.shadowBlur=6;
+      c.fillText(g==="f"?"♀":"♂",sx+(pose==="hang"?14*k:0),sy+(pose==="hang"?8*k:0));c.restore();return;
+    }
     c.beginPath();c.moveTo(...neck);c.lineTo(ax,ay);c.moveTo(...neck);c.lineTo(neck[0]-7,neck[1]+11+sw*3);c.stroke();
     c.save();c.translate(ax,ay);c.rotate(wa);c.beginPath();
     if(weapon==="spear"){c.moveTo(-12,0);c.lineTo(24,0);c.stroke();c.beginPath();c.moveTo(24,-3);c.lineTo(31,0);c.lineTo(24,3);c.closePath();c.fill();}
@@ -1601,17 +1608,53 @@ function lyricSnow(dlg){
   }
   // 場景：fight 對戰、roll 地面纏鬥翻滾、guard 站崗、kata 獨自比劃
   function newScene(){
-    const kinds=["fight","fight","roll","guard","kata"],kind=kinds[(Math.random()*kinds.length)|0];
+    const kinds=["fight","fight","roll","guard","kata","climb","climb","rappel","emerge","emerge"],kind=kinds[(Math.random()*kinds.length)|0];
     const g=()=>Math.random()<.5?"m":"f",k=1.35+Math.random()*.45;
     return {kind,t:0,y:h*(.45+Math.random()*.38),k,ga:g(),gb:g(),wa:Math.random()<.5?"spear":"sword",wb:Math.random()<.5?"spear":"sword",
-      win:Math.random()<.5?1:-1,dir:Math.random()<.5?1:-1,dur:kind==="guard"?7:kind==="kata"?6.5:kind==="roll"?6.5:6.2,spk:[]};
+      win:Math.random()<.5?1:-1,dir:Math.random()<.5?1:-1,dur:{guard:7,kata:6.5,roll:6.5,climb:7.5,rappel:7,emerge:5.5}[kind]||6.2,spk:[]};
   }
   const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
   function spark(F,x,y){if(Math.random()<.35)F.spk.push({x,y,vx:(Math.random()-.5)*180,vy:-60-Math.random()*100,l:.5});}
   function drawSpk(F,dt){F.spk=F.spk.filter(s=>(s.l-=dt)>0);
     F.spk.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=300*dt;c.save();c.globalAlpha=s.l*2;c.fillStyle="#fff6c2";c.shadowColor="#ffd27a";c.shadowBlur=8;c.beginPath();c.arc(s.x,s.y,2,0,Math.PI*2);c.fill();c.restore();});}
+  // 目前畫面上看得到的歌詞（相對於卡片的位置、文字實際寬度）
+  function visLines(){
+    const dr=dlg.getBoundingClientRect(),sc=dlg.querySelector(".lyr"),sr=sc?sc.getBoundingClientRect():dr,out=[];
+    dlg.querySelectorAll(".lyr p").forEach(el=>{const rg=document.createRange();rg.selectNodeContents(el);const r=rg.getBoundingClientRect();
+      if(r.width>8&&r.top>sr.top+10&&r.bottom<sr.bottom-6)out.push({x0:r.left-dr.left,x1:r.right-dr.left,top:r.top-dr.top,bot:r.bottom-dr.top});});
+    return out;
+  }
   function drawFight(F,dt){
-    const t=F.t,mid=w/2,k=F.k,gapX=26*k,y=F.y;
+    const t=F.t,mid=w/2,k=F.k*.85,gapX=26*k,y=F.y;
+    if(F.kind==="climb"){                                                    // 從下方一行一行往上爬（攀住字的上緣再翻上去）
+      if(!F.path){const L=visLines().sort((a,b)=>b.top-a.top);if(L.length<3){F.t=F.dur;return;}
+        const st=Math.floor(Math.random()*Math.max(1,L.length-5)),seg=L.slice(st,st+5);
+        let x=seg[0].x0+(seg[0].x1-seg[0].x0)*(.3+Math.random()*.4);
+        F.path=seg.map(l=>{x=Math.max(l.x0+10,Math.min(l.x1-10,x+(Math.random()-.5)*30));return {x,y:l.top+2};});}
+      const P=F.path,per=(F.dur-1.2)/P.length,i=Math.min(P.length-1,Math.floor(t/per)),q=(t-i*per)/per;
+      const a=P[i],b=P[i+1];
+      if(b&&q>.45){const u=sm((q-.45)/.55);warrior(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,1,k,t,"climb",F.ga,"spear");}   // 往上攀
+      else if(t<P.length*per){warrior(a.x,a.y,Math.sin(t*2)>0?1:-1,k,t,q<.2?"win":"guard",F.ga,"spear");}            // 站在這一行上
+      else{const e2=(t-P.length*per)/1.2;warrior(a.x+e2*w*.7*F.dir,a.y,F.dir,k,t,"run",F.ga,"spear");}               // 爬到頂後跑走
+      return;
+    }
+    if(F.kind==="rappel"){                                                   // 從卡片頂端垂降，蹬著歌詞一段段下來，再拉繩回去
+      if(F.rx==null){const L=visLines();F.rx=L.length?L[(Math.random()*L.length)|0].x1+8:w*.6;F.rx=Math.min(w-20,F.rx);F.bot=h*(.55+Math.random()*.25);}
+      const down=Math.min(1,t/(F.dur*.6)),up=Math.max(0,(t-F.dur*.72)/(F.dur*.28));
+      const yy=10+(F.bot-10)*(down-up)+Math.max(0,Math.sin(t*6))*6*(1-up),swing=Math.sin(t*6)*8;
+      c.save();c.strokeStyle="#e8d9b0";c.lineWidth=1.6;c.setLineDash([4,3]);c.beginPath();c.moveTo(F.rx,0);c.lineTo(F.rx+swing,yy-48*k);c.stroke();c.restore();
+      warrior(F.rx+swing+6*k,yy,-1,k,t,"hang",F.ga,"sword",-.25+Math.sin(t*6)*.12);return;
+    }
+    if(F.kind==="emerge"){                                                   // 從一行歌詞的字裡鑽出來，比劃幾下，再鑽回去
+      if(!F.ln){const L=visLines();if(!L.length){F.t=F.dur;return;}F.ln=L[(Math.random()*L.length)|0];F.ex=F.ln.x0+(F.ln.x1-F.ln.x0)*(.25+Math.random()*.5);}
+      const ln=F.ln,base=ln.top+(ln.bot-ln.top)*.55,rise=t<1?sm(t):t>F.dur-1?sm(F.dur-t):1;
+      const yy=base+(1-rise)*56*k;
+      c.save();c.beginPath();c.rect(0,0,w,base);c.clip();                  // 只畫字上方的部分，像從字裡冒出來
+      warrior(F.ex,yy,Math.sin(t*1.7)>0?1:-1,k,t,t>1&&t<F.dur-1?"kata":"guard",F.ga,F.wa);c.restore();
+      if((t<.4||Math.abs(t-(F.dur-1))<.3)&&Math.random()<.6)F.spk.push({x:F.ex+(Math.random()-.5)*20,y:base,vx:(Math.random()-.5)*120,vy:-80-Math.random()*80,l:.5});
+      c.save();c.globalAlpha=.6*rise;c.strokeStyle=F.ga==="f"?"#ffa8dc":"#8fd8ff";c.lineWidth=1.5;c.beginPath();c.ellipse(F.ex,base,16*k,3*k,0,0,Math.PI*2);c.stroke();c.restore();
+      drawSpk(F,dt);return;
+    }
     if(F.kind==="guard"){                                                   // 走進來站崗、左右張望、再走出去
       const tx=w*(.3+.4*((F.y*7)%1)),inT=1.3,outT=F.dur-1.3;
       let x,pose="guard",d=F.dir;
