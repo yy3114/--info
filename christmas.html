@@ -1560,15 +1560,15 @@ function lyricSnow(dlg){
     flakes=flakes.filter(f=>f.y<h+14);
     // 保險套氣球（只在〈我的告白氣球〉）：偶爾從下方緩緩飄上來
     if(dlg.balloons){
-      if(!reduce&&balloons.length<2&&(nextB-=dt)<=0){nextB=4+Math.random()*6;
+      if(!reduce&&balloons.length<1&&(nextB-=dt)<=0){nextB=12+Math.random()*10;
         const cols=[["#ff8fb1","#ff5c8a"],["#ffd1dc","#ff8fab"],["#c9a7ff","#9b6bff"],["#9fe3c4","#3fbf86"]];
-        balloons.push({x:w*(.15+Math.random()*.7),y:h+70,vy:26+Math.random()*14,sw:Math.random()*6.28,s:.8+Math.random()*.4,c:cols[(Math.random()*cols.length)|0]});}
+        balloons.push({x:w*(.15+Math.random()*.7),y:h+70,vy:24+Math.random()*12,sw:Math.random()*6.28,s:.5+Math.random()*.15,c:cols[(Math.random()*cols.length)|0]});}
       balloons.forEach(b=>{if(!reduce){b.y-=b.vy*dt;b.sw+=dt*1.1;}condomBalloon(b.x+Math.sin(b.sw)*14,b.y,b.s,Math.sin(b.sw)*.12,b.c);});
       balloons=balloons.filter(b=>b.y>-110);
     }
     if(!reduce)raf=requestAnimationFrame(frame);
   }
-  const start=()=>{flakes=[];balloons=[];nextB=1.2;last=0;w=h=0;
+  const start=()=>{flakes=[];balloons=[];nextB=5+Math.random()*4;last=0;w=h=0;
     requestAnimationFrame(()=>{w=dlg.clientWidth;h=dlg.clientHeight;const pr=Math.min(2,devicePixelRatio||1);cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);
       for(let i=0;i<16;i++)flakes.push(spawn(true));if(!raf)raf=requestAnimationFrame(frame);});};
   dlg.startSnow=start;
