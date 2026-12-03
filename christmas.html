@@ -330,6 +330,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .lyr p.kl{cursor:pointer;transition:color .35s,opacity .35s,transform .35s,text-shadow .35s;transform-origin:left center;border-radius:6px}
 .lyr p.kl.past{opacity:.45}
 .sync-btn{position:absolute;top:12px;right:54px;z-index:4;border:0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;background:#ffffff26;color:#fff;box-shadow:inset 0 0 0 1px #ffffff55}
+.sync-btn[hidden]{display:none}
+.lyr .sec-sep{height:1.2em}.lyr .stz+.stz{margin-top:1.2em}
 .sync-bar{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:#0b0614ee;box-shadow:0 -6px 20px #0008}
 .sync-bar[hidden]{display:none}
 .sync-tap{border:0;border-radius:14px;padding:14px 10px;font-size:17px;font-weight:900;background:linear-gradient(180deg,#ffe08a,#f3c45a);color:#5b1a14;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -1169,7 +1171,7 @@ Merry Christmas, hearts aglow
 Let it shine and let it snow!`
   },
   {
-    name:"今暝歡喜",description:"原創台語歌・男女對唱",
+    name:"今暝歡喜",description:"原創台語歌・男女對唱",plain:true,
     src:"media/taigi-duet.mp3",
     lyrics:`[Verse 1 — Male]
 你講欲早睏　煞閣走出來
@@ -1491,6 +1493,17 @@ function resume(){
 
 window.santaVoice=new Audio("media/santa-hohoho.mp3?v=2");santaVoice.preload="auto";santaVoice.load();
 let voiceUnlocked=false;
+// 只留歌詞本文（不顯示 [段落／提示詞]）；段落與小節之間都空一行
+function plainLyrics(text){
+  const esc=x=>x.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+  const secs=[];let cur=[];
+  text.split("\n").forEach(l=>{if(/^\s*\[.*\]\s*$/.test(l)){if(cur.join("").trim())secs.push(cur);cur=[];}else cur.push(l);});
+  if(cur.join("").trim())secs.push(cur);
+  return secs.map(sec=>{
+    const stanzas=sec.join("\n").trim().split(/\n\s*\n/);
+    return '<div class="sec">'+stanzas.map(st=>'<div class="stz">'+st.split("\n").map(x=>`<p>${esc(x.trim())}</p>`).join("")+'</div>').join("")+'</div>';
+  }).join('<div class="sec-sep"></div>');
+}
 // 歌詞排版：依段落標示男聲／女聲／合唱；[Intro: dramatic piano…] 這類舞台指示以小字顯示
 function renderLyrics(text){
   const SEC={"Verse 1":"主歌一","Verse 2":"主歌二","Verse 3":"主歌三","Chorus":"副歌","Final Chorus":"最終副歌","Bridge":"橋段","Pre-Chorus":"導歌","Outro":"尾聲","Intro":"前奏"};
@@ -1515,15 +1528,7 @@ let bonusPrev=false;
 function openBonus(k){
   const b=BONUS[k],a=$("#bonusAudio");
   $("#bonusTitle").textContent="🎵 "+b.name;$("#bonusSub").textContent=b.sub;
-  // 只留歌詞本文；段落與小節之間都空一行
-  const esc=x=>x.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
-  const secs=[];let cur=[];
-  b.lyrics.split("\n").forEach(l=>{if(/^\s*\[.*\]\s*$/.test(l)){if(cur.join("").trim())secs.push(cur);cur=[];}else cur.push(l);});
-  if(cur.join("").trim())secs.push(cur);
-  $("#bonusText").innerHTML=secs.map(sec=>{
-    const stanzas=sec.join("\n").trim().split(/\n\s*\n/);
-    return '<div class="sec">'+stanzas.map(st=>'<div class="stz">'+st.split("\n").map(x=>`<p>${esc(x.trim())}</p>`).join("")+'</div>').join("")+'</div>';
-  }).join('<div class="sec-sep"></div>');$("#bonusText").scrollTop=0;
+  $("#bonusText").innerHTML=plainLyrics(b.lyrics);$("#bonusText").scrollTop=0;
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
   $("#bonusDialog").balloons=k===0;bonusKey=b.name;                         // 〈我的告白氣球〉才飄氣球
   a.src=b.src;$("#bonusDialog").showModal();a.play().catch(()=>{});
@@ -1532,7 +1537,7 @@ function openBonus(k){
 $("#lyricsBtn").onclick=()=>{
   const t=tracks[current];if(!t||!t.lyrics)return;
   $("#lyrTitle").textContent="♫ "+t.name;
-  $("#lyrText").innerHTML=renderLyrics(t.lyrics);
+  $("#lyrText").innerHTML=t.plain?plainLyrics(t.lyrics):renderLyrics(t.lyrics);
   $("#lyricsDialog").showModal();
 };
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
@@ -1642,6 +1647,7 @@ function karaoke(dlg,box,scroller,getAudio,getKey){
       else if(n.classList.contains("gap")||n.classList.contains("sec-sep")||n.classList.contains("part")||(n.classList.contains("stz")&&lines.length))gap=Math.max(gap,lines.length?1.6:0);
     }
     lines.total=w;loadTimes();
+    sbtn.hidden=!!LYRIC_TIMES[getKey()];                   // 已對好時間的歌不需要「對時」
     lines.forEach((L,i)=>{L.el.classList.add("kl");L.el.onclick=()=>{if(sync)return;const a=getAudio(),st=startOf(i,a);if(st!=null)a.currentTime=st+.02;};});
   }
   const timing=a=>{const d=a&&a.duration;if(!d||!isFinite(d))return null;return {t0:Math.min(8,Math.max(3,d*.04)),t1:d-Math.max(5,d*.06)};};
