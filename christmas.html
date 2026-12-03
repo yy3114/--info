@@ -1618,7 +1618,9 @@ lyricSnow($("#bonusDialog"));lyricSnow($("#lyricsDialog"));
    沒有逐句時間碼，所以依「歌詞字數＋段落間奏」把每一句平均分配到歌曲的演唱時段（扣掉前奏與尾奏）。
    目前這句會亮金色並放大，唱過的變淡，畫面自動捲動跟著走；點任何一句可以跳到那裡。 */
 // 已對好的逐句時間碼（秒）：有的話照時間碼點亮；沒有的話用字數估算
-const LYRIC_TIMES={};
+const LYRIC_TIMES={
+  "今暝歡喜":[3.5,7,10.5,13.7,17.9,21,23.7,27.9,31.9,34.9,38.3,41.6,45.6,47.3,48.8,51,52.5,55.7,59.1,62.5]
+};
 const fmtT=t=>{const m=Math.floor(t/60),x=t-m*60;return m+":"+(x<10?"0":"")+x.toFixed(1);};
 function karaoke(dlg,box,scroller,getAudio,getKey){
   let lines=[],raf=0,userScroll=0,times=null,sync=null;
