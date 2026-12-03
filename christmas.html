@@ -354,6 +354,16 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #bonusDialog.rhapsody{background:#141210}
 #bonusDialog.rhapsody #bonusText,#bonusDialog.rhapsody #bonusTitle,#bonusDialog.rhapsody #bonusSub{margin-left:14px;margin-right:14px}
 #bonusTitle,#bonusSub,#bonusAudio,#bonusText{position:relative;z-index:1}
+/* 〈我的告白氣球〉霓虹燈管男女：固定不動，柔和閃爍並慢慢變換顏色 */
+.neon{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none;background:#0b0716}
+.neon[hidden]{display:none}
+.neon i{position:absolute;inset:0;background:url(media/neon-couple.jpg) center 30%/cover no-repeat;opacity:.42;
+  animation:neonHue 24s linear infinite,neonFlicker 7s steps(1,end) infinite}
+.neon::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b0716e6 0%,#0b0716a6 22%,#0b071673 55%,#0b071699 100%)}
+@keyframes neonHue{from{filter:hue-rotate(0deg) saturate(1.1)}to{filter:hue-rotate(360deg) saturate(1.1)}}
+@keyframes neonFlicker{0%,100%{opacity:.42}8%{opacity:.36}9%{opacity:.44}31%{opacity:.4}46%{opacity:.18}47%{opacity:.42}48%{opacity:.22}49%{opacity:.42}72%{opacity:.38}84%{opacity:.44}}
+@media(prefers-reduced-motion:reduce){.neon i{animation:none}}
+#bonusDialog:has(#neon:not([hidden])){background:#0b0716}
 /* 〈泌醫狂想曲〉三幅壁畫：上下相接，隨歌詞捲動由下往上移動；人物各自有小動作 */
 .mural{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
 .mural[hidden]{display:none}
@@ -601,6 +611,7 @@ video{
   <p class="bonus-sub" id="bonusSub"></p>
   <audio id="bonusAudio" controls preload="none"></audio>
   <div class="lyr bonus-lyr" id="bonusText"></div>
+  <div class="neon" id="neon" hidden aria-hidden="true"><i></i></div>
   <div class="mural" id="mural" hidden aria-hidden="true"><div class="stack" id="muralStack"></div></div>
 </dialog>
 
@@ -1639,6 +1650,7 @@ function openBonus(k){
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
   $("#bonusDialog").balloons=k===0;bonusKey=b.name;
   $("#bonusDialog").classList.toggle("rhapsody",k===1);
+  $("#neon").hidden=k!==0;                                         // 〈我的告白氣球〉霓虹男女底圖
   $("#mural").hidden=k!==1;if(k===1){buildMural();muralY=null;requestAnimationFrame(()=>syncMural());}                // 〈泌醫狂想曲〉底部淡淡的石柱圖                         // 〈我的告白氣球〉才飄氣球
   a.src=b.src;$("#bonusDialog").showModal();a.play().catch(()=>{});
 }
