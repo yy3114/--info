@@ -349,9 +349,32 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   background:radial-gradient(circle,#ffffff14 1.2px,transparent 1.8px) 0 0/18px 18px,linear-gradient(180deg,#3b1450,#170824);color:#f4efe2;
   box-shadow:0 20px 50px #0009,inset 0 0 0 3px #c084fc}
 #bonusDialog[open]{display:flex}
-#bonusDialog.rhapsody{background:
-  linear-gradient(180deg,#170824 0%,#170824e0 22%,#1708248c 42%,#17082466 70%,#17082459 100%),
-  url(media/rhapsody-bg.jpg) center bottom/cover no-repeat,#170824}
+#bonusDialog.rhapsody{background:#170824}
+#bonusTitle,#bonusSub,#bonusAudio,#bonusText{position:relative;z-index:1}
+/* 〈泌醫狂想曲〉三幅壁畫：上下相接，隨歌詞捲動由下往上移動；人物各自有小動作 */
+.mural{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.mural[hidden]{display:none}
+.mural .stack{position:absolute;left:0;right:0;top:0;will-change:transform}
+.mural .pnl{position:relative;width:100%;aspect-ratio:941/1672;background-size:100% 100%}
+.mural .shade{position:absolute;inset:0;background:linear-gradient(180deg,#170824f2 0%,#170824cc 16%,#17082480 34%,#17082473 100%)}
+.mural .fig{position:absolute;background-repeat:no-repeat;
+  -webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent 100%);mask-image:radial-gradient(closest-side,#000 74%,transparent 100%)}
+.mural .glow{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.mural .wave{position:absolute;background:repeating-linear-gradient(100deg,transparent 0 18px,#ffffff2e 22px,transparent 30px);background-size:200% 100%;mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+@keyframes mLeanR{0%,100%{transform:rotate(0) translateX(0)}50%{transform:rotate(1.6deg) translateX(1.2%)}}
+@keyframes mLeanL{0%,100%{transform:rotate(0) translateX(0)}50%{transform:rotate(-1.6deg) translateX(-1.2%)}}
+@keyframes mBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.022)}}
+@keyframes mSway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes mBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}}
+@keyframes mPeck{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(6deg)}90%{transform:rotate(-3deg)}}
+@keyframes mMarch{0%,100%{transform:translateY(0)}25%{transform:translateY(-4%)}50%{transform:translateY(0)}75%{transform:translateY(-4%)}}
+@keyframes mKissR{0%,100%{transform:translateX(0) rotate(0)}45%,60%{transform:translateX(2.2%) rotate(1.4deg)}}
+@keyframes mKissL{0%,100%{transform:translateX(0) rotate(0)}45%,60%{transform:translateX(-2.2%) rotate(-1.4deg)}}
+@keyframes mPulse{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:.75;transform:scale(1.1)}}
+@keyframes mWave{to{background-position:-200% 0}}
+@keyframes mTwinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+@media(prefers-reduced-motion:reduce){.mural *{animation:none!important}}
 #bonusDialog.rhapsody .lyr p{text-shadow:0 0 4px #000,0 1px 3px #000,0 0 10px #000c}
 #bonusDialog.rhapsody .lyr p.kl.past{opacity:.6}
 .lyr-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;border-radius:inherit}
@@ -556,6 +579,7 @@ video{
   <p class="bonus-sub" id="bonusSub"></p>
   <audio id="bonusAudio" controls preload="none"></audio>
   <div class="lyr bonus-lyr" id="bonusText"></div>
+  <div class="mural" id="mural" hidden aria-hidden="true"><div class="stack" id="muralStack"></div></div>
 </dialog>
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
@@ -1501,6 +1525,48 @@ function resume(){
 
 window.santaVoice=new Audio("media/santa-hohoho.mp3?v=2");santaVoice.preload="auto";santaVoice.load();
 let voiceUnlocked=false;
+// 壁畫人物動態：從原畫切出人物所在區塊，疊在原位做小幅度動作（邊緣羽化，與原畫融合）
+// 區塊位置以原畫百分比表示：[left, top, width, height, 動畫, 秒數, 轉軸]
+const MURALS=[
+  {src:"media/mural-1.jpg",figs:[
+    [8,4.5,28,30,"mSway",7,"50% 100%"],          // 哈索爾女神端坐
+    [53,18.5,25,7.5,"mPeck",3.2,"50% 80%"],      // 親吻的鴿子
+    [15,38,32,50,"mLeanR",6,"50% 100%"],         // 法老靠向王后
+    [50,41,36,47,"mLeanL",6,"50% 100%"],         // 王后靠向法老
+    [3,73,23,8,"mBob",2.6,"50% 100%"],[73,73,24,8,"mBob",2.9,"50% 100%"]],    // 左右成對的鳥
+   fx:[["glow",36,34,28,9,"radial-gradient(#ffe08a,transparent 70%)","mPulse 4s ease-in-out infinite"],
+       ["wave",0,83.5,100,5,"","mWave 6s linear infinite"],["wave",36,27.5,62,5,"","mWave 7s linear infinite"]]},
+  {src:"media/mural-2.jpg",figs:[
+    [0,25,27,48,"mBreath",4.2,"50% 100%"],       // 左邊持盾戰士
+    [73,27,27,46,"mBreath",4.6,"50% 100%"],      // 右邊持盾戰士
+    [2,15,96,6.5,"mMarch",1.6,"50% 100%"]],      // 上方行進的士兵
+   fx:[["glow",22,23.5,16,9,"radial-gradient(#ffd27a,transparent 70%)","mPulse 5s ease-in-out infinite"],
+       ["wave",59,42,20,8,"","mWave 3.5s linear infinite"]]},
+  {src:"media/mural-3.jpg",figs:[
+    [2,13,45,82,"mKissR",8,"50% 100%"],          // 男子靠近親吻
+    [43,17,42,78,"mKissL",8,"50% 100%"],         // 女子靠近親吻
+    [72,55,25,13,"mBob",3.4,"50% 100%"]],        // 水邊白鷺
+   fx:[["glow",78,7,14,8,"radial-gradient(#fff3b0,transparent 70%)","mTwinkle 3s ease-in-out infinite"],
+       ["glow",24,9,10,6,"radial-gradient(#fff,transparent 70%)","mTwinkle 2.3s ease-in-out infinite"],
+       ["wave",72,62,28,6,"","mWave 5s linear infinite"]]}
+];
+let muralBuilt=false;
+function buildMural(){
+  if(muralBuilt)return;muralBuilt=true;
+  $("#muralStack").innerHTML=MURALS.map(m=>{
+    const figs=m.figs.map(([l,t,w,h,an,sec,org],i)=>`<div class="fig" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;background-image:url(${m.src});background-size:${100/w*100}% ${100/h*100}%;background-position:${w>=100?0:l/(100-w)*100}% ${h>=100?0:t/(100-h)*100}%;transform-origin:${org};animation:${an} ${sec}s ease-in-out ${-i*.7}s infinite"></div>`).join("");
+    const fx=m.fx.map(([kind,l,t,w,h,bg,an])=>`<div class="${kind}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;${bg?`background:${bg};`:""}animation:${an}"></div>`).join("");
+    return `<div class="pnl" style="background-image:url(${m.src})">${figs}${fx}<div class="shade"></div></div>`;
+  }).join("");
+  $("#bonusText").addEventListener("scroll",syncMural,{passive:true});
+  addEventListener("resize",syncMural);
+}
+// 歌詞捲到哪，壁畫就跟著移到相對位置：開頭是第一幅頂端，結尾是第三幅底部
+function syncMural(){
+  const sc=$("#bonusText"),st=$("#muralStack"),m=$("#mural");if(m.hidden)return;
+  const range=Math.max(1,sc.scrollHeight-sc.clientHeight),p=Math.min(1,Math.max(0,sc.scrollTop/range));
+  st.style.transform=`translateY(${-(st.offsetHeight-m.clientHeight)*p}px)`;
+}
 // 只留歌詞本文（不顯示 [段落／提示詞]）；段落與小節之間都空一行
 function plainLyrics(text){
   const esc=x=>x.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
@@ -1539,7 +1605,8 @@ function openBonus(k){
   $("#bonusText").innerHTML=plainLyrics(b.lyrics);$("#bonusText").scrollTop=0;
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
   $("#bonusDialog").balloons=k===0;bonusKey=b.name;
-  $("#bonusDialog").classList.toggle("rhapsody",k===1);                // 〈泌醫狂想曲〉底部淡淡的石柱圖                         // 〈我的告白氣球〉才飄氣球
+  $("#bonusDialog").classList.toggle("rhapsody",k===1);
+  $("#mural").hidden=k!==1;if(k===1){buildMural();requestAnimationFrame(syncMural);}                // 〈泌醫狂想曲〉底部淡淡的石柱圖                         // 〈我的告白氣球〉才飄氣球
   a.src=b.src;$("#bonusDialog").showModal();a.play().catch(()=>{});
 }
 // 歌詞：依段落標示男聲／女聲／合唱
@@ -1727,7 +1794,7 @@ function lyricSnow(dlg){
       crystal(f.x+Math.sin(f.sw)*10,f.y,f.r,f.rot,f.a);});
     flakes=flakes.filter(f=>f.y<h+14);
     // 戰士（只在〈泌醫狂想曲〉）：男女戰士隨機出場——對戰、地面纏鬥翻滾、站崗、獨自比劃
-    if(noSnow&&!reduce){
+    if(false){                                              // （舊）戰士線條動畫：已改為壁畫人物動態
       if(!fight&&(nextF-=dt)<=0){nextF=4+Math.random()*4;fight=newScene();}
       if(fight){fight.t+=dt;drawFight(fight,dt);if(fight.t>fight.dur)fight=null;}
     }
