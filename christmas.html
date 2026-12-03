@@ -309,6 +309,9 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .lyr .part{margin:14px 0 2px;font-size:11.5px;letter-spacing:.14em;font-weight:900}
 .lyr .part.m{color:#8fc8ff}.lyr .part.f{color:#ffb3c7}.lyr .part.d{color:var(--gold)}
 .lyr p{margin:0}
+.lyr .gap{height:6px}
+.lyr .gap+.part,.lyr .part:first-child{margin-top:8px}
+.lyr .part+.part{margin-top:4px}
 /* 拆禮物：禮盒搖一搖 → 蓋子彈開 → 好禮升起 */
 #openDialog{width:min(330px,88vw);text-align:center;padding:18px 18px 20px;border-radius:22px;overflow:visible;
   background:radial-gradient(circle,#ffffff22 1.4px,transparent 2px) 0 0/20px 20px,linear-gradient(180deg,#25804a,#0f4234);color:#fff;
@@ -467,7 +470,7 @@ video{
     <div class="in">
       <button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
       <div class="music" role="status">
-        <span id="musicName">♫ 聖誕背景音樂（九首隨機）</span>
+        <span id="musicName">♫ 聖誕背景音樂（十首隨機）</span>
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
       </div>
       <button id="lyricsBtn" class="lyr-btn" hidden aria-label="看歌詞">📜<small>歌詞</small></button>
@@ -814,7 +817,7 @@ $("#tab-wish").addEventListener("keydown",()=>setTimeout(startTimer));
 showRiddle();
 
 /* ===== 背景音樂 =====
-   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋五首原創錄音。
+   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋六首原創錄音。
    每次開啟網頁隨機挑一首（避開上次聽過的那首），先在背景合成成一段可循環的音檔，
    再用 <audio> 播放：iPhone 靜音鍵開著也聽得到（直接用 Web Audio 會被靜音鍵消音）。 */
 const CH={
@@ -912,6 +915,46 @@ Through the snow and stars above
 Home is every face we love
 Merry Christmas, hearts aglow
 Let it shine and let it snow!`
+  },
+  {
+    name:"今暝歡喜",description:"原創台語歌・男女對唱",
+    src:"media/taigi-duet.mp3",
+    lyrics:`[Verse 1 — Male]
+你講欲早睏　煞閣走出來
+圍巾掛咧　笑甲遐爾仔媠
+街路的燈　一蕊一蕊開
+今暝的約會　袂使閣改
+
+[Verse 2 — Female]
+你莫閣講　禮物猶未買
+陪我跳舞　就算你厲害
+音樂一下　跤步就綴來
+煩惱留予明仔載
+
+[Chorus — Duet]
+聖誕快樂　杯仔捧懸懸
+你笑一下　我就心花開
+外口冷冷　咱跳甲燒熱
+今暝歡喜　攏寫佇面頂
+
+[Bridge — Call and Response]
+[Male]
+閣一首，好無？
+
+[Female]
+你莫踏著我的跤！
+
+[Male]
+若是跳袂好？
+
+[Female]
+你就牽牢牢！
+
+[Final Chorus — Duet]
+聖誕快樂　鬥陣搖搖擺
+將你的手　交予我來牽
+毋免落雪　嘛是好世界
+有你佇遮　我就袂想轉去！`
   }
 ];
 
@@ -1142,7 +1185,7 @@ function labels(message){
   const t=tracks[current];
   $("#musicName").textContent=enabled&&t
     ?`♫ ${t.name}｜${t.description}`
-    :"♫ 聖誕背景音樂（九首隨機）";
+    :"♫ 聖誕背景音樂（十首隨機）";
   $("#musicToggle").textContent=enabled?"🔊":"🔇";
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
@@ -1200,10 +1243,16 @@ let voiceUnlocked=false;
 $("#lyricsBtn").onclick=()=>{
   const t=tracks[current];if(!t||!t.lyrics)return;
   $("#lyrTitle").textContent="♫ "+t.name;
-  const tag={Male:["m","男聲"],Female:["f","女聲"],Duet:["d","合唱"]};
-  $("#lyrText").innerHTML=t.lyrics.split(/\n\s*\n/).map(b=>{const ls=b.trim().split("\n"),m=ls[0].match(/^\[(.+)\]$/);
-    const head=m?`<div class="part ${(tag[m[1]]||["d"])[0]}">${(tag[m[1]]||["",m[1]])[1]}・${m[1].toUpperCase()}</div>`:"";
-    return head+(m?ls.slice(1):ls).map(l=>`<p>${l.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))}</p>`).join("");}).join("");
+  const SEC={"Verse 1":"主歌一","Verse 2":"主歌二","Verse 3":"主歌三","Chorus":"副歌","Final Chorus":"最終副歌","Bridge":"橋段","Pre-Chorus":"導歌","Outro":"尾聲","Intro":"前奏"};
+  const VOX={"Male":["m","男聲"],"Female":["f","女聲"],"Duet":["d","合唱"],"Call and Response":["d","對唱"]};
+  const esc=x=>x.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+  $("#lyrText").innerHTML=t.lyrics.split("\n").map(line=>{
+    const L=line.trim();if(!L)return '<div class="gap"></div>';
+    const m=L.match(/^\[(.+)\]$/);if(!m)return `<p>${esc(L)}</p>`;
+    const parts=m[1].split(/\s*[—–-]\s*/),sec=parts.length>1?parts[0]:"",vox=parts[parts.length-1];
+    const v=VOX[vox]||["d",vox],zh=[SEC[sec]||sec,v[1]].filter(Boolean).join("・");
+    return `<div class="part ${v[0]}">${esc(zh)}・${esc(m[1].toUpperCase())}</div>`;
+  }).join("");
   $("#lyricsDialog").showModal();
 };
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
