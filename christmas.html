@@ -1562,7 +1562,7 @@ function lyricSnow(dlg){
       c.moveTo(0,-r*.45);c.lineTo(r*.22,-r*.62);c.moveTo(0,-r*.45);c.lineTo(-r*.22,-r*.62);
       c.moveTo(0,-r*.72);c.lineTo(r*.14,-r*.84);c.moveTo(0,-r*.72);c.lineTo(-r*.14,-r*.84);c.stroke();}
     c.restore();};
-  let balloons=[],nextB=1.5,bornB=0,hearts=[],fight=null,nextF=3;
+  let balloons=[],nextB=1.5,bornB=0,hearts=[],fight=null,nextF=3,sceneBag=[];
   // 火柴人戰士（男 ♂ 藍／女 ♀ 粉）：女戰士有馬尾與短裙；兵器：長矛或刀盾
   // pose：run 跑、atk 出招、def 架擋、win 舉手、flee 逃、guard 站崗、kata 比劃
   function warrior(x,y,dir,k,ph,pose,g,weapon,rot=0){
@@ -1608,7 +1608,8 @@ function lyricSnow(dlg){
   }
   // 場景：fight 對戰、roll 地面纏鬥翻滾、guard 站崗、kata 獨自比劃
   function newScene(){
-    const kinds=["fight","fight","roll","guard","kata","climb","climb","rappel","emerge","emerge"],kind=kinds[(Math.random()*kinds.length)|0];
+    if(!sceneBag.length){const rest=["fight","roll","guard","kata","emerge","climb","rappel"].sort(()=>Math.random()-.5);sceneBag.push(...rest);}
+    const kind=sceneBag.shift();
     const g=()=>Math.random()<.5?"m":"f",k=1.35+Math.random()*.45;
     return {kind,t:0,y:h*(.45+Math.random()*.38),k,ga:g(),gb:g(),wa:Math.random()<.5?"spear":"sword",wb:Math.random()<.5?"spear":"sword",
       win:Math.random()<.5?1:-1,dir:Math.random()<.5?1:-1,dur:{guard:7,kata:6.5,roll:6.5,climb:7.5,rappel:7,emerge:5.5}[kind]||6.2,spk:[]};
@@ -1625,9 +1626,10 @@ function lyricSnow(dlg){
     return out;
   }
   function drawFight(F,dt){
-    const t=F.t,mid=w/2,k=F.k*.85,gapX=26*k,y=F.y;
+    const t=F.t,mid=w/2,k=F.kind==="climb"||F.kind==="rappel"?F.k*1.05:F.k*.95,gapX=26*k,y=F.y;
     if(F.kind==="climb"){                                                    // 從下方一行一行往上爬（攀住字的上緣再翻上去）
-      if(!F.path){const L=visLines().sort((a,b)=>b.top-a.top);if(L.length<3){F.t=F.dur;return;}
+      if(!F.path){const L=visLines().sort((a,b)=>b.top-a.top);
+        if(L.length<3){F.kind="rappel";return;}
         const st=Math.floor(Math.random()*Math.max(1,L.length-5)),seg=L.slice(st,st+5);
         let x=seg[0].x0+(seg[0].x1-seg[0].x0)*(.3+Math.random()*.4);
         F.path=seg.map(l=>{x=Math.max(l.x0+10,Math.min(l.x1-10,x+(Math.random()-.5)*30));return {x,y:l.top+2};});}
@@ -1642,7 +1644,7 @@ function lyricSnow(dlg){
       if(F.rx==null){const L=visLines();F.rx=L.length?L[(Math.random()*L.length)|0].x1+8:w*.6;F.rx=Math.min(w-20,F.rx);F.bot=h*(.55+Math.random()*.25);}
       const down=Math.min(1,t/(F.dur*.6)),up=Math.max(0,(t-F.dur*.72)/(F.dur*.28));
       const yy=10+(F.bot-10)*(down-up)+Math.max(0,Math.sin(t*6))*6*(1-up),swing=Math.sin(t*6)*8;
-      c.save();c.strokeStyle="#e8d9b0";c.lineWidth=1.6;c.setLineDash([4,3]);c.beginPath();c.moveTo(F.rx,0);c.lineTo(F.rx+swing,yy-48*k);c.stroke();c.restore();
+      c.save();c.strokeStyle="#f3e2b0";c.lineWidth=2.6;c.shadowColor="#f3c45a";c.shadowBlur=6;c.setLineDash([4,3]);c.beginPath();c.moveTo(F.rx,0);c.lineTo(F.rx+swing,yy-48*k);c.stroke();c.restore();
       warrior(F.rx+swing+6*k,yy,-1,k,t,"hang",F.ga,"sword",-.25+Math.sin(t*6)*.12);return;
     }
     if(F.kind==="emerge"){                                                   // 從一行歌詞的字裡鑽出來，比劃幾下，再鑽回去
@@ -1726,7 +1728,7 @@ function lyricSnow(dlg){
     flakes=flakes.filter(f=>f.y<h+14);
     // 戰士（只在〈泌醫狂想曲〉）：男女戰士隨機出場——對戰、地面纏鬥翻滾、站崗、獨自比劃
     if(noSnow&&!reduce){
-      if(!fight&&(nextF-=dt)<=0){nextF=7+Math.random()*8;fight=newScene();}
+      if(!fight&&(nextF-=dt)<=0){nextF=4+Math.random()*4;fight=newScene();}
       if(fight){fight.t+=dt;drawFight(fight,dt);if(fight.t>fight.dur)fight=null;}
     }
     // 保險套氣球（只在〈我的告白氣球〉）：偶爾從下方緩緩飄上來
@@ -1757,7 +1759,7 @@ function lyricSnow(dlg){
     }
     if(!reduce)raf=requestAnimationFrame(frame);
   }
-  const start=()=>{flakes=[];balloons=[];hearts=[];bornB=0;fight=null;nextF=2.5;nextB=2+Math.random()*2;last=0;w=h=0;
+  const start=()=>{flakes=[];balloons=[];hearts=[];bornB=0;fight=null;nextF=1.5;sceneBag=["climb","rappel","emerge","fight"];nextB=2+Math.random()*2;last=0;w=h=0;
     requestAnimationFrame(()=>{w=dlg.clientWidth;h=dlg.clientHeight;const pr=Math.min(2,devicePixelRatio||1);cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);
       for(let i=0;i<16;i++)flakes.push(spawn(true));if(!raf)raf=requestAnimationFrame(frame);});};
   dlg.startSnow=start;
