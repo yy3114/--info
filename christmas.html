@@ -202,7 +202,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .tag.adult{--c:#7b2cbf}
 .r18 svg{display:block;width:100%;height:100%}
 .tag .r18{position:absolute;top:16px;left:6px;width:26px;height:26px}
-.tag .r18.big{position:static;width:64px;height:64px;margin:16px 0 10px}
+.tag .r18.big{position:static;width:82px;height:82px;margin:14px 0 0}
 .tag .q.gq{font-size:14px;letter-spacing:.06em;line-height:1.4}
 .r18.inl{display:inline-block;width:20px;height:20px;vertical-align:-5px}
 .tag.adult .q{color:#5a1f8a}
@@ -623,7 +623,7 @@ function showRiddle(){
 function askAge(r){
   tagEl.classList.add("gate");
   tagEl.setAttribute("aria-label","18 禁題目，請先確認年齡");
-  tagEl.innerHTML=`<div class="flip"><div class="face front"><div><span class="r18 big">${NO18}</span><span class="q gq">限滿 18 歲</span></div></div></div>`;
+  tagEl.innerHTML=`<div class="flip"><div class="face front"><div><span class="r18 big">${NO18}</span></div></div></div>`;
   void tagEl.offsetWidth;tagEl.classList.add("enter");
   hint(`<span class="r18 inl">${NO18}</span> 你已滿 18 歲嗎？<span class="agebtns"><button class="btn sm" id="age18y">已滿 18 歲</button><button class="btn ghost sm" id="age18n">未滿 18 歲</button></span>`);
   $("#age18y").onclick=()=>{adultOK=true;try{sessionStorage.setItem("adult18","1")}catch{};seen.delete(qi);tagEl.classList.remove("gate");qi=riddles.indexOf(r);bag.unshift(qi);qi=-1;showRiddle();};
