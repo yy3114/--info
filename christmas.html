@@ -47,7 +47,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   color:var(--hero-ink);
   box-shadow:0 10px 26px #0000004d,inset 0 0 0 1.5px #f3c45a66;
 }
-.hero-top{flex:none;text-align:center;padding:12px 14px 10px}
+.hero-top{flex:none;text-align:center;padding:12px 14px 10px;position:relative}
 .brand{
   display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.14em;
   padding:3px 12px;border-radius:999px;background:#00000026;color:var(--gold);
@@ -295,6 +295,20 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   box-shadow:inset 0 0 0 3px #fff;color:#fff;display:grid;place-items:center;font-size:15px;letter-spacing:.2em}
 #wishDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;z-index:5;box-shadow:0 2px 6px #0004}
 .confetti{position:fixed;z-index:60;pointer-events:none;font-size:20px;left:0;top:0}
+/* 分享 QR code */
+.share-btn{position:absolute;top:8px;right:10px;border:0;border-radius:12px;background:#00000026;color:var(--gold);
+  display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 6px 3px;box-shadow:inset 0 0 0 1px #f3c45a66}
+.share-btn svg{width:20px;height:20px}
+.share-btn small{font-size:9.5px;letter-spacing:.1em;font-weight:700}
+#shareDialog{width:min(340px,90vw);max-height:90dvh;padding:18px 18px 16px;border-radius:22px;text-align:center;background:#fffaf0;
+  box-shadow:0 20px 50px #0008,inset 0 0 0 3px #f3c45a}
+#shareDialog .close{position:absolute;top:10px;right:10px;float:none}
+#shareDialog h2{margin:2px 30px 2px;font-size:19px;color:var(--accent)}
+.share-sub{margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.share-qr{display:block;width:100%;max-width:250px;height:auto;margin:0 auto 10px;border-radius:14px}
+.share-acts{flex-wrap:wrap;gap:6px}
+.share-acts .btn{padding:8px 12px;font-size:13px;margin:0;text-decoration:none;display:inline-block}
+.share-note{min-height:16px;margin:8px 0 0;font-size:12px;color:var(--accent)}
 /* 歌詞 */
 .lyr-btn{justify-self:center;border:0;border-radius:12px;background:#ffffff1a;color:#f4efe2;font-size:18px;line-height:1;
   padding:5px 6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 0 0 1.2px #f3c45a88}
@@ -409,6 +423,7 @@ video{
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero-top">
       <div class="brand">麻豆新樓 泌尿科 ・ 聖誕特輯</div>
+      <button class="share-btn" id="shareBtn" aria-label="分享（QR code）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z" fill="currentColor"/></svg><small>分享</small></button>
       <h1 id="heroTitle">今年聖誕，願你<em>一切順暢</em></h1>
       <p class="sub">腎誕快樂・新年快樂・年年順暢</p>
     </div>
@@ -477,6 +492,19 @@ video{
     </div>
   </div>
 </div>
+
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+  <button class="close" id="closeShare" aria-label="關閉">×</button>
+  <h2 id="shareTitle">分享聖誕特輯</h2>
+  <p class="share-sub">用手機掃描，或把連結傳給朋友</p>
+  <img src="media/christmas-qr.png" alt="聖誕特輯網址 QR code" class="share-qr" width="1060" height="1280">
+  <div class="actions share-acts">
+    <button class="btn" id="shareNative">📤 分享連結</button>
+    <button class="btn ghost" id="shareCopy">複製網址</button>
+    <a class="btn ghost" id="shareSave" href="media/christmas-qr.png" download="聖誕特輯-QRcode.png">下載 QR</a>
+  </div>
+  <p id="shareNote" class="share-note" role="status"></p>
+</dialog>
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
   <button class="close" id="closeLyrics" aria-label="關閉">×</button>
@@ -1256,6 +1284,18 @@ $("#lyricsBtn").onclick=()=>{
   $("#lyricsDialog").showModal();
 };
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
+// 分享：QR code、系統分享、複製網址、下載圖檔
+const SHARE_URL="https://yy3114.github.io/--info/christmas.html";
+$("#shareBtn").onclick=()=>{$("#shareNote").textContent="";$("#shareDialog").showModal();};
+$("#closeShare").onclick=()=>$("#shareDialog").close();
+if(!navigator.share)$("#shareNative").hidden=true;
+$("#shareNative").onclick=async()=>{
+  try{await navigator.share({title:"麻豆新樓 泌尿科・聖誕特輯",text:"腎誕快樂・新年快樂！來收聖誕老公公的禮物 🎅🎄",url:SHARE_URL});}catch{}
+};
+$("#shareCopy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(SHARE_URL);$("#shareNote").textContent="網址已複製，可以貼到 LINE 了！";}
+  catch{$("#shareNote").textContent=SHARE_URL;}
+};
 $("#musicToggle").onclick=()=>{
   enabled=!enabled;
   if(enabled&&!voiceUnlocked){voiceUnlocked=true;santaVoice.muted=true;
