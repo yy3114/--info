@@ -1621,14 +1621,14 @@ function karaoke(dlg,box,scroller,getAudio){
     lines.total=w;
     lines.forEach(L=>{L.el.classList.add("kl");L.el.onclick=()=>{const a=getAudio(),T=timing(a);if(T)a.currentTime=T.t0+L.w0/lines.total*(T.t1-T.t0)+.05;};});
   }
-  const timing=a=>{const d=a&&a.duration;if(!d||!isFinite(d))return null;return {t0:Math.max(6,d*.07),t1:d-Math.max(6,d*.08)};};
+  const timing=a=>{const d=a&&a.duration;if(!d||!isFinite(d))return null;return {t0:Math.min(8,Math.max(3,d*.04)),t1:d-Math.max(5,d*.06)};};
   function tick(){
     raf=0;if(!dlg.open)return;
     const a=getAudio(),T=timing(a);
     if(T&&lines.length){
       const x=(a.currentTime-T.t0)/(T.t1-T.t0)*lines.total;let cur=-1;
       lines.forEach((L,i)=>{if(x>=L.w0)cur=i;});
-      if(x<0)cur=-1;
+      if(x<0)cur=0;                                          // 前奏時先點亮第一句，表示即將開始
       lines.forEach((L,i)=>{L.el.classList.toggle("cur",i===cur&&x<L.w1+1.6);L.el.classList.toggle("past",i<cur||(i===cur&&x>=L.w1+1.6));});
       if(cur>=0&&cur!==lines.last&&performance.now()-userScroll>3500){
         const el=lines[cur].el,top=el.offsetTop-scroller.offsetTop-scroller.clientHeight*.35;
@@ -1637,7 +1637,8 @@ function karaoke(dlg,box,scroller,getAudio){
     }
     raf=requestAnimationFrame(tick);
   }
-  dlg.karaokeStart=()=>{build();lines.last=-2;userScroll=0;if(!raf)raf=requestAnimationFrame(tick);};
+  dlg.karaokeStart=()=>{
+    const a=getAudio();setTimeout(()=>{if(dlg.open&&a&&a.paused&&a===$("#bonusAudio"))a.play().catch(()=>{});},600);build();lines.last=-2;userScroll=0;if(!raf)raf=requestAnimationFrame(tick);};
 }
 karaoke($("#bonusDialog"),$("#bonusText"),$("#bonusText"),()=>$("#bonusAudio"));
 karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm);
