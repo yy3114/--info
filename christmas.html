@@ -215,7 +215,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
 /* 底部音樂列 */
 .bottombar{flex:none;color:#f4efe2;padding:0 0 env(safe-area-inset-bottom,0px)}
-.bottombar .in{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;min-height:58px}
+.bottombar .in{display:grid;grid-template-columns:62px 1fr auto;align-items:center;min-height:58px}
 .sound{
   justify-self:center;width:40px;height:40px;border-radius:50%;border:0;font-size:18px;
   background:#ffffff1a;box-shadow:inset 0 0 0 1.5px #f3c45a99;
@@ -296,10 +296,11 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #wishDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;z-index:5;box-shadow:0 2px 6px #0004}
 .confetti{position:fixed;z-index:60;pointer-events:none;font-size:20px;left:0;top:0}
 /* 分享 QR code */
-.share-btn{position:absolute;top:8px;right:10px;border:0;border-radius:12px;background:#00000026;color:var(--gold);
-  display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 6px 3px;box-shadow:inset 0 0 0 1px #f3c45a66}
-.share-btn svg{width:20px;height:20px}
-.share-btn small{font-size:9.5px;letter-spacing:.1em;font-weight:700}
+.bar-r{display:flex;gap:6px;padding:0 10px 0 4px;align-items:center}
+.share-btn{border:0;border-radius:12px;background:#ffffff1a;color:var(--gold);
+  display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 6px 3px;box-shadow:inset 0 0 0 1.2px #f3c45a88}
+.share-btn svg{width:18px;height:18px}
+.share-btn small{font-size:10px;letter-spacing:.1em;font-weight:700;color:#f4efe2}
 #shareDialog{width:min(340px,90vw);max-height:90dvh;padding:18px 18px 16px;border-radius:22px;text-align:center;background:#fffaf0;
   box-shadow:0 20px 50px #0008,inset 0 0 0 3px #f3c45a}
 #shareDialog .close{position:absolute;top:10px;right:10px;float:none}
@@ -310,7 +311,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .share-acts .btn{padding:8px 12px;font-size:13px;margin:0;text-decoration:none;display:inline-block}
 .share-note{min-height:16px;margin:8px 0 0;font-size:12px;color:var(--accent)}
 /* 歌詞 */
-.lyr-btn{justify-self:center;border:0;border-radius:12px;background:#ffffff1a;color:#f4efe2;font-size:18px;line-height:1;
+.lyr-btn{border:0;border-radius:12px;background:#ffffff1a;color:#f4efe2;font-size:18px;line-height:1;
   padding:5px 6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 0 0 1.2px #f3c45a88}
 .lyr-btn small{font-size:10px;letter-spacing:.1em}
 .lyr-btn[hidden]{display:none}
@@ -423,7 +424,6 @@ video{
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero-top">
       <div class="brand">麻豆新樓 泌尿科 ・ 聖誕特輯</div>
-      <button class="share-btn" id="shareBtn" aria-label="分享（QR code）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z" fill="currentColor"/></svg><small>分享</small></button>
       <h1 id="heroTitle">今年聖誕，願你<em>一切順暢</em></h1>
       <p class="sub">腎誕快樂・新年快樂・年年順暢</p>
     </div>
@@ -488,7 +488,10 @@ video{
         <span id="musicName">♫ 聖誕背景音樂（十首隨機）</span>
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
       </div>
-      <button id="lyricsBtn" class="lyr-btn" hidden aria-label="看歌詞">📜<small>歌詞</small></button>
+      <div class="bar-r">
+        <button id="lyricsBtn" class="lyr-btn" hidden aria-label="看歌詞">📜<small>歌詞</small></button>
+        <button class="share-btn" id="shareBtn" aria-label="分享（QR code）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z" fill="currentColor"/></svg><small>分享</small></button>
+      </div>
     </div>
   </div>
 </div>
