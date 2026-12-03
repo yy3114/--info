@@ -324,6 +324,17 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .lyr .part{margin:14px 0 2px;font-size:11.5px;letter-spacing:.14em;font-weight:900}
 .lyr .part.m{color:#8fc8ff}.lyr .part.f{color:#ffb3c7}.lyr .part.d{color:var(--gold)}
 .lyr p{margin:0}
+.lyr .cue{font-size:11.5px;font-style:italic;color:#b9c6dc;margin:-2px 0 2px}
+#bonusDialog{width:min(380px,92vw);max-height:88dvh;padding:18px 18px 14px;border-radius:22px;display:none;flex-direction:column;
+  background:radial-gradient(circle,#ffffff14 1.2px,transparent 1.8px) 0 0/18px 18px,linear-gradient(180deg,#3b1450,#170824);color:#f4efe2;
+  box-shadow:0 20px 50px #0009,inset 0 0 0 3px #c084fc}
+#bonusDialog[open]{display:flex}
+#bonusDialog .close{position:absolute;top:10px;right:10px;float:none;background:#ffffffdd;color:var(--ink)}
+#bonusDialog h2{margin:2px 34px 2px 0;font-size:18px;color:#f0c6ff}
+.bonus-sub{margin:0 0 10px;font-size:11.5px;color:#d6b8e8}
+#bonusAudio{width:100%;height:40px;flex:none}
+.bonus-lyr{flex:1;min-height:0;overflow:auto;margin-top:10px;padding-right:4px}
+.btn.bonus{background:#7b2cbf}
 .lyr .gap{height:6px}
 .lyr .gap+.part,.lyr .part:first-child{margin-top:8px}
 .lyr .part+.part{margin-top:4px}
@@ -509,6 +520,14 @@ video{
   <p id="shareNote" class="share-note" role="status"></p>
 </dialog>
 
+<dialog id="bonusDialog" aria-labelledby="bonusTitle">
+  <button class="close" id="closeBonus" aria-label="關閉">×</button>
+  <h2 id="bonusTitle"></h2>
+  <p class="bonus-sub" id="bonusSub"></p>
+  <audio id="bonusAudio" controls preload="none"></audio>
+  <div class="lyr bonus-lyr" id="bonusText"></div>
+</dialog>
+
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
   <button class="close" id="closeLyrics" aria-label="關閉">×</button>
   <h2 id="lyrTitle"></h2>
@@ -615,7 +634,183 @@ const riddles=[
   {c:"gold",q:"在寵物店<br>買不到<br>什麼鳥飼料？",a:"威而鋼",x:"這種鳥飼料<br>要看泌尿科"},
   {c:"green",q:"什麼器官<br>不隨著年紀<br>增長而萎縮？",a:"攝護腺",x:"年紀越大<br>反而越大顆"},
   // 🔞 18 禁：出題前先確認是否已滿 18 歲
-  {c:"adult",adult:1,q:"一群男生<br>聚在一起，<br>猜一個器官",a:"陽具",x:"陽「聚」<br>一群陽剛男生"}
+  {c:"adult",adult:1,q:"一群男生<br>聚在一起，<br>猜一個器官",a:"陽具",x:"陽「聚」<br>一群陽剛男生",bonus:[0,1]}
+];
+// 🔞 同場加映（只在 18 禁「陽具」題翻開答案後出現）
+const BONUS=[
+  {name:"我的告白氣球",sub:"同場加映 1・18禁",src:"media/bonus-balloon.mp3",lyrics:`[Verse 1]
+訂了靠窗的位置
+你卻坐到我身旁
+說想聽清楚情話
+手卻搭在我肩膀
+
+我把花束拿出來
+你看了又看笑開懷
+問這氣球怎麼回事
+連草莓口味都帶來
+
+[Pre-Chorus]
+你說我準備得周到
+我說今晚心跳太吵
+你靠近耳邊輕輕問
+氣球先生，要不要抱抱
+
+[Chorus]
+我的告白氣球
+薄薄一層接住洶湧
+讓熱情有個著落
+不用滿天亂飛落
+
+我的告白氣球
+接住最後那陣顫抖
+沒飛濺的小小安心
+換來一個大大的相擁
+
+[Verse 2]
+甜點才吃到一半
+你的指尖讓我分心
+沿著掌心畫個圓
+問我讀不讀得懂暗示
+
+回家路上風有點涼
+你把手放進我口袋
+說今晚不急著散場
+問我還有什麼安排
+
+[Pre-Chorus]
+我問可不可以吻你
+你說等這句等好久
+燈光慢慢暗下來
+我們把心事一件件鬆開
+
+[Chorus]
+我的告白氣球
+薄薄一層接住洶湧
+讓熱情有個著落
+不用滿天亂飛落
+
+我的告白氣球
+接住最後那陣顫抖
+沒飛濺的小小安心
+換來一個大大的相擁
+
+[Bridge]
+你按住我慌張的手
+笑說前奏別急著走
+一個吻還沒唱夠
+下一段等你點頭
+
+直到呼吸亂了節奏
+直到熱浪找到出口
+有接住的那一刻
+我放鬆肩膀，靠向你胸口
+
+[Final Chorus]
+我的告白氣球
+薄薄一層接住洶湧
+最後那一陣溫熱
+有了安穩的小宇宙
+
+我的告白氣球
+沒飛濺，也接住了我
+你撥開我額前的汗
+說怎麼連耳朵都紅透
+
+我的告白氣球
+把這一晚唱成情歌
+等到心跳慢慢平復
+還想抱你，不急著鬆手
+
+[Outro]
+你問花束叫什麼
+我說名字還沒想妥
+你笑著貼近我耳朵
+說——
+今晚的你，很有一套`},
+  {name:"泌醫狂想曲（Uro Rhapsody）",sub:"同場加映 2・18禁・最能文能武的戰士（Ode to the Warrior）",src:"media/bonus-uro-rhapsody.mp3",lyrics:`[Intro: dramatic piano, slow build]
+
+[Movement 1: soft ballad, male vocal]
+Rule of Nines 畫遍全身
+頭九 手九 軀幹十八分
+唯獨會陰謙卑地站著
+只領百分之一的疆域
+
+[Movement 2: upbeat rock, playful]
+百分之一的皮膚
+承載百分之九十的焦慮
+門診裡多少英雄好漢
+血壓兩百充血面不改色
+聽到要放 Foley 就腿軟
+
+[Operatic call and response, choir]
+百分之一啊 百分之一
+(百分之一!)
+你比心臟更常被 Google
+比大腦更常被高估
+比威風比雄壯 各有愛用者
+
+[Spoken word, deadpan]
+從恥骨壓下去 才算數
+
+[Movement 3: slow blues, melancholic saxophone]
+它也曾經年少輕狂
+一個眼神就全體肅立
+如今歲月換來消沉
+昔日噴泉 今日滴漏
+英雄遲暮 美人思當年勇
+
+少年維特有煩惱
+戰士維持有煩惱
+
+[Spoken word, weary sigh]
+老兵不死 只是垂頭
+小黃瓜變果凍
+
+[Tempo lift, cheeky]
+但它也有盡忠職守的時候
+半夜還在帳篷站崗
+無人下令 無人檢閱
+黎明前最誠實的敬禮
+堅強挺進最溫暖的包覆
+完成基因交付的使命
+
+[Mystical interlude, tribal drums, chanting]
+遠古的部落刻它上圖騰
+恆河畔的石柱受千年香火
+神社抬它遊街 春日祈豐年
+文明還不會寫字讚頌的時候
+就先學會了 對它敬畏
+
+[Choir, reverent]
+祭壇換成了診間
+香火換成了掛號單
+崇拜的姿勢改了
+仰望 從未停止
+
+[Key change, triumphant finale, full orchestra]
+解剖學給它百分之一
+演化卻給它全部的劇本
+繁衍 排泄 尊嚴 恐懼
+都擠在這方寸之地
+
+[Choir joins, building]
+所以敬那百分之一
+彈丸之地 關乎人類繁衍
+八十億人口的起點
+都曾途經這條窄門
+
+文明蓋起高樓與聖殿
+基因卻只認這一條隧道
+帝王將相 販夫走卒
+族譜的第一頁 寫在這裡
+
+[Grand finale, choir fortissimo]
+面積不到一張名片
+卻簽署了所有人的出生證明
+敬你 百分之一
+宇宙間最擁擠的疆土
+
+[Outro: piano fades, single gong hit]`}
 ];
 // 18 禁標誌（紅圈＋黑色 18＋紅色斜線）
 const NO18='<svg class="no18" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#f00" stroke-width="10"/>'+
@@ -694,8 +889,10 @@ tagEl.onclick=()=>{
   tagEl.setAttribute("aria-pressed",String(open));
   tagEl.setAttribute("aria-label",open?`答案：${plain(r.a)}。${plain(r.x)}`:plain(r.q)+"（點一下看答案）");
   $("#quizHint").innerHTML=open
-    ?(pool().every(i=>seen.has(i))?`🎉 ${pool().length} 題都看過了！<br>還可以再玩一輪`:"猜對了嗎？<br>按下一題繼續")
+    ?(r.bonus&&adultOK?`<span class="r18 inl">${NO18}</span> 同場加映<span class="agebtns">${r.bonus.map(k=>`<button class="btn sm bonus" data-bonus="${k}">🎵 ${BONUS[k].name.replace(/（.*/,"")}</button>`).join("")}</span>`
+     :pool().every(i=>seen.has(i))?`🎉 ${pool().length} 題都看過了！<br>還可以再玩一輪`:"猜對了嗎？<br>按下一題繼續")
     :"再想一次？<br>點吊牌看答案";
+  document.querySelectorAll("[data-bonus]").forEach(b=>b.onclick=()=>openBonus(+b.dataset.bonus));
 };
 $("#nextQ").onclick=showRiddle;
 /* ===== 祝福卡：與腦筋急轉彎無關，主視覺「收下祝福」打開 ===== */
@@ -1270,23 +1467,44 @@ function resume(){
 
 window.santaVoice=new Audio("media/santa-hohoho.mp3?v=2");santaVoice.preload="auto";santaVoice.load();
 let voiceUnlocked=false;
+// 歌詞排版：依段落標示男聲／女聲／合唱；[Intro: dramatic piano…] 這類舞台指示以小字顯示
+function renderLyrics(text){
+  const SEC={"Verse 1":"主歌一","Verse 2":"主歌二","Verse 3":"主歌三","Chorus":"副歌","Final Chorus":"最終副歌","Bridge":"橋段","Pre-Chorus":"導歌","Outro":"尾聲","Intro":"前奏"};
+  const VOX={"Male":["m","男聲"],"Female":["f","女聲"],"Duet":["d","合唱"],"Call and Response":["d","對唱"]};
+  const esc=x=>x.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+  return text.split("\n").map(line=>{
+    const L=line.trim();if(!L)return '<div class="gap"></div>';
+    const m=L.match(/^\[(.+)\]$/);if(!m)return `<p>${esc(L)}</p>`;
+    const raw=m[1];
+    if(/[:,]/.test(raw)&&!/—/.test(raw)){                   // 舞台指示
+      const [h,...rest]=raw.split(":"),hh=h.trim(),zh=SEC[hh]||"";
+      return `<div class="part d">${zh?esc(zh)+"・":""}${esc(hh.toUpperCase())}</div>${rest.length?`<div class="cue">${esc(rest.join(":").trim())}</div>`:""}`;
+    }
+    const parts=raw.split(/\s*[—–]\s*/),sec=parts.length>1?parts[0]:"",vox=parts[parts.length-1];
+    if(!VOX[vox]&&!sec&&SEC[vox])return `<div class="part d">${esc(SEC[vox])}・${esc(vox.toUpperCase())}</div>`;
+    const v=VOX[vox]||["d",vox],zh=[SEC[sec]||sec,v[1]].filter(Boolean).join("・");
+    return `<div class="part ${v[0]}">${esc(zh)}・${esc(raw.toUpperCase())}</div>`;
+  }).join("");
+}
+// 同場加映播放器：播放期間背景音樂暫停
+let bonusPrev=false;
+function openBonus(k){
+  const b=BONUS[k],a=$("#bonusAudio");
+  $("#bonusTitle").textContent="🎵 "+b.name;$("#bonusSub").textContent=b.sub;
+  $("#bonusText").innerHTML=renderLyrics(b.lyrics);$("#bonusText").scrollTop=0;
+  bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
+  a.src=b.src;$("#bonusDialog").showModal();a.play().catch(()=>{});
+}
 // 歌詞：依段落標示男聲／女聲／合唱
 $("#lyricsBtn").onclick=()=>{
   const t=tracks[current];if(!t||!t.lyrics)return;
   $("#lyrTitle").textContent="♫ "+t.name;
-  const SEC={"Verse 1":"主歌一","Verse 2":"主歌二","Verse 3":"主歌三","Chorus":"副歌","Final Chorus":"最終副歌","Bridge":"橋段","Pre-Chorus":"導歌","Outro":"尾聲","Intro":"前奏"};
-  const VOX={"Male":["m","男聲"],"Female":["f","女聲"],"Duet":["d","合唱"],"Call and Response":["d","對唱"]};
-  const esc=x=>x.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
-  $("#lyrText").innerHTML=t.lyrics.split("\n").map(line=>{
-    const L=line.trim();if(!L)return '<div class="gap"></div>';
-    const m=L.match(/^\[(.+)\]$/);if(!m)return `<p>${esc(L)}</p>`;
-    const parts=m[1].split(/\s*[—–-]\s*/),sec=parts.length>1?parts[0]:"",vox=parts[parts.length-1];
-    const v=VOX[vox]||["d",vox],zh=[SEC[sec]||sec,v[1]].filter(Boolean).join("・");
-    return `<div class="part ${v[0]}">${esc(zh)}・${esc(m[1].toUpperCase())}</div>`;
-  }).join("");
+  $("#lyrText").innerHTML=renderLyrics(t.lyrics);
   $("#lyricsDialog").showModal();
 };
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
+$("#closeBonus").onclick=()=>$("#bonusDialog").close();
+$("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
 // 分享：QR code、系統分享、複製網址、下載圖檔
 const SHARE_URL="https://yy3114.github.io/--info/christmas.html";
 $("#shareBtn").onclick=()=>{$("#shareNote").textContent="";$("#shareDialog").showModal();};
