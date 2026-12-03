@@ -63,6 +63,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
 .sleigh3d,.sleigh-trail{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:40}
 .sleigh-trail{z-index:39}
+.snow-out{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:37}
+.snow-sweep{position:fixed;left:0;right:0;z-index:38;touch-action:none;cursor:grab}
 .santa-say{
   position:fixed;z-index:41;left:0;top:0;pointer-events:none;white-space:nowrap;
   transform:translate(-50%,calc(-100% - 10px)) scale(0);transform-origin:50% 100%;
@@ -118,7 +120,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
 /* 內容區：固定高度，內容置中 */
 .panels{height:clamp(160px,25dvh,210px);position:relative}
-.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 20px;overflow:auto}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 38px;overflow:auto}
 .panel[hidden]{display:none}
 .row{display:flex;justify-content:space-evenly;align-items:flex-start;gap:6px}
 .tile{
@@ -142,7 +144,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .status{margin:0 0 10px;text-align:center;font-size:13px;color:var(--muted)}
 .status.done{color:var(--accent);font-weight:700}
 /* 腦筋急轉彎：一次一張吊牌，點牌看答案，按「下一題」隨機換題 */
-#panel-wish{padding:8px 0 20px}
+#panel-wish{padding:8px 0 40px}
 .quiz{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:14px;padding:0 14px}
 .tag{
   --c:#1f6b3a;flex:0 0 auto;width:clamp(128px,38vw,150px);height:100%;max-height:178px;
@@ -197,10 +199,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .tag .n{position:absolute;bottom:4px;right:8px;font-size:10px;color:#b3a48e}
 .tag.green{--c:#1f6b3a}.tag.red{--c:#c0392b}.tag.gold{--c:#e2a514}
 .tag.gold .a{color:#b07a00}
+.tag.adult{--c:#7b2cbf}
+.r18 svg{display:block;width:100%;height:100%}
+.tag .r18{position:absolute;top:16px;left:6px;width:26px;height:26px}
+.tag .r18.big{position:static;width:82px;height:82px;margin:14px 0 0}
+.tag .q.gq{font-size:14px;letter-spacing:.06em;line-height:1.4}
+.r18.inl{display:inline-block;width:20px;height:20px;vertical-align:-5px}
+.tag.adult .q{color:#5a1f8a}
+.agebtns{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.btn.sm{padding:7px 12px;font-size:13px;margin:0}
 .actions{display:flex;justify-content:center;gap:8px}
 .btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;background:var(--accent);color:#fff}
 .btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.fine{position:absolute;left:0;right:0;bottom:4px;margin:0;text-align:center;font-size:10.5px;color:#bdb3ab;letter-spacing:.06em;pointer-events:none}
+.fine{position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font-size:10.5px;color:#bdb3ab;letter-spacing:.06em;pointer-events:none}
 
 /* 底部音樂列 */
 .bottombar{flex:none;color:#f4efe2;padding:0 0 env(safe-area-inset-bottom,0px)}
@@ -407,7 +418,7 @@ video{
       <div class="quiz">
         <button class="tag" id="tag"></button>
         <div class="side">
-          <h3>🧠 腦筋急轉彎</h3>
+          <h3 id="quizTitle">🧠 腦筋急轉彎</h3>
           <p id="quizHint" aria-live="polite">先想想看，<br>再點吊牌看答案</p>
           <button class="btn" id="nextQ">下一題 ›</button>
         </div>
@@ -429,6 +440,7 @@ video{
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
         <button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/" data-title="聖誕祝福・基督教版"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>基督教版</small></button>
         <button class="tile" data-anim="https://yy3114.github.io/Buddhist_Xmas_greetings/" data-title="聖誕祝福・佛教版"><span class="ic" style="--bgc:#ffeceb">🪷</span><strong>聖誕祝福</strong><small>佛教版</small></button>
+        <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
       </div>
     </section>
@@ -441,7 +453,7 @@ video{
     <div class="in">
       <button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
       <div class="music" role="status">
-        <span id="musicName">♫ 聖誕背景音樂（五首隨機）</span>
+        <span id="musicName">♫ 聖誕背景音樂（八首隨機）</span>
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
       </div>
       <span aria-hidden="true"></span>
@@ -547,15 +559,25 @@ const riddles=[
   {c:"gold",q:"在鹽山<br>小便會<br>怎樣？",a:"尿道炎",x:"尿「到鹽」"},
   {c:"red",q:"泌尿雙線<br>快遞，卻送<br>同一個地方？",a:"輸尿管<br>＆輸精管",x:"最後都從<br>尿道出門"},
   {c:"gold",q:"在寵物店<br>買不到<br>什麼鳥飼料？",a:"威而鋼",x:"這種鳥飼料<br>要看泌尿科"},
-  {c:"green",q:"什麼器官<br>不隨著年紀<br>增長而萎縮？",a:"攝護腺",x:"年紀越大<br>反而越大顆"}
+  {c:"green",q:"什麼器官<br>不隨著年紀<br>增長而萎縮？",a:"攝護腺",x:"年紀越大<br>反而越大顆"},
+  // 🔞 18 禁：出題前先確認是否已滿 18 歲
+  {c:"adult",adult:1,q:"一群男生<br>聚在一起，<br>猜一個器官",a:"陽具",x:"陽「聚」<br>一群陽剛男生"}
 ];
+// 18 禁標誌（紅圈＋黑色 18＋紅色斜線）
+const NO18='<svg class="no18" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#f00" stroke-width="10"/>'+
+  '<text x="50" y="68" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="50" fill="#000" letter-spacing="-2">18</text>'+
+  '<path d="M20 20L80 80" stroke="#f00" stroke-width="10"/></svg>';
+let adultOK=null;                                  // null＝還沒問；true／false＝已回答
+try{const v=sessionStorage.getItem("adult18");if(v)adultOK=v==="1";}catch{}
+const pool=()=>riddles.map((_,i)=>i).filter(i=>!riddles[i].adult||adultOK!==false);
 const tagEl=$("#tag"),seen=new Set();
 let qi=-1,bag=[];
 const plain=t=>t.replace(/<br>/g,"");
 function nextIndex(){
-  // 洗牌輪播：一輪 6 題全部出完才重來，且不連續出同一題
+  // 洗牌輪播：一輪全部出完才重來，且不連續出同一題；未滿 18 歲不出 18 禁題
+  bag=bag.filter(i=>pool().includes(i));
   if(!bag.length){
-    bag=riddles.map((_,i)=>i).filter(i=>i!==qi);
+    bag=pool().filter(i=>i!==qi);
     for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
     if(qi>=0)bag.push(qi);
   }
@@ -586,16 +608,29 @@ function showRiddle(){
   seen.add(qi);
   tagEl.className="tag "+r.c;
   tagEl.setAttribute("aria-pressed","false");
-  tagEl.setAttribute("aria-label",plain(r.q)+"（點一下看答案）");
+  $("#quizTitle").hidden=!!r.adult;                  // 18 禁卡片旁不顯示「腦筋急轉彎」
+  if(r.adult&&adultOK===null){askAge(r);return;}       // 18 禁題：先問年齡
+  tagEl.setAttribute("aria-label",(r.adult?"18 禁題目：":"")+plain(r.q)+"（點一下看答案）");
   tagEl.innerHTML=`<div class="flip">
-    <div class="face front"><div><span class="q">${r.q}</span><span class="t"><i>${WAIT}</i>秒</span><span class="n">${seen.size}/6</span></div></div>
+    <div class="face front"><div>${r.adult?'<span class="r18">'+NO18+'</span>':''}<span class="q">${r.q}</span><span class="t"><i>${WAIT}</i>秒</span><span class="n">${seen.size}/${pool().length}</span></div></div>
     <div class="face back"><div><span class="a">${r.a}</span><span class="x">${r.x}</span></div></div>
   </div>`;
   void tagEl.offsetWidth;tagEl.classList.add("enter");
   hint(`想一想…<br><span class="count">${WAIT}</span> 秒後可看答案`);
   startTimer();
 }
+// 年齡確認：吊牌顯示 18 禁警示，右側出現兩個按鈕
+function askAge(r){
+  tagEl.classList.add("gate");
+  tagEl.setAttribute("aria-label","18 禁題目，請先確認年齡");
+  tagEl.innerHTML=`<div class="flip"><div class="face front"><div><span class="r18 big">${NO18}</span></div></div></div>`;
+  void tagEl.offsetWidth;tagEl.classList.add("enter");
+  hint(`<span class="r18 inl">${NO18}</span> 你已滿 18 歲嗎？<span class="agebtns"><button class="btn sm" id="age18y">已滿 18 歲</button><button class="btn ghost sm" id="age18n">未滿 18 歲</button></span>`);
+  $("#age18y").onclick=()=>{adultOK=true;try{sessionStorage.setItem("adult18","1")}catch{};seen.delete(qi);tagEl.classList.remove("gate");qi=riddles.indexOf(r);bag.unshift(qi);qi=-1;showRiddle();};
+  $("#age18n").onclick=()=>{adultOK=false;try{sessionStorage.setItem("adult18","0")}catch{};seen.delete(qi);tagEl.classList.remove("gate");showRiddle();};
+}
 tagEl.onclick=()=>{
+  if(tagEl.classList.contains("gate")){tagEl.classList.remove("shake");void tagEl.offsetWidth;tagEl.classList.add("shake");return;}
   if(!tagEl.classList.contains("ready")){
     tagEl.classList.remove("shake");void tagEl.offsetWidth;tagEl.classList.add("shake");
     startTimer();
@@ -605,7 +640,7 @@ tagEl.onclick=()=>{
   tagEl.setAttribute("aria-pressed",String(open));
   tagEl.setAttribute("aria-label",open?`答案：${plain(r.a)}。${plain(r.x)}`:plain(r.q)+"（點一下看答案）");
   $("#quizHint").innerHTML=open
-    ?(seen.size===riddles.length?"🎉 六題都看過了！<br>還可以再玩一輪":"猜對了嗎？<br>按下一題繼續")
+    ?(pool().every(i=>seen.has(i))?`🎉 ${pool().length} 題都看過了！<br>還可以再玩一輪`:"猜對了嗎？<br>按下一題繼續")
     :"再想一次？<br>點吊牌看答案";
 };
 $("#nextQ").onclick=showRiddle;
@@ -759,7 +794,7 @@ $("#tab-wish").addEventListener("keydown",()=>setTimeout(startTimer));
 showRiddle();
 
 /* ===== 背景音樂 =====
-   五首公版（無版權）聖誕名曲，拍號、調性、速度、配器與節奏型各不相同。
+   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋四首原創錄音。
    每次開啟網頁隨機挑一首（避開上次聽過的那首），先在背景合成成一段可循環的音檔，
    再用 <audio> 播放：iPhone 靜音鍵開著也聽得到（直接用 Web Audio 會被靜音鍵消音）。 */
 const CH={
@@ -772,7 +807,6 @@ const sn1=[[67,1.5],[69,.5],[67,1],[64,3]];
 const sn2=[[69,2],[69,1],[72,1.5],[71,.5],[69,1]];
 const dh1=[[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1]];
 const dh2=[[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2]];
-const gr1=[[64,1],[71,1],[71,1],[69,1],[67,1],[66,1],[64,1],[62,1],[64,1],[66,1],[67,1],[69,1]];
 
 const tracks=[
   {
@@ -810,13 +844,21 @@ const tracks=[
     chords:["C","C","G","C","C","C","G","C","G","C","D","G","C","C","F","C"]
   },
   {
-    name:"God Rest Ye Merry Gentlemen",description:"小調・合成器・搖滾鼓組（4/4 動感）",
-    bpm:132,bar:4,lead:"synth",oct:12,leadVol:.075,style:"rock",swing:0,
-    melody:[...gr1,[71,3],[64,1],...gr1,[71,3],[71,1],
-            [72,1],[69,1],[71,1],[72,1],[74,1],[76,1],[71,1],[69,1],
-            [67,1],[64,1],[66,1],[67,1],[69,2],[67,1],[69,1],
-            [71,1],[69,1],[67,1],[66,1],[64,3],[64,1]],
-    chords:["Em","Em","C","B","Em","Em","C","B","Am","G","Em","Am","B","Em"]
+    // 錄好的原創歌曲（Suno 製作），直接播放音檔，不需即時合成
+    name:"Sleigh Bell Waltz 雪橇鈴圓舞曲",description:"原創歌曲・雪橇鈴華爾滋",
+    src:"media/sleigh-bell-waltz.mp3?v=2"
+  },
+  {
+    name:"Snowlit Village 雪夜小鎮",description:"原創歌曲・雪光小鎮",
+    src:"media/snowlit-village.mp3"
+  },
+  {
+    name:"Feast of Light 盛宴之光",description:"原創歌曲・燈火佳節",
+    src:"media/feast-of-light.mp3"
+  },
+  {
+    name:"Tango Noël 探戈聖誕",description:"原創歌曲・探戈節奏",
+    src:"media/tango-noel.mp3"
   }
 ];
 
@@ -953,7 +995,21 @@ function accompany(c,t,ch,t0,beat,out){
   }
 }
 
+function envelope(d,sr){
+  const hop=Math.round(sr/30),n=Math.floor(d.length/hop),rms=new Float32Array(n),zc=new Float32Array(n);let mx=1e-6;
+  for(let f=0;f<n;f++){let e=0,z=0;const o=f*hop;for(let i=0;i<hop;i++){const v=d[o+i];e+=v*v;if(i&&(v>=0)!==(d[o+i-1]>=0))z++;}
+    rms[f]=Math.sqrt(e/hop);zc[f]=z/hop;if(rms[f]>mx)mx=rms[f];}
+  for(let f=0;f<n;f++)rms[f]/=mx;
+  return {rms,zc,fps:30};
+}
+async function analyzeFile(t){
+  if(t.env||t.envLoading)return;t.envLoading=true;
+  try{const buf=await (await fetch(t.src)).arrayBuffer();
+    const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new Off(1,1,22050);
+    const ab=await c.decodeAudioData(buf);t.env=envelope(ab.getChannelData(0),ab.sampleRate);}catch(e){}
+}
 async function renderTrack(t){
+  if(t.src){analyzeFile(t);return t.src;}                   // 音檔曲目直接使用（另外背景分析節奏給按鈕變色）
   const sr=24000,beat=60/t.bpm;
   const beats=t.melody.reduce((s,[,d])=>s+d,0);
   const loop=beats*beat,tail=2.5;
@@ -986,6 +1042,7 @@ async function renderTrack(t){
   for(let i=n;i<data.length;i++)data[i-n]+=data[i]; // 尾音接回開頭，循環不斷音
   let peak=0;
   for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(data[i]));
+  t.env=envelope(data.subarray(0,n),sr);
   return wavURL(data.subarray(0,n),sr,peak?.85/peak:1);
 }
 
@@ -1032,7 +1089,7 @@ function labels(message){
   const t=tracks[current];
   $("#musicName").textContent=enabled&&t
     ?`♫ ${t.name}｜${t.description}`
-    :"♫ 聖誕背景音樂（五首隨機）";
+    :"♫ 聖誕背景音樂（八首隨機）";
   $("#musicToggle").textContent=enabled?"🔊":"🔇";
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
@@ -1046,6 +1103,24 @@ function prepare(){
     .catch(()=>{preparing=null;labels("此瀏覽器無法播放背景音樂");});
 }
 
+const TRACK_HUE=[45,210,0,280,160,195,30,330,100,260];
+let glowRaf=0;
+function glowLoop(){
+  glowRaf=0;const b=$("#musicToggle");
+  if(!enabled||bgm.paused){b.style.background="";b.style.boxShadow="";return;}
+  const t=tracks[current];
+  if(!t||pending){glowRaf=requestAnimationFrame(glowLoop);return;}   // 合成中（播放的是靜音檔）先不變色
+  const hue0=TRACK_HUE[current%TRACK_HUE.length];
+  let lv=.5+.5*Math.sin(bgm.currentTime*Math.PI*2*(t.bpm||100)/60),br=.5;   // 還沒分析好時：依速度輕輕脈動
+  if(t.env){const f=Math.min(t.env.rms.length-1,Math.floor(bgm.currentTime*t.env.fps));
+    const a=t.env.rms[f],b2=t.env.rms[Math.max(0,f-1)];lv=Math.min(1,Math.max(0,(a*.7+b2*.3)*1.25));br=Math.min(1,t.env.zc[f]*6);}
+  const h=(hue0+(br-.5)*80+360)%360,l=48+lv*22,s2=70+lv*25;
+  b.style.background=`radial-gradient(circle at 40% 35%,hsl(${h} ${s2}% ${Math.min(92,l+22)}%),hsl(${h} ${s2}% ${l}%) 70%)`;
+  b.style.boxShadow=`0 0 ${8+lv*22}px hsl(${h} 100% 60% / ${.35+lv*.55}),inset 0 0 0 1.5px hsl(${h} 90% 80% / .8)`;
+  glowRaf=requestAnimationFrame(glowLoop);
+}
+bgm.addEventListener("playing",()=>{if(!glowRaf)glowRaf=requestAnimationFrame(glowLoop);});
+bgm.addEventListener("pause",()=>{if(!glowRaf)glowRaf=requestAnimationFrame(glowLoop);});
 function startNext(){
   pending=false;
   if(bgm.src.startsWith("blob:")&&bgm.src!==silence)URL.revokeObjectURL(bgm.src);
@@ -1065,7 +1140,7 @@ function resume(){
     .catch(()=>labels("請再按一次 🔇 開啟音樂"));
 }
 
-window.santaVoice=new Audio("media/santa-hohoho.mp3");santaVoice.preload="auto";santaVoice.load();
+window.santaVoice=new Audio("media/santa-hohoho.mp3?v=2");santaVoice.preload="auto";santaVoice.load();
 let voiceUnlocked=false;
 $("#musicToggle").onclick=()=>{
   enabled=!enabled;
@@ -1450,6 +1525,99 @@ function glow(r,gg,b){const c=document.createElement('canvas');c.width=c.height=
 const LGLOW=LIGHT_RGB.map(c=>glow(...c)),GOLD=glow(255,205,90),CYAN=glow(120,220,255),WHITE=glow(255,255,255);
 
 const flakes=[];for(let i=0;i<(small?60:110);i++)flakes.push({x:Math.random(),y:Math.random(),v:rnd(.02,.07),d:rnd(0,TAU),r:rnd(.6,1.8)});
+// 飄出框框的雪花：畫在全螢幕透明圖層，偶爾從聖誕樹框內飄出，落到下方頁面
+const ocv=document.createElement('canvas');ocv.className='snow-out';ocv.setAttribute('aria-hidden','true');document.body.append(ocv);
+const octx=ocv.getContext('2d');let outFlakes=[],outNext=1.5,ow=0,oh=0;
+// 螢幕下方的積雪：落下的雪花會慢慢堆高（有上限），表面有起伏與反光
+const BN=72,bank=new Float32Array(BN),BMAX=34,bseed=[...Array(BN)].map((_,i)=>Math.sin(i*1.7)*.5+Math.sin(i*.43)*.8);
+for(let i=0;i<BN;i++)bank[i]=15+bseed[i]*3.5;
+const bankAt=(x,VW)=>{const u=Math.max(0,Math.min(BN-1.001,x/VW*(BN-1))),i=u|0,f=u-i;return bank[i]*(1-f)+bank[i+1]*f;};
+function addSnow(x,VW,amt){const c=x/VW*(BN-1);for(let k=-3;k<=3;k++){const i=Math.round(c)+k;if(i<0||i>=BN)continue;
+  bank[i]=Math.min(BMAX+bseed[i]*2,bank[i]+amt*Math.exp(-k*k/3));}}
+let puffs=[],sweepHinted=false;
+// 雪橇在積雪上滑行：後方揚起雪花、雪面被壓低一點
+function kickSnow(x,k,dt){
+  const VW=innerWidth,bar=document.querySelector('.bottombar');if(!bar)return;const base=bar.getBoundingClientRect().top+2;
+  const i=Math.round(x/VW*(BN-1));if(i>=0&&i<BN)bank[i]=Math.max(4,bank[i]-dt*6*k);
+  for(let n=0;n<Math.ceil(5*k);n++)puffs.push({x:x+rnd(-8,8),y:base-bankAt(x,VW)+rnd(0,3),vx:rnd(-60,60),vy:rnd(-130,-40)*k,r:rnd(.9,2),l:1});
+  if(puffs.length>220)puffs.splice(0,puffs.length-220);
+}
+// 手指滑過積雪：該處的雪被撥掉、揚起雪粉（積雪區域上方放一條透明的感應帶）
+const sweepZone=document.createElement('div');sweepZone.className='snow-sweep';sweepZone.setAttribute('aria-hidden','true');document.body.append(sweepZone);
+let swiping=false,lastSX=null;
+function placeSweep(){const bar=document.querySelector('.bottombar');if(!bar)return;const top=bar.getBoundingClientRect().top;
+  const h=Math.max(...bank)+14;sweepZone.style.top=(top+2-h)+'px';sweepZone.style.height=h+'px';}
+function sweepAt(x,y){
+  const VW=innerWidth,c=x/VW*(BN-1);
+  const bar=document.querySelector('.bottombar'),base=bar.getBoundingClientRect().top+2;
+  for(let k=-4;k<=4;k++){const i=Math.round(c)+k;if(i<0||i>=BN)continue;
+    const cut=bank[i]*(.75*Math.exp(-k*k/6));
+    if(cut>.4)for(let n=0;n<Math.min(3,cut/2);n++)puffs.push({x:i/(BN-1)*VW+rnd(-3,3),y:base-bank[i]+rnd(0,4),vx:rnd(-90,90)+(lastSX!==null?(x-lastSX)*4:0),vy:rnd(-160,-60),r:rnd(1,2.4),l:1});
+    bank[i]=Math.max(0,bank[i]-cut);}
+  if(puffs.length>220)puffs.splice(0,puffs.length-220);
+}
+sweepZone.addEventListener('pointerdown',e=>{swiping=true;lastSX=e.clientX;sweepZone.setPointerCapture(e.pointerId);sweepAt(e.clientX,e.clientY);});
+sweepZone.addEventListener('pointermove',e=>{if(!swiping)return;
+  const steps=Math.max(1,Math.ceil(Math.abs(e.clientX-lastSX)/6));            // 滑得快也不會漏掉中間的雪
+  for(let j=1;j<=steps;j++)sweepAt(lastSX+(e.clientX-lastSX)*j/steps,e.clientY);lastSX=e.clientX;});
+['pointerup','pointercancel'].forEach(t=>sweepZone.addEventListener(t,()=>{swiping=false;lastSX=null;}));
+function drawBank(VW,base){
+  placeSweep();
+  const pts=[];for(let i=0;i<BN;i++)pts.push([i/(BN-1)*VW,base-bank[i]]);
+  const path=()=>{octx.beginPath();octx.moveTo(-2,base);octx.lineTo(pts[0][0]-2,pts[0][1]);
+    for(let i=1;i<BN;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];octx.quadraticCurveTo(x0,y0,(x0+x1)/2,(y0+y1)/2);}
+    octx.lineTo(VW+2,pts[BN-1][1]);octx.lineTo(VW+2,base);octx.closePath();};
+  octx.save();octx.globalAlpha=1;
+  octx.shadowColor='rgba(60,90,140,.35)';octx.shadowBlur=8;octx.shadowOffsetY=-1;
+  const g=octx.createLinearGradient(0,base-BMAX-4,0,base+6);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#eef5ff');g.addColorStop(1,'#c9dbf2');
+  octx.fillStyle=g;path();octx.fill();octx.restore();
+  // 表面淡藍陰影線與閃光
+  octx.save();octx.strokeStyle='rgba(120,155,205,.75)';octx.lineWidth=1.6;octx.beginPath();
+  for(let i=0;i<BN;i++){const [x,y]=pts[i];i?octx.lineTo(x,y+1):octx.moveTo(x,y+1);}octx.stroke();
+  const tt=performance.now()/1000;octx.fillStyle='#fff';
+  for(let i=2;i<BN-2;i+=5){const tw=.5+.5*Math.sin(tt*2.3+i*1.9);if(tw<.75)continue;const [x,y]=pts[i];
+    octx.globalAlpha=(tw-.75)*4;octx.beginPath();octx.arc(x+3,y+4,1.1,0,TAU);octx.fill();}
+  octx.restore();
+}
+function snowOut(dt){
+  const VW=innerWidth,VH=innerHeight;
+  if(ow!==VW||oh!==VH){ow=VW;oh=VH;const pr=Math.min(2,devicePixelRatio||1);ocv.width=VW*pr;ocv.height=VH*pr;octx.setTransform(pr,0,0,pr,0,0);}
+  octx.clearRect(0,0,VW,VH);
+  const barEl=document.querySelector('.bottombar'),base=barEl?barEl.getBoundingClientRect().top+2:VH;   // 積雪底部貼著音樂列上緣，不蓋到文字
+  if(reduce){drawBank(VW,base);return;}
+  outNext-=dt;
+  if(outNext<=0&&outFlakes.length<18){                     // 每 0.4～1.4 秒飄出一片
+    outNext=rnd(.4,1.4);const r=stage.getBoundingClientRect(),side=Math.random();
+    // 從框的下緣或左右兩側附近冒出，帶一點風往外飄
+    const x=side<.6?r.left+rnd(.05,.95)*r.width:(side<.8?r.left+rnd(2,14):r.right-rnd(2,14));
+    const y=side<.6?r.bottom-rnd(10,40):r.top+rnd(.2,.9)*r.height;
+    const wx=side<.6?rnd(-14,14):(side<.8?rnd(-26,-12):rnd(12,26));
+    outFlakes.push({x,y,vy:rnd(22,42),wx,d:rnd(0,TAU),r:rnd(1.4,2.8),l:0,a:rnd(.55,.9)});
+  }
+  outFlakes=outFlakes.filter(f=>{
+    f.l+=dt;f.d+=dt*1.6;f.x+=(f.wx+Math.sin(f.d)*10)*dt;f.y+=f.vy*dt;
+    const fade=Math.min(1,f.l/.5);                       // 出現時淡入
+    if(f.y>=base-bankAt(f.x,VW)+f.r){addSnow(f.x,VW,1.3);return false;}   // 落到積雪上，堆高一點
+    if(f.x<-20||f.x>VW+20)return false;
+    octx.globalAlpha=f.a*fade;
+    // 白色雪花加淡藍外緣：在紅色卡片與白色卡片上都看得到
+    octx.fillStyle='rgba(150,185,230,.35)';octx.beginPath();octx.arc(f.x,f.y,f.r*2.2,0,TAU);octx.fill();
+    octx.fillStyle='#ffffff';octx.strokeStyle='rgba(110,150,205,.8)';octx.lineWidth=.8;
+    octx.beginPath();octx.arc(f.x,f.y,f.r,0,TAU);octx.fill();octx.stroke();
+    return true;
+  });
+  octx.globalAlpha=1;
+  // 被撥起的雪粉
+  puffs=puffs.filter(q=>(q.l-=dt*1.6)>0);
+  for(const q of puffs){q.vy+=260*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+    octx.globalAlpha=q.l*.9;octx.fillStyle='#fff';octx.beginPath();octx.arc(q.x,q.y,q.r,0,TAU);octx.fill();}
+  octx.globalAlpha=1;
+  // 積雪太多時提示一次可以用手指撥掉
+  if(!sweepHinted&&Math.max(...bank)>28){sweepHinted=true;if(typeof toast==='function')toast("積雪越來越厚了！用手指在下方積雪上滑一滑，就能把雪撥掉 ❄️",3600);}
+  // 積雪會極緩慢地「沉降」，不會無限變高
+  for(let i=0;i<BN;i++){const fl=14+bseed[i]*3;if(bank[i]>fl)bank[i]=Math.max(fl,bank[i]-dt*.05);}   // 堆太高時慢慢沉降
+  drawBank(VW,base);
+}
 let sparks=[];
 let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[],flights=0;
 window.__callSanta=()=>{if(!santa)santaClock=Math.max(santaClock,santaNext-.4);};
@@ -1678,16 +1846,21 @@ function init3D(){
   function deer(px,py,pz,lead,ph){
     const g=new T.Group();g.position.set(px,py,pz);team.add(g);
     ell(g,fur,0,0,0,20,9.5,8.5);ell(g,fur,11,1,0,9.8,9.6,8.6);ell(g,fur,-12,.5,0,9.5,9.4,8.4);
-    ell(g,furL,1,-5.5,0,14,3.6,6.8);ell(g,furL,-21,4,0,3.2,2.4,2.4);
-    rod(g,fur,V(12,4,0),V(22,18,0),5.6,4.4);                                    // 脖子
-    ell(g,fur,26,20,0,7.6,6,5.6,-.35);ell(g,furD,33,17,0,4.8,3.6,3.6,-.2);       // 頭、口鼻
-    ell(g,lead?noseR:hoof,37.6,17,0,lead?2.4:1.6);                              // 鼻子（領頭紅鼻）
+    ell(g,furL,1,-5.5,0,14,3.6,6.8);
+    const hg=new T.Group();hg.position.set(12,4,0);g.add(hg);                   // 頭部群組（支點在脖子根部）
+    const H0=V(12,4,0),hv=(x,y,z)=>V(x,y,z).sub(H0);
+    rod(hg,fur,hv(12,4,0),hv(22,18,0),5.6,4.4);                                 // 脖子
+    ell(hg,fur,14,16,0,7.6,6,5.6,-.35);ell(hg,furD,21,13,0,4.8,3.6,3.6,-.2);     // 頭、口鼻
+    ell(hg,lead?noseR:hoof,25.6,13,0,lead?2.4:1.6);                             // 鼻子（領頭紅鼻）
+    const ears=[];
     [-1,1].forEach(s=>{
-      ell(g,black,29.6,21.6,s*4.4,1.1);                                         // 眼
-      ell(g,furD,22,25,s*4.6,3.6,1.6,1.4,.5);                                   // 耳
-      const a0=V(24,25,s*2.6),a1=V(21,35,s*6),a2=V(15,41,s*7.5);                // 分岔鹿角
-      rod(g,antler,a0,a1,1);rod(g,antler,a1,a2,.8);rod(g,antler,a1,V(26,42,s*7),.7);rod(g,antler,V(18,38.4,s*6.8),V(17,45,s*8),.6);
+      ell(hg,black,17.6,17.6,s*4.4,1.1);                                        // 眼
+      const ear=new T.Group();ear.position.set(10,21,s*4.6);hg.add(ear);ears.push(ear);
+      ell(ear,furD,0,0,0,3.6,1.6,1.4,.5);                                       // 耳（可以抖動）
+      const a0=hv(24,25,s*2.6),a1=hv(21,35,s*6),a2=hv(15,41,s*7.5);             // 分岔鹿角
+      rod(hg,antler,a0,a1,1);rod(hg,antler,a1,a2,.8);rod(hg,antler,a1,hv(26,42,s*7),.7);rod(hg,antler,hv(18,38.4,s*6.8),hv(17,45,s*8),.6);
     });
+    const tail=new T.Group();tail.position.set(-20,3,0);g.add(tail);
     ring(g,red,V(14.5,6.5,0),V(.6,.8,0),5.6,1.3);ell(g,gold,17.5,2.5,0,1.9);     // 項圈、金鈴
     ring(g,red,V(5,0,0),V(1,0,0),9.6,1);                                        // 胸帶
     const legs=[];
@@ -1698,20 +1871,23 @@ function init3D(){
       rod(knee,furD,V(0,0,0),V(0,-9,0),1.4,1.8);ell(knee,hoof,.6,-9.6,0,2.1,1.3,1.8);
       legs.push({hip,knee,front,h0,k0,off:s>0?0:.9});
     }));
-    deers.push({g,legs,ph,py});
+    ell(tail,furL,-1,1,0,3.2,2.4,2.4);                                          // 白尾（可以甩動）
+    deers.push({g,legs,ph,py,hg,ears,tail});
   }
-  deer(74,-2,12,false,1.1);deer(132,-6,12,false,2.3);
-  deer(74,-2,-12,false,0);deer(132,-6,-12,true,1.7);
+  // 六隻麋鹿：三對並排，最前面那隻是紅鼻子
+  deer(74,-2,12,false,1.1);deer(132,-6,12,false,2.3);deer(190,-10,12,false,.6);
+  deer(74,-2,-12,false,0);deer(132,-6,-12,false,1.7);deer(190,-10,-12,true,2.9);
   // 韁繩：手 → 後排項圈 → 前排項圈
   [-1,1].forEach(s=>{
     rod(team,gold,V(16.6,19.8,s*8.2),V(91,4.5,s*12),.45);
     rod(team,gold,V(94,0,s*12),V(149,0.5,s*12),.45);
+    rod(team,gold,V(152,-4,s*12),V(207,-3.5,s*12),.45);
   });
 
   const teamMats=new Set();team.traverse(o=>{if(o.material)teamMats.add(o.material);});
   const hitM=new T.MeshBasicMaterial({visible:false});
   const hit1=new T.Mesh(new T.BoxGeometry(110,90,60),hitM);hit1.position.set(-2,16,0);team.add(hit1);       // 雪橇＋聖誕老公公
-  const hit2=new T.Mesh(new T.BoxGeometry(140,80,60),hitM);hit2.position.set(110,6,0);team.add(hit2);       // 麋鹿
+  const hit2=new T.Mesh(new T.BoxGeometry(200,80,60),hitM);hit2.position.set(140,4,0);team.add(hit2);       // 麋鹿
   const ray=new T.Raycaster();
   const hit3=new T.Mesh(new T.BoxGeometry(40,64,40),hitM);hit3.position.set(0,24,0);santaG.add(hit3);   // 下車走動時的聖誕老公公
   // 按下時判定有沒有點到；真正的動作（含播放笑聲）放在 click 裡執行：
@@ -1796,45 +1972,66 @@ function makeFlight(mode){
   const Lin=lineLen(J0,t0,ein),Lout=lineLen(J1,t1,eout);
   const acc=k=>k==='deep'||k==='camera'?.9:0;                            // 長直線段平滑加速
   const segT=(L,a)=>a?Math.log(1+a*L/v)/a:L/v,dist=(tau,a)=>a?v/a*(Math.exp(a*tau)-1):v*tau;
-  // 懸停：約一半航次，在畫面中、且在樹前方的位置，平滑減速停住 → 停留 → 平滑加速離開
-  const Td=1.4,Th=9.2,Ta=1.4;let sp=-1;
-  if(Math.random()<.55){
-    const cand=[];
-    for(let f=.2;f<=.75;f+=.05){const q=arcAt(f*Larc),pr=q.clone().project(cam);
-      if(Math.abs(pr.x)<.6&&Math.abs(pr.y)<.8&&(mode==='page'||q.z>0))cand.push(f*Larc);}     // 從這裡滑翔降落到地面
-    if(cand.length)sp=cand[(Math.random()*cand.length)|0];
+  // 降落：約一半航次。像飛機一樣——斜斜滑翔下降 → 著地後往前滑行減速停住 → 停留（下車揮手）
+  //       → 在地面往前加速 → 緩緩爬升接回航線。全程都有水平前進，不會垂直升降。
+  let Tg=2.8;const Ts=1.3,Th=9.2;                        // 滑翔／滑行／停留 秒數
+  const tk=Math.min(W,560)/560*1.08,vg=v*.75;             // 雪橇縮放、著地速度
+  const sheet=document.querySelector('.sheet').getBoundingClientRect();
+  const gyCard=-sheet.top+21*tk;                          // 地面高度（下方白色卡片上緣）
+  const SL=vg*Ts/2;                                        // 著地後滑行距離（減速到 0）
+  const tan=sx=>arcAt(Math.min(Larc,sx+2)).sub(arcAt(Math.max(0,sx-2))).normalize();
+  const herm=(p0,m0,p1,m1,T,u)=>{const u2=u*u,u3=u2*u;              // Hermite 曲線（位置與速度都連續）
+    return p0.clone().multiplyScalar(2*u3-3*u2+1).add(m0.clone().multiplyScalar((u3-2*u2+u)*T))
+      .add(p1.clone().multiplyScalar(-2*u3+3*u2)).add(m1.clone().multiplyScalar((u3-u2)*T));};
+  // ── 降落航次（約一半）：像飛機一樣低空進場 ──
+  //   從畫面外斜斜滑翔下降（約 25°）→ 拉平著地 → 往前滑行減速停住 → 停留（下車揮手）
+  //   → 在地面往前加速 → 以約 20° 緩緩爬升，從另一側飛出畫面。全程都在往前飛，不會垂直升降。
+  if(Math.random()<.5){
+    const VW=S3.w,dir=Math.random()<.5?1:-1,vv=v*1.05;
+    const Lx=ar.left+ar.width*(dir>0?.34:.66);                         // 雪橇停在偏後方，前面三對麋鹿才不會超出畫面
+    // 降落地點隨機：下方白色卡片上緣，或螢幕最下方的積雪上
+    let gy=gyCard,onSnow=false;
+    const bar=document.querySelector('.bottombar');
+    if(bar&&Math.random()<.5){onSnow=true;gy=-(bar.getBoundingClientRect().top+2-bankAt(Lx,innerWidth)+2)+21*tk;}
+    const L=V(Lx,gy,0),L1=L.clone().add(V(-dir*SL,0,0)),L2=L.clone().add(V(dir*SL,0,0));
+    const offIn=Math.max(300,230*tk+80),xIn=dir>0?-offIn:VW+offIn,xOut=dir>0?VW+offIn:-offIn;
+    const hIn=Math.abs(L1.x-xIn),hOut=Math.abs(xOut-L2.x);
+    const P0=V(xIn,gy+hIn*Math.tan(25*PI/180),-220),P3=V(xOut,gy+hOut*Math.tan(20*PI/180),-160);
+    const dIn=P0.clone().sub(L1),dOut=P3.clone().sub(L2);
+    const vIn=L1.clone().sub(P0).normalize().multiplyScalar(vv),vOut=dOut.clone().normalize().multiplyScalar(vv),vG=V(dir*vg,0,0);
+    const Ta=dIn.length()/((vv+vg)/2),Tb=dOut.length()/((vv+vg)/2);
+    const t2=Ta,t3=t2+Ts,t4=t3+Th,t5=t4+Ts,t6=t5+Tb;
+    const lpos=t=>{
+      if(t<t2)return herm(P0,vIn,L1,vG,Ta,t/Ta);                                    // 斜向滑翔、拉平著地
+      if(t<t3){const k=t-t2;return L1.clone().add(V(dir*(vg*k-vg*k*k/(2*Ts)),0,0));}   // 著地滑行、減速停住
+      if(t<t4)return L.clone();                                                   // 停留
+      if(t<t5){const k=t-t4;return L.clone().add(V(dir*vg*k*k/(2*Ts),0,0));}           // 地面加速
+      if(t<t6)return herm(L2,vG,P3,vOut,Tb,(t-t5)/Tb);                            // 緩緩爬升
+      return P3.clone().addScaledVector(vOut,t-t6);                                // 飛出畫面
+    };
+    const ldir=t=>{const d=lpos(t+.05).sub(lpos(Math.max(0,t-.05)));return d.length()>.5?d.normalize():V(dir,0,0);};
+    const hold0=t3,ssw=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+    // 著地面在螢幕上的高度（每格重新取：積雪被撥掉或壓低時，雪橇也跟著貼合）
+    const surfY=onSnow?x=>bar.getBoundingClientRect().top+2-bankAt(x,innerWidth):()=>document.querySelector('.sheet').getBoundingClientRect().top;
+    return {Tg:Ta,pos:lpos,dirAt:ldir,hold0,land:L,Th,onSnow,dir,surfY,slideT:[t2,t3,t4,t5],
+      hoverW:t=>ssw((t-(t2-.6))/.6)*(1-ssw((t-t5)/.6)),
+      dur:t6+1.2,mode:'page',ein:dir>0?'left':'right',eout:dir>0?'right':'left',bank:0,pitch:0,yawT:null};
   }
-  const tp=sp<0?Infinity:sp/v;
-  const arcS=t=>{                                         // 主航段經過時間 → 已飛距離（速度連續）
-    if(t<tp)return v*t;
-    const k=t-tp;
-    if(k<Td){const x=k/Td;return sp+v*Td*(x-x*x*x+x*x*x*x/2);}
-    if(k<Td+Th)return sp+v*Td/2;
-    if(k<Td+Th+Ta){const x=(k-Td-Th)/Ta;return sp+v*Td/2+v*Ta*(x*x*x-x*x*x*x/2);}
-    return sp+v*Td/2+v*Ta/2+v*(k-Td-Th-Ta);
-  };
-  const Tarc=Larc/v+(sp<0?0:(Td+Ta)/2+Th),Tin=segT(Lin,acc(ein)),Tout=segT(Lout,acc(eout));
+  // 一般航次：等速繞圈，不降落
+  const Tarc=Larc/v,arcPos=tt=>arcAt(Math.min(Larc,v*tt));
+  const Tin=segT(Lin,acc(ein)),Tout=segT(Lout,acc(eout));
   const pos=t=>{
     if(t<Tin)return J0.clone().addScaledVector(t0,-dist(Tin-t,acc(ein)));
-    if(t<Tin+Tarc)return arcAt(Math.min(Larc,arcS(t-Tin)));
+    if(t<Tin+Tarc)return arcPos(t-Tin);
     return J1.clone().addScaledVector(t1,dist(Math.min(t,Tin+Tarc+Tout)-Tin-Tarc,acc(eout)));
   };
-  // 幾何切線（不受速度影響，停住時方向也穩定）
   const dirAt=t=>{
     if(t<Tin)return t0.clone();
-    if(t<Tin+Tarc){const s=Math.min(Larc,arcS(t-Tin));return arcAt(Math.min(Larc,s+2)).sub(arcAt(Math.max(0,s-2))).normalize();}
-    return t1.clone();
+    if(t>=Tin+Tarc)return t1.clone();
+    const tt=t-Tin;return tan(Math.min(Larc,v*tt));
   };
-  const hold0=Tin+tp+Td;                                  // 開始停住的時間
-  // 降落在下方白色卡片（雪地）上緣；滑板貼地
-  const sheet=document.querySelector('.sheet').getBoundingClientRect(),tk=Math.min(W,560)/560*1.08;
-  const land=V(ar.left+ar.width*rnd(.36,.5),-sheet.top+21*tk,0);
-  const hoverW=t=>{                                       // 懸停權重 0→1→0（平滑）
-    if(sp<0)return 0;const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-    return ss((t-(hold0-Td))/Td)*(1-ss((t-(hold0+Th))/Ta));
-  };
-  // 灑禮物時機：主航段中隨機 1～2 次
-  return {pos,dirAt,hoverW,hold0,land,Th:sp<0?0:Th,dur:Tin+Tarc+Tout,mode,ein,eout,bank:0,pitch:0,yawT:null};
+  const hold0=Infinity,hoverW=()=>0,land=V(0,0,0);
+  return {Tg:0,pos,dirAt,hoverW,hold0,land,Th:0,dur:Tin+Tarc+Tout,mode,ein,eout,bank:0,pitch:0,yawT:null};
 }
 
 /* 每格更新雪橇；朝向取自軌跡切線，傾斜與俯仰再經低通濾波，轉向絕不突兀 */
@@ -1843,7 +2040,7 @@ function update3D(fl,t,dt){
   ensureView();
   const rc=stage.getBoundingClientRect();
   const hw0=fl.hoverW(t);
-  const at=tt=>{const q=fl.pos(tt),w=fl.hoverW(tt);return w>0?q.lerp(fl.land,w):q;};   // 降落／起飛
+  const at=tt=>fl.pos(tt);                              // 降落與起飛已含在航線裡（斜向滑翔，不垂直升降）
   const p=at(t),a=at(Math.max(0,t-.04)),b=at(t+.04);
   const vx=b.x-a.x,vy=b.y-a.y,vz=b.z-a.z;
   const yawAt=tt=>{const d=fl.dirAt(Math.max(0,tt));return Math.atan2(-d.z,d.x);};
@@ -1859,17 +2056,38 @@ function update3D(fl,t,dt){
   fl.bank+=(Math.max(-.32,Math.min(.32,-dy*.55))*(1-hw)-fl.bank)*k;         // 依轉彎率向內傾斜（平滑）
   fl.pitch+=(Math.max(-.5,Math.min(.5,Math.atan2(dg.y,Math.hypot(dg.x,dg.z)+1e-6)))*(1-hw)-fl.pitch)*k;
   poseSanta(fl,t);
+  if(fl.onSnow&&typeof kickSnow==='function'){const [a,b,c,d]=fl.slideT;
+    const k=t>=a&&t<b?1-(t-a)/(b-a):t>=c&&t<d?(t-c)/(d-c):0;            // 滑行速度（0～1）
+    if(k>.08){const r=S3.team.localToWorld(new S3.T.Vector3(fl.dir>0?-40:40,-20,0)).project(cam);kickSnow((r.x+1)/2*S3.w,k,dt);}}
   team.visible=true;
   team.position.set(p.x,p.y+Math.sin(t*2.2)*2*(1-hw0),p.z);   // 落地後不再上下飄
+  // 著地時讓滑板底部剛好貼在地面（積雪／卡片上緣）上：依螢幕投影反推高度，消除鏡頭俯角造成的空隙
+  if(fl.surfY&&hw0>0){
+    team.rotation.order='YXZ';
+    const sc=Math.min(W,560)/560*1.08,T=S3.T,v3=new T.Vector3();
+    const footY=y=>{v3.set(p.x,y-21.6*sc,p.z).project(cam);return (1-v3.y)/2*S3.h;};
+    const want=fl.surfY(p.x);let lo=p.y-200,hi=p.y+200;
+    for(let i=0;i<22;i++){const m=(lo+hi)/2;if(footY(m)>want)lo=m;else hi=m;}
+    const yFit=(lo+hi)/2;team.position.y=p.y+(yFit-p.y)*hw0;
+  }
   team.rotation.order='YXZ';team.rotation.set(fl.bank,yaw,fl.pitch);
   team.scale.setScalar(Math.min(W,560)/560*1.08);
   starL.position.set(rc.left+OX+300*S,-(rc.top+OY+86*S),20);
   // 麋鹿奔跑：懸停時放慢、步幅變小（原地踏空）
   fl.gp=(fl.gp||0)+dt*9*(1-.85*hw);const amp=1-.95*hw;       // 落地後麋鹿站好
+  const pk=(x,n)=>Math.pow(Math.max(0,Math.sin(x)),n);       // 偶發的小動作（尖峰）
   deers.forEach(d=>{
-    d.g.position.y=d.py+Math.sin(fl.gp+d.ph)*1.3*amp;
-    d.legs.forEach(l=>{const s=Math.sin(fl.gp+d.ph+l.off)*amp;
-      l.hip.rotation.z=l.h0+s*(l.front>0?.6:.55);l.knee.rotation.z=l.k0+(l.front>0?-.3:.3)*Math.max(0,s);});
+    const ph=d.ph,id=hw;                                        // id：落地程度 0～1
+    d.g.position.y=d.py+Math.sin(fl.gp+ph)*1.3*amp+Math.sin(t*2.1+ph)*.35*id;   // 呼吸起伏
+    d.g.scale.y=1+Math.sin(t*2.1+ph)*.012*id;
+    // 頭：慢慢左右張望、偶爾低頭聞雪再抬起
+    d.hg.rotation.y=id*(.32*Math.sin(t*.55+ph*2.3)+.18*pk(t*.37+ph*4,6)*Math.sign(Math.sin(ph*7)));
+    d.hg.rotation.z=id*(.05*Math.sin(t*1.4+ph)-.38*pk(t*.42+ph*3.1,10));
+    d.ears.forEach((e,i)=>{e.rotation.x=id*.6*pk(t*1.9+ph*5+i*1.3,18)*(i?1:-1);});
+    d.tail.rotation.y=id*.9*pk(t*1.6+ph*2,14)*Math.sin(t*22);
+    d.legs.forEach(l=>{const s=Math.sin(fl.gp+ph+l.off)*amp;
+      const paw=l.front>0&&l.off===0?id*pk(t*.8+ph*3.7,16):0;   // 前腳偶爾刨一下雪
+      l.hip.rotation.z=l.h0+s*(l.front>0?.6:.55)-paw*.7;l.knee.rotation.z=l.k0+(l.front>0?-.3:.3)*Math.max(0,s)+paw*.9;});
   });
   // 只在「繞到樹後方」略暗、「飛進極遠深處」隱入夜色；畫面中不淡入淡出
   const dist=cam.position.z-p.z;
@@ -1997,8 +2215,11 @@ function santaSays(force){
   try{
     if((force||(typeof enabled!=='undefined'&&enabled))&&window.santaVoice){
       const v=window.santaVoice;v.currentTime=0;v.muted=false;
-      if(typeof bgm!=='undefined'){bgm.volume=.3;v.onended=()=>{bgm.volume=1;};}
-      v.play().catch(()=>{if(typeof bgm!=='undefined')bgm.volume=1;});
+      // 說話時背景音樂平滑降低；錄音本身已在結尾 1.5 秒淡出，結束後背景音樂再平滑升回
+      const ramp=(to,ms)=>{if(typeof bgm==='undefined')return;const from=bgm.volume,t0=performance.now();clearInterval(S3.vt);
+        S3.vt=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);bgm.volume=from+(to-from)*k*k*(3-2*k);if(k>=1)clearInterval(S3.vt);},30);};
+      ramp(.3,300);v.onended=()=>ramp(1,1200);
+      v.play().catch(()=>ramp(1,300));
     }
   }catch(e){}
 }
@@ -2321,6 +2542,7 @@ function frame(now){
   flakes.forEach(fl=>{if(!reduce){fl.y+=fl.v*dt;fl.d+=dt*.8;if(fl.y>1.02){fl.y=-.02;fl.x=Math.random();}}
     ctx.globalAlpha=.25+.4*G;ctx.beginPath();ctx.arc(fl.x*W+Math.sin(fl.d)*12,fl.y*H,fl.r,0,TAU);ctx.fill();});
   ctx.globalAlpha=1;
+  snowOut(dt);
 
   raf=requestAnimationFrame(frame);
 }
