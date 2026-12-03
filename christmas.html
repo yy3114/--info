@@ -315,10 +315,13 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   padding:5px 6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 0 0 1.2px #f3c45a88}
 .lyr-btn small{font-size:10px;letter-spacing:.1em}
 .lyr-btn[hidden]{display:none}
-#lyricsDialog{width:min(380px,90vw);max-height:84dvh;padding:20px 20px 24px;border-radius:22px;
+#lyricsDialog{width:min(380px,90vw);max-height:84dvh;padding:20px 20px 24px;border-radius:22px;overflow:hidden;display:none;flex-direction:column;
   background:radial-gradient(circle,#ffffff1c 1.3px,transparent 1.9px) 0 0/20px 20px,linear-gradient(180deg,#1b3a6b,#0d1f3d);color:#f4efe2;
   box-shadow:0 20px 50px #0008,inset 0 0 0 3px #f3c45a}
 #lyricsDialog .close{position:absolute;top:10px;right:10px;float:none;background:#ffffffdd;color:var(--ink)}
+#lyricsDialog[open]{display:flex}
+#lyricsDialog .lyr{flex:1;min-height:0;overflow:auto;padding-right:4px}
+#bonusDialog{overflow:hidden}
 #lyricsDialog h2{margin:2px 34px 12px 0;font-size:19px;color:var(--gold)}
 .lyr{font-size:15px;line-height:1.75}
 .lyr .part{margin:14px 0 2px;font-size:11.5px;letter-spacing:.14em;font-weight:900}
@@ -1524,20 +1527,20 @@ function lyricSnow(dlg){
   const c=cv.getContext("2d");let raf=0,flakes=[],last=0,w=0,h=0;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const crystal=(x,y,r,rot,a)=>{c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=a;c.strokeStyle="#ffffff";c.lineCap="round";
-    c.lineWidth=Math.max(.8,r*.12);c.shadowColor="rgba(200,225,255,.9)";c.shadowBlur=r*.8;
+    c.lineWidth=Math.max(1.2,r*.14);c.shadowColor="rgba(200,225,255,.9)";c.shadowBlur=r*.8;
     for(let i=0;i<6;i++){c.rotate(Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,-r);
       c.moveTo(0,-r*.45);c.lineTo(r*.22,-r*.62);c.moveTo(0,-r*.45);c.lineTo(-r*.22,-r*.62);
       c.moveTo(0,-r*.72);c.lineTo(r*.14,-r*.84);c.moveTo(0,-r*.72);c.lineTo(-r*.14,-r*.84);c.stroke();}
     c.restore();};
-  const spawn=top=>({x:Math.random()*w,y:top?Math.random()*h:-12,r:4+Math.random()*7,vy:12+Math.random()*16,sw:Math.random()*6.28,
-    rot:Math.random()*6.28,vr:(Math.random()-.5)*.8,a:.35+Math.random()*.45});
+  const spawn=top=>({x:Math.random()*w,y:top?Math.random()*h:-16,r:7+Math.random()*9,vy:14+Math.random()*18,sw:Math.random()*6.28,
+    rot:Math.random()*6.28,vr:(Math.random()-.5)*.8,a:.6+Math.random()*.35});
   function frame(now){
     raf=0;if(!dlg.open)return;
     const dt=Math.min(.05,(now-last)/1000||.016);last=now;
     const W2=dlg.clientWidth,H2=dlg.clientHeight,pr=Math.min(2,devicePixelRatio||1);
     if(W2!==w||H2!==h){w=W2;h=H2;cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);}
     c.clearRect(0,0,w,h);
-    if(flakes.length<14&&Math.random()<dt*2.5)flakes.push(spawn(false));
+    if(flakes.length<18&&Math.random()<dt*3)flakes.push(spawn(false));
     flakes.forEach(f=>{if(!reduce){f.y+=f.vy*dt;f.sw+=dt*.9;f.rot+=f.vr*dt;}
       crystal(f.x+Math.sin(f.sw)*10,f.y,f.r,f.rot,f.a);});
     flakes=flakes.filter(f=>f.y<h+14);
@@ -1545,10 +1548,12 @@ function lyricSnow(dlg){
   }
   const start=()=>{flakes=[];last=0;w=h=0;
     requestAnimationFrame(()=>{w=dlg.clientWidth;h=dlg.clientHeight;const pr=Math.min(2,devicePixelRatio||1);cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);
-      for(let i=0;i<12;i++)flakes.push(spawn(true));if(!raf)raf=requestAnimationFrame(frame);});};
-  new MutationObserver(()=>{if(dlg.open)start();}).observe(dlg,{attributes:true,attributeFilter:["open"]});
+      for(let i=0;i<16;i++)flakes.push(spawn(true));if(!raf)raf=requestAnimationFrame(frame);});};
+  dlg.startSnow=start;
 }
 lyricSnow($("#bonusDialog"));lyricSnow($("#lyricsDialog"));
+// 打開歌詞卡時啟動雪花
+["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.startSnow&&d.startSnow();};});
 $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
 // 分享：QR code、系統分享、複製網址、下載圖檔
 const SHARE_URL="https://yy3114.github.io/--info/christmas.html";
