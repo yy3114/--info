@@ -295,6 +295,20 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   box-shadow:inset 0 0 0 3px #fff;color:#fff;display:grid;place-items:center;font-size:15px;letter-spacing:.2em}
 #wishDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;z-index:5;box-shadow:0 2px 6px #0004}
 .confetti{position:fixed;z-index:60;pointer-events:none;font-size:20px;left:0;top:0}
+/* 歌詞 */
+.lyr-btn{justify-self:center;border:0;border-radius:12px;background:#ffffff1a;color:#f4efe2;font-size:18px;line-height:1;
+  padding:5px 6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 0 0 1.2px #f3c45a88}
+.lyr-btn small{font-size:10px;letter-spacing:.1em}
+.lyr-btn[hidden]{display:none}
+#lyricsDialog{width:min(380px,90vw);max-height:84dvh;padding:20px 20px 24px;border-radius:22px;
+  background:radial-gradient(circle,#ffffff1c 1.3px,transparent 1.9px) 0 0/20px 20px,linear-gradient(180deg,#1b3a6b,#0d1f3d);color:#f4efe2;
+  box-shadow:0 20px 50px #0008,inset 0 0 0 3px #f3c45a}
+#lyricsDialog .close{position:absolute;top:10px;right:10px;float:none;background:#ffffffdd;color:var(--ink)}
+#lyricsDialog h2{margin:2px 34px 12px 0;font-size:19px;color:var(--gold)}
+.lyr{font-size:15px;line-height:1.75}
+.lyr .part{margin:14px 0 2px;font-size:11.5px;letter-spacing:.14em;font-weight:900}
+.lyr .part.m{color:#8fc8ff}.lyr .part.f{color:#ffb3c7}.lyr .part.d{color:var(--gold)}
+.lyr p{margin:0}
 /* 拆禮物：禮盒搖一搖 → 蓋子彈開 → 好禮升起 */
 #openDialog{width:min(330px,88vw);text-align:center;padding:18px 18px 20px;border-radius:22px;overflow:visible;
   background:radial-gradient(circle,#ffffff22 1.4px,transparent 2px) 0 0/20px 20px,linear-gradient(180deg,#25804a,#0f4234);color:#fff;
@@ -453,13 +467,19 @@ video{
     <div class="in">
       <button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
       <div class="music" role="status">
-        <span id="musicName">♫ 聖誕背景音樂（八首隨機）</span>
+        <span id="musicName">♫ 聖誕背景音樂（九首隨機）</span>
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
       </div>
-      <span aria-hidden="true"></span>
+      <button id="lyricsBtn" class="lyr-btn" hidden aria-label="看歌詞">📜<small>歌詞</small></button>
     </div>
   </div>
 </div>
+
+<dialog id="lyricsDialog" aria-labelledby="lyrTitle">
+  <button class="close" id="closeLyrics" aria-label="關閉">×</button>
+  <h2 id="lyrTitle"></h2>
+  <div class="lyr" id="lyrText"></div>
+</dialog>
 
 <dialog id="openDialog" aria-label="拆禮物">
   <button class="close" id="closeOpen" aria-label="關閉">×</button>
@@ -794,7 +814,7 @@ $("#tab-wish").addEventListener("keydown",()=>setTimeout(startTimer));
 showRiddle();
 
 /* ===== 背景音樂 =====
-   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋四首原創錄音。
+   四首公版（無版權）聖誕名曲（各自不同的拍號、調性、速度、配器與節奏型）＋五首原創錄音。
    每次開啟網頁隨機挑一首（避開上次聽過的那首），先在背景合成成一段可循環的音檔，
    再用 <audio> 播放：iPhone 靜音鍵開著也聽得到（直接用 Web Audio 會被靜音鍵消音）。 */
 const CH={
@@ -859,6 +879,39 @@ const tracks=[
   {
     name:"Tango Noël 探戈聖誕",description:"原創歌曲・探戈節奏",
     src:"media/tango-noel.mp3"
+  },
+  {
+    name:"Hearts Aglow 心光閃耀",description:"原創歌曲・男女對唱",
+    src:"media/hearts-aglow.mp3",
+    lyrics:`[Male]
+Snow is dancing down the street
+There's a welcome in the winter air
+Every chair around the table
+Says the ones we love are here
+
+[Female]
+Light the candles, pass the pie
+Let the little ones stay up tonight
+Every laugh becomes a melody
+Every window shines with light
+
+[Duet]
+Merry Christmas, come on in
+Let the happiest night begin
+Raise a glass and sing along
+Here together, we belong
+
+[Male]
+Leave your worries at the door
+
+[Female]
+There is room for one heart more
+
+[Duet]
+Through the snow and stars above
+Home is every face we love
+Merry Christmas, hearts aglow
+Let it shine and let it snow!`
   }
 ];
 
@@ -1089,11 +1142,12 @@ function labels(message){
   const t=tracks[current];
   $("#musicName").textContent=enabled&&t
     ?`♫ ${t.name}｜${t.description}`
-    :"♫ 聖誕背景音樂（八首隨機）";
+    :"♫ 聖誕背景音樂（九首隨機）";
   $("#musicToggle").textContent=enabled?"🔊":"🔇";
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
   if(message)$("#musicStatus").textContent=message;
+  $("#lyricsBtn").hidden=!(enabled&&t&&t.lyrics);
 }
 
 function prepare(){
@@ -1142,6 +1196,17 @@ function resume(){
 
 window.santaVoice=new Audio("media/santa-hohoho.mp3?v=2");santaVoice.preload="auto";santaVoice.load();
 let voiceUnlocked=false;
+// 歌詞：依段落標示男聲／女聲／合唱
+$("#lyricsBtn").onclick=()=>{
+  const t=tracks[current];if(!t||!t.lyrics)return;
+  $("#lyrTitle").textContent="♫ "+t.name;
+  const tag={Male:["m","男聲"],Female:["f","女聲"],Duet:["d","合唱"]};
+  $("#lyrText").innerHTML=t.lyrics.split(/\n\s*\n/).map(b=>{const ls=b.trim().split("\n"),m=ls[0].match(/^\[(.+)\]$/);
+    const head=m?`<div class="part ${(tag[m[1]]||["d"])[0]}">${(tag[m[1]]||["",m[1]])[1]}・${m[1].toUpperCase()}</div>`:"";
+    return head+(m?ls.slice(1):ls).map(l=>`<p>${l.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))}</p>`).join("");}).join("");
+  $("#lyricsDialog").showModal();
+};
+$("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
 $("#musicToggle").onclick=()=>{
   enabled=!enabled;
   if(enabled&&!voiceUnlocked){voiceUnlocked=true;santaVoice.muted=true;
