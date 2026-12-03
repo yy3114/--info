@@ -335,8 +335,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #bonusAudio{width:100%;height:40px;flex:none}
 .bonus-lyr{flex:1;min-height:0;overflow:auto;margin-top:10px;padding-right:4px}
 .btn.bonus{background:#7b2cbf}
-.bonus-lyr .stz+.stz{margin-top:14px}
-.bonus-lyr .sec-sep{text-align:center;color:#c084fc;font-size:13px;margin:14px 0;opacity:.8}
+.bonus-lyr .stz+.stz{margin-top:1.2em}
+.bonus-lyr .sec-sep{height:1.2em}
 .lyr .gap{height:6px}
 .lyr .gap+.part,.lyr .part:first-child{margin-top:8px}
 .lyr .part+.part{margin-top:4px}
@@ -1494,7 +1494,7 @@ let bonusPrev=false;
 function openBonus(k){
   const b=BONUS[k],a=$("#bonusAudio");
   $("#bonusTitle").textContent="🎵 "+b.name;$("#bonusSub").textContent=b.sub;
-  // 只留歌詞本文；原本的段落（主歌、副歌…）之間以 ❄ 分隔，段落內的小節以空行分開
+  // 只留歌詞本文；段落與小節之間都空一行
   const esc=x=>x.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
   const secs=[];let cur=[];
   b.lyrics.split("\n").forEach(l=>{if(/^\s*\[.*\]\s*$/.test(l)){if(cur.join("").trim())secs.push(cur);cur=[];}else cur.push(l);});
@@ -1502,7 +1502,7 @@ function openBonus(k){
   $("#bonusText").innerHTML=secs.map(sec=>{
     const stanzas=sec.join("\n").trim().split(/\n\s*\n/);
     return '<div class="sec">'+stanzas.map(st=>'<div class="stz">'+st.split("\n").map(x=>`<p>${esc(x.trim())}</p>`).join("")+'</div>').join("")+'</div>';
-  }).join('<div class="sec-sep">❄</div>');$("#bonusText").scrollTop=0;
+  }).join('<div class="sec-sep"></div>');$("#bonusText").scrollTop=0;
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
   a.src=b.src;$("#bonusDialog").showModal();a.play().catch(()=>{});
 }
