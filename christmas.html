@@ -1510,6 +1510,7 @@ function openBonus(k){
     return '<div class="sec">'+stanzas.map(st=>'<div class="stz">'+st.split("\n").map(x=>`<p>${esc(x.trim())}</p>`).join("")+'</div>').join("")+'</div>';
   }).join('<div class="sec-sep"></div>');$("#bonusText").scrollTop=0;
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
+  $("#bonusDialog").balloons=k===0;                         // 〈我的告白氣球〉才飄氣球
   a.src=b.src;$("#bonusDialog").showModal();a.play().catch(()=>{});
 }
 // 歌詞：依段落標示男聲／女聲／合唱
@@ -1532,6 +1533,19 @@ function lyricSnow(dlg){
       c.moveTo(0,-r*.45);c.lineTo(r*.22,-r*.62);c.moveTo(0,-r*.45);c.lineTo(-r*.22,-r*.62);
       c.moveTo(0,-r*.72);c.lineTo(r*.14,-r*.84);c.moveTo(0,-r*.72);c.lineTo(-r*.14,-r*.84);c.stroke();}
     c.restore();};
+  let balloons=[],nextB=1.5;
+  // 保險套形狀的氣球：圓頂上方一個小儲精囊、下緣一圈捲邊、綁著彎曲的線
+  const condomBalloon=(x,y,k,rot,[c1,c2])=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(k,k);c.globalAlpha=.88;
+    const g=c.createLinearGradient(-18,0,18,0);g.addColorStop(0,c2);g.addColorStop(.45,c1);g.addColorStop(1,c2);
+    c.fillStyle=g;c.shadowColor="rgba(0,0,0,.25)";c.shadowBlur=6;
+    c.beginPath();c.moveTo(-16,26);c.lineTo(-16,-14);c.bezierCurveTo(-16,-34,-6,-40,-4,-40);c.lineTo(-4,-46);
+    c.bezierCurveTo(-4,-53,4,-53,4,-46);c.lineTo(4,-40);c.bezierCurveTo(6,-40,16,-34,16,-14);c.lineTo(16,26);c.closePath();c.fill();
+    c.shadowBlur=0;c.fillStyle=c2;c.beginPath();c.ellipse(0,27,18.5,4.2,0,0,Math.PI*2);c.fill();        // 捲邊
+    c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1.4;c.beginPath();c.ellipse(0,26.4,15,2.6,0,Math.PI,0);c.stroke();
+    c.fillStyle="rgba(255,255,255,.55)";c.beginPath();c.ellipse(-8,-18,3.2,11,-.15,0,Math.PI*2);c.fill();  // 反光
+    c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1.2;c.beginPath();c.moveTo(0,31);                  // 線
+    c.bezierCurveTo(8,44,-8,54,2,66);c.bezierCurveTo(8,74,-4,82,0,92);c.stroke();
+    c.restore();};
   const spawn=top=>({x:Math.random()*w,y:top?Math.random()*h:-16,r:7+Math.random()*9,vy:14+Math.random()*18,sw:Math.random()*6.28,
     rot:Math.random()*6.28,vr:(Math.random()-.5)*.8,a:.6+Math.random()*.35});
   function frame(now){
@@ -1544,9 +1558,17 @@ function lyricSnow(dlg){
     flakes.forEach(f=>{if(!reduce){f.y+=f.vy*dt;f.sw+=dt*.9;f.rot+=f.vr*dt;}
       crystal(f.x+Math.sin(f.sw)*10,f.y,f.r,f.rot,f.a);});
     flakes=flakes.filter(f=>f.y<h+14);
+    // 保險套氣球（只在〈我的告白氣球〉）：偶爾從下方緩緩飄上來
+    if(dlg.balloons){
+      if(!reduce&&balloons.length<2&&(nextB-=dt)<=0){nextB=4+Math.random()*6;
+        const cols=[["#ff8fb1","#ff5c8a"],["#ffd1dc","#ff8fab"],["#c9a7ff","#9b6bff"],["#9fe3c4","#3fbf86"]];
+        balloons.push({x:w*(.15+Math.random()*.7),y:h+70,vy:26+Math.random()*14,sw:Math.random()*6.28,s:.8+Math.random()*.4,c:cols[(Math.random()*cols.length)|0]});}
+      balloons.forEach(b=>{if(!reduce){b.y-=b.vy*dt;b.sw+=dt*1.1;}condomBalloon(b.x+Math.sin(b.sw)*14,b.y,b.s,Math.sin(b.sw)*.12,b.c);});
+      balloons=balloons.filter(b=>b.y>-110);
+    }
     if(!reduce)raf=requestAnimationFrame(frame);
   }
-  const start=()=>{flakes=[];last=0;w=h=0;
+  const start=()=>{flakes=[];balloons=[];nextB=1.2;last=0;w=h=0;
     requestAnimationFrame(()=>{w=dlg.clientWidth;h=dlg.clientHeight;const pr=Math.min(2,devicePixelRatio||1);cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);
       for(let i=0;i<16;i++)flakes.push(spawn(true));if(!raf)raf=requestAnimationFrame(frame);});};
   dlg.startSnow=start;
