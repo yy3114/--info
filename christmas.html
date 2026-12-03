@@ -350,7 +350,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   background:radial-gradient(circle,#ffffff14 1.2px,transparent 1.8px) 0 0/18px 18px,linear-gradient(180deg,#3b1450,#170824);color:#f4efe2;
   box-shadow:0 20px 50px #0009,inset 0 0 0 3px #c084fc}
 #bonusDialog[open]{display:flex}
-#bonusDialog.rhapsody{background:#170824;padding-top:26px;padding-bottom:24px}
+#bonusDialog.rhapsody{background:#141210}
+#bonusDialog.rhapsody #bonusText,#bonusDialog.rhapsody #bonusTitle,#bonusDialog.rhapsody #bonusSub{margin-left:14px;margin-right:14px}
 #bonusTitle,#bonusSub,#bonusAudio,#bonusText{position:relative;z-index:1}
 /* 〈泌醫狂想曲〉三幅壁畫：上下相接，隨歌詞捲動由下往上移動；人物各自有小動作 */
 .mural{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
@@ -386,15 +387,14 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .mural .ripple{position:absolute;border:1.5px solid #ffffffaa;border-radius:50%}
 .mural .pnl{container-type:inline-size}
 .mural .wave{opacity:.95}
-/* 捲軸：上下兩支木軸，畫紙在軸邊捲起的陰影 */
-.mural .roll{position:absolute;left:-6px;right:-6px;height:16px;z-index:2;
-  background:linear-gradient(180deg,#3a1d0c,#8a4f24 30%,#c98a4a 48%,#7a4218 70%,#2a1208);box-shadow:0 3px 8px #000a}
-.mural .roll.top{top:0}.mural .roll.bot{bottom:0}
-.mural .roll i{position:absolute;top:-3px;width:16px;height:22px;border-radius:5px;background:radial-gradient(circle at 40% 35%,#f6d27a,#b37a26 60%,#5a3510);box-shadow:0 2px 5px #000a}
-.mural .roll i:first-child{left:0}.mural .roll i:last-child{right:0}
-.mural .curl{position:absolute;left:0;right:0;height:46px;z-index:1;pointer-events:none}
-.mural .curl.top{top:12px;background:linear-gradient(180deg,#000000b0,#00000040 45%,transparent)}
-.mural .curl.bot{bottom:12px;background:linear-gradient(0deg,#000000b0,#00000040 45%,transparent)}
+/* 底片：左右兩條齒孔片邊，跟著畫面一起往上滑；每幅畫之間有黑色片格間隔 */
+.mural .stack{background:#141210;padding:0 22px}
+.mural .stack::before,.mural .stack::after{content:"";position:absolute;top:0;bottom:0;width:22px;
+  background:repeating-linear-gradient(180deg,transparent 0 5px,#eadfc6 5px 15px,transparent 15px 24px) 50% 0/9px 100% no-repeat,
+             linear-gradient(90deg,#0c0b0a,#25201b 50%,#0c0b0a)}
+.mural .stack::before{left:0}.mural .stack::after{right:0}
+.mural .pnl{border-top:5px solid #141210;border-bottom:5px solid #141210;box-sizing:content-box}
+.mural .pnl::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 18px #000c;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.mural *{animation:none!important}}
 #bonusDialog.rhapsody .lyr p{text-shadow:0 0 4px #000,0 1px 3px #000,0 0 10px #000c}
 #bonusDialog.rhapsody .lyr p.kl.past{opacity:.6}
@@ -600,7 +600,7 @@ video{
   <p class="bonus-sub" id="bonusSub"></p>
   <audio id="bonusAudio" controls preload="none"></audio>
   <div class="lyr bonus-lyr" id="bonusText"></div>
-  <div class="mural" id="mural" hidden aria-hidden="true"><div class="stack" id="muralStack"></div><div class="curl top"></div><div class="curl bot"></div><div class="roll top"><i></i><i></i></div><div class="roll bot"><i></i><i></i></div></div>
+  <div class="mural" id="mural" hidden aria-hidden="true"><div class="stack" id="muralStack"></div></div>
 </dialog>
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
