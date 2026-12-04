@@ -609,7 +609,7 @@ video{
   <button class="close" id="closeBonus" aria-label="關閉">×</button>
   <h2 id="bonusTitle"></h2>
   <p class="bonus-sub" id="bonusSub"></p>
-  <audio id="bonusAudio" controls preload="none"></audio>
+  <audio id="bonusAudio" controls controlsList="nodownload noplaybackrate" disableRemotePlayback preload="none" oncontextmenu="return false"></audio>
   <div class="lyr bonus-lyr" id="bonusText"></div>
   <div class="neon" id="neon" hidden aria-hidden="true"><i></i></div>
   <div class="mural" id="mural" hidden aria-hidden="true"><div class="stack" id="muralStack"></div></div>
@@ -667,7 +667,7 @@ video{
   <div class="vdeco" id="vdeco" aria-hidden="true"></div>
   <button class="close" id="closeVideo" aria-label="關閉影片">×</button>
   <h2 id="videoTitle"></h2>
-  <video id="player" controls playsinline preload="none"></video>
+  <video id="player" controls controlsList="nodownload noplaybackrate" disablePictureInPicture playsinline preload="none" oncontextmenu="return false"></video>
   <p id="videoError" role="status"></p>
 </dialog>
 
