@@ -720,6 +720,7 @@ const riddles=[
   {c:"red",q:"泌尿雙線<br>快遞，卻送<br>同一個地方？",a:"輸尿管<br>＆輸精管",x:"最後都從<br>尿道出門"},
   {c:"gold",q:"在寵物店<br>買不到<br>什麼鳥飼料？",a:"威而鋼",x:"這種鳥飼料<br>要看泌尿科"},
   {c:"green",q:"什麼器官<br>不隨著年紀<br>增長而萎縮？",a:"攝護腺",x:"年紀越大<br>反而越大顆"},
+  {c:"red",q:"哪種<br>泌尿科診斷，<br>十二月最想要？",a:"ED",x:"<b>E</b>njoy <b>D</b>ecember<br>好好享受十二月"},
   // 🔞 18 禁：出題前先確認是否已滿 18 歲
   {c:"adult",adult:1,q:"一群男生<br>聚在一起，<br>猜一個器官",a:"陽具",x:"陽「聚」<br>一群陽剛男生",bonus:[0,1]}
 ];
@@ -994,7 +995,8 @@ const wishes=[
   {k:"BPH",en:"Be Peaceful & Happy",zh:"願你平安喜樂，年年順暢"},
   {k:"BPH",en:"Blessings, Peace & Health",zh:"祝福、平安、健康"},
   {k:"BPH",en:"Bring Peace Home",zh:"把平安帶回家"},
-  {k:"BPH",en:"Bright, Peaceful Holidays",zh:"願佳節燦爛、平安"}
+  {k:"BPH",en:"Bright, Peaceful Holidays",zh:"願佳節燦爛、平安"},
+  {k:"OAB",en:"Overflowing with Abundant Blessings",zh:"滿滿祝福，幸福滿溢"}
 ];
 const wishPlain=w=>typeof w==="string"?w:`${w.k}＝${w.en}\n${w.zh}`;
 // 穿插出現：一般祝福與 BPH 新解永遠交替（一般→BPH→一般→BPH…）；
@@ -2370,8 +2372,15 @@ function buildScene(v){
 const nextScene=()=>buildScene((scene+1)%SCENES.length);
 buildScene(0);
 
+// 原子星：每次開場／打散都重新隨機（軌道平面、轉向、出發時間、撞進星星的方向與弧度都不同）
 const atoms=[];
-for(let j=0;j<(small?6:9);j++){const phi=rnd(0,TAU);atoms.push({pc:Math.cos(phi),ps:Math.sin(phi),sq:rnd(.3,.6),rf:rnd(.45,.95),th:rnd(0,TAU),w:(j%2?1:-1)*rnd(1.1,1.9),s:rnd(11,18),spin:rnd(0,TAU)});}
+function rollAtoms(){
+  atoms.length=0;
+  for(let j=0;j<(small?6:9);j++){const phi=rnd(0,TAU);
+    atoms.push({pc:Math.cos(phi),ps:Math.sin(phi),sq:rnd(.2,.75),rf:rnd(.4,1),th:rnd(0,TAU),w:(Math.random()<.5?1:-1)*rnd(.9,2.2),
+      s:rnd(11,18),spin:rnd(0,TAU),del:rnd(0,1.1),dur:rnd(1.3,2.6),bend:rnd(-.9,.9),hit:false});}
+}
+rollAtoms();
 
 function glow(r,gg,b){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
   const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`rgba(${r},${gg},${b},1)`);gr.addColorStop(.25,`rgba(${r},${gg},${b},.45)`);gr.addColorStop(1,`rgba(${r},${gg},${b},0)`);
@@ -3125,14 +3134,22 @@ function explode(mx,my){
     const rx=X[i]-CX,ry=Y[i]-CY,r=Math.hypot(rx,ry)+1,sg=WV[i]>0?1:-1;
     VX[i]=dx/d*sp-ry/r*6*sg;VY[i]=dy/d*sp+rx/r*6*sg;RING[i]=R*RF[i];}
   nextScene();   // 聚合成另一種聖誕樹、禮盒與拐杖糖
+  rollAtoms();
   mode=1;T=0;Ta=1.5;setTimes();
 }
 const TC=.6;let shock=0,debris=[];
 const DIRA=new Float32Array(N),ARR=new Float32Array(N),BW=new Float32Array(N);
-for(let i=0;i<N;i++){const k=i%6;DIRA[i]=k*PI/3+.26+rnd(-.05,.05);ARR[i]=TC+rnd(0,.07);BW[i]=rnd(-1,1)*Math.random();}
+// 六道光的方向：每次隨機（彼此至少相隔 0.45 弧度，可從任何方向來）
+const CANG=new Float32Array(6);
+function rollDirs(){
+  for(let k=0;k<6;k++){let a,ok,n=0;do{a=rnd(0,TAU);ok=true;for(let m=0;m<k;m++){let d=Math.abs(a-CANG[m])%TAU;if(Math.min(d,TAU-d)<.45)ok=false;}}while(!ok&&++n<200);CANG[k]=a;}
+  for(let i=0;i<N;i++){DIRA[i]=CANG[i%6]+rnd(-.05,.05);ARR[i]=TC+rnd(0,.07);BW[i]=rnd(-1,1)*Math.random();}
+}
+rollDirs();
 
 function start(){
   greet.classList.remove('on');debris=[];shock=0;
+  rollDirs();rollAtoms();
   mode=0;T=0;Ta=2.9;setTimes();
   if(reduce){T=doneAt+.01;flashed=true;}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#050816';ctx.fillRect(0,0,W,H);
@@ -3236,14 +3253,19 @@ function frame(now){
 
   // 原子：盤旋後飛入星星
   atoms.forEach((A,j)=>{
-    const ea=t<=Ta?0:ease(clamp((t-Ta-.35-j*.09)/2.1));
-    if(ea>=1)return;
+    const ea=t<=Ta?0:ease(clamp((t-Ta-.35-A.del)/A.dur));
+    if(ea>=1){
+      if(!A.hit&&!reduce){A.hit=true;flash=Math.max(flash,.35);                   // 撞進星星：迸出火花
+        const ia=Math.atan2(scy-A.ly,scx-A.lx);
+        for(let k=0;k<26;k++){const a=ia+PI+rnd(-1.3,1.3),v=rnd(120,420);debris.push({x:scx,y:scy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.7),h:rnd(180,210)});}}
+      return;}
     const intro=mode===0?clamp((t-TC)*1.2):clamp(t*2);
     if(intro<=0)return;
     const rad=R*A.rf*(mode===0?eo(intro):1+2.2*(1-intro)),th=A.th+A.w*t;
     const lx=rad*Math.cos(th),ly=rad*Math.sin(th)*A.sq;
     let x=CX+lx*A.pc-ly*A.ps,y=CY+lx*A.ps+ly*A.pc;
-    x+=(scx-x)*ea;y+=(scy-y)*ea;
+    const vx=scx-x,vy=scy-y,bo=A.bend*Math.sin(PI*ea);                           // 以弧線（隨機彎向）衝向星星
+    x+=vx*ea-vy*bo;y+=vy*ea+vx*bo;A.lx=x;A.ly=y;
     const s=A.s*Math.max(.8,S)*(1-ea*.7),al=(1-ea*ea)*intro;
     ctx.save();ctx.translate(x,y);ctx.globalAlpha=al;
     ctx.drawImage(CYAN,-s,-s,s*2,s*2);
@@ -3261,7 +3283,7 @@ function frame(now){
   if(mode===0&&!reduce&&t<TC){
     const dg=Math.hypot(W,H),q=t/TC;
     for(let k=0;k<6;k++){
-      const a=k*PI/3+.26,ca=Math.cos(a),sa=Math.sin(a),dist=dg*.62*(1-q);
+      const a=CANG[k],ca=Math.cos(a),sa=Math.sin(a),dist=dg*.62*(1-q);
       const hx=CX+ca*dist,hy=CY+sa*dist,tl=dg*.22*Math.min(1,q*4+.2);
       const gr=ctx.createLinearGradient(hx,hy,hx+ca*tl,hy+sa*tl);
       gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(255,255,255,0)');
