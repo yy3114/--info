@@ -196,6 +196,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .tag .back{transform:rotateY(180deg)}
 .tag .a{font-size:clamp(17px,5vw,21px);font-weight:900;color:var(--c);line-height:1.25;text-align:center}
 .tag .x{margin-top:5px;font-size:11.5px;color:#6f625a;line-height:1.35;text-align:center}
+.tag .x s.no{color:#9a8f88;text-decoration:line-through 2px #c0392b}
 .tag .n{position:absolute;bottom:4px;right:8px;font-size:10px;color:#b3a48e}
 .tag.green{--c:#1f6b3a}.tag.red{--c:#c0392b}.tag.gold{--c:#e2a514}
 .tag.gold .a{color:#b07a00}
@@ -720,7 +721,7 @@ const riddles=[
   {c:"red",q:"泌尿雙線<br>快遞，卻送<br>同一個地方？",a:"輸尿管<br>＆輸精管",x:"最後都從<br>尿道出門"},
   {c:"gold",q:"在寵物店<br>買不到<br>什麼鳥飼料？",a:"威而鋼",x:"這種鳥飼料<br>要看泌尿科"},
   {c:"green",q:"什麼器官<br>不隨著年紀<br>增長而萎縮？",a:"攝護腺",x:"年紀越大<br>反而越大顆"},
-  {c:"red",q:"哪種<br>泌尿科診斷，<br>十二月最想要？",a:"ED",x:"<b>E</b>njoy <b>D</b>ecember<br>好好享受十二月"},
+  {c:"red",q:"哪種<br>泌尿科診斷，<br>十二月最想要？",a:"ED",x:"<s class=\"no\">性功能障礙</s><br><b>E</b>njoy <b>D</b>ecember<br>好好享受十二月"},
   // 🔞 18 禁：出題前先確認是否已滿 18 歲
   {c:"adult",adult:1,q:"一群男生<br>聚在一起，<br>猜一個器官",a:"陽具",x:"陽「聚」<br>一群陽剛男生",bonus:[0,1]}
 ];
