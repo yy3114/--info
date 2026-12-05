@@ -216,7 +216,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
 /* 底部音樂列 */
 .bottombar{flex:none;color:#f4efe2;padding:0 0 env(safe-area-inset-bottom,0px)}
-.bottombar .in{display:grid;grid-template-columns:62px 1fr auto;align-items:center;min-height:58px}
+.bottombar .in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;min-height:58px}
+.mbtns{display:flex;gap:6px;padding-left:10px;align-items:center}
+.sound.nxt{width:34px;height:34px;font-size:14px}
 .sound{
   justify-self:center;width:40px;height:40px;border-radius:50%;border:0;font-size:18px;
   background:#ffffff1a;box-shadow:inset 0 0 0 1.5px #f3c45a99;
@@ -590,7 +592,7 @@ video{
   <div class="toast" id="toast" role="status"></div>
 <div class="bottombar">
     <div class="in">
-      <button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button>
+      <div class="mbtns"><button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button><button id="nextTrack" class="sound nxt" aria-label="下一首">⏭</button></div>
       <div class="music" role="status">
         <span id="musicName">♫ 聖誕背景音樂（九首依序）</span>
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
@@ -1295,6 +1297,9 @@ Let it shine and let it snow!`
 tracks.splice(0,tracks.length,...[0,3,2,4,5,6,7,8,9,1].map(i=>tracks[i]));
 // 不播放 We Wish You a Merry Christmas
 tracks.splice(tracks.findIndex(t=>t.name.startsWith("We Wish You")),1);
+// 播放順序（對唱歌開場）：今暝歡喜 → Hearts Aglow → Jingle Bells → Sleigh Bell Waltz → Snowlit Village → Deck the Halls → Tango Noël → Feast of Light → Silent Night
+tracks.splice(0,tracks.length,...["Joy Tonight","Hearts Aglow","Jingle Bells","Sleigh Bell","Snowlit","Deck the Halls","Tango","Feast of Light","Silent Night"]
+  .map(k=>tracks.find(t=>t.name.startsWith(k))));
 const VOICES={
   bell:{w:"sine",p:[[1,1],[2.76,.35],[5.4,.12]],a:.004,perc:1.3},
   glock:{w:"sine",p:[[1,1],[4,.25]],a:.002,perc:.5},
@@ -1508,12 +1513,13 @@ function choose(previous){
 /* 音樂預設關閉；每按一次開啟，就隨機換一首（不與上一首重複）。
    下一首會先在背景合成好，按下開關時立即播放，符合手機「需在點擊當下開始播放」的限制。 */
 let enabled=false,videoOpen=false;
-let current=Number(readStored("miyi-last-track")??-1);
+let current=-1;            // 每次開網頁都從第 1 首（今暝歡喜）開始
 let next=null;            // {index,url}：預先合成好的下一首
 let preparing=null;       // 合成中的 Promise
 let pending=false;        // 已按開啟、但下一首還沒合成完
 const bgm=new Audio();
-bgm.loop=true;
+bgm.loop=false;
+bgm.addEventListener("ended",()=>{if(enabled)playNext();});   // 一首播完自動接下一首
 const player=$("#player");
 // 極短靜音檔：合成未完成時先在點擊當下「解鎖」播放器
 const silence=wavURL(new Float32Array(2400),24000,1);
@@ -1570,7 +1576,7 @@ function startNext(){
 function resume(){
   if(!enabled||videoOpen||document.hidden||pending)return;
   bgm.play()
-    .then(()=>labels("正在播放・再按一次關閉，下次開啟會換一首"))
+    .then(()=>labels("正在播放・⏭ 下一首"))
     .catch(()=>labels("請再按一次 🔇 開啟音樂"));
 }
 
@@ -2045,22 +2051,26 @@ $("#shareCopy").onclick=async()=>{
   try{await navigator.clipboard.writeText(SHARE_URL);$("#shareNote").textContent="網址已複製，可以貼到 LINE 了！";}
   catch{$("#shareNote").textContent=SHARE_URL;}
 };
-$("#musicToggle").onclick=()=>{
-  enabled=!enabled;
-  if(enabled&&!voiceUnlocked){voiceUnlocked=true;santaVoice.muted=true;
-    santaVoice.play().then(()=>{santaVoice.pause();santaVoice.currentTime=0;santaVoice.muted=false;}).catch(()=>{santaVoice.muted=false;});}
-  if(!enabled){
-    pending=false;bgm.pause();
-    labels("音樂已關閉・再按一次會換一首播放");
-    return;
-  }
+function unlockVoice(){
+  if(voiceUnlocked)return;voiceUnlocked=true;santaVoice.muted=true;
+  santaVoice.play().then(()=>{santaVoice.pause();santaVoice.currentTime=0;santaVoice.muted=false;}).catch(()=>{santaVoice.muted=false;});
+}
+// 換下一首（⏭ 或一首播完）：已合成好就立刻播放；否則先在點擊當下解鎖播放器，合成完自動接上
+function playNext(){
+  enabled=true;unlockVoice();
   if(next){startNext();return;}
-  // 下一首還在合成：先在點擊當下解鎖播放器，合成完自動接上
   pending=true;
   bgm.src=silence;bgm.play().catch(()=>{});
   labels("音樂準備中…");
   if(!preparing)prepare();
+}
+// 🔇／🔊：只負責開關，不換歌；關掉再開會從原本那首繼續
+$("#musicToggle").onclick=()=>{
+  if(enabled){enabled=false;pending=false;bgm.pause();labels("音樂已暫停・按 🔇 繼續播放");return;}
+  if(current>=0&&bgm.src&&bgm.src!==silence){enabled=true;unlockVoice();labels("");resume();return;}
+  playNext();
 };
+$("#nextTrack").onclick=playNext;
 
 labels("音樂預設關閉，按左下 🔇 開啟");
 prepare();
