@@ -1875,9 +1875,11 @@ function lyricSnow(dlg){
     const bx=w-76,by=40,r=19,rot=reduce?0:T*.55;
     c.save();c.globalCompositeOperation="lighter";
     for(let k=0;k<8;k++){                                              // 8 道光束繞著球 360 度旋轉
+      // 單數光束間歇出現：各自不同節奏淡入、亮一會兒、再淡出
+      let on=1;if(k%2){const q=Math.sin(T*6.283/(2.2+k*.45)+k*1.7);on=Math.max(0,Math.min(1,(q-.15)/.35));if(on<=0)continue;}
       const a=rot+k*Math.PI/4,L=Math.hypot(w,h),hue=(k*45+T*40)%360;
       const g=c.createLinearGradient(bx,by,bx+Math.cos(a)*L,by+Math.sin(a)*L);
-      g.addColorStop(0,`hsla(${hue},100%,70%,.16)`);g.addColorStop(1,`hsla(${hue},100%,70%,0)`);
+      g.addColorStop(0,`hsla(${hue},100%,70%,${.16*on})`);g.addColorStop(1,`hsla(${hue},100%,70%,0)`);
       c.fillStyle=g;c.beginPath();c.moveTo(bx,by);c.lineTo(bx+Math.cos(a-.07)*L,by+Math.sin(a-.07)*L);c.lineTo(bx+Math.cos(a+.07)*L,by+Math.sin(a+.07)*L);c.closePath();c.fill();
     }
     const R=Math.hypot(w,h);
