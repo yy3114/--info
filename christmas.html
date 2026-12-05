@@ -372,12 +372,21 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 /* 〈我的告白氣球〉霓虹燈管男女：固定不動，柔和閃爍並慢慢變換顏色 */
 .neon{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none;background:#0b0716}
 .neon[hidden]{display:none}
-.neon i{position:absolute;inset:0;background:url(media/neon-couple.jpg) center 30%/cover no-repeat;opacity:.6;
+/* 霓虹男女拆成兩層（男：藍、女：粉），慢慢靠近 → 親吻 → 分開，循環 */
+.neon b{position:absolute;inset:0;background:center 30%/cover no-repeat}
+.neon b.m{background-image:url(media/neon-man.webp);animation:nMan 12s ease-in-out infinite}
+.neon b.w{background-image:url(media/neon-woman.webp);animation:nWoman 12s ease-in-out infinite}
+@keyframes nMan{0%,12%,100%{transform:translate(0,0) rotate(0)}45%,68%{transform:translate(4.1%,1.2%) rotate(.8deg)}}
+@keyframes nWoman{0%,12%,100%{transform:translate(0,0) rotate(0)}45%,68%{transform:translate(-3.7%,-.5%) rotate(-.6deg)}}
+.neon .kiss{position:absolute;left:52%;top:26%;font-style:normal;font-size:20px;transform:translate(-50%,-50%) scale(0);opacity:0;
+  filter:drop-shadow(0 0 8px #ff5fb0);animation:nKiss 12s ease-in-out infinite}
+@keyframes nKiss{0%,46%{opacity:0;transform:translate(-50%,-50%) scale(.2)}52%{opacity:1;transform:translate(-50%,-90%) scale(1.15)}64%{opacity:.9;transform:translate(-50%,-160%) scale(1)}70%,100%{opacity:0;transform:translate(-50%,-220%) scale(.8)}}
+.neon i{position:absolute;inset:0;opacity:.6;
   animation:neonHue 24s linear infinite,neonFlicker 7s steps(1,end) infinite}
 .neon::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b0716d9 0%,#0b071680 22%,#0b07164d 55%,#0b071673 100%)}
 @keyframes neonHue{from{filter:hue-rotate(0deg) saturate(1.1)}to{filter:hue-rotate(360deg) saturate(1.1)}}
 @keyframes neonFlicker{0%,100%{opacity:.6}8%{opacity:.52}9%{opacity:.63}31%{opacity:.57}46%{opacity:.28}47%{opacity:.6}48%{opacity:.32}49%{opacity:.6}72%{opacity:.55}84%{opacity:.63}}
-@media(prefers-reduced-motion:reduce){.neon i{animation:none}}
+@media(prefers-reduced-motion:reduce){.neon i,.neon b,.neon .kiss{animation:none}}
 #bonusDialog:has(#neon:not([hidden])){background:#0b0716}
 /* 〈泌醫狂想曲〉三幅壁畫：上下相接，隨歌詞捲動由下往上移動；人物各自有小動作 */
 .mural{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
@@ -634,7 +643,7 @@ video{
   <p class="bonus-sub" id="bonusSub"></p>
   <audio id="bonusAudio" controls controlsList="nodownload noplaybackrate" disableRemotePlayback preload="none" oncontextmenu="return false"></audio>
   <div class="lyr bonus-lyr" id="bonusText"></div>
-  <div class="neon" id="neon" hidden aria-hidden="true"><i></i></div>
+  <div class="neon" id="neon" hidden aria-hidden="true"><i><b class="m"></b><b class="w"></b><em class="kiss">💗</em></i></div>
   <div class="mural" id="mural" hidden aria-hidden="true"><div class="stack" id="muralStack"></div></div>
 </dialog>
 
@@ -1877,10 +1886,16 @@ function lyricSnow(dlg){
     for(let k=0;k<8;k++){                                              // 8 道光束繞著球 360 度旋轉
       // 單數光束間歇出現：各自不同節奏淡入、亮一會兒、再淡出
       let on=1;if(k%2){const q=Math.sin(T*6.283/(2.2+k*.45)+k*1.7);on=Math.max(0,Math.min(1,(q-.15)/.35));if(on<=0)continue;}
-      const a=rot+k*Math.PI/4,L=Math.hypot(w,h),hue=(k*45+T*40)%360;
-      const g=c.createLinearGradient(bx,by,bx+Math.cos(a)*L,by+Math.sin(a)*L);
-      g.addColorStop(0,`hsla(${hue},100%,70%,${.16*on})`);g.addColorStop(1,`hsla(${hue},100%,70%,0)`);
-      c.fillStyle=g;c.beginPath();c.moveTo(bx,by);c.lineTo(bx+Math.cos(a-.07)*L,by+Math.sin(a-.07)*L);c.lineTo(bx+Math.cos(a+.07)*L,by+Math.sin(a+.07)*L);c.closePath();c.fill();
+      // 光束照到地上：落點沿著地面上的橢圓 360 度繞圈（透視：遠處較小較暗）
+      const a=rot+k*Math.PI/4,hue=(k*45+T*40)%360,fx=w*.5,fy=h*.86,depth=.6+.4*Math.sin(a);
+      const tx=fx+Math.cos(a)*w*.58,ty=fy+Math.sin(a)*h*.075;
+      const dx=tx-bx,dy=ty-by,len=Math.hypot(dx,dy),px=-dy/len,py=dx/len,spread=(10+12*depth);
+      const g=c.createLinearGradient(bx,by,tx,ty);
+      g.addColorStop(0,`hsla(${hue},100%,72%,${.2*on})`);g.addColorStop(1,`hsla(${hue},100%,70%,${.07*on*depth})`);
+      c.fillStyle=g;c.beginPath();c.moveTo(bx,by);c.lineTo(tx+px*spread,ty+py*spread);c.lineTo(tx-px*spread,ty-py*spread);c.closePath();c.fill();
+      const sp=c.createRadialGradient(tx,ty,0,tx,ty,spread*1.6);              // 地上的光斑
+      sp.addColorStop(0,`hsla(${hue},100%,75%,${.42*on*depth})`);sp.addColorStop(1,`hsla(${hue},100%,70%,0)`);
+      c.fillStyle=sp;c.beginPath();c.ellipse(tx,ty,spread*1.6,spread*.5,0,0,Math.PI*2);c.fill();
     }
     const R=Math.hypot(w,h);
     DS.forEach(d=>{                                                     // 反射光點：以球為圓心 360 度繞圈，掃過整張卡片
