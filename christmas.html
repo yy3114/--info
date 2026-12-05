@@ -331,7 +331,13 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .scene{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:0;overflow:hidden;border-radius:0 0 22px 22px;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26%);mask-image:linear-gradient(180deg,transparent 0,#000 26%)}
 #lyricsDialog .scene[hidden]{display:none}
-#lyricsDialog .scene .box{position:absolute;left:0;right:0;bottom:-11%;width:100%;aspect-ratio:9/16;object-fit:cover;display:block}
+/* 金色外框畫在最上層，底圖影片不會蓋住下緣 */
+#lyricsDialog::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px #f3c45a;pointer-events:none;z-index:6}
+/* 〈今暝歡喜〉：影片往上延伸、上緣漸隱較短、壓暗較少，讓 101 清楚 */
+#lyricsDialog .scene.clear{height:100%;border-radius:22px;-webkit-mask-image:none;mask-image:none}
+#lyricsDialog .scene.clear .box{top:0;bottom:auto;height:100%;max-height:none;margin:0;border-radius:0;aspect-ratio:auto;object-fit:cover;object-position:center 40%}
+#lyricsDialog .scene.clear::after{background:linear-gradient(180deg,#0d1f3db3 0%,#0d1f3d66 12%,#0d1f3d26 20%,#0d1f3d26 36%,#0d1f3d66 52%,#0d1f3d80 100%)}
+#lyricsDialog .scene .box{position:absolute;left:0;right:0;bottom:-11%;width:100%;height:auto;max-width:none;max-height:none;margin:0;border-radius:0;box-shadow:none;aspect-ratio:9/16;object-fit:cover;display:block}
 #lyricsDialog .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d1f3d 0%,#0d1f3da6 30%,#0d1f3d80 100%)}
 #lyricsDialog:has(.scene:not([hidden])) .lyr p{text-shadow:0 1px 3px #000,0 0 10px #0d1f3d}
 @media(prefers-reduced-motion:reduce){#lyricsDialog .scene *{animation:none!important}}
@@ -1232,7 +1238,7 @@ const tracks=[
   {
     name:"Hearts Aglow 心光閃耀",description:"原創歌曲・男女對唱",plain:true,
     src:"media/hearts-aglow.mp3",
-    scene:{video:"media/scene-ski.mp4?v=3",poster:"media/scene-ski-poster.jpg"},          // 王子與公主雪地滑雪（影片）
+    scene:{video:"media/scene-ski.mp4?v=4",poster:"media/scene-ski-poster.jpg"},          // 王子與公主雪地滑雪（影片）
     lyrics:`[Male]
 Snow is dancing down the street
 There's a welcome in the winter air
@@ -1266,7 +1272,7 @@ Let it shine and let it snow!`
   {
     name:"Joy Tonight 今暝歡喜",description:"原創台語歌・男女對唱",plain:true,
     src:"media/taigi-duet.mp3",
-    scene:{video:"media/scene-dance.mp4?v=2",poster:"media/scene-dance-poster.jpg",disco:true},      // 屋頂跳舞的兩對舞伴（影片）
+    scene:{video:"media/scene-dance.mp4?v=3",poster:"media/scene-dance-poster.jpg",disco:true},      // 屋頂跳舞的兩對舞伴（影片）
     lyrics:`[Verse 1 — Male]
 你講欲早睏　煞閣走出來
 圍巾掛咧　笑甲遐爾仔媠
@@ -1702,13 +1708,14 @@ $("#lyricsBtn").onclick=()=>{
   $("#lyrTitle").textContent="♫ "+t.name;
   $("#lyrText").innerHTML=t.plain?plainLyrics(t.lyrics):renderLyrics(t.lyrics);
   const sc=$("#lyrScene"),S2=t.scene;sc.hidden=!S2;
-  $("#lyricsDialog").classList.toggle("disco",!!(S2&&S2.disco));          // 〈今暝歡喜〉：不下雪，改迪斯可球燈光
+  $("#lyricsDialog").classList.toggle("disco",!!(S2&&S2.disco));
+  sc.classList.toggle("clear",!!(S2&&S2.disco));          // 〈今暝歡喜〉：不下雪，改迪斯可球燈光
   if(S2)sc.innerHTML=`<video class="box" src="${S2.video}" poster="${S2.poster}" muted loop playsinline autoplay preload="auto"></video>`;
   if(S2&&!reduceMotion())sc.firstChild.play().catch(()=>{});else if(S2)sc.firstChild.removeAttribute("autoplay");
   $("#lyricsDialog").showModal();
 };
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
-$("#lyricsDialog").addEventListener("close",()=>{const v=$("#lyrScene video");if(v){v.pause();$("#lyrScene").innerHTML="";}});   // 關掉歌詞就停止背景影片
+$("#lyricsDialog").addEventListener("close",()=>{const v=$("#lyrScene video");if(v&&!$("#lyricsDialog").open){v.pause();$("#lyrScene").innerHTML="";}});   // 關掉歌詞就停止背景影片
 function reduceMotion(){return matchMedia("(prefers-reduced-motion: reduce)").matches;}
 $("#closeBonus").onclick=()=>$("#bonusDialog").close();
 // 歌詞卡裡飄落的雪花結晶（六角枝狀，緩慢旋轉、左右搖擺；不擋點擊與捲動）
