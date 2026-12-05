@@ -479,6 +479,9 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #openDialog.opened .prize{opacity:1;transform:none}
 #openDialog .pname,#openDialog .pnote{opacity:0;transition:opacity .5s .7s}
 #openDialog.opened .pname,#openDialog.opened .pnote{opacity:1}
+/* 拆開以前看不到禮物：重新蓋上時禮物與名稱立即隱藏（不淡出），新禮物要等盒子打開才出現 */
+#openDialog:not(.opened) .prize,#openDialog:not(.opened) .pname,#openDialog:not(.opened) .pnote{transition:none;visibility:hidden}
+#openDialog:not(.opened) .olid,#openDialog:not(.opened) .obase{transition:none}
 .pname{margin:6px 0 2px;font-size:20px;font-weight:900;color:var(--gold)}
 .pnote{margin:0 0 14px;font-size:13.5px;color:#e6f2ec}
 #openDialog .btn{background:var(--gold);color:#5b1a14}
@@ -1139,10 +1142,10 @@ function unwrap(){
   bagGifts--;showBag();
   let k;do{k=Math.floor(Math.random()*PRIZES.length);}while(k===lastPrize&&PRIZES.length>1);lastPrize=k;
   const pz=PRIZES[k],d=$("#openDialog");
+  d.classList.remove("opened");if(!d.open)d.showModal();
+  void d.offsetWidth;                                     // 先把上一個禮物藏好、盒子蓋回去，再換內容
   $("#prizeArt").innerHTML=pz.svg;$("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;
   $("#againGift").textContent=bagGifts?`再拆一個（還有 ${bagGifts} 個）`:"收下好禮";
-  d.classList.remove("opened");if(!d.open)d.showModal();
-  void d.offsetWidth;
   setTimeout(()=>{d.classList.add("opened");confetti();},750);   // 先搖一搖，再打開
 }
 $("#heroGift").onclick=unwrap;
