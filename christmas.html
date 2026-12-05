@@ -402,6 +402,14 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 @keyframes mPulse{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:.75;transform:scale(1.1)}}
 @keyframes mWave{to{background-position:-200% 0}}
 @keyframes mTwinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+.mural .fig.rect{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 92%,transparent);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 92%,transparent);mask-composite:intersect}
+.mural .fig.rect:first-child{-webkit-mask-image:linear-gradient(90deg,#000 91%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 91%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 92%,transparent)}
+.mural .spear{position:absolute;background-repeat:no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+/* 長矛隨風擺動：不規則的來回，偶爾一陣較大的風 */
+@keyframes mSpearL{0%,100%{transform:rotate(0)}18%{transform:rotate(1.8deg)}34%{transform:rotate(-.9deg)}52%{transform:rotate(2.5deg)}70%{transform:rotate(-1.5deg)}86%{transform:rotate(.7deg)}}
+@keyframes mSpearR{0%,100%{transform:rotate(0)}22%{transform:rotate(-1.9deg)}40%{transform:rotate(.9deg)}58%{transform:rotate(-2.5deg)}76%{transform:rotate(1.4deg)}90%{transform:rotate(-.6deg)}}
 @keyframes mGuardL{0%,100%{transform:rotate(0) translate(0,0) scale(1)}30%{transform:rotate(-2.4deg) translate(-1.5%,-1%) scale(1.01,1.025)}65%{transform:rotate(1.8deg) translate(1.5%,0) scale(1,1)}}
 @keyframes mGuardR{0%,100%{transform:rotate(0) translate(0,0) scale(1)}35%{transform:rotate(2.4deg) translate(1.5%,-1%) scale(1.01,1.025)}70%{transform:rotate(-1.8deg) translate(-1.5%,0) scale(1,1)}}
 @keyframes mFall{to{background-position:0 200%}}
@@ -1595,8 +1603,9 @@ const MURALS=[
    fx:[["glow",36,34,28,9,"radial-gradient(#ffe08a,transparent 70%)","mPulse 4s ease-in-out infinite"],
        ["wave",0,83.5,100,5,"","mWave 6s linear infinite"],["wave",36,27.5,62,5,"","mWave 7s linear infinite"]]},
   {src:"media/mural-2.jpg",figs:[
-    [0,25,27,48,"mGuardL",3.6,"40% 100%"],       // 左邊持盾戰士：重心移動、舉矛、盾牌前推
-    [73,27,27,46,"mGuardR",3.9,"60% 100%"],      // 右邊持盾戰士
+    // 持矛戰士：區塊加大到完整包住長矛（矩形羽化，矛不會被淡掉）；長矛再另外以握矛的手為支點隨風擺動
+    [0,24,31,51,"mGuardL",3.6,"40% 100%",{rect:1,spear:[19.9,27.2,5,25.6,52,"mSpearL",2.3]}],
+    [69,25,31,50,"mGuardR",3.9,"60% 100%",{rect:1,spear:[74.9,27.4,5,30.8,43,"mSpearR",2.7]}],
     [2,15,96,6.5,"mMarch",1.6,"50% 100%"]],      // 上方行進的士兵
    fx:[["glow",22,23.5,16,9,"radial-gradient(#ffd27a,transparent 70%)","mPulse 5s ease-in-out infinite"],
        ["fall",61,40.5,15,10,"","mFall .9s linear infinite"],         // 瀑布往下沖
@@ -1619,7 +1628,11 @@ let muralBuilt=false;
 function buildMural(){
   if(muralBuilt)return;muralBuilt=true;
   $("#muralStack").innerHTML=MURALS.map(m=>{
-    const figs=m.figs.map(([l,t,w,h,an,sec,org],i)=>`<div class="fig" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;background-image:url(${m.src});background-size:${100/w*100}% ${100/h*100}%;background-position:${w>=100?0:l/(100-w)*100}% ${h>=100?0:t/(100-h)*100}%;transform-origin:${org};animation:${an} ${sec}s ease-in-out ${-i*.7}s infinite"></div>`).join("");
+    const crop=(l,t,w,h)=>`background-image:url(${m.src});background-size:${100/w*100}% ${100/h*100}%;background-position:${w>=100?0:l/(100-w)*100}% ${h>=100?0:t/(100-h)*100}%`;
+    const figs=m.figs.map(([l,t,w,h,an,sec,org,opt={}],i)=>{
+      // 長矛：放在戰士圖層裡（跟著身體晃），自己再以握矛處為支點擺動
+      const sp=opt.spear?(([sl,st,sw,sh,oy,san,ssec])=>`<div class="spear" style="left:${(sl-l)/w*100}%;top:${(st-t)/h*100}%;width:${sw/w*100}%;height:${sh/h*100}%;${crop(sl,st,sw,sh)};transform-origin:50% ${oy}%;animation:${san} ${ssec}s ease-in-out ${-i*.9}s infinite"></div>`)(opt.spear):"";
+      return `<div class="fig${opt.rect?" rect":""}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;${crop(l,t,w,h)};transform-origin:${org};animation:${an} ${sec}s ease-in-out ${-i*.7}s infinite">${sp}</div>`;}).join("");
     const fx=m.fx.map(([kind,l,t,w,h,bg,an])=>`<div class="${kind==="mist"?"glow":kind}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;${bg?`background:${bg};`:""}animation:${an}">${kind==="star"?"✦":""}</div>`).join("");
     return `<div class="pnl" style="background-image:url(${m.src})">${figs}${fx}<div class="shade"></div></div>`;
   }).join("");
