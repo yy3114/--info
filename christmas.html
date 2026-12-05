@@ -1250,7 +1250,7 @@ Let it shine and let it snow!`
   {
     name:"Joy Tonight 今暝歡喜",description:"原創台語歌・男女對唱",plain:true,
     src:"media/taigi-duet.mp3",
-    scene:{video:"media/scene-dance.mp4?v=2",poster:"media/scene-dance-poster.jpg"},      // 屋頂跳舞的兩對舞伴（影片）
+    scene:{video:"media/scene-dance.mp4?v=2",poster:"media/scene-dance-poster.jpg",disco:true},      // 屋頂跳舞的兩對舞伴（影片）
     lyrics:`[Verse 1 — Male]
 你講欲早睏　煞閣走出來
 圍巾掛咧　笑甲遐爾仔媠
@@ -1678,6 +1678,7 @@ $("#lyricsBtn").onclick=()=>{
   $("#lyrTitle").textContent="♫ "+t.name;
   $("#lyrText").innerHTML=t.plain?plainLyrics(t.lyrics):renderLyrics(t.lyrics);
   const sc=$("#lyrScene"),S2=t.scene;sc.hidden=!S2;
+  $("#lyricsDialog").classList.toggle("disco",!!(S2&&S2.disco));          // 〈今暝歡喜〉：不下雪，改迪斯可球燈光
   if(S2)sc.innerHTML=`<video class="box" src="${S2.video}" poster="${S2.poster}" muted loop playsinline autoplay preload="auto"></video>`;
   if(S2&&!reduceMotion())sc.firstChild.play().catch(()=>{});else if(S2)sc.firstChild.removeAttribute("autoplay");
   $("#lyricsDialog").showModal();
@@ -1847,6 +1848,32 @@ function lyricSnow(dlg){
     c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1.2;c.beginPath();c.moveTo(0,31);                  // 線
     c.bezierCurveTo(8,44,-8,54,2,66);c.bezierCurveTo(8,74,-4,82,0,92);c.stroke();
     c.restore();};
+  // 迪斯可球（〈今暝歡喜〉）：右上角懸掛的鏡面球自轉，反射出彩色光點掃過卡片，再加幾道淡淡的旋轉光束
+  // 光點小、透明度低，歌詞仍清楚
+  const DS=Array.from({length:46},(_,i)=>({lat:Math.random()*2-1,lon:Math.random()*6.28,z:2+Math.random()*3.5,hue:(i*47)%360}));
+  function drawDisco(T){
+    const bx=w-74,by=24,r=13,rot=reduce?0:T*.55;
+    c.save();c.globalCompositeOperation="lighter";
+    for(let k=0;k<4;k++){                                              // 旋轉光束
+      const a=rot*.8+k*Math.PI/2+.6,L=Math.hypot(w,h),hue=(k*90+T*40)%360;
+      const g=c.createLinearGradient(bx,by,bx+Math.cos(a)*L,by+Math.sin(a)*L);
+      g.addColorStop(0,`hsla(${hue},100%,70%,.16)`);g.addColorStop(1,`hsla(${hue},100%,70%,0)`);
+      c.fillStyle=g;c.beginPath();c.moveTo(bx,by);c.lineTo(bx+Math.cos(a-.07)*L,by+Math.sin(a-.07)*L);c.lineTo(bx+Math.cos(a+.07)*L,by+Math.sin(a+.07)*L);c.closePath();c.fill();
+    }
+    DS.forEach(d=>{                                                     // 反射光點：隨球自轉一起橫向移動
+      const ang=d.lon+rot,cz=Math.cos(ang);if(cz<.05)return;
+      const x=w/2+Math.sin(ang)*w*.75,y=h*(.12+.44*(d.lat+1)),hue=(d.hue+T*30)%360;
+      c.fillStyle=`hsla(${hue},100%,72%,${.45*cz})`;c.shadowColor=`hsl(${hue},100%,65%)`;c.shadowBlur=8;
+      c.beginPath();c.ellipse(x,y,d.z*(.4+.6*cz),d.z,0,0,Math.PI*2);c.fill();});
+    c.restore();
+    c.save();c.strokeStyle="rgba(230,230,240,.7)";c.lineWidth=1;c.beginPath();c.moveTo(bx,0);c.lineTo(bx,by-r);c.stroke();   // 吊線
+    const g=c.createRadialGradient(bx-4,by-5,1,bx,by,r);g.addColorStop(0,"#ffffff");g.addColorStop(.45,"#b9c2d6");g.addColorStop(1,"#4a5268");
+    c.fillStyle=g;c.beginPath();c.arc(bx,by,r,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(bx,by,r,0,Math.PI*2);c.clip();                  // 鏡面方格
+    for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const u=((i*.45+rot*.9)%1+1)%1;const x=bx+(i+((rot*2)%1))*4.2,y=by+j*4.2;
+      c.fillStyle=`hsla(${(i*60+j*40+T*80)%360},90%,${60+30*Math.abs(Math.sin(i+j+T*3))}%,.55)`;c.fillRect(x-1.7,y-1.7,3.4,3.4);}
+    c.restore();
+  }
   const spawn=top=>({x:Math.random()*w,y:top?Math.random()*h:-16,r:7+Math.random()*9,vy:14+Math.random()*18,sw:Math.random()*6.28,
     rot:Math.random()*6.28,vr:(Math.random()-.5)*.8,a:.6+Math.random()*.35});
   function frame(now){
@@ -1855,7 +1882,8 @@ function lyricSnow(dlg){
     const W2=dlg.clientWidth,H2=dlg.clientHeight,pr=Math.min(2,devicePixelRatio||1);
     if(W2!==w||H2!==h){w=W2;h=H2;cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);}
     c.clearRect(0,0,w,h);
-    const noSnow=dlg.classList.contains("rhapsody");
+    const disco=dlg.classList.contains("disco"),noSnow=disco||dlg.classList.contains("rhapsody");
+    if(disco)drawDisco(now/1000);
     if(noSnow)flakes=[];
     else if(flakes.length<18&&Math.random()<dt*3)flakes.push(spawn(false));
     flakes.forEach(f=>{if(!reduce){f.y+=f.vy*dt;f.sw+=dt*.9;f.rot+=f.vr*dt;}
