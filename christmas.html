@@ -327,16 +327,9 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .scene{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:0;overflow:hidden;border-radius:0 0 22px 22px;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26%);mask-image:linear-gradient(180deg,transparent 0,#000 26%)}
 #lyricsDialog .scene[hidden]{display:none}
-#lyricsDialog .scene .box{position:absolute;left:0;right:0;bottom:-11%;width:100%;aspect-ratio:941/1672;background-size:100% 100%}
-#lyricsDialog .scene .fig{position:absolute;background-repeat:no-repeat;
-  -webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
-#lyricsDialog .scene .lt{position:absolute;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(#ffe6a8,transparent 70%)}
+#lyricsDialog .scene .box{position:absolute;left:0;right:0;bottom:-11%;width:100%;aspect-ratio:9/16;object-fit:cover;display:block}
 #lyricsDialog .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d1f3d 0%,#0d1f3da6 30%,#0d1f3d80 100%)}
 #lyricsDialog:has(.scene:not([hidden])) .lyr p{text-shadow:0 1px 3px #000,0 0 10px #0d1f3d}
-@keyframes sGlide{0%,100%{transform:translateX(-1.6%) rotate(-.6deg)}50%{transform:translateX(1.6%) rotate(.6deg)}}
-@keyframes sSwayA{0%,100%{transform:rotate(-1.4deg) translateX(-.8%)}50%{transform:rotate(1.4deg) translateX(.8%)}}
-@keyframes sSwayB{0%,100%{transform:rotate(1.6deg) translateY(0)}50%{transform:rotate(-1.6deg) translateY(-1.5%)}}
-@keyframes sTw{0%,100%{opacity:.15}50%{opacity:.8}}
 @media(prefers-reduced-motion:reduce){#lyricsDialog .scene *{animation:none!important}}
 #lyricsDialog .lyr{flex:1;min-height:0;overflow:auto;padding:0 4px;text-align:center}
 #bonusDialog{overflow:hidden}
@@ -1223,8 +1216,7 @@ const tracks=[
   {
     name:"Hearts Aglow 心光閃耀",description:"原創歌曲・男女對唱",plain:true,
     src:"media/hearts-aglow.mp3",
-    scene:{src:"media/scene-skate.jpg",figs:[[2,27,96,60,"sGlide",6,"50% 100%"]],          // 牽手溜冰的王子與公主：一起左右滑行
-      lt:[[0,3,40,22],[73,30,8,5],[91,30,6,4],[1,28,8,5]]},
+    scene:{video:"media/scene-ski.mp4",poster:"media/scene-ski-poster.jpg"},          // 王子與公主雪地滑雪（影片）
     lyrics:`[Male]
 Snow is dancing down the street
 There's a welcome in the winter air
@@ -1258,8 +1250,7 @@ Let it shine and let it snow!`
   {
     name:"Joy Tonight 今暝歡喜",description:"原創台語歌・男女對唱",plain:true,
     src:"media/taigi-duet.mp3",
-    scene:{src:"media/scene-dance.jpg",figs:[[0,33,67,43,"sSwayA",2.4,"50% 100%"],[61,32,39,28,"sSwayB",2,"50% 100%"]],   // 兩對舞伴，節奏錯開
-      lt:[[50,17,8,8],[26,38,8,6],[33,41,8,5],[0,39,10,6],[95,38,6,5]]},
+    scene:{video:"media/scene-dance.mp4",poster:"media/scene-dance-poster.jpg"},      // 屋頂跳舞的兩對舞伴（影片）
     lyrics:`[Verse 1 — Male]
 你講欲早睏　煞閣走出來
 圍巾掛咧　笑甲遐爾仔媠
@@ -1687,12 +1678,13 @@ $("#lyricsBtn").onclick=()=>{
   $("#lyrTitle").textContent="♫ "+t.name;
   $("#lyrText").innerHTML=t.plain?plainLyrics(t.lyrics):renderLyrics(t.lyrics);
   const sc=$("#lyrScene"),S2=t.scene;sc.hidden=!S2;
-  if(S2)sc.firstChild.outerHTML=`<div class="box" style="background-image:url(${S2.src})">${
-    S2.figs.map(([l,tp,w,h,an,sec,org],i)=>`<div class="fig" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%;background-image:url(${S2.src});background-size:${100/w*100}% ${100/h*100}%;background-position:${l/(100-w)*100}% ${tp/(100-h)*100}%;transform-origin:${org};animation:${an} ${sec}s ease-in-out ${-i*.6}s infinite"></div>`).join("")}${
-    S2.lt.map(([l,tp,w,h],i)=>`<div class="lt" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%;animation:sTw ${2.2+i*.5}s ease-in-out ${-i*.7}s infinite"></div>`).join("")}</div>`;
+  if(S2)sc.innerHTML=`<video class="box" src="${S2.video}" poster="${S2.poster}" muted loop playsinline autoplay preload="auto"></video>`;
+  if(S2&&!reduceMotion())sc.firstChild.play().catch(()=>{});else if(S2)sc.firstChild.removeAttribute("autoplay");
   $("#lyricsDialog").showModal();
 };
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
+$("#lyricsDialog").addEventListener("close",()=>{const v=$("#lyrScene video");if(v){v.pause();$("#lyrScene").innerHTML="";}});   // 關掉歌詞就停止背景影片
+function reduceMotion(){return matchMedia("(prefers-reduced-motion: reduce)").matches;}
 $("#closeBonus").onclick=()=>$("#bonusDialog").close();
 // 歌詞卡裡飄落的雪花結晶（六角枝狀，緩慢旋轉、左右搖擺；不擋點擊與捲動）
 function lyricSnow(dlg){
