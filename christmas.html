@@ -1518,15 +1518,14 @@ let next=null;            // {index,url}：預先合成好的下一首
 let preparing=null;       // 合成中的 Promise
 let pending=false;        // 已按開啟、但下一首還沒合成完
 const bgm=new Audio();
-bgm.loop=false;
-bgm.addEventListener("ended",()=>{if(enabled)playNext();});   // 一首播完自動接下一首
+bgm.loop=true;            // 單曲重複；換歌請按 ⏭
 const player=$("#player");
 // 極短靜音檔：合成未完成時先在點擊當下「解鎖」播放器
 const silence=wavURL(new Float32Array(2400),24000,1);
 
 function labels(message){
   const t=tracks[current];
-  $("#musicName").textContent=enabled&&t
+  $("#musicName").textContent=t
     ?`♫ ${t.name}｜${t.description}`
     :"♫ 聖誕背景音樂（九首依序）";
   $("#musicToggle").textContent=enabled?"🔊":"🔇";
@@ -2056,8 +2055,15 @@ function unlockVoice(){
   santaVoice.play().then(()=>{santaVoice.pause();santaVoice.currentTime=0;santaVoice.muted=false;}).catch(()=>{santaVoice.muted=false;});
 }
 // 換下一首（⏭ 或一首播完）：已合成好就立刻播放；否則先在點擊當下解鎖播放器，合成完自動接上
+// 音樂關閉時按 ⏭：只換到下一首、不播放（音樂一律預設關閉，只有按 🔇 才會開啟）
 function playNext(){
-  enabled=true;unlockVoice();
+  if(!enabled){
+    if(next){startNext();labels("已換歌・按 🔇 開始播放");}
+    else{labels("下一首準備中…");const go=()=>{if(next&&!enabled){startNext();labels("已換歌・按 🔇 開始播放");}};
+      if(!preparing)prepare();if(preparing)preparing.then(go);}
+    return;
+  }
+  unlockVoice();
   if(next){startNext();return;}
   pending=true;
   bgm.src=silence;bgm.play().catch(()=>{});
@@ -2067,7 +2073,8 @@ function playNext(){
 // 🔇／🔊：只負責開關，不換歌；關掉再開會從原本那首繼續
 $("#musicToggle").onclick=()=>{
   if(enabled){enabled=false;pending=false;bgm.pause();labels("音樂已暫停・按 🔇 繼續播放");return;}
-  if(current>=0&&bgm.src&&bgm.src!==silence){enabled=true;unlockVoice();labels("");resume();return;}
+  enabled=true;
+  if(current>=0&&bgm.src&&bgm.src!==silence){unlockVoice();labels("");resume();return;}
   playNext();
 };
 $("#nextTrack").onclick=playNext;
