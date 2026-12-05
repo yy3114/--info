@@ -408,10 +408,10 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .mural .spear{position:absolute;background-repeat:no-repeat;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
 /* 長矛隨風擺動：不規則的來回，偶爾一陣較大的風 */
-@keyframes mSpearL{0%,100%{transform:rotate(0)}18%{transform:rotate(1.8deg)}34%{transform:rotate(-.9deg)}52%{transform:rotate(2.5deg)}70%{transform:rotate(-1.5deg)}86%{transform:rotate(.7deg)}}
-@keyframes mSpearR{0%,100%{transform:rotate(0)}22%{transform:rotate(-1.9deg)}40%{transform:rotate(.9deg)}58%{transform:rotate(-2.5deg)}76%{transform:rotate(1.4deg)}90%{transform:rotate(-.6deg)}}
-@keyframes mGuardL{0%,100%{transform:rotate(0) translate(0,0) scale(1)}30%{transform:rotate(-2.4deg) translate(-1.5%,-1%) scale(1.01,1.025)}65%{transform:rotate(1.8deg) translate(1.5%,0) scale(1,1)}}
-@keyframes mGuardR{0%,100%{transform:rotate(0) translate(0,0) scale(1)}35%{transform:rotate(2.4deg) translate(1.5%,-1%) scale(1.01,1.025)}70%{transform:rotate(-1.8deg) translate(-1.5%,0) scale(1,1)}}
+@keyframes mSpearL{0%,100%{transform:rotate(0)}18%{transform:rotate(.7deg)}34%{transform:rotate(-.35deg)}52%{transform:rotate(1deg)}70%{transform:rotate(-.6deg)}86%{transform:rotate(.3deg)}}
+@keyframes mSpearR{0%,100%{transform:rotate(0)}22%{transform:rotate(-.75deg)}40%{transform:rotate(.35deg)}58%{transform:rotate(-1deg)}76%{transform:rotate(.55deg)}90%{transform:rotate(-.25deg)}}
+@keyframes mGuardL{0%,100%{transform:rotate(0) translate(0,0)}30%{transform:rotate(-.7deg) translate(-.3%,-.3%)}65%{transform:rotate(.5deg) translate(.3%,0)}}
+@keyframes mGuardR{0%,100%{transform:rotate(0) translate(0,0)}35%{transform:rotate(.7deg) translate(.3%,-.3%)}70%{transform:rotate(-.5deg) translate(-.3%,0)}}
 @keyframes mFall{to{background-position:0 200%}}
 @keyframes mStar{0%,100%{opacity:.1;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(45deg)}}
 @keyframes mRipple{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
@@ -419,7 +419,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
 .mural .star{position:absolute;display:grid;place-items:center;color:#fff8d6;font-size:4.2cqw;line-height:1;text-shadow:0 0 6px #fff,0 0 12px #ffe08a}
 .mural .ripple{position:absolute;border:1.5px solid #ffffffaa;border-radius:50%}
-.mural .pnl{container-type:inline-size}
+.mural .pnl{container-type:inline-size;overflow:hidden}   /* 會動的圖層不超出畫框 */
 .mural .wave{opacity:.95}
 /* 底片：左右兩條齒孔片邊，跟著畫面一起往上滑；每幅畫之間有黑色片格間隔 */
 .mural .stack{background:#141210;padding:0 22px}
