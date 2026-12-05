@@ -217,7 +217,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .fine{position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font-size:10.5px;color:#bdb3ab;letter-spacing:.06em;pointer-events:none}
 
 /* 底部音樂列 */
-.bottombar{flex:none;color:#f4efe2;padding:0 0 env(safe-area-inset-bottom,0px)}
+.bottombar{flex:none;color:#f4efe2;padding:0 0 env(safe-area-inset-bottom,0px);position:relative}
+/* 音樂列：目前歌曲的插畫——淡淡鋪在音樂列背景，右側有縮圖可點開看大圖 */
+.bottombar::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s;
+  background:linear-gradient(90deg,#0b1d18e6,#0b1d1899 50%,#0b1d18e6),var(--art,none) center 40%/cover no-repeat}
+.bottombar.has-art::before{opacity:1}
+.bottombar .in{position:relative;z-index:1}
+.art-btn{width:40px;height:40px;border:0;border-radius:10px;padding:0;background:#222 center/cover no-repeat;box-shadow:inset 0 0 0 1.5px #f3c45a,0 2px 6px #0006}
+.art-btn[hidden]{display:none}
+#artDialog{width:min(380px,92vw);overflow:visible;padding:10px 10px 12px;border-radius:20px;background:#120d0a;color:#f4efe2;text-align:center;box-shadow:0 20px 50px #000a,inset 0 0 0 3px #f3c45a}
+#artDialog img{display:block;width:100%;max-height:74dvh;object-fit:contain;border-radius:12px}
+#artDialog p{margin:8px 0 0;font-size:13.5px;font-weight:700;color:var(--gold)}
+#artDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;color:var(--ink);box-shadow:0 2px 6px #0004}
 .bottombar .in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;min-height:58px}
 .mbtns{display:flex;gap:6px;padding-left:10px;align-items:center}
 .sound.nxt{width:34px;height:34px;font-size:14px}
@@ -622,6 +633,7 @@ video{
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
       </div>
       <div class="bar-r">
+        <button id="artBtn" class="art-btn" hidden aria-label="看這首歌的插畫"></button>
         <button id="lyricsBtn" class="lyr-btn" hidden aria-label="看歌詞">📜<small>歌詞</small></button>
       </div>
     </div>
@@ -656,6 +668,12 @@ video{
   <h2 id="lyrTitle"></h2>
   <div class="lyr" id="lyrText"></div>
   <div class="scene" id="lyrScene" hidden aria-hidden="true"><div class="box"></div></div>
+</dialog>
+
+<dialog id="artDialog" aria-label="歌曲插畫">
+  <button class="close" id="closeArt" aria-label="關閉">×</button>
+  <img id="artImg" alt="">
+  <p id="artCap"></p>
 </dialog>
 
 <dialog id="openDialog" aria-label="拆禮物">
@@ -1224,19 +1242,19 @@ const tracks=[
   {
     // 錄好的原創歌曲（Suno 製作），直接播放音檔，不需即時合成
     name:"Sleigh Bell Waltz 雪橇鈴圓舞曲",description:"原創歌曲・雪橇鈴華爾滋",
-    src:"media/sleigh-bell-waltz.mp3?v=2"
+    art:"media/art-sleigh.jpg",src:"media/sleigh-bell-waltz.mp3?v=2"
   },
   {
     name:"Snowlit Village 雪夜小鎮",description:"原創歌曲・雪光小鎮",
-    src:"media/snowlit-village.mp3"
+    art:"media/art-snowlit.jpg",src:"media/snowlit-village.mp3"
   },
   {
     name:"Feast of Light 盛宴之光",description:"原創歌曲・燈火佳節",
-    src:"media/feast-of-light.mp3"
+    art:"media/art-feast.jpg",src:"media/feast-of-light.mp3"
   },
   {
     name:"Tango Noël 探戈聖誕",description:"原創歌曲・探戈節奏",
-    src:"media/tango-noel.mp3"
+    art:"media/art-tango.jpg",src:"media/tango-noel.mp3"
   },
   {
     name:"Hearts Aglow 心光閃耀",description:"原創歌曲・男女對唱",plain:true,
@@ -1556,6 +1574,9 @@ function labels(message){
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
   if(message)$("#musicStatus").textContent=message;
   $("#lyricsBtn").hidden=!(enabled&&t&&t.lyrics);
+  const art=t&&t.art,bar=document.querySelector(".bottombar");           // 有插畫的歌：音樂列背景＋縮圖
+  $("#artBtn").hidden=!art;bar.classList.toggle("has-art",!!art);
+  if(art){bar.style.setProperty("--art",`url(${art})`);$("#artBtn").style.backgroundImage=`url(${art})`;}
 }
 
 function prepare(){
@@ -1718,6 +1739,8 @@ $("#lyricsBtn").onclick=()=>{
   $("#lyricsDialog").showModal();
 };
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
+$("#artBtn").onclick=()=>{const t=tracks[current];if(!t||!t.art)return;$("#artImg").src=t.art;$("#artImg").alt=t.name;$("#artCap").textContent="♫ "+t.name;$("#artDialog").showModal();};
+$("#closeArt").onclick=$("#artImg").onclick=()=>$("#artDialog").close();
 $("#lyricsDialog").addEventListener("close",()=>{const v=$("#lyrScene video");if(v&&!$("#lyricsDialog").open){v.pause();$("#lyrScene").innerHTML="";}});   // 關掉歌詞就停止背景影片
 function reduceMotion(){return matchMedia("(prefers-reduced-motion: reduce)").matches;}
 $("#closeBonus").onclick=()=>$("#bonusDialog").close();
