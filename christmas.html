@@ -154,7 +154,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 }
 .tag.enter .flip{animation:tagIn .45s cubic-bezier(.3,1.4,.5,1)}
 @keyframes tagIn{from{transform:translateY(14px) scale(.9);opacity:0}}
-.side{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-width:0;max-width:170px}
+.side{display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;gap:8px;min-width:0;max-width:170px}
 .side h3{margin:0;font-size:17px;font-weight:900;color:var(--accent);letter-spacing:.04em}
 .side p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
 .side .btn{padding:9px 18px}
@@ -984,7 +984,15 @@ function nextIndex(){
 }
 const WAIT=5;           // 秒：倒數結束才能看答案
 let timer=0,left=0;
-function hint(html){$("#quizHint").innerHTML=html;}
+function hint(html){$("#quizHint").innerHTML=html;fitQuiz();}
+// 手機字體放大時，右側按鈕可能超出卡片高度：量實際內容高度，必要時把卡片撐高，避免「18 禁」與「下一題」被遮住
+function fitQuiz(){
+  const pn=$("#panel-wish"),ps=pn.parentElement,sd=$("#nextQ").parentElement;
+  ps.style.height="";if(pn.hidden)return;
+  const need=Math.max(sd.scrollHeight-sd.clientHeight,tagEl.scrollHeight-tagEl.clientHeight,pn.scrollHeight-pn.clientHeight);
+  if(need>1)ps.style.height=(ps.offsetHeight+need+6)+"px";
+}
+addEventListener("resize",()=>fitQuiz());
 function tick(){
   const t=tagEl.querySelector(".t");
   if(t){t.querySelector("i").textContent=left;t.style.setProperty("--p",left/WAIT);}
@@ -1039,10 +1047,10 @@ tagEl.onclick=()=>{
   const r=riddles[qi],open=tagEl.classList.toggle("open");
   tagEl.setAttribute("aria-pressed",String(open));
   tagEl.setAttribute("aria-label",open?`答案：${plain(r.a)}。${plain(r.x)}`:plain(r.q)+"（點一下看答案）");
-  $("#quizHint").innerHTML=open
-    ?(r.bonus&&adultOK?`<span class="r18 inl">${NO18}</span> 同場加映<span class="agebtns">${r.bonus.map(k=>`<button class="btn sm bonus" data-bonus="${k}">🎵 ${BONUS[k].name.replace(/（.*/,"")}</button>`).join("")}</span>`
+  hint(open
+    ?(r.bonus&&adultOK?`<span class="r18 inl">${NO18}</span> 同場加映<span class="agebtns">${r.bonus.map(k=>`<button class="btn sm bonus" data-bonus="${k}">🎵 ${BONUS[k].name.replace(/(之|（).*/,"")}</button>`).join("")}</span>`
      :pool().every(i=>seen.has(i))?`🎉 ${pool().length} 題都看過了！<br>還可以再玩一輪`:"猜對了嗎？<br>按下一題繼續")
-    :"再想一次？<br>點吊牌看答案";
+    :"再想一次？<br>點吊牌看答案");
   document.querySelectorAll("[data-bonus]").forEach(b=>b.onclick=()=>openBonus(+b.dataset.bonus));
 };
 $("#nextQ").onclick=showRiddle;
@@ -1193,6 +1201,7 @@ $("#copyWish").onclick=async()=>{
   }
 };
 $("#tab-wish").addEventListener("click",startTimer);
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setTimeout(fitQuiz)));
 $("#tab-wish").addEventListener("keydown",()=>setTimeout(startTimer));
 showRiddle();
 
