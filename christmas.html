@@ -347,7 +347,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 /* 〈今暝歡喜〉：影片往上延伸、上緣漸隱較短、壓暗較少，讓 101 清楚 */
 #lyricsDialog .scene.clear{height:100%;border-radius:22px;-webkit-mask-image:none;mask-image:none}
 #lyricsDialog .scene.clear .box{top:0;bottom:auto;height:100%;max-height:none;margin:0;border-radius:0;aspect-ratio:auto;object-fit:cover;object-position:center 40%}
-#lyricsDialog .scene.clear::after{background:linear-gradient(180deg,#0d1f3db3 0%,#0d1f3d66 12%,#0d1f3d26 20%,#0d1f3d26 34%,#0d1f3d99 44%,#0d1f3da6 100%)}
+#lyricsDialog .scene.clear.ski::after{background:linear-gradient(180deg,#0d1f3da6 0%,#0d1f3d73 18%,#0d1f3d73 60%,#0d1f3d99 100%)}
+#lyricsDialog .scene.clear:not(.ski)::after{background:linear-gradient(180deg,#0d1f3db3 0%,#0d1f3d66 12%,#0d1f3d26 20%,#0d1f3d26 34%,#0d1f3d99 44%,#0d1f3da6 100%)}
 #lyricsDialog .scene .box{position:absolute;left:0;right:0;bottom:-11%;width:100%;height:auto;max-width:none;max-height:none;margin:0;border-radius:0;box-shadow:none;aspect-ratio:9/16;object-fit:cover;display:block}
 #lyricsDialog .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d1f3d 0%,#0d1f3da6 30%,#0d1f3d80 100%)}
 #lyricsDialog:has(.scene:not([hidden])) .lyr p{text-shadow:0 1px 3px #000,0 0 10px #0d1f3d}
@@ -1733,7 +1734,8 @@ $("#lyricsBtn").onclick=()=>{
   $("#lyrText").innerHTML=t.plain?plainLyrics(t.lyrics):renderLyrics(t.lyrics);
   const sc=$("#lyrScene"),S2=t.scene;sc.hidden=!S2;
   $("#lyricsDialog").classList.toggle("disco",!!(S2&&S2.disco));
-  sc.classList.toggle("clear",!!(S2&&S2.disco));          // 〈今暝歡喜〉：不下雪，改迪斯可球燈光
+  sc.classList.toggle("clear",!!S2);                                    // 影片鋪滿整個歌詞視窗（上半部不再被藍底蓋住）
+  sc.classList.toggle("ski",!!(S2&&!S2.disco));          // 〈今暝歡喜〉：不下雪，改迪斯可球燈光
   if(S2)sc.innerHTML=`<video class="box" src="${S2.video}" poster="${S2.poster}" muted loop playsinline autoplay preload="auto"></video>`;
   if(S2&&!reduceMotion())sc.firstChild.play().catch(()=>{});else if(S2)sc.firstChild.removeAttribute("autoplay");
   $("#lyricsDialog").showModal();
