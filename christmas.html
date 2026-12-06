@@ -226,7 +226,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .art-btn{width:40px;height:40px;border:0;border-radius:10px;padding:0;background:#222 center/cover no-repeat;box-shadow:inset 0 0 0 1.5px #f3c45a,0 2px 6px #0006}
 .art-btn[hidden]{display:none}
 #artDialog{width:min(380px,92vw);overflow:visible;padding:10px 10px 12px;border-radius:20px;background:#120d0a;color:#f4efe2;text-align:center;box-shadow:0 20px 50px #000a,inset 0 0 0 3px #f3c45a}
-#artDialog img{display:block;width:100%;max-height:74dvh;object-fit:contain;border-radius:12px}
+#artDialog img,#artDialog video{display:block;width:100%;height:auto;max-width:100%;max-height:74dvh;margin:0;object-fit:contain;border-radius:12px;box-shadow:none;background:#000}
+#artDialog [hidden]{display:none}
 #artDialog p{margin:8px 0 0;font-size:13.5px;font-weight:700;color:var(--gold)}
 #artDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;color:var(--ink);box-shadow:0 2px 6px #0004}
 .bottombar .in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;min-height:58px}
@@ -674,6 +675,7 @@ video{
 <dialog id="artDialog" aria-label="歌曲插畫">
   <button class="close" id="closeArt" aria-label="關閉">×</button>
   <img id="artImg" alt="">
+  <video id="artVid" muted loop playsinline preload="none" hidden></video>
   <p id="artCap"></p>
 </dialog>
 
@@ -1208,6 +1210,7 @@ const dh2=[[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2]
 const tracks=[
   {
     name:"Jingle Bells 鈴兒響叮噹",description:"雪橇鈴・鐘琴・輕快進行曲（4/4 快板）",
+    art:"media/art-jingle.jpg",artVideo:"media/art-jingle.mp4",   // 影片已去除原音，播放時聽到的是網站的 Jingle Bells
     bpm:152,bar:4,lead:"bell",oct:12,leadVol:.16,style:"sleigh",swing:0,
     melody:[...jb1,...jb2,[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
             ...jb1,...jb2,[67,1],[67,1],[65,1],[62,1],[60,4]],
@@ -1741,8 +1744,13 @@ $("#lyricsBtn").onclick=()=>{
   $("#lyricsDialog").showModal();
 };
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
-$("#artBtn").onclick=()=>{const t=tracks[current];if(!t||!t.art)return;$("#artImg").src=t.art;$("#artImg").alt=t.name;$("#artCap").textContent="♫ "+t.name;$("#artDialog").showModal();};
-$("#closeArt").onclick=$("#artImg").onclick=()=>$("#artDialog").close();
+$("#artBtn").onclick=()=>{const t=tracks[current];if(!t||!t.art)return;
+  const v=$("#artVid"),im=$("#artImg");
+  if(t.artVideo){im.hidden=true;v.hidden=false;v.poster=t.art;v.src=t.artVideo;v.muted=true;v.play().catch(()=>{});}   // 靜音播放，不蓋過背景音樂
+  else{v.hidden=true;v.pause();v.removeAttribute("src");im.hidden=false;im.src=t.art;im.alt=t.name;}
+  $("#artCap").textContent="♫ "+t.name;$("#artDialog").showModal();};
+$("#closeArt").onclick=$("#artImg").onclick=$("#artVid").onclick=()=>$("#artDialog").close();
+$("#artDialog").addEventListener("close",()=>$("#artVid").pause());
 $("#lyricsDialog").addEventListener("close",()=>{const v=$("#lyrScene video");if(v&&!$("#lyricsDialog").open){v.pause();$("#lyrScene").innerHTML="";}});   // 關掉歌詞就停止背景影片
 function reduceMotion(){return matchMedia("(prefers-reduced-motion: reduce)").matches;}
 $("#closeBonus").onclick=()=>$("#bonusDialog").close();
