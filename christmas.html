@@ -1765,6 +1765,19 @@ function lyricSnow(dlg){
       c.moveTo(0,-r*.45);c.lineTo(r*.22,-r*.62);c.moveTo(0,-r*.45);c.lineTo(-r*.22,-r*.62);
       c.moveTo(0,-r*.72);c.lineTo(r*.14,-r*.84);c.moveTo(0,-r*.72);c.lineTo(-r*.14,-r*.84);c.stroke();}
     c.restore();};
+  // 霓虹線條玫瑰花瓣（〈我的告白氣球〉取代雪花）：單瓣／捲邊瓣／心形瓣，粉紅為主、少數淡金
+  const PCOL=["#ff5fa8","#ff3b6b","#ff8fc8","#ff4f8b","#ffd98a","#f3c45a"];
+  const petal=(x,y,r,rot,flip,type,col,a)=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(r*Math.cos(flip)||.001,r);c.globalAlpha=a;
+    c.strokeStyle=col;c.lineWidth=.09;c.lineCap="round";c.lineJoin="round";c.shadowColor=col;c.shadowBlur=9;c.beginPath();
+    if(type===0){c.moveTo(0,1);c.bezierCurveTo(-.9,.35,-.85,-.75,-.25,-.9);c.quadraticCurveTo(0,-.72,.25,-.9);c.bezierCurveTo(.85,-.75,.9,.35,0,1);c.stroke();
+      c.beginPath();c.moveTo(0,.8);c.quadraticCurveTo(.08,0,0,-.6);c.stroke();
+      c.globalAlpha=a*.6;c.beginPath();c.moveTo(0,.35);c.quadraticCurveTo(-.3,0,-.42,-.35);c.moveTo(0,.2);c.quadraticCurveTo(.3,-.1,.4,-.45);c.stroke();}
+    else if(type===1){c.moveTo(0,1);c.bezierCurveTo(-1,.4,-.8,-.85,-.1,-.95);c.bezierCurveTo(.5,-1,.95,-.6,.7,-.35);c.bezierCurveTo(.5,-.15,.35,-.45,.55,-.55);c.stroke();
+      c.beginPath();c.moveTo(.7,-.35);c.bezierCurveTo(.85,.1,.6,.6,0,1);c.stroke();
+      c.globalAlpha=a*.6;c.beginPath();c.moveTo(0,.8);c.quadraticCurveTo(-.15,.1,-.1,-.6);c.stroke();}
+    else{c.moveTo(0,.95);c.bezierCurveTo(-1.05,.2,-.75,-.95,0,-.45);c.bezierCurveTo(.75,-.95,1.05,.2,0,.95);c.stroke();
+      c.globalAlpha=a*.6;c.beginPath();c.moveTo(0,.75);c.lineTo(0,-.2);c.stroke();}
+    c.restore();};
   let balloons=[],nextB=1.5,bornB=0,hearts=[],fight=null,nextF=3,sceneBag=[];
   // 火柴人戰士（男 ♂ 藍／女 ♀ 粉）：女戰士有馬尾與短裙；兵器：長矛或刀盾
   // pose：run 跑、atk 出招、def 架擋、win 舉手、flee 逃、guard 站崗、kata 比劃
@@ -1952,8 +1965,10 @@ function lyricSnow(dlg){
       c.fillStyle=`hsla(${(i*60+j*40+T*80)%360},90%,${60+30*Math.abs(Math.sin(i+j+T*3))}%,.55)`;c.fillRect(x-1.8,y-1.8,3.6,3.6);}
     c.restore();
   }
-  const spawn=top=>({x:Math.random()*w,y:top?Math.random()*h:-16,r:7+Math.random()*9,vy:14+Math.random()*18,sw:Math.random()*6.28,
-    rot:Math.random()*6.28,vr:(Math.random()-.5)*.8,a:.6+Math.random()*.35});
+  const spawn=top=>({x:Math.random()*w,y:top?Math.random()*h:(dlg.balloons?-32:-16),r:7+Math.random()*9,vy:14+Math.random()*18,sw:Math.random()*6.28,
+    rot:Math.random()*6.28,vr:(Math.random()-.5)*.8,a:.6+Math.random()*.35,
+    pr:14+Math.random()*13,flip:Math.random()*6.28,vf:1.5+Math.random()*2,pt:(q=>q<.4?0:q<.7?1:2)(Math.random()),
+    pc:Math.random()<.3?PCOL[4+((Math.random()*2)|0)]:PCOL[(Math.random()*4)|0]});
   function frame(now){
     raf=0;if(!dlg.open)return;
     const dt=Math.min(.05,(now-last)/1000||.016);last=now;
@@ -1963,10 +1978,12 @@ function lyricSnow(dlg){
     const disco=dlg.classList.contains("disco"),noSnow=disco||dlg.classList.contains("rhapsody");
     if(disco)drawDisco(now/1000);
     if(noSnow)flakes=[];
-    else if(flakes.length<18&&Math.random()<dt*3)flakes.push(spawn(false));
-    flakes.forEach(f=>{if(!reduce){f.y+=f.vy*dt;f.sw+=dt*.9;f.rot+=f.vr*dt;}
-      crystal(f.x+Math.sin(f.sw)*10,f.y,f.r,f.rot,f.a);});
-    flakes=flakes.filter(f=>f.y<h+14);
+    const pet=!!dlg.balloons;
+    if(!noSnow&&flakes.length<(pet?15:18)&&Math.random()<dt*3)flakes.push(spawn(false));
+    flakes.forEach(f=>{if(!reduce){f.y+=f.vy*dt;f.sw+=dt*.9;f.rot+=f.vr*dt;f.flip+=f.vf*dt;}
+      if(pet)petal(f.x+Math.sin(f.sw)*(f.pr*1.2),f.y,f.pr,f.rot,f.flip,f.pt,f.pc,f.a);
+      else crystal(f.x+Math.sin(f.sw)*10,f.y,f.r,f.rot,f.a);});
+    flakes=flakes.filter(f=>f.y<h+(pet?34:14));
     // 戰士（只在〈泌醫狂想曲〉）：男女戰士隨機出場——對戰、地面纏鬥翻滾、站崗、獨自比劃
     if(false){                                              // （舊）戰士線條動畫：已改為壁畫人物動態
       if(!fight&&(nextF-=dt)<=0){nextF=4+Math.random()*4;fight=newScene();}
@@ -2002,7 +2019,7 @@ function lyricSnow(dlg){
   }
   const start=()=>{flakes=[];balloons=[];hearts=[];bornB=0;fight=null;nextF=1.5;sceneBag=["climb","rappel","emerge","fight"];nextB=2+Math.random()*2;last=0;w=h=0;
     requestAnimationFrame(()=>{w=dlg.clientWidth;h=dlg.clientHeight;const pr=Math.min(2,devicePixelRatio||1);cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);
-      for(let i=0;i<16;i++)flakes.push(spawn(true));if(!raf)raf=requestAnimationFrame(frame);});};
+      for(let i=0;i<(dlg.balloons?13:16);i++)flakes.push(spawn(true));if(!raf)raf=requestAnimationFrame(frame);});};
   dlg.startSnow=start;
 }
 lyricSnow($("#bonusDialog"));lyricSnow($("#lyricsDialog"));
