@@ -386,8 +386,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   box-shadow:0 20px 50px #0009,inset 0 0 0 3px #c084fc}
 #bonusDialog[open]{display:flex}
 #bonusDialog.rhapsody{background:#141210}
-#bonusDialog.rhapsody #bonusText,#bonusDialog.rhapsody #bonusTitle,#bonusDialog.rhapsody #bonusSub{margin-left:14px;margin-right:14px}
-#bonusTitle,#bonusSub,#bonusAudio,#bonusText{position:relative;z-index:1}
+#bonusDialog.rhapsody #bonusText,#bonusDialog.rhapsody #bonusTitle,#bonusDialog.rhapsody #bonusSub,#bonusDialog.rhapsody #bonusTag{margin-left:14px;margin-right:14px}
+#bonusTitle,#bonusSub,#bonusTag,#bonusAudio,#bonusText{position:relative;z-index:1}
 /* 〈我的告白氣球〉霓虹燈管男女：固定不動，柔和閃爍並慢慢變換顏色 */
 .neon{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none;background:#0b0716}
 .neon[hidden]{display:none}
@@ -402,7 +402,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 @keyframes neonFlicker{0%,100%{opacity:.6}8%{opacity:.52}9%{opacity:.63}31%{opacity:.57}46%{opacity:.28}47%{opacity:.6}48%{opacity:.32}49%{opacity:.6}72%{opacity:.55}84%{opacity:.63}}
 @media(prefers-reduced-motion:reduce){.neon i{animation:none}}
 #bonusDialog:has(#neon:not([hidden])){background:#0b0716}
-#bonusTitle small.en{display:block;font-size:.72em;white-space:nowrap;opacity:.85;margin-top:2px}
+#bonusTitle small.en{display:inline-block;margin-left:6px;font-size:.72em;white-space:nowrap;opacity:.85}
+.bonus-tag{margin:-6px 34px 10px 0;font-size:12px;color:#d6b8e8}
 /* 〈泌醫狂想曲〉三幅壁畫：上下相接，隨歌詞捲動由下往上移動；人物各自有小動作 */
 .mural{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
 .mural[hidden]{display:none}
@@ -660,6 +661,7 @@ video{
   <button class="close" id="closeBonus" aria-label="關閉">×</button>
   <p class="bonus-sub" id="bonusSub"></p>
   <h2 id="bonusTitle"></h2>
+  <p class="bonus-tag" id="bonusTag" hidden></p>
   <audio id="bonusAudio" controls controlsList="nodownload noplaybackrate" disableRemotePlayback preload="none" oncontextmenu="return false"></audio>
   <div class="lyr bonus-lyr" id="bonusText"></div>
   <div class="neon" id="neon" hidden aria-hidden="true"><i><b class="m"></b><b class="w"></b></i></div>
@@ -874,7 +876,7 @@ const BONUS=[
 你笑著貼近我耳朵
 說——
 今晚的你，很有一套`},
-  {name:"泌醫狂想曲（Uro Rhapsody）",sub:"同場加映 2・18禁・勇士讚歌（Ode to the Warrior）",src:"media/bonus-uro-rhapsody.mp3",lyrics:`[Intro: dramatic piano, slow build]
+  {name:"泌醫狂想曲（Uro Rhapsody）",sub:"同場加映 2・18禁",tag:"勇士讚歌（Ode to the Warrior）",src:"media/bonus-uro-rhapsody.mp3",lyrics:`[Intro: dramatic piano, slow build]
 
 [Movement 1: soft ballad, male vocal]
 Rule of Nines 畫遍全身
@@ -1722,7 +1724,7 @@ function renderLyrics(text){
 let bonusPrev=false;
 function openBonus(k){
   const b=BONUS[k],a=$("#bonusAudio");
-  {const m=b.name.match(/^(.*?)（(.*)）$/);$("#bonusTitle").innerHTML="🎵 "+(m?m[1]+`<small class="en">${m[2]}</small>`:b.name);}$("#bonusSub").textContent=b.sub;
+  {const m=b.name.match(/^(.*?)（(.*)）$/);$("#bonusTitle").innerHTML="🎵 "+(m?m[1]+`<small class="en">${m[2]}</small>`:b.name);}$("#bonusSub").textContent=b.sub;$("#bonusTag").textContent=b.tag||"";$("#bonusTag").hidden=!b.tag;
   $("#bonusText").innerHTML=plainLyrics(b.lyrics);$("#bonusText").scrollTop=0;
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
   $("#bonusDialog").balloons=k===0;bonusKey=b.name;
