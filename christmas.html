@@ -402,6 +402,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 @keyframes neonFlicker{0%,100%{opacity:.6}8%{opacity:.52}9%{opacity:.63}31%{opacity:.57}46%{opacity:.28}47%{opacity:.6}48%{opacity:.32}49%{opacity:.6}72%{opacity:.55}84%{opacity:.63}}
 @media(prefers-reduced-motion:reduce){.neon i{animation:none}}
 #bonusDialog:has(#neon:not([hidden])){background:#0b0716}
+#bonusTitle small.zhi{font-size:.68em;margin:0 1px}
 #bonusTitle small.en{display:inline-block;font-size:.72em;white-space:nowrap;opacity:.85}
 .bonus-tag{margin:-6px 34px 10px 0;font-size:12px;color:#d6b8e8}
 /* 〈泌醫狂想曲〉三幅壁畫：上下相接，隨歌詞捲動由下往上移動；人物各自有小動作 */
@@ -1724,7 +1725,7 @@ function renderLyrics(text){
 let bonusPrev=false;
 function openBonus(k){
   const b=BONUS[k],a=$("#bonusAudio");
-  {const m=b.name.match(/^(.*?)（(.*)）$/);$("#bonusTitle").innerHTML="🎵 "+(m?m[1]+` <small class="en">${m[2]}</small>`:b.name);}$("#bonusSub").textContent=b.sub;$("#bonusTag").textContent=b.tag||"";$("#bonusTag").hidden=!b.tag;
+  {const m=b.name.match(/^(.*?)（(.*)）$/);$("#bonusTitle").innerHTML="🎵 "+(m?m[1].replace("之",`<small class="zhi">之</small>`)+` <small class="en">${m[2]}</small>`:b.name);}$("#bonusSub").textContent=b.sub;$("#bonusTag").textContent=b.tag||"";$("#bonusTag").hidden=!b.tag;
   $("#bonusText").innerHTML=plainLyrics(b.lyrics);$("#bonusText").scrollTop=0;
   bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
   $("#bonusDialog").balloons=k===0;bonusKey=b.name;
