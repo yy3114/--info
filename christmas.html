@@ -121,7 +121,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .tab[aria-selected="true"]{background:#fff;color:var(--accent);box-shadow:0 2px 6px #2a22201f}
 
 /* 內容區：固定高度，內容置中 */
-.panels{height:clamp(140px,21dvh,180px);position:relative}
+.panels{height:196px;position:relative}            /* 固定高度：換題、換分頁都不會忽大忽小 */
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 38px;overflow:auto}
 .panel[hidden]{display:none}
 .row{display:flex;justify-content:space-evenly;align-items:flex-start;gap:6px}
@@ -154,7 +154,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 }
 .tag.enter .flip{animation:tagIn .45s cubic-bezier(.3,1.4,.5,1)}
 @keyframes tagIn{from{transform:translateY(14px) scale(.9);opacity:0}}
-.side{display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;gap:8px;min-width:0;max-width:170px}
+.side{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;gap:8px;min-width:0;max-width:170px}
 .side h3{margin:0;font-size:17px;font-weight:900;color:var(--accent);letter-spacing:.04em}
 .side p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
 .side .btn{padding:9px 18px}
@@ -1042,6 +1042,7 @@ let timer=0,left=0;
 function hint(html){$("#quizHint").innerHTML=html;fitQuiz();}
 // 手機字體放大時，右側按鈕可能超出卡片高度：量實際內容高度，必要時把卡片撐高，避免「18 禁」與「下一題」被遮住
 function fitQuiz(){
+  return;                 // 卡片高度固定；內容放不下時右欄自己捲動（見 .side 的 overflow）
   const pn=$("#panel-wish"),ps=pn.parentElement,sd=$("#nextQ").parentElement;
   ps.style.height="";if(pn.hidden)return;
   const need=Math.max(sd.scrollHeight-sd.clientHeight,tagEl.scrollHeight-tagEl.clientHeight,pn.scrollHeight-pn.clientHeight);
@@ -1807,6 +1808,7 @@ function openBonus(k){
 // 廣告機畫面：有歌詞的歌顯示歌詞＋背景影片；沒有歌詞的歌顯示這首的插畫／影片
 function renderKiosk(){
   const t=tracks[current];if(!t)return;
+  $("#lyricsDialog").classList.toggle("kpaused",!enabled);   // 音樂停著時畫面也停在第一格
   $("#lyrTitle").textContent="♫ "+t.name;
   $("#lyrText").innerHTML=t.lyrics?(t.plain?plainLyrics(t.lyrics):renderLyrics(t.lyrics)):"";
   const sc=$("#lyrScene"),old=sc.querySelector("video");if(old){old.pause();old.removeAttribute("src");old.load();}
@@ -1819,7 +1821,7 @@ function renderKiosk(){
   sc.classList.toggle("ski",!!(S2&&t.lyrics&&!S2.disco));
   sc.innerHTML=!S2?'<div class="box"></div>':S2.img?`<img class="box" src="${S2.img}" alt="">`
     :`<video class="box" src="${S2.video}" poster="${S2.poster}" muted loop playsinline autoplay preload="auto"></video>`;
-  const v=sc.querySelector("video");if(v){if(!reduceMotion())v.play().catch(()=>{});else v.removeAttribute("autoplay");}
+  const v=sc.querySelector("video");if(v){if(!reduceMotion()&&enabled)v.play().catch(()=>{});else{v.removeAttribute("autoplay");v.pause();}}
 }
 $("#lyricsBtn").onclick=()=>{
   const t=tracks[current];if(!t)return;
@@ -1829,8 +1831,11 @@ $("#lyricsBtn").onclick=()=>{
 function kioskSync(){const d=$("#lyricsDialog");if(!d.open)return;renderKiosk();d.karaokeStart&&d.karaokeStart();}
 $("#kPrev").onclick=()=>playPrev();$("#kNext").onclick=()=>playNext();
 // ▶ 播放／■ 停止：與音樂列的 🔇／🔊 同一個開關
-$("#kPlay").onclick=()=>{if(!enabled)$("#musicToggle").click();else if(bgm.paused)resume();};
-$("#kStop").onclick=()=>{if(enabled)$("#musicToggle").click();};
+const kVid=()=>$("#lyrScene video");
+$("#kPlay").onclick=()=>{if(!enabled)$("#musicToggle").click();else if(bgm.paused)resume();
+  const v=kVid();if(v&&!reduceMotion())v.play().catch(()=>{});$("#lyricsDialog").classList.remove("kpaused");};
+$("#kStop").onclick=()=>{if(enabled)$("#musicToggle").click();           // 聲音與畫面一起暫停
+  const v=kVid();if(v)v.pause();$("#lyricsDialog").classList.add("kpaused");};
 function kioskState(){const on=enabled&&!pending;$("#kPlay").classList.toggle("on",on);$("#kStop").classList.toggle("on",!on);}
 bgm.addEventListener("play",kioskState);bgm.addEventListener("pause",kioskState);
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
@@ -2065,17 +2070,19 @@ function lyricSnow(dlg){
     rot:Math.random()*6.28,vr:(Math.random()-.5)*.8,a:.6+Math.random()*.35,
     pr:14+Math.random()*13,flip:Math.random()*6.28,vf:1.5+Math.random()*2,pt:(q=>q<.4?0:q<.7?1:2)(Math.random()),
     pc:Math.random()<.3?PCOL[4+((Math.random()*2)|0)]:PCOL[(Math.random()*4)|0]});
+  let animT=0;
   function frame(now){
     raf=0;if(!dlg.open)return;
-    const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+    const dt=dlg.classList.contains("kpaused")?0:Math.min(.05,(now-last)/1000||.016);last=now;   // 廣告機按 ■：燈光、雪花一起停
+    animT+=dt;
     const W2=dlg.clientWidth,H2=dlg.clientHeight,pr=Math.min(2,devicePixelRatio||1);
     if(W2!==w||H2!==h){w=W2;h=H2;cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);}
     c.clearRect(0,0,w,h);
     const disco=dlg.classList.contains("disco"),noSnow=disco||dlg.classList.contains("rhapsody")||(dlg.id==="lyricsDialog"&&!dlg.classList.contains("snowy"));   // 廣告機只有 Hearts Aglow 下雪
-    if(disco)drawDisco(now/1000);
+    if(disco)drawDisco(animT);
     if(noSnow)flakes=[];
     const pet=!!dlg.balloons;
-    if(!noSnow&&flakes.length<(pet?15:18)&&Math.random()<dt*3)flakes.push(spawn(false));
+    if(!noSnow&&dt>0&&flakes.length<(pet?15:18)&&Math.random()<dt*3)flakes.push(spawn(false));
     flakes.forEach(f=>{if(!reduce){f.y+=f.vy*dt;f.sw+=dt*.9;f.rot+=f.vr*dt;f.flip+=f.vf*dt;}
       if(pet)petal(f.x+Math.sin(f.sw)*(f.pr*1.2),f.y,f.pr,f.rot,f.flip,f.pt,f.pc,f.a);
       else crystal(f.x+Math.sin(f.sw)*10,f.y,f.r,f.rot,f.a);});
