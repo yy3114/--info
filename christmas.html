@@ -439,10 +439,13 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #bonusDialog>.easel{position:absolute;left:-9px;right:-9px;top:100%;height:170px;pointer-events:none;z-index:0}
 #bonusDialog>.easel .logo{position:absolute;left:0;right:0;top:34px;text-align:center;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.32em;color:#8d8d94}   /* 下方黑面板的品牌字 */
 #bonusDialog>.easel .logo::before{content:"";display:block;width:6px;height:6px;margin:0 auto 9px;border-radius:50%;background:#35f08a;box-shadow:0 0 6px #35f08a}
-#bonusDialog>.easel .front{position:absolute;left:1px;right:1px;top:88px;height:80px;border:6px solid #0e0e10;border-top:0;border-radius:0 0 3px 3px;
-  transform-origin:top;transform:perspective(260px) rotateX(-24deg);box-shadow:inset 1px 0 0 #3a3a40}   /* 前方框腳：面板兩側直接延伸到地面，略外八 */
-#bonusDialog>.easel .rear{position:absolute;left:38%;right:-9%;top:86px;height:66px;border:4px solid #0b0b0d;border-top:0;z-index:-1;opacity:.92}   /* 後方 A 字支架（在面板後面，右側露出） */
-#bonusDialog>.easel .shadow{position:absolute;left:-8%;right:-16%;bottom:-16px;height:30px;border-radius:50%;background:radial-gradient(closest-side,#0007,#0000);z-index:-2}
+#bonusDialog>.easel{height:200px}
+#bonusDialog>.easel .stand{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#bonusDialog>.easel .stand path{vector-effect:non-scaling-stroke}
+#bonusDialog>.easel .stand .front{stroke:#0c0c0e;stroke-width:7px}      /* 前框：面板兩側直直延伸到地面，底部一根橫桿 */
+#bonusDialog>.easel .stand .hi{stroke:#ffffff26;stroke-width:1px}        /* 前腳邊緣反光 */
+#bonusDialog>.easel .stand .rear{stroke:#1d1d21;stroke-width:5px}       /* 後支架：在後方，腳底看起來較高、較窄 */
+#bonusDialog>.easel .shadow{position:absolute;left:-4%;right:-4%;bottom:-12px;height:30px;border-radius:50%;background:radial-gradient(closest-side,#0006,#0000)}
 #bonusDialog>.easel::before{content:"";position:absolute;left:9px;right:9px;top:0;height:83px;pointer-events:none;background:linear-gradient(115deg,#0000 30%,#ffffff12 46%,#0000 60%)}   /* 下方黑面板的斜向反光 */
 #bonusDialog[open]{display:flex}
 #bonusDialog.rhapsody{background:linear-gradient(#141210,#141210) padding-box,var(--frame)}
@@ -729,7 +732,7 @@ video{
   <div class="lyr bonus-lyr" id="bonusText"></div>
   <div class="neon" id="neon" hidden aria-hidden="true"><i><b class="m"></b><b class="w"></b></i></div>
   <div class="mural" id="mural" hidden aria-hidden="true"><div class="stack" id="muralStack"></div></div>
-  <div class="easel" aria-hidden="true"><span class="logo">MADOU · URO</span><i class="front"></i><i class="rear"></i><i class="shadow"></i></div>
+  <div class="easel" aria-hidden="true"><span class="logo">MADOU · URO</span><i class="shadow"></i><svg class="stand" viewBox="0 0 100 200" preserveAspectRatio="none"><g fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"><path class="rear" d="M15 92L21 176H79L85 92"/><path class="front" d="M3 90L1 196H99L97 90"/><path class="hi" d="M3.6 92L1.8 194"/></g></svg></div>
 </dialog>
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
