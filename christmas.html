@@ -354,6 +354,21 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d1f3d 0%,#0d1f3da6 30%,#0d1f3d80 100%)}
 #lyricsDialog:has(.scene:not([hidden])) .lyr p{text-shadow:0 1px 3px #000,0 0 10px #0d1f3d}
 @media(prefers-reduced-motion:reduce){#lyricsDialog .scene *{animation:none!important}}
+/* 歌詞卡＝直立式廣告機：黑色金屬邊框、下巴（品牌字＋指示燈）、玻璃反光、底座立柱 */
+#lyricsDialog{overflow:visible;border:11px solid transparent;border-bottom-width:30px;border-radius:18px;padding:16px 16px 18px;
+  max-height:calc(84dvh - 56px);transform:translateY(-24px);
+  background:radial-gradient(circle,#ffffff1c 1.3px,transparent 1.9px) 0 0/20px 20px padding-box,linear-gradient(180deg,#1b3a6b,#0d1f3d) padding-box,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%2218%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%229%22%20r%3D%222.6%22%20fill%3D%22%2347ff9a%22/%3E%3Ccircle%20cx%3D%228%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%2347ff9a%22%20opacity%3D%22.25%22/%3E%3Ctext%20x%3D%22114%22%20y%3D%2213%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2210.5%22%20font-weight%3D%22700%22%20letter-spacing%3D%222%22%20fill%3D%22%23c9a654%22%3E%E9%BA%BB%E8%B1%86%E6%96%B0%E6%A8%93%E3%83%BB%E6%B3%8C%E5%B0%BF%E7%A7%91%3C/text%3E%3C/svg%3E") center bottom 6px/220px 18px no-repeat border-box,linear-gradient(180deg,#34383f,#15171b 40%,#0c0d10) border-box;
+  box-shadow:0 0 0 1.5px #5a606b,0 0 0 3px #08090b,0 34px 50px -10px #000d}
+#lyricsDialog::before{border-radius:7px;box-shadow:inset 0 0 0 1px #000,inset 0 0 22px #0007;
+  background:linear-gradient(118deg,#ffffff1f 0%,#ffffff08 26%,transparent 27%,transparent 70%,#ffffff0a 71%,transparent 84%)}
+#lyricsDialog::after{content:"";position:absolute;left:50%;top:calc(100% + 30px);width:180px;height:46px;translate:-50% 0;pointer-events:none;
+  background:linear-gradient(90deg,#16181c,#6a717c 42%,#30343a 70%,#16181c) center top/34px 36px no-repeat,
+    radial-gradient(ellipse at 50% 40%,#5d636e 0 38%,#2a2d33 58%,#000 66%,transparent 70%) center bottom/180px 18px no-repeat}
+#lyricsDialog .scene{border-radius:0 0 7px 7px}
+#lyricsDialog .scene.clear{border-radius:7px}
+#lyricsDialog .lyr-snow{border-radius:7px}
+#lyricsDialog .close{top:8px;right:8px}
 #lyricsDialog .lyr{flex:1;min-height:0;overflow:auto;padding:0 4px;text-align:center}
 #bonusDialog{overflow:hidden}
 #lyricsDialog h2{margin:2px 34px 12px 0;font-size:19px;color:var(--gold)}
