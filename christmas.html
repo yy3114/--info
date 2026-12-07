@@ -217,12 +217,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .fine{position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font-size:10.5px;color:#bdb3ab;letter-spacing:.06em;pointer-events:none}
 
 /* 底部音樂列 */
-.bottombar{flex:none;color:#f4efe2;padding:0 0 env(safe-area-inset-bottom,0px);position:relative}
+.bottombar{flex:none;color:#f4efe2;position:relative;margin:10px 10px 0;border-radius:16px;overflow:hidden;background:#0c241d;box-shadow:inset 0 0 0 1.5px #f3c45a66,0 6px 16px #0006}
+/* 螢幕最下方的積雪地面（積雪就堆在這上面） */
+.snowfloor{flex:none;height:calc(26px + env(safe-area-inset-bottom,0px));margin-top:10px;background:linear-gradient(180deg,#c9dbf2,#eef5ff 40%,#ffffff)}
 /* 音樂列：目前歌曲的插畫——淡淡鋪在音樂列背景，右側有縮圖可點開看大圖 */
 .bottombar::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s;
   background:linear-gradient(90deg,#0b1d18e6,#0b1d1899 50%,#0b1d18e6),var(--art,none) center 40%/cover no-repeat}
 .bottombar.has-art::before{opacity:1}
 .bottombar .in{position:relative;z-index:1}
+.art-btn,.art-btn[hidden]{display:none!important}
 .art-btn{width:40px;height:40px;border:0;border-radius:10px;padding:0;background:#222 center/cover no-repeat;box-shadow:inset 0 0 0 1.5px #f3c45a,0 2px 6px #0006}
 .art-btn[hidden]{display:none}
 #artDialog{width:min(380px,92vw);overflow:visible;padding:10px 10px 12px;border-radius:20px;background:#120d0a;color:#f4efe2;text-align:center;box-shadow:0 20px 50px #000a,inset 0 0 0 3px #f3c45a}
@@ -230,7 +233,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #artDialog [hidden]{display:none}
 #artDialog p{margin:8px 0 0;font-size:13.5px;font-weight:700;color:var(--gold)}
 #artDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;color:var(--ink);box-shadow:0 2px 6px #0004}
-.bottombar .in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;min-height:58px}
+.bottombar .in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;min-height:56px;padding-right:8px}
 .mbtns{display:flex;gap:6px;padding-left:10px;align-items:center}
 .sound.nxt{width:34px;height:34px;font-size:14px}
 .sound{
@@ -358,7 +361,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog{overflow:visible;border:11px solid transparent;border-bottom-width:40px;border-radius:18px;padding:16px 16px 18px;
   height:calc(84dvh - 66px);max-height:calc(84dvh - 66px);transform:translateY(-28px);
   background:radial-gradient(circle,#ffffff1c 1.3px,transparent 1.9px) 0 0/20px 20px padding-box,linear-gradient(180deg,#1b3a6b,#0d1f3d) padding-box,
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22150%22%20height%3D%2218%22%3E%3Ccircle%20cx%3D%227%22%20cy%3D%229%22%20r%3D%222.6%22%20fill%3D%22%2347ff9a%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%2347ff9a%22%20opacity%3D%22.25%22/%3E%3Ctext%20x%3D%2218%22%20y%3D%2213%22%20font-family%3D%22sans-serif%22%20font-size%3D%2210.5%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.5%22%20fill%3D%22%23c9a654%22%3E%E9%BA%BB%E8%B1%86%E6%96%B0%E6%A8%93%E3%83%BB%E6%B3%8C%E5%B0%BF%E7%A7%91%3C/text%3E%3C/svg%3E") left 8px bottom 10px/150px 18px no-repeat border-box,linear-gradient(180deg,#34383f,#15171b 40%,#0c0d10) border-box;
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22118%22%20height%3D%2218%22%3E%3Ccircle%20cx%3D%226%22%20cy%3D%229%22%20r%3D%222.6%22%20fill%3D%22%2347ff9a%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%2347ff9a%22%20opacity%3D%22.25%22/%3E%3Ctext%20x%3D%2215%22%20y%3D%2212.5%22%20font-family%3D%22sans-serif%22%20font-size%3D%229.5%22%20font-weight%3D%22700%22%20letter-spacing%3D%22.8%22%20fill%3D%22%23c9a654%22%3E%E9%BA%BB%E8%B1%86%E6%96%B0%E6%A8%93%E3%83%BB%E6%B3%8C%E5%B0%BF%E7%A7%91%3C/text%3E%3C/svg%3E") left 4px bottom 11px/118px 18px no-repeat border-box,linear-gradient(180deg,#34383f,#15171b 40%,#0c0d10) border-box;
   box-shadow:0 0 0 1.5px #5a606b,0 0 0 3px #08090b,0 34px 50px -10px #000d}
 #lyricsDialog::before{border-radius:7px;box-shadow:inset 0 0 0 1px #000,inset 0 0 22px #0007;
   background:linear-gradient(118deg,#ffffff1f 0%,#ffffff08 26%,transparent 27%,transparent 70%,#ffffff0a 71%,transparent 84%)}
@@ -369,8 +372,10 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .scene.clear{border-radius:7px}
 #lyricsDialog .lyr-snow{border-radius:7px}
 #musicName{cursor:pointer}
-#lyricsDialog>.kbtns{position:absolute;right:-2px;top:calc(100% + 6px);display:flex;gap:7px;z-index:7}
-#lyricsDialog .kbtns button{width:30px;height:28px;border:0;border-radius:8px;padding:0;display:grid;place-items:center;cursor:pointer;
+#lyricsDialog>.kbtns{position:absolute;right:-4px;top:calc(100% + 6px);display:flex;gap:5px;z-index:7}
+#lyricsDialog .kbtns #kPlay.on svg{fill:#5dff9e;filter:drop-shadow(0 0 4px #2bff7a)}
+#lyricsDialog .kbtns #kStop.on svg{fill:#ff7b6e;filter:drop-shadow(0 0 4px #ff4b3b)}
+#lyricsDialog .kbtns button{width:28px;height:28px;border:0;border-radius:8px;padding:0;display:grid;place-items:center;cursor:pointer;
   background:linear-gradient(180deg,#3a3f47,#1a1c20);box-shadow:inset 0 1px 0 #ffffff26,0 1px 2px #000c}
 #lyricsDialog .kbtns button:active{transform:translateY(1px);background:linear-gradient(180deg,#24272c,#121316)}
 #lyricsDialog .kbtns svg{width:15px;height:15px;fill:#d8dde6;stroke:#d8dde6}
@@ -537,7 +542,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .hero-actions .cnt{font-size:.8em;padding:0 6px;border-radius:999px;background:#0000002e;margin-left:2px}
 .hero-actions .bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes bump{40%{transform:scale(1.12)}}
-.toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:58;transform:translate(-50%,20px);opacity:0;
+.toast{position:fixed;left:50%;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:58;transform:translate(-50%,20px);opacity:0;
   width:min(340px,90vw);background:#fffaf0;color:var(--ink);border-radius:14px;padding:10px 14px;font-size:13.5px;line-height:1.6;text-align:center;
   box-shadow:0 10px 30px #0006,inset 0 0 0 2px #f3c45a;transition:opacity .3s,transform .3s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -615,6 +620,20 @@ video{
     </div>
   </section>
 
+  <div class="bottombar">
+    <div class="in">
+      <div class="mbtns"><button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button><button id="prevTrack" class="sound nxt" aria-label="上一首">⏮</button><button id="nextTrack" class="sound nxt" aria-label="下一首">⏭</button></div>
+      <div class="music" role="status">
+        <span id="musicName">♫ 聖誕背景音樂（九首依序）</span>
+        <small id="musicStatus">音樂預設關閉，按 🔇 開啟</small>
+      </div>
+      <div class="bar-r">
+        <button id="artBtn" class="art-btn" hidden aria-label="看這首歌的插畫"></button>
+        <button id="lyricsBtn" class="lyr-btn" hidden aria-label="看歌詞">📜<small>歌詞</small></button>
+      </div>
+    </div>
+  </div>
+
   <div class="sheet">
   <nav class="tabs" role="tablist" aria-label="內容分類" id="tabs">
     <button class="tab" role="tab" id="tab-wish" aria-controls="panel-wish" aria-selected="true"><span class="e">🧠</span>急轉彎</button>
@@ -657,20 +676,8 @@ video{
   </div>
   </div>
 
+  <div class="snowfloor" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status"></div>
-<div class="bottombar">
-    <div class="in">
-      <div class="mbtns"><button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button><button id="prevTrack" class="sound nxt" aria-label="上一首">⏮</button><button id="nextTrack" class="sound nxt" aria-label="下一首">⏭</button></div>
-      <div class="music" role="status">
-        <span id="musicName">♫ 聖誕背景音樂（九首依序）</span>
-        <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
-      </div>
-      <div class="bar-r">
-        <button id="artBtn" class="art-btn" hidden aria-label="看這首歌的插畫"></button>
-        <button id="lyricsBtn" class="lyr-btn" hidden aria-label="看歌詞">📜<small>歌詞</small></button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <dialog id="shareDialog" aria-labelledby="shareTitle">
@@ -701,6 +708,8 @@ video{
   <h2 id="lyrTitle"></h2>
   <div class="kbtns">
     <button id="kPrev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button id="kPlay" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button id="kStop" aria-label="停止"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
     <button id="closeLyrics" class="kpow" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M12 3v9" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M7.05 6.3a7.5 7.5 0 1 0 9.9 0" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
     <button id="kNext" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
   </div>
@@ -1622,6 +1631,7 @@ function labels(message){
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
   if(message)$("#musicStatus").textContent=message;
+  if(typeof kioskState==="function")kioskState();
   $("#lyricsBtn").hidden=!t;                                            // 每首歌都能打開廣告機
   if(t)$("#lyricsBtn").innerHTML=t.lyrics?"📜<small>歌詞</small>":"📺<small>畫面</small>";
   const art=t&&t.art,bar=document.querySelector(".bottombar");           // 有插畫的歌：音樂列背景＋縮圖
@@ -1804,6 +1814,11 @@ $("#lyricsBtn").onclick=()=>{
 };
 function kioskSync(){const d=$("#lyricsDialog");if(!d.open)return;renderKiosk();d.karaokeStart&&d.karaokeStart();}
 $("#kPrev").onclick=()=>playPrev();$("#kNext").onclick=()=>playNext();
+// ▶ 播放／■ 停止：與音樂列的 🔇／🔊 同一個開關
+$("#kPlay").onclick=()=>{if(!enabled)$("#musicToggle").click();else if(bgm.paused)resume();};
+$("#kStop").onclick=()=>{if(enabled)$("#musicToggle").click();};
+function kioskState(){const on=enabled&&!pending;$("#kPlay").classList.toggle("on",on);$("#kStop").classList.toggle("on",!on);}
+bgm.addEventListener("play",kioskState);bgm.addEventListener("pause",kioskState);
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
 $("#artBtn").onclick=()=>$("#lyricsBtn").click();   // 縮圖也打開廣告機
 $("#musicName").onclick=()=>{if(tracks[current])$("#lyricsBtn").click();};
@@ -2249,7 +2264,7 @@ function playPrev(){
 }
 $("#prevTrack").onclick=playPrev;
 
-labels("音樂預設關閉，按左下 🔇 開啟");
+labels("音樂預設關閉，按 🔇 開啟");
 prepare();
 
 /* ===== 影片聖誕卡外框插圖（SVG 手繪風：雪花線條、薑餅屋、薑餅人、冬青、松樹、雪景小鎮、拐杖糖） ===== */
@@ -2634,7 +2649,7 @@ function addSnow(x,VW,amt){const c=x/VW*(BN-1);for(let k=-3;k<=3;k++){const i=Ma
 let puffs=[],sweepHinted=false;
 // 雪橇在積雪上滑行：後方揚起雪花、雪面被壓低一點
 function kickSnow(x,k,dt){
-  const VW=innerWidth,bar=document.querySelector('.bottombar');if(!bar)return;const base=bar.getBoundingClientRect().top+2;
+  const VW=innerWidth,bar=document.querySelector('.snowfloor');if(!bar)return;const base=bar.getBoundingClientRect().top+2;
   const i=Math.round(x/VW*(BN-1));if(i>=0&&i<BN)bank[i]=Math.max(4,bank[i]-dt*6*k);
   for(let n=0;n<Math.ceil(5*k);n++)puffs.push({x:x+rnd(-8,8),y:base-bankAt(x,VW)+rnd(0,3),vx:rnd(-60,60),vy:rnd(-130,-40)*k,r:rnd(.9,2),l:1});
   if(puffs.length>220)puffs.splice(0,puffs.length-220);
@@ -2642,11 +2657,11 @@ function kickSnow(x,k,dt){
 // 手指滑過積雪：該處的雪被撥掉、揚起雪粉（積雪區域上方放一條透明的感應帶）
 const sweepZone=document.createElement('div');sweepZone.className='snow-sweep';sweepZone.setAttribute('aria-hidden','true');document.body.append(sweepZone);
 let swiping=false,lastSX=null;
-function placeSweep(){const bar=document.querySelector('.bottombar');if(!bar)return;const top=bar.getBoundingClientRect().top;
+function placeSweep(){const bar=document.querySelector('.snowfloor');if(!bar)return;const top=bar.getBoundingClientRect().top;
   const h=Math.max(...bank)+14;sweepZone.style.top=(top+2-h)+'px';sweepZone.style.height=h+'px';}
 function sweepAt(x,y){
   const VW=innerWidth,c=x/VW*(BN-1);
-  const bar=document.querySelector('.bottombar'),base=bar.getBoundingClientRect().top+2;
+  const bar=document.querySelector('.snowfloor'),base=bar.getBoundingClientRect().top+2;
   for(let k=-4;k<=4;k++){const i=Math.round(c)+k;if(i<0||i>=BN)continue;
     const cut=bank[i]*(.75*Math.exp(-k*k/6));
     if(cut>.4)for(let n=0;n<Math.min(3,cut/2);n++)puffs.push({x:i/(BN-1)*VW+rnd(-3,3),y:base-bank[i]+rnd(0,4),vx:rnd(-90,90)+(lastSX!==null?(x-lastSX)*4:0),vy:rnd(-160,-60),r:rnd(1,2.4),l:1});
@@ -2689,7 +2704,7 @@ function snowOut(dt){
   const VW=innerWidth,VH=innerHeight;
   if(ow!==VW||oh!==VH){ow=VW;oh=VH;const pr=Math.min(2,devicePixelRatio||1);ocv.width=VW*pr;ocv.height=VH*pr;octx.setTransform(pr,0,0,pr,0,0);}
   octx.clearRect(0,0,VW,VH);
-  const barEl=document.querySelector('.bottombar'),base=barEl?barEl.getBoundingClientRect().top+2:VH;   // 積雪底部貼著音樂列上緣，不蓋到文字
+  const barEl=document.querySelector('.snowfloor'),base=barEl?barEl.getBoundingClientRect().top+2:VH;   // 積雪堆在螢幕最下方的雪地上
   if(reduce){drawBank(VW,base);return;}
   outNext-=dt;
   if(outNext<=0&&outFlakes.length<18){                     // 每 0.4～1.4 秒飄出一片
@@ -3097,7 +3112,7 @@ function makeFlight(mode){
     const Lx=ar.left+ar.width*(dir>0?.34:.66);                         // 雪橇停在偏後方，前面三對麋鹿才不會超出畫面
     // 降落地點隨機：下方白色卡片上緣，或螢幕最下方的積雪上
     let gy=gyCard,onSnow=false;
-    const bar=document.querySelector('.bottombar');
+    const bar=document.querySelector('.snowfloor');
     if(bar&&Math.random()<.5){onSnow=true;gy=-(bar.getBoundingClientRect().top+2-bankAt(Lx,innerWidth)+2)+21*tk;}
     const L=V(Lx,gy,0),L1=L.clone().add(V(-dir*SL,0,0)),L2=L.clone().add(V(dir*SL,0,0));
     const offIn=Math.max(300,230*tk+80),xIn=dir>0?-offIn:VW+offIn,xOut=dir>0?VW+offIn:-offIn;
