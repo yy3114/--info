@@ -368,6 +368,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .scene{border-radius:0 0 7px 7px}
 #lyricsDialog .scene.clear{border-radius:7px}
 #lyricsDialog .lyr-snow{border-radius:7px}
+#musicName{cursor:pointer}
 #lyricsDialog>.kbtns{position:absolute;right:-2px;top:calc(100% + 6px);display:flex;gap:7px;z-index:7}
 #lyricsDialog .kbtns button{width:30px;height:28px;border:0;border-radius:8px;padding:0;display:grid;place-items:center;cursor:pointer;
   background:linear-gradient(180deg,#3a3f47,#1a1c20);box-shadow:inset 0 1px 0 #ffffff26,0 1px 2px #000c}
@@ -1621,7 +1622,8 @@ function labels(message){
   $("#musicToggle").setAttribute("aria-pressed",String(enabled));
   $("#musicToggle").setAttribute("aria-label",enabled?"關閉背景音樂":"開啟背景音樂");
   if(message)$("#musicStatus").textContent=message;
-  $("#lyricsBtn").hidden=!(enabled&&t&&t.lyrics);
+  $("#lyricsBtn").hidden=!t;                                            // 每首歌都能打開廣告機
+  if(t)$("#lyricsBtn").innerHTML=t.lyrics?"📜<small>歌詞</small>":"📺<small>畫面</small>";
   const art=t&&t.art,bar=document.querySelector(".bottombar");           // 有插畫的歌：音樂列背景＋縮圖
   $("#artBtn").hidden=!art;bar.classList.toggle("has-art",!!art);
   if(art){bar.style.setProperty("--art",`url(${art})`);$("#artBtn").style.backgroundImage=`url(${art})`;}
@@ -1787,6 +1789,7 @@ function renderKiosk(){
   const S2=t.lyrics?t.scene:(t.artVideo?{video:t.artVideo,poster:t.artPoster||t.art}:t.art?{img:t.art}:null);
   sc.hidden=!S2;
   $("#lyricsDialog").classList.toggle("disco",!!(S2&&S2.disco));
+  $("#lyricsDialog").classList.toggle("snowy",t.name.startsWith("Hearts Aglow"));
   sc.classList.toggle("clear",!!S2);                                    // 影片鋪滿整個畫面
   sc.classList.toggle("art",!t.lyrics&&!!S2);
   sc.classList.toggle("ski",!!(S2&&t.lyrics&&!S2.disco));
@@ -1795,14 +1798,16 @@ function renderKiosk(){
   const v=sc.querySelector("video");if(v){if(!reduceMotion())v.play().catch(()=>{});else v.removeAttribute("autoplay");}
 }
 $("#lyricsBtn").onclick=()=>{
-  const t=tracks[current];if(!t||!t.lyrics)return;
+  const t=tracks[current];if(!t)return;
   renderKiosk();$("#lyricsDialog").showModal();
   const f=document.activeElement;if(f&&f.closest&&f.closest(".kbtns"))f.blur();     // 打開時不要自動框選 ⏮
 };
 function kioskSync(){const d=$("#lyricsDialog");if(!d.open)return;renderKiosk();d.karaokeStart&&d.karaokeStart();}
 $("#kPrev").onclick=()=>playPrev();$("#kNext").onclick=()=>playNext();
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
-$("#artBtn").onclick=()=>{const t=tracks[current];if(!t||!t.art)return;
+$("#artBtn").onclick=()=>$("#lyricsBtn").click();   // 縮圖也打開廣告機
+$("#musicName").onclick=()=>{if(tracks[current])$("#lyricsBtn").click();};
+const openArtOld=()=>{const t=tracks[current];if(!t||!t.art)return;
   const v=$("#artVid"),im=$("#artImg");
   if(t.artVideo){                                   // 靜音播放，不蓋過背景音樂；影片真正開始播之前先顯示這首的封面，避免閃出上一支影片的畫面
     v.pause();v.removeAttribute("src");v.load();                 // 先清空，舊影片的最後一格才不會殘留
@@ -2037,7 +2042,7 @@ function lyricSnow(dlg){
     const W2=dlg.clientWidth,H2=dlg.clientHeight,pr=Math.min(2,devicePixelRatio||1);
     if(W2!==w||H2!==h){w=W2;h=H2;cv.width=w*pr;cv.height=h*pr;c.setTransform(pr,0,0,pr,0,0);}
     c.clearRect(0,0,w,h);
-    const disco=dlg.classList.contains("disco"),noSnow=disco||dlg.classList.contains("rhapsody");
+    const disco=dlg.classList.contains("disco"),noSnow=disco||dlg.classList.contains("rhapsody")||(dlg.id==="lyricsDialog"&&!dlg.classList.contains("snowy"));   // 廣告機只有 Hearts Aglow 下雪
     if(disco)drawDisco(now/1000);
     if(noSnow)flakes=[];
     const pet=!!dlg.balloons;
