@@ -1762,11 +1762,14 @@ $("#lyricsBtn").onclick=()=>{
 $("#closeLyrics").onclick=()=>$("#lyricsDialog").close();
 $("#artBtn").onclick=()=>{const t=tracks[current];if(!t||!t.art)return;
   const v=$("#artVid"),im=$("#artImg");
-  if(t.artVideo){im.hidden=true;v.hidden=false;v.poster=t.artPoster||t.art;v.src=t.artVideo;v.muted=true;v.play().catch(()=>{});}   // 靜音播放，不蓋過背景音樂
-  else{v.hidden=true;v.pause();v.removeAttribute("src");im.hidden=false;im.src=t.art;im.alt=t.name;}
+  if(t.artVideo){                                   // 靜音播放，不蓋過背景音樂；影片真正開始播之前先顯示這首的封面，避免閃出上一支影片的畫面
+    v.pause();v.removeAttribute("src");v.load();                 // 先清空，舊影片的最後一格才不會殘留
+    im.hidden=true;im.removeAttribute("src");v.hidden=false;
+    v.poster=t.artPoster||t.art;v.src=t.artVideo;v.muted=true;v.load();v.play().catch(()=>{});}
+  else{v.hidden=true;v.pause();v.removeAttribute("src");v.load();im.hidden=false;im.src=t.art;im.alt=t.name;}
   $("#artCap").textContent="♫ "+t.name;$("#artDialog").showModal();};
 $("#closeArt").onclick=$("#artImg").onclick=$("#artVid").onclick=()=>$("#artDialog").close();
-$("#artDialog").addEventListener("close",()=>$("#artVid").pause());
+$("#artDialog").addEventListener("close",()=>{const v=$("#artVid");v.pause();v.removeAttribute("src");v.load();v.hidden=true;});
 $("#lyricsDialog").addEventListener("close",()=>{const v=$("#lyrScene video");if(v&&!$("#lyricsDialog").open){v.pause();$("#lyrScene").innerHTML="";}});   // 關掉歌詞就停止背景影片
 function reduceMotion(){return matchMedia("(prefers-reduced-motion: reduce)").matches;}
 $("#closeBonus").onclick=()=>$("#bonusDialog").close();
