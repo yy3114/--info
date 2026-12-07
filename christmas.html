@@ -633,7 +633,7 @@ video{
   <div class="toast" id="toast" role="status"></div>
 <div class="bottombar">
     <div class="in">
-      <div class="mbtns"><button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button><button id="nextTrack" class="sound nxt" aria-label="下一首">⏭</button></div>
+      <div class="mbtns"><button id="musicToggle" class="sound" aria-pressed="false" aria-label="開啟背景音樂">🔇</button><button id="prevTrack" class="sound nxt" aria-label="上一首">⏮</button><button id="nextTrack" class="sound nxt" aria-label="下一首">⏭</button></div>
       <div class="music" role="status">
         <span id="musicName">♫ 聖誕背景音樂（九首依序）</span>
         <small id="musicStatus">音樂預設關閉，按左下 🔇 開啟</small>
@@ -1597,10 +1597,12 @@ function labels(message){
   if(art){bar.style.setProperty("--art",`url(${art})`);$("#artBtn").style.backgroundImage=`url(${art})`;}
 }
 
+let jumpTok=0;            // 按 ⏮ 時作廢還在合成中的「下一首」
 function prepare(){
   const index=(current+1+tracks.length)%tracks.length;      // 依序：1→2→…→10→1
+  const tok=jumpTok;
   preparing=renderTrack(tracks[index])
-    .then(url=>{next={index,url};preparing=null;if(pending)startNext();})
+    .then(url=>{if(tok!==jumpTok)return;next={index,url};preparing=null;if(pending)startNext();})
     .catch(()=>{preparing=null;labels("此瀏覽器無法播放背景音樂");});
 }
 
@@ -2182,6 +2184,19 @@ $("#musicToggle").onclick=()=>{
   playNext();
 };
 $("#nextTrack").onclick=playNext;
+// ⏮ 上一首：音樂關著時只換歌，開著時直接播放
+function playPrev(){
+  const index=current<0?tracks.length-1:(current-1+tracks.length)%tracks.length,tok=++jumpTok;
+  next=null;preparing=null;
+  if(enabled){unlockVoice();pending=true;bgm.src=silence;bgm.play().catch(()=>{});}
+  labels("上一首準備中…");
+  renderTrack(tracks[index]).then(url=>{
+    if(tok!==jumpTok)return;
+    next={index,url};const on=enabled;startNext();
+    if(!on)labels("已換歌・按 🔇 開始播放");
+  }).catch(()=>labels("此瀏覽器無法播放背景音樂"));
+}
+$("#prevTrack").onclick=playPrev;
 
 labels("音樂預設關閉，按左下 🔇 開啟");
 prepare();
