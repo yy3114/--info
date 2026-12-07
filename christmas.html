@@ -376,9 +376,14 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   border-radius:4px;background:#050607;box-shadow:inset 0 0 0 1px #2a2e35,inset 0 0 6px #000;padding-left:0}
 #lyricsDialog>.kmarq .led{position:absolute;left:4px;top:8px;width:6px;height:6px;border-radius:50%;background:#47ff9a;box-shadow:0 0 5px #47ff9a;z-index:1}
 #lyricsDialog>.kmarq .trk{position:absolute;left:14px;right:2px;top:0;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8px,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(90deg,transparent,#000 8px,#000 calc(100% - 8px),transparent)}
-#lyricsDialog>.kmarq .trk>div{display:flex;width:max-content;height:100%;align-items:center;animation:kmarq 64s linear infinite}
+#lyricsDialog>.kmarq .trk>div{display:flex;width:max-content;height:100%;align-items:center;animation:kmarq 72s linear infinite}
 #lyricsDialog>.kmarq span{white-space:nowrap;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#ffcf5a;text-shadow:0 0 4px #ff9d0099;padding-right:6px}
-@keyframes kmarq{to{transform:translateX(-50%)}}
+@keyframes kmarq{0%,9%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+/* 跑到「麻豆新樓・泌尿科」時停住，換三種顏色閃 3 下 */
+#lyricsDialog>.kmarq em.kb{font-style:normal;margin-left:18px;animation:kblink 72s steps(1,end) infinite}
+@keyframes kblink{0%{color:#ffcf5a}1%{color:#ff4d6d;text-shadow:0 0 8px #ff4d6d}2%{color:#ffcf5a33;text-shadow:none}
+  3%{color:#5dff9e;text-shadow:0 0 8px #2bff7a}4%{color:#ffcf5a33;text-shadow:none}5%{color:#5ec8ff;text-shadow:0 0 8px #3aa8ff}6%{color:#ffcf5a33;text-shadow:none}
+  7%,100%{color:#ffcf5a;text-shadow:0 0 4px #ff9d0099}}
 @media(prefers-reduced-motion:reduce){#lyricsDialog>.kmarq .trk>div{animation-duration:90s}}
 #lyricsDialog>.kbtns{position:absolute;right:-4px;top:calc(100% + 6px);display:flex;gap:5px;z-index:7}
 #lyricsDialog .kbtns #kPlay.on svg{fill:#5dff9e;filter:drop-shadow(0 0 4px #2bff7a)}
@@ -714,13 +719,13 @@ video{
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
   <h2 id="lyrTitle"></h2>
-  <div class="kmarq" aria-label="麻豆新樓泌尿科 敬祝您聖誕快樂、新年快樂"><b class="led"></b><div class="trk"><div><span>麻豆新樓・泌尿科　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span><span aria-hidden="true">麻豆新樓・泌尿科　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span></div></div></div>
+  <div class="kmarq" aria-label="麻豆新樓泌尿科 敬祝您聖誕快樂、新年快樂"><b class="led"></b><div class="trk"><div><span><em class="kb">麻豆新樓・泌尿科</em>　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span><span aria-hidden="true"><em class="kb">麻豆新樓・泌尿科</em>　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span></div></div></div>
   <div class="kbtns">
     <button id="kPrev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
     <button id="kPlay" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
     <button id="kStop" aria-label="停止"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
-    <button id="closeLyrics" class="kpow" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M12 3v9" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M7.05 6.3a7.5 7.5 0 1 0 9.9 0" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
     <button id="kNext" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <button id="closeLyrics" class="kpow" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M12 3v9" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M7.05 6.3a7.5 7.5 0 1 0 9.9 0" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
   </div>
   <div class="lyr" id="lyrText"></div>
   <div class="scene" id="lyrScene" hidden aria-hidden="true"><div class="box"></div></div>
