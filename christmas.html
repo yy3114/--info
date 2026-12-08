@@ -375,11 +375,12 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 /* 吧台上的立牌：FLOW BAR 暢流點唱機（泌尿科的「暢流」雙關） */
 #lyricsDialog>.ksign{position:absolute;right:-12px;top:calc(100% + 86px);translate:0 -100%;width:86px;padding:5px 3px 4px;z-index:8;pointer-events:none;text-align:center;
   border-radius:4px;background:linear-gradient(180deg,#1b120c,#0b0705);box-shadow:0 0 0 2px #b8873a,0 0 0 3px #3a2410,0 6px 10px #000c,inset 0 0 10px #000;
-  transform-origin:bottom center}
+  transform:perspective(300px) rotateY(-14deg) rotateX(6deg);transform-origin:bottom center}   /* 故意側放 */
 @media(min-width:600px){#lyricsDialog>.ksign{right:-110px;width:104px}}
 #lyricsDialog>.ksign::after{content:"";position:absolute;left:10%;right:10%;bottom:-5px;height:5px;background:linear-gradient(90deg,#6b4a1e,#e2b65e 50%,#6b4a1e);border-radius:0 0 2px 2px}   /* 黃銅底座 */
 #lyricsDialog>.ksign b{display:block;font:900 9.5px/1 Georgia,"Times New Roman",serif;letter-spacing:.22em;color:#ffd98a;text-shadow:0 0 6px #ffb84d}
 #lyricsDialog>.ksign strong{display:block;margin:4px 0 3px;font:900 13px/1 "Noto Serif TC",serif;letter-spacing:.04em;color:#fff1cf;text-shadow:0 0 4px #ffcf7a,0 0 10px #ff9d2e}
+#lyricsDialog>.ksign small.jj{margin-top:3px;font:italic 600 9px/1 Georgia,"Times New Roman",serif;letter-spacing:.06em;color:#e9c98a}
 #lyricsDialog>.ksign small{display:block;font:600 7.5px/1.2 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;color:#d9b57a}
 #musicName{cursor:pointer}
 #lyricsDialog>.kmarq{position:absolute;left:-4px;right:164px;top:calc(100% + 9px);height:22px;z-index:7;overflow:hidden;
@@ -748,7 +749,7 @@ video{
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
   <h2 id="lyrTitle"></h2>
-  <div class="ksign" aria-hidden="true"><b>FLOW BAR</b><strong>暢流點唱機</strong><small>自助點歌・一路暢通</small></div>
+  <div class="ksign" aria-hidden="true"><b>FLOW BAR</b><small class="jj">Jingle Jukebox</small><strong>順流點唱機</strong></div>
   <div class="kmarq" aria-label="麻豆新樓泌尿科 敬祝您聖誕快樂、新年快樂"><b class="led"></b><div class="trk"><div><span><em class="kb">麻豆新樓・泌尿科</em>　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span><span aria-hidden="true"><em class="kb">麻豆新樓・泌尿科</em>　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span></div></div></div>
   <div class="kbtns">
     <button id="kPrev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
