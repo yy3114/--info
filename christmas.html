@@ -382,10 +382,9 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog>.ksign strong{display:block;margin:4px 0 3px;font:900 13px/1 "Noto Serif TC",serif;letter-spacing:.04em;color:#fff1cf;text-shadow:0 0 4px #ffcf7a,0 0 10px #ff9d2e}
 #lyricsDialog>.ksign small.jj{margin-top:3px;font:italic 600 9px/1 Georgia,"Times New Roman",serif;letter-spacing:.06em;color:#e9c98a}
 #lyricsDialog>.ksign small{display:block;font:600 7.5px/1.2 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;color:#d9b57a}
-@media(max-width:599px){   /* 手機：廣告機靠左，右邊露出一杯完整的調酒 */
-  #lyricsDialog{width:calc(100vw - 74px);margin-left:4px;margin-right:auto}   /* 只讓出 70px 給右邊那杯調酒 */
-  #lyricsDialog>.ksign{right:auto;left:-12px}
-  #lyricsDialog{padding:14px 10px 14px}#lyricsDialog .lyr{font-size:15.5px;line-height:1.7}#lyricsDialog h2{font-size:15px!important;margin-right:0!important;white-space:nowrap}}
+@media(max-width:599px){   /* 手機：廣告機稍微靠左，右邊露出調酒 */
+  #lyricsDialog{margin-left:4px;margin-right:auto}   /* 尺寸不變，只往左靠 */
+  #lyricsDialog>.ksign{right:auto;left:-12px}}
 #musicName{cursor:pointer}
 #lyricsDialog>.kmarq{position:absolute;left:-4px;right:164px;top:calc(100% + 9px);height:22px;z-index:7;overflow:hidden;
   border-radius:4px;background:#050607;box-shadow:inset 0 0 0 1px #2a2e35,inset 0 0 6px #000;padding-left:0}
@@ -1848,7 +1847,7 @@ function placeBar(){
   const vw=innerWidth,vh=innerHeight,base=d.getBoundingClientRect().bottom+44,W=941,H=1672,Y=935;
   const s=Math.max(vw/W,vh/H,base/Y),iw=W*s,ih=H*s,oy=Math.min(0,base-Y*s),r=d.getBoundingClientRect().right;
   // 手機上把照片中的粉紅雞尾酒杯（x≈718）放在廣告機右邊空位的正中間
-  const ox=vw<600?Math.min(0,Math.max(vw-iw,(r+vw)/2-718*s)):(vw-iw)/2;
+  const ox=vw<600?Math.min(0,Math.max(vw-iw,Math.max((r+vw)/2,vw-40*s)-718*s)):(vw-iw)/2;   // 空位不夠時，讓杯子右緣貼齊螢幕右緣，露出最多
   let st=$("#barPos");if(!st){st=document.createElement("style");st.id="barPos";document.head.append(st);}
   st.textContent=`#lyricsDialog::backdrop{background-size:${iw}px ${ih}px;background-position:${ox}px ${oy}px}`;
 }
