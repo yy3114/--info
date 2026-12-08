@@ -735,7 +735,7 @@ video{
     <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
       <div class="row">
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=4" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button><button class="song-btn" data-song="bless" type="button" aria-label="播放音樂" aria-pressed="false"><span>▶</span></button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=5" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button><button class="song-btn" data-song="bless" type="button" aria-label="播放音樂" aria-pressed="false"><span>▶</span></button></span>
         <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button><button class="song-btn" id="cliffBtn" data-song="cliff" type="button" aria-label="播放〈懸崖上的花〉" aria-pressed="false"><span>▶</span></button></span>
         <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
@@ -1859,7 +1859,7 @@ function openBonus(k){
   {const m=b.name.match(/^(.*?)（(.*)）$/);$("#bonusTitle").innerHTML="🎵 "+(m?m[1].replace("之",`<small class="zhi">之</small>`)+` <small class="en">${m[2]}</small>`:b.name);}$("#bonusSub").textContent=b.sub;$("#bonusTag").textContent=b.tag||"";$("#bonusTag").hidden=!b.tag;
   $("#bonusText").innerHTML=plainLyrics(b.lyrics);$("#bonusText").scrollTop=0;
   const D=$("#bonusDialog"),re=D.open;bonusK=k;
-  if(!re){bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;}
+  if(!re){bonusPrev=!bgm.paused;bgm.pause();window.songSuspend();videoOpen=true;}
   $("#bonusDialog").balloons=k===0;bonusKey=b.name;
   $("#bonusDialog").classList.toggle("rhapsody",k===1);
   $("#neon").hidden=k!==0;                                         // 〈我的告白氣球〉霓虹男女底圖
@@ -2348,7 +2348,7 @@ karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm,()=>(tracks[curre
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.karaokeStart&&d.karaokeStart();};});
 // 打開歌詞卡時啟動雪花
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.startSnow&&d.startSnow();};});
-$("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
+$("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(!window.songRestore()&&bonusPrev)resume();});
 // 動畫圖示旁、以及打開動畫後上方的歌曲播放鍵：靈魂伴侶＝〈懸崖上的花〉、聖誕祝福＝〈聖誕祝福到你身旁〉
 // 一次只放一首；播放時背景音樂暫停，其他影音開始就自動停
 {
@@ -2370,7 +2370,7 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
     au.play().catch(()=>{cliffOn=false;paint();busy(false);});};
   document.querySelectorAll(".song-btn").forEach(b=>b.onclick=toggle);
   // 〈聖誕祝福到你身旁〉動畫裡面也有同一首歌（跟畫面同步）：打開動畫後，上方播放鍵改為直接控制動畫裡的音樂，兩個鍵合而為一
-  const fr=$("#animFrame");let frameSong=null,lastAt=0;   // null＝動畫還沒準備好；"on"/"off"
+  const fr=$("#animFrame");let frameSong=null,lastAt=0,lastTs=0,handoff=false;   // null＝動畫還沒準備好；"on"/"off"
   const framed=()=>pill.dataset.song==="bless"&&!pill.hidden;
   const paintPill=()=>{if(!framed())return;const on=frameSong==="on";pill.setAttribute("aria-pressed",String(on));pill.firstElementChild.textContent=on?"❚❚":"▶";pill.setAttribute("aria-label",on?"暫停音樂":"播放音樂");pill.classList.remove("loading");};
   pill.onclick=e=>{
@@ -2380,17 +2380,33 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
     toggle(e);};
   addEventListener("message",e=>{
     if(e.source!==fr.contentWindow||!e.data||!e.data.xmasSongState)return;
-    const st=e.data.xmasSongState;if(typeof e.data.at==="number")lastAt=e.data.at;
+    const st=e.data.xmasSongState;if(typeof e.data.at==="number"){lastAt=e.data.at;lastTs=Date.now();}
+    if(handoff&&e.data.live){handoff=false;fadeStop();}             // 動畫裡已經真正出聲（而且對好秒數）：外層才淡出，中間沒有空檔
     if(st==="ready"){frameSong="off";
-      if(cliffOn&&cur==="bless"){const at=au.currentTime;stop(false);fr.contentWindow.postMessage({xmasSong:"on",at},"*");}   // 圖示旁已經在放這首：改由動畫從同一秒接著唱
+      if(cliffOn&&cur==="bless"){handoff=true;fr.contentWindow.postMessage({xmasSong:"on",at:au.currentTime,ts:Date.now()},"*");setTimeout(()=>{if(handoff&&frameSong==="on"){handoff=false;fadeStop();}},5000);}   // 圖示旁已經在放這首：外層繼續唱，動畫從同一秒接手
       paintPill();return;}
+    if(st==="blocked"&&handoff){handoff=false;frameSong=null;paint();return;}   // 交接時動畫裡被擋：外層本來就還在唱，照唱
     if(st==="blocked"){frameSong=null;load("bless");if(lastAt>0.3)au.currentTime=lastAt;toggle({currentTarget:pill,stopPropagation(){}});return;}   // 手機不讓動畫裡出聲：改用外層播放
     frameSong=st;if(st==="on"){bgm.pause();}paintPill();});
   // 關掉動畫時，動畫裡正在唱：外層從同一秒接著唱（要在背景音樂恢復之前接手）
+  // 外層淡出（約 0.25 秒）後停止
+  const fadeStop=()=>{const v0=au.volume;let n=0;const id=setInterval(()=>{n++;au.volume=Math.max(0,v0*(1-n/6));if(n>=6){clearInterval(id);stop(false);au.volume=v0;}},40);};
+  // 關掉動畫時，動畫裡正在唱：外層從同一秒接著唱；動畫等外層真正出聲後才卸載，中間沒有空檔
   $("#animDialog").addEventListener("close",()=>{const had=frameSong&&pill.dataset.song==="bless",go=had&&frameSong==="on";frameSong=null;
-    if(had&&!cliffOn&&lastAt>0.3){load("bless");au.currentTime=lastAt;}   // 裡面暫停的地方，外面下次從這裡接
-    if(!go)return;load("bless");au.currentTime=lastAt;cliffOn=true;bgm.pause();paint();
+    if(handoff){handoff=false;window.holdFrame=null;paint();return;}   // 交接還沒完成：外層本來就在唱
+    const at=lastAt+(go?(Date.now()-lastTs)/1000:0);
+    if(had&&!cliffOn&&lastAt>0.3){load("bless");au.currentTime=at;}   // 裡面暫停的地方，外面下次從這裡接
+    if(!go)return;load("bless");au.currentTime=at;cliffOn=true;bgm.pause();paint();
+    window.holdFrame=new Promise(r=>{au.addEventListener("playing",r,{once:true});setTimeout(r,1500);});
     au.play().catch(()=>{cliffOn=false;paint();resume();});});
+
+  // 播放優先順序：同一時間只有一個聲音；使用者最新按的優先。
+  // 影片、同場加映（告白氣球／狂想曲）會暫時打斷歌曲，關掉後歌從原秒數接著唱；原本是背景音樂就回背景音樂
+  let songWas=null;
+  window.songSuspend=()=>{songWas=cliffOn?{k:cur,t:au.currentTime}:null;stop(false);};
+  window.songRestore=()=>{const w=songWas;songWas=null;if(!w)return false;
+    load(w.k);au.currentTime=w.t;cliffOn=true;bgm.pause();paint();
+    au.play().catch(()=>{cliffOn=false;paint();resume();});return true;};
 
   window.songPill=anim=>{frameSong=null;const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k;if(k){pill.dataset.song=k;window.songPreload(k);}paint();};
   $("#tab-anim").addEventListener("click",()=>window.songPreload("cliff"));
@@ -2535,7 +2551,7 @@ const CARD_ART=(()=>{
 document.querySelectorAll("[data-video]").forEach(button=>{
   button.onclick=async()=>{
     videoOpen=true;
-    bgm.pause();
+    bgm.pause();window.songSuspend();
     if(enabled)labels("影片播放期間，背景音樂暫停");
     const number=Number(button.dataset.video);
     $("#videoTitle").textContent=`腎誕祝福 ${String(number).padStart(2,"0")}`;
@@ -2563,7 +2579,7 @@ $("#videoDialog").addEventListener("close",()=>{
   player.removeAttribute("src");
   player.load();
   videoOpen=false;
-  resume();
+  if(!window.songRestore())resume();
 });
 
 /* ===== 動畫：打開才載入，關閉即卸載；播放期間背景音樂暫停 ===== */
@@ -2582,8 +2598,8 @@ document.querySelectorAll("[data-anim]").forEach(button=>{
 });
 $("#closeAnim").onclick=()=>$("#animDialog").close();
 $("#animDialog").addEventListener("close",()=>{
-  $("#animFrame").removeAttribute("src");
-  $("#animFrame").src="about:blank";
+  const blank=()=>{if($("#animDialog").open)return;$("#animFrame").removeAttribute("src");$("#animFrame").src="about:blank";};
+  if(window.holdFrame){window.holdFrame.then(blank);window.holdFrame=null;}else blank();   // 歌要交回外層時，等外層出聲再卸載動畫
   videoOpen=false;
   resume();
 });
