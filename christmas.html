@@ -434,7 +434,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #bonusDialog::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(112deg,#ffffff12 0 14%,transparent 32%)}   /* 螢幕玻璃反光 */
 #bonusDialog::backdrop{background:url(bonus-wall.jpg?v=6) center/contain no-repeat,linear-gradient(#f2dcc0,#e3c6a6);backdrop-filter:none}
 #bonusAudio,#closeBonus{display:none}
-#bonusText{scrollbar-width:none}#bonusText::-webkit-scrollbar{display:none}   /* 螢幕裡不要捲軸細線 */
+#bonusText{scrollbar-width:none;will-change:scroll-position;contain:paint}   /* 歌詞獨立圖層捲動，不跟著背景壁畫動畫一起重繪 */#bonusText::-webkit-scrollbar{display:none}   /* 螢幕裡不要捲軸細線 */
 #bonusDialog .mark{position:absolute;left:0;top:0;width:300px;height:18px;transform-origin:0 0;transform:matrix3d(0.990095,-0.003364,0,-0.00003206,-0.003013,0.759339,0,-0.00000685,0,0,1,0,43.2844,731.2656,0,1);
   display:flex;align-items:center;justify-content:center;font:800 11px/1 Georgia,"Times New Roman",serif;letter-spacing:.6em;z-index:2;pointer-events:none;
   color:#ffe6a6;text-shadow:0 -1px 0 #7a5418,0 1px 0 #fff4cf,0 0 4px #ffd98a88}   /* 金色 MADOU · URO 刻在柱子底部的金屬踢腳條上（同一透視平面） */
@@ -468,7 +468,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #bonusTitle small.en{display:inline-block;font-size:.72em;white-space:nowrap;opacity:.85}
 .bonus-tag{margin:-6px 34px 10px 0;font-size:12px;color:#d6b8e8}
 /* 〈泌醫狂想曲〉三幅壁畫：上下相接，隨歌詞捲動由下往上移動；人物各自有小動作 */
-.mural{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.mural{position:absolute;inset:0;z-index:0;overflow:hidden;contain:strict;isolation:isolate;border-radius:inherit;pointer-events:none}
 .mural[hidden]{display:none}
 .mural .stack{position:absolute;left:0;right:0;top:0;will-change:transform}
 .mural .pnl{position:relative;width:100%;aspect-ratio:941/1672;background-size:100% 100%}
@@ -518,7 +518,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .mural .pnl{border-top:5px solid #141210;border-bottom:5px solid #141210;box-sizing:content-box}
 .mural .pnl::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 18px #000c;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.mural *{animation:none!important}}
-#bonusDialog.rhapsody .lyr p{text-shadow:0 0 4px #000,0 1px 3px #000,0 0 10px #000c}
+#bonusDialog.rhapsody .lyr p{text-shadow:0 1px 2px #000,0 0 3px #000e}   /* 陰影減輕：大範圍模糊陰影在手機上重繪慢，會造成歌詞閃爍 */
 #bonusDialog.rhapsody .lyr p.kl.past{opacity:.6}
 .lyr-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;border-radius:inherit}
 #lyricsDialog,#bonusDialog{position:fixed}
