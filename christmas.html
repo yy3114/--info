@@ -452,7 +452,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #bonusDialog::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(112deg,#ffffff12 0 14%,transparent 32%)}   /* 螢幕玻璃反光 */
 #bonusDialog::backdrop{background:url(bonus-wall.jpg?v=6) center/contain no-repeat,linear-gradient(#f2dcc0,#e3c6a6);backdrop-filter:none}
 #bonusAudio,#closeBonus{display:none}
-#bonusText{scrollbar-width:none;will-change:scroll-position;contain:paint}   /* 歌詞獨立圖層捲動，不跟著背景壁畫動畫一起重繪 */#bonusText::-webkit-scrollbar{display:none}   /* 螢幕裡不要捲軸細線 */
+#bonusText{scrollbar-width:none;contain:paint}   /* 歌詞獨立圖層捲動，不跟著背景壁畫動畫一起重繪 */#bonusText::-webkit-scrollbar{display:none}   /* 螢幕裡不要捲軸細線 */
 #bonusDialog .mark{position:absolute;left:0;top:0;width:300px;height:18px;transform-origin:0 0;transform:matrix3d(0.990095,-0.003364,0,-0.00003206,-0.003013,0.759339,0,-0.00000685,0,0,1,0,43.2844,731.2656,0,1);
   display:flex;align-items:center;justify-content:center;font:800 11px/1 Georgia,"Times New Roman",serif;letter-spacing:.6em;z-index:2;pointer-events:none;
   color:#ffe6a6;text-shadow:0 -1px 0 #7a5418,0 1px 0 #fff4cf,0 0 4px #ffd98a88}   /* 金色 MADOU · URO 刻在柱子底部的金屬踢腳條上（同一透視平面） */
@@ -536,6 +536,10 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .mural .pnl{border-top:5px solid #141210;border-bottom:5px solid #141210;box-sizing:content-box}
 .mural .pnl::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 18px #000c;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.mural *{animation:none!important}}
+/* 壁掛螢幕（透視變形）裡的壁畫：手機 GPU 負擔過重會丟圖塊，造成歌詞閃爍
+   1. 長條壁畫不再獨立成一整張大圖層（只畫看得到的部分）  2. 取消 screen 混色（每格都要重算背後畫面） */
+#bonusDialog .mural .stack{will-change:auto}
+#bonusDialog .mural .glow,#bonusDialog .mural .wave,#bonusDialog .mural .fall{mix-blend-mode:normal;opacity:.55}
 #bonusDialog.rhapsody .lyr p{text-shadow:0 1px 2px #000,0 0 3px #000e}   /* 陰影減輕：大範圍模糊陰影在手機上重繪慢，會造成歌詞閃爍 */
 #bonusDialog.rhapsody .lyr p.kl.past{opacity:.6}
 .lyr-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;border-radius:inherit}
@@ -1797,7 +1801,7 @@ function syncMural(dt){
   const range=Math.max(1,sc.scrollHeight-sc.clientHeight),p=Math.min(1,Math.max(0,(sc.scrollTop-sub)/range));
   const tgt=-(st.offsetHeight-m.clientHeight)*p;
   if(muralY==null||typeof dt!=="number")muralY=tgt;else muralY+=(tgt-muralY)*(1-Math.exp(-dt*5));   // 阻尼追隨，消除殘留頓點
-  st.style.transform=`translate3d(0,${muralY.toFixed(2)}px,0)`;
+  st.style.transform=`translate(0,${muralY.toFixed(1)}px)`;
 }
 // 只留歌詞本文（不顯示 [段落／提示詞]）；段落與小節之間都空一行
 function plainLyrics(text){
