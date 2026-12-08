@@ -435,12 +435,15 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #bonusDialog::backdrop{background:url(bonus-wall.jpg?v=2) center/contain no-repeat,linear-gradient(#f2dcc0,#e3c6a6);backdrop-filter:none}
 #bonusAudio,#closeBonus{display:none}
 #bonusText{scrollbar-width:none}#bonusText::-webkit-scrollbar{display:none}   /* 螢幕裡不要捲軸細線 */
-#bonusDialog .mark{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:600 5px/1 system-ui,sans-serif;letter-spacing:.3em;color:#ffffff4d;z-index:2;pointer-events:none}   /* MADOU · URO 極小 */
+#bonusDialog .mark{position:absolute;left:0;right:0;top:calc(100% + 91px);height:16px;display:flex;align-items:center;justify-content:center;font:800 10px/1 Georgia,"Times New Roman",serif;letter-spacing:.55em;z-index:2;pointer-events:none;
+  color:#ffe6a6;text-shadow:0 -1px 0 #7a5418,0 1px 0 #fff4cf,0 0 4px #ffd98a88}   /* 金色 MADOU · URO 刻在柱子底部的金屬踢腳條上（同一透視平面） */
 #bonusDialog .wbtns{position:absolute;left:24px;right:24px;top:calc(100% + 26px);height:50px;display:flex;gap:10px;z-index:6}   /* 螢幕下方、貼在柱子上的按鈕（同一透視平面） */
 #bonusDialog .wbtns button{flex:1;border:0;border-radius:10px;background:linear-gradient(#2b2420,#0d0a09);color:#f6e3c0;font:700 16px/1 system-ui,sans-serif;
   box-shadow:0 0 0 1px #c9a46a99 inset,0 4px 10px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
 #bonusDialog .wbtns button small{font-size:10px;font-weight:600;opacity:.85;letter-spacing:.1em}
-#bonusDialog .wbtns button.on{color:#ffd98a;box-shadow:0 0 0 1.5px #ffd98a inset,0 0 12px #ffd98a77}
+#wPlay{color:#5ee69a!important}#wStop{color:#ff6262!important}   /* 播放＝綠、停止＝紅 */
+#wPlay.on{box-shadow:0 0 0 1.5px #5ee69a inset,0 0 14px #2fd07a99!important}
+#wStop.on{box-shadow:0 0 0 1.5px #ff6262 inset,0 0 14px #ff3b3b99!important}
 #bonusDialog[open]{display:flex}
 #bonusDialog.rhapsody{background:#141210}
 #bonusDialog.rhapsody #bonusText,#bonusDialog.rhapsody #bonusTitle,#bonusDialog.rhapsody #bonusSub,#bonusDialog.rhapsody #bonusTag{margin-left:14px;margin-right:14px}
