@@ -427,29 +427,21 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #bonusDialog.rhapsody .lyr p.kl.cur{color:#d7a6ff;text-shadow:0 0 10px #8a3dffee,0 0 3px #3b0a6b}
 .lyr p.kl.cur{font-weight:900}
 .lyr .cue{font-size:11.5px;font-style:italic;color:#b9c6dc;margin:-2px 0 2px}
-/* 同場加映：直立畫架式廣告機（黑色窄邊框＋下方黑色長面板＋前方 U 形腳架、後方斜撐），擺在內衣店門口 */
-#bonusDialog{--frame:linear-gradient(160deg,#2a2a2e,#0b0b0d 40%,#050506) border-box;
-  --sh:min(calc(100dvh - 250px),calc((88vw - 18px)*16/9),620px);   /* 螢幕（含內距）固定 9:16 */
-  width:calc(var(--sh)*9/16 - 32px);height:calc(var(--sh) - 32px);max-height:none;padding:18px 16px 14px;border:9px solid transparent;border-bottom-width:92px;border-radius:6px;display:none;flex-direction:column;
-  translate:0 -40px;
-  background:radial-gradient(circle,#ffffff14 1.2px,transparent 1.8px) 0 0/18px 18px padding-box,linear-gradient(180deg,#3b1450,#170824) padding-box,var(--frame);color:#f4efe2;
-  box-shadow:0 0 0 1px #3a3a40,0 14px 30px #000a}
-#bonusDialog::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
-  background:linear-gradient(115deg,#ffffff16 0 18%,transparent 34%);box-shadow:inset 0 0 0 1px #000}   /* 螢幕玻璃反光 */
-#bonusDialog::backdrop{background:url(bonus-store.jpg?v=1) center 62%/cover #e9dccd;backdrop-filter:blur(1.5px)}   /* 內衣店店內照片，微模糊當景深 */
-#bonusDialog>.easel{position:absolute;left:-9px;right:-9px;top:100%;height:170px;pointer-events:none;z-index:0}
-#bonusDialog>.easel .logo{position:absolute;left:0;right:0;top:34px;text-align:center;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.32em;color:#8d8d94}   /* 下方黑面板的品牌字 */
-#bonusDialog>.easel .logo::before{content:"";display:block;width:6px;height:6px;margin:0 auto 9px;border-radius:50%;background:#35f08a;box-shadow:0 0 6px #35f08a}
-#bonusDialog>.easel{height:200px}
-#bonusDialog>.easel .stand{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#bonusDialog>.easel .stand path{vector-effect:non-scaling-stroke}
-#bonusDialog>.easel .stand .front{stroke:#0c0c0e;stroke-width:7px}      /* 前框：面板兩側直直延伸到地面，底部一根橫桿 */
-#bonusDialog>.easel .stand .hi{stroke:#ffffff26;stroke-width:1px}        /* 前腳邊緣反光 */
-#bonusDialog>.easel .stand .rear{stroke:#1d1d21;stroke-width:5px}       /* 後支架：在後方，腳底看起來較高、較窄 */
-#bonusDialog>.easel .shadow{position:absolute;left:-4%;right:-4%;bottom:-12px;height:30px;border-radius:50%;background:radial-gradient(closest-side,#0006,#0000)}
-#bonusDialog>.easel::before{content:"";position:absolute;left:9px;right:9px;top:0;height:83px;pointer-events:none;background:linear-gradient(115deg,#0000 30%,#ffffff12 46%,#0000 60%)}   /* 下方黑面板的斜向反光 */
+/* 同場加映：精品店柱子上的壁掛螢幕（照片 bonus-wall.jpg）；360×640 的畫面用 matrix3d 依透視角度貼進照片中的螢幕四角（placeBonus） */
+#bonusDialog{position:fixed;inset:auto;left:0;top:0;margin:0;width:360px;height:640px;max-width:none;max-height:none;box-sizing:border-box;
+  padding:20px 18px 18px;border:0;border-radius:0;display:none;flex-direction:column;transform-origin:0 0;transform:var(--m,none);
+  background:radial-gradient(circle,#ffffff14 1.2px,transparent 1.8px) 0 0/18px 18px,linear-gradient(180deg,#3b1450,#170824);color:#f4efe2;box-shadow:none;overflow:visible}
+#bonusDialog::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(112deg,#ffffff12 0 14%,transparent 32%)}   /* 螢幕玻璃反光 */
+#bonusDialog::backdrop{background:url(bonus-wall.jpg?v=1) center/contain no-repeat,linear-gradient(#f2dcc0,#e3c6a6);backdrop-filter:none}
+#bonusAudio,#closeBonus{display:none}
+#bonusDialog .mark{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:600 5px/1 system-ui,sans-serif;letter-spacing:.3em;color:#ffffff4d;z-index:2;pointer-events:none}   /* MADOU · URO 極小 */
+#bonusDialog .wbtns{position:absolute;left:24px;right:24px;top:calc(100% + 26px);height:50px;display:flex;gap:10px;z-index:6}   /* 螢幕下方、貼在柱子上的按鈕（同一透視平面） */
+#bonusDialog .wbtns button{flex:1;border:0;border-radius:10px;background:linear-gradient(#2b2420,#0d0a09);color:#f6e3c0;font:700 16px/1 system-ui,sans-serif;
+  box-shadow:0 0 0 1px #c9a46a99 inset,0 4px 10px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
+#bonusDialog .wbtns button small{font-size:10px;font-weight:600;opacity:.85;letter-spacing:.1em}
+#bonusDialog .wbtns button.on{color:#ffd98a;box-shadow:0 0 0 1.5px #ffd98a inset,0 0 12px #ffd98a77}
 #bonusDialog[open]{display:flex}
-#bonusDialog.rhapsody{background:linear-gradient(#141210,#141210) padding-box,var(--frame)}
+#bonusDialog.rhapsody{background:#141210}
 #bonusDialog.rhapsody #bonusText,#bonusDialog.rhapsody #bonusTitle,#bonusDialog.rhapsody #bonusSub,#bonusDialog.rhapsody #bonusTag{margin-left:14px;margin-right:14px}
 #bonusTitle,#bonusSub,#bonusTag,#bonusAudio,#bonusText{position:relative;z-index:1}
 /* 〈我的告白氣球〉霓虹燈管男女：固定不動，柔和閃爍並慢慢變換顏色 */
@@ -465,7 +457,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 @keyframes neonHue{from{filter:hue-rotate(0deg) saturate(1.1)}to{filter:hue-rotate(360deg) saturate(1.1)}}
 @keyframes neonFlicker{0%,100%{opacity:.6}8%{opacity:.52}9%{opacity:.63}31%{opacity:.57}46%{opacity:.28}47%{opacity:.6}48%{opacity:.32}49%{opacity:.6}72%{opacity:.55}84%{opacity:.63}}
 @media(prefers-reduced-motion:reduce){.neon i{animation:none}}
-#bonusDialog:has(#neon:not([hidden])){background:linear-gradient(#0b0716,#0b0716) padding-box,var(--frame)}
+#bonusDialog:has(#neon:not([hidden])){background:#0b0716}
 #bonusTitle small.zhi{font-size:.68em;margin:0 1px}
 #bonusTitle small.en{display:inline-block;font-size:.72em;white-space:nowrap;opacity:.85}
 .bonus-tag{margin:-6px 34px 10px 0;font-size:12px;color:#d6b8e8}
@@ -526,7 +518,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog,#bonusDialog{position:fixed}
 #bonusDialog .close,#lyricsDialog .close{z-index:4}
 #bonusDialog .close{position:absolute;top:10px;right:10px;float:none;background:#ffffffdd;color:var(--ink)}
-#bonusDialog h2{margin:0 34px 10px 0;font-size:18px;color:#f0c6ff}
+#bonusDialog h2{margin:0 0 10px;font-size:18px;color:#f0c6ff}
 .bonus-sub{margin:0 34px 2px 0;font-size:11.5px;color:#d6b8e8}
 #bonusAudio{width:100%;height:40px;flex:none}
 .bonus-lyr{text-align:center;flex:1;min-height:0;overflow:auto;margin-top:10px;padding-right:4px}
@@ -733,7 +725,8 @@ video{
   <div class="lyr bonus-lyr" id="bonusText"></div>
   <div class="neon" id="neon" hidden aria-hidden="true"><i><b class="m"></b><b class="w"></b></i></div>
   <div class="mural" id="mural" hidden aria-hidden="true"><div class="stack" id="muralStack"></div></div>
-  <div class="easel" aria-hidden="true"><span class="logo">MADOU · URO</span><i class="shadow"></i><svg class="stand" viewBox="0 0 100 200" preserveAspectRatio="none"><g fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"><path class="rear" d="M15 92L21 176H79L85 92"/><path class="front" d="M3 90L1 196H99L97 90"/><path class="hi" d="M3.6 92L1.8 194"/></g></svg></div>
+  <span class="mark" aria-hidden="true">MADOU · URO</span>
+  <div class="wbtns" role="group" aria-label="播放控制"><button type="button" id="wPlay" aria-label="播放">▶<small>播放</small></button><button type="button" id="wStop" aria-label="停止">■<small>停止</small></button><button type="button" id="wNext" aria-label="下一首">⏭<small>下一首</small></button><button type="button" id="wExit" aria-label="退出">⏏<small>退出</small></button></div>
 </dialog>
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
@@ -1816,13 +1809,39 @@ function openBonus(k){
   const b=BONUS[k],a=$("#bonusAudio");
   {const m=b.name.match(/^(.*?)（(.*)）$/);$("#bonusTitle").innerHTML="🎵 "+(m?m[1].replace("之",`<small class="zhi">之</small>`)+` <small class="en">${m[2]}</small>`:b.name);}$("#bonusSub").textContent=b.sub;$("#bonusTag").textContent=b.tag||"";$("#bonusTag").hidden=!b.tag;
   $("#bonusText").innerHTML=plainLyrics(b.lyrics);$("#bonusText").scrollTop=0;
-  bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;
+  const D=$("#bonusDialog"),re=D.open;bonusK=k;
+  if(!re){bonusPrev=!bgm.paused;bgm.pause();videoOpen=true;}
   $("#bonusDialog").balloons=k===0;bonusKey=b.name;
   $("#bonusDialog").classList.toggle("rhapsody",k===1);
   $("#neon").hidden=k!==0;                                         // 〈我的告白氣球〉霓虹男女底圖
   $("#mural").hidden=k!==1;if(k===1){buildMural();muralY=null;requestAnimationFrame(()=>syncMural());}                // 〈泌醫狂想曲〉底部淡淡的石柱圖                         // 〈我的告白氣球〉才飄氣球
-  a.src=b.src;$("#bonusDialog").showModal();document.activeElement?.blur?.();a.play().catch(()=>{});
+  a.src=b.src;D.classList.remove("kpaused");
+  if(re){D.karaokeStart&&D.karaokeStart();}else{placeBonus();D.showModal();document.activeElement?.blur?.();}
+  a.play().catch(()=>{});
 }
+// 照片中螢幕的四角（照片像素），畫面 360×640 依透視貼上；toLocal 供歌詞位置換算回畫面座標
+let bonusK=0;
+const WALL={w:941,h:1672,q:[[36,179],[706,47],[710,1433],[38,1355]]},BW=360,BH=640;
+function placeBonus(){
+  const d=$("#bonusDialog"),vw=innerWidth,vh=innerHeight;
+  // 盡量鋪滿畫面，但螢幕＋下方按鈕（照片 x 10–780、y 0–1600）一定要看得到
+  const s=Math.min(Math.max(vw/WALL.w,vh/WALL.h),vw/770,vh/1600),iw=WALL.w*s,ih=WALL.h*s,ox=iw>vw?Math.max(vw-iw,-10*s):(vw-iw)/2,oy=(vh-ih)/2;
+  let st=$("#wallPos");if(!st){st=document.createElement("style");st.id="wallPos";document.head.append(st);}
+  st.textContent=`#bonusDialog::backdrop{background-size:${iw}px ${ih}px,auto;background-position:${ox}px ${oy}px,0 0}`;
+  const [p0,p1,p2,p3]=WALL.q.map(([x,y])=>[ox+x*s,oy+y*s]);
+  const dx1=p1[0]-p2[0],dx2=p3[0]-p2[0],dx3=p0[0]-p1[0]+p2[0]-p3[0],dy1=p1[1]-p2[1],dy2=p3[1]-p2[1],dy3=p0[1]-p1[1]+p2[1]-p3[1];
+  const den=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/den,h=(dx1*dy3-dx3*dy1)/den;
+  const a=(p1[0]-p0[0]+g*p1[0])/BW,b=(p3[0]-p0[0]+h*p3[0])/BH,c=p0[0],e1=(p1[1]-p0[1]+g*p1[1])/BW,e2=(p3[1]-p0[1]+h*p3[1])/BH,f=p0[1],G=g/BW,H=h/BH;
+  d.style.setProperty("--m",`matrix3d(${a},${e1},0,${G},${b},${e2},0,${H},0,0,1,0,${c},${f},0,1)`);
+  d.toLocal=(x,y)=>{const A1=a-G*x,B1=b-H*x,C1=x-c,A2=e1-G*y,B2=e2-H*y,C2=y-f,D=A1*B2-B1*A2;return[(C1*B2-B1*C2)/D,(A1*C2-C1*A2)/D];};
+}
+addEventListener("resize",()=>{if($("#bonusDialog").open)placeBonus();});
+function bonusBtns(){const a=$("#bonusAudio"),p=!a.paused;$("#wPlay").classList.toggle("on",p);$("#wStop").classList.toggle("on",!p);}
+$("#bonusAudio").addEventListener("play",bonusBtns);$("#bonusAudio").addEventListener("pause",bonusBtns);
+$("#wPlay").onclick=()=>{const D=$("#bonusDialog");D.classList.remove("kpaused");$("#bonusAudio").play().catch(()=>{});};
+$("#wStop").onclick=()=>{$("#bonusAudio").pause();$("#bonusDialog").classList.add("kpaused");};   // 停止：歌曲與花瓣一起停
+$("#wNext").onclick=()=>openBonus((bonusK+1)%BONUS.length);
+$("#wExit").onclick=()=>$("#bonusDialog").close();
 // 歌詞：依段落標示男聲／女聲／合唱
 // 廣告機畫面：有歌詞的歌顯示歌詞＋背景影片；沒有歌詞的歌顯示這首的插畫／影片
 function renderKiosk(){
@@ -1955,8 +1974,10 @@ function lyricSnow(dlg){
     F.spk.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=300*dt;c.save();c.globalAlpha=s.l*2;c.fillStyle="#fff6c2";c.shadowColor="#ffd27a";c.shadowBlur=8;c.beginPath();c.arc(s.x,s.y,2,0,Math.PI*2);c.fill();c.restore();});}
   // 目前畫面上看得到的歌詞（相對於卡片的位置、文字實際寬度）
   function visLines(){
-    const dr=dlg.getBoundingClientRect(),sc=dlg.querySelector(".lyr"),sr=sc?sc.getBoundingClientRect():dr,out=[];
-    dlg.querySelectorAll(".lyr p").forEach(el=>{const rg=document.createRange();rg.selectNodeContents(el);const r=rg.getBoundingClientRect();
+    const T=dlg.toLocal,loc=r=>{if(!T)return r;const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,p=T(r.left,cy),q=T(r.right,cy),u=T(cx,r.top),v=T(cx,r.bottom);
+      return{left:p[0],right:q[0],top:u[1],bottom:v[1],width:q[0]-p[0]};};                     // 同場加映的畫面有透視變形：換算回畫面座標
+    const dr=T?{left:0,top:0}:dlg.getBoundingClientRect(),sc=dlg.querySelector(".lyr"),sr=sc?loc(sc.getBoundingClientRect()):dr,out=[];
+    dlg.querySelectorAll(".lyr p").forEach(el=>{const rg=document.createRange();rg.selectNodeContents(el);const r=loc(rg.getBoundingClientRect());
       if(r.width>8&&r.top>sr.top+10&&r.bottom<sr.bottom-6)out.push({x0:r.left-dr.left,x1:r.right-dr.left,top:r.top-dr.top,bot:r.bottom-dr.top});});
     return out;
   }
