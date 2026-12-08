@@ -341,7 +341,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .close{position:absolute;top:10px;right:10px;float:none;background:#ffffffdd;color:var(--ink)}
 #lyricsDialog[open]{display:flex}
 /* 對唱歌曲的底部插畫：放在卡片底部、上緣漸隱；人物只做小幅動作，歌詞區加深色襯底，不影響閱讀 */
-#lyricsDialog>*:not(.scene):not(.lyr-snow):not(.close):not(.kbtns):not(.kmarq){position:relative;z-index:1}
+#lyricsDialog>*:not(.scene):not(.lyr-snow):not(.close):not(.kbtns):not(.kmarq):not(.ksign){position:relative;z-index:1}
 #lyricsDialog>.close{position:absolute}
 #lyricsDialog .scene{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:0;overflow:hidden;border-radius:0 0 22px 22px;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26%);mask-image:linear-gradient(180deg,transparent 0,#000 26%)}
@@ -372,6 +372,15 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .scene.clear{border-radius:7px}
 #lyricsDialog .lyr-snow{border-radius:7px}
 #lyricsDialog::backdrop{background:#120a06 url(kiosk-bar.jpg?v=1) no-repeat;backdrop-filter:none}   /* 酒吧背景；位置由 placeBar() 讓廣告機底座站在吧台上 */
+/* 吧台上的立牌：FLOW BAR 暢流點唱機（泌尿科的「暢流」雙關） */
+#lyricsDialog>.ksign{position:absolute;right:-12px;top:calc(100% + 86px);translate:0 -100%;width:86px;padding:5px 3px 4px;z-index:8;pointer-events:none;text-align:center;
+  border-radius:4px;background:linear-gradient(180deg,#1b120c,#0b0705);box-shadow:0 0 0 2px #b8873a,0 0 0 3px #3a2410,0 6px 10px #000c,inset 0 0 10px #000;
+  transform:perspective(300px) rotateY(-14deg) rotateX(6deg);transform-origin:bottom center}
+@media(min-width:600px){#lyricsDialog>.ksign{right:-110px;width:104px}}
+#lyricsDialog>.ksign::after{content:"";position:absolute;left:10%;right:10%;bottom:-5px;height:5px;background:linear-gradient(90deg,#6b4a1e,#e2b65e 50%,#6b4a1e);border-radius:0 0 2px 2px}   /* 黃銅底座 */
+#lyricsDialog>.ksign b{display:block;font:900 9.5px/1 Georgia,"Times New Roman",serif;letter-spacing:.22em;color:#ffd98a;text-shadow:0 0 6px #ffb84d}
+#lyricsDialog>.ksign strong{display:block;margin:4px 0 3px;font:900 13px/1 "Noto Serif TC",serif;letter-spacing:.04em;color:#fff1cf;text-shadow:0 0 4px #ffcf7a,0 0 10px #ff9d2e}
+#lyricsDialog>.ksign small{display:block;font:600 7.5px/1.2 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;color:#d9b57a}
 #musicName{cursor:pointer}
 #lyricsDialog>.kmarq{position:absolute;left:-4px;right:164px;top:calc(100% + 9px);height:22px;z-index:7;overflow:hidden;
   border-radius:4px;background:#050607;box-shadow:inset 0 0 0 1px #2a2e35,inset 0 0 6px #000;padding-left:0}
@@ -739,6 +748,7 @@ video{
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
   <h2 id="lyrTitle"></h2>
+  <div class="ksign" aria-hidden="true"><b>FLOW BAR</b><strong>暢流點唱機</strong><small>自助點歌・一路暢通</small></div>
   <div class="kmarq" aria-label="麻豆新樓泌尿科 敬祝您聖誕快樂、新年快樂"><b class="led"></b><div class="trk"><div><span><em class="kb">麻豆新樓・泌尿科</em>　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span><span aria-hidden="true"><em class="kb">麻豆新樓・泌尿科</em>　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span></div></div></div>
   <div class="kbtns">
     <button id="kPrev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
