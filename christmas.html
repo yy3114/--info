@@ -136,6 +136,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   transition:transform .15s;
 }
 .tile:active .ic{transform:scale(.93)}
+/* 〈靈魂伴侶〉旁的歌曲播放鍵：〈懸崖上的花〉 */
+.tile-wrap{position:relative;flex:0 1 25%;min-width:0;display:flex;justify-content:center}
+.tile-wrap>.tile{flex:1 1 auto}
+.song-btn{position:absolute;top:-6px;right:calc(50% - clamp(54px,9dvh,72px)/2 - 12px);width:28px;height:28px;border-radius:50%;border:2px solid #fff;padding:0;
+  display:grid;place-items:center;background:linear-gradient(#ff7aa8,#e0457a);color:#fff;font:900 11px/1 system-ui,sans-serif;box-shadow:0 2px 6px #c2185b66;cursor:pointer;z-index:2}
+.song-btn span{translate:1px 0}
+.song-btn[aria-pressed="true"]{background:linear-gradient(#ffffff,#ffe3ee);color:#e0457a;border-color:#e0457a;animation:songPulse 1.6s ease-in-out infinite}
+.song-btn[aria-pressed="true"] span{translate:0 0}
+@keyframes songPulse{50%{box-shadow:0 0 0 6px #ff7aa833}}
 .tile strong{font-size:14px;font-weight:900;line-height:1.25;white-space:nowrap}
 .tile small{color:var(--muted);font-size:11.5px;line-height:1.2;white-space:nowrap}
 .tile.opened .ic::after{
@@ -718,7 +727,7 @@ video{
       <div class="row">
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
         <button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=2" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button>
-        <button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button><button class="song-btn" id="cliffBtn" type="button" aria-label="播放〈懸崖上的花〉" aria-pressed="false"><span>▶</span></button></span>
         <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
       </div>
@@ -1668,7 +1677,7 @@ function choose(previous){
 
 /* 音樂預設關閉；每按一次開啟，就隨機換一首（不與上一首重複）。
    下一首會先在背景合成好，按下開關時立即播放，符合手機「需在點擊當下開始播放」的限制。 */
-let enabled=false,videoOpen=false;
+let enabled=false,videoOpen=false,cliffOn=false;
 let current=-1;            // 每次開網頁都從第 1 首（今暝歡喜）開始
 let next=null;            // {index,url}：預先合成好的下一首
 let preparing=null;       // 合成中的 Promise
@@ -1737,7 +1746,7 @@ function startNext(){
 }
 
 function resume(){
-  if(!enabled||videoOpen||document.hidden||pending)return;
+  if(!enabled||videoOpen||cliffOn||document.hidden||pending)return;
   bgm.play()
     .then(()=>labels("正在播放・⏭ 下一首"))
     .catch(()=>labels("請再按一次 🔇 開啟音樂"));
@@ -2330,6 +2339,21 @@ karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm,()=>(tracks[curre
 // 打開歌詞卡時啟動雪花
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.startSnow&&d.startSnow();};});
 $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
+// 〈懸崖上的花〉：靈魂伴侶旁的播放鍵；播放時背景音樂暫停，其他影音開始就自動停
+{
+  const au=new Audio();au.preload="none";const btn=$("#cliffBtn");
+  const ui=on=>{btn.setAttribute("aria-pressed",String(on));btn.firstElementChild.textContent=on?"❚❚":"▶";btn.setAttribute("aria-label",(on?"暫停":"播放")+"〈懸崖上的花〉");};
+  const stop=back=>{if(!cliffOn)return;cliffOn=false;au.pause();ui(false);if(back)resume();};
+  btn.onclick=e=>{e.stopPropagation();
+    if(cliffOn){stop(true);return;}
+    if(!au.src)au.src="media/cliff-flower.mp3?v=1";
+    cliffOn=true;bgm.pause();ui(true);if(au.ended)au.currentTime=0;
+    au.play().catch(()=>{cliffOn=false;ui(false);});};
+  au.addEventListener("ended",()=>{au.currentTime=0;stop(true);});
+  bgm.addEventListener("play",()=>stop(false));                                  // 使用者開背景音樂
+  $("#bonusAudio").addEventListener("play",()=>stop(false));                     // 同場加映
+  document.addEventListener("play",e=>{if(e.target!==au&&!e.target.muted)stop(false);},true);   // 祝福影片等有聲影音
+}
 // 分享：QR code、系統分享、複製網址、下載圖檔
 const SHARE_URL="https://yy3114.github.io/--info/christmas.html";
 $("#shareBtn").onclick=()=>{$("#shareNote").textContent="";$("#shareDialog").showModal();};
