@@ -1842,7 +1842,9 @@ function openBonus(k){
   $("#neon").hidden=k!==0;                                         // 〈我的告白氣球〉霓虹男女底圖
   $("#mural").hidden=k!==1;if(k===1){buildMural();muralY=null;requestAnimationFrame(()=>syncMural());}                // 〈泌醫狂想曲〉底部淡淡的石柱圖                         // 〈我的告白氣球〉才飄氣球
   a.src=b.src;D.classList.remove("kpaused");
-  if(re){D.karaokeStart&&D.karaokeStart();}else{const go=()=>{if(D.open||!$("#bonusAudio").src)return;placeBonus();D.showModal();document.activeElement?.blur?.();};bgReady("bonus-wall.jpg?v=6").then(go);}   // 背景照片解碼好再一起出現
+  if(re){D.karaokeStart&&D.karaokeStart();}else{a.muted=true;   // 先靜音啟動（手機規定要在點擊當下開始播放），畫面出現時才從頭放出聲音
+    const go=()=>{if(D.open||!a.src)return;a.currentTime=0;a.muted=false;placeBonus();D.showModal();document.activeElement?.blur?.();a.play().catch(()=>{});};
+    bgReady("bonus-wall.jpg?v=6").then(go);}   // 背景照片解碼好，畫面、背景、聲音一起出現
   a.play().catch(()=>{});
 }
 // 背景照片預先下載並解碼；打開廣告機時等它好（最多 1.2 秒）才顯示，避免先出現廣告機、背景後到
@@ -2321,7 +2323,7 @@ karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm,()=>(tracks[curre
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.karaokeStart&&d.karaokeStart();};});
 // 打開歌詞卡時啟動雪花
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.startSnow&&d.startSnow();};});
-$("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
+$("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.muted=false;a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
 // 分享：QR code、系統分享、複製網址、下載圖檔
 const SHARE_URL="https://yy3114.github.io/--info/christmas.html";
 $("#shareBtn").onclick=()=>{$("#shareNote").textContent="";$("#shareDialog").showModal();};
