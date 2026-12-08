@@ -385,6 +385,9 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 @media(max-width:599px){   /* 手機：廣告機稍微靠左，右邊露出調酒 */
   #lyricsDialog{margin-left:4px;margin-right:auto}   /* 尺寸不變，只往左靠 */
   #lyricsDialog>.ksign{right:auto;left:-12px}}
+/* 廣告機與背景同時淡入 */
+#lyricsDialog[open],#bonusDialog[open],#lyricsDialog::backdrop,#bonusDialog::backdrop{animation:kioskIn .28s ease-out}
+@keyframes kioskIn{from{opacity:0}to{opacity:1}}
 #musicName{cursor:pointer}
 #lyricsDialog>.kmarq{position:absolute;left:-4px;right:164px;top:calc(100% + 9px);height:22px;z-index:7;overflow:hidden;
   border-radius:4px;background:#050607;box-shadow:inset 0 0 0 1px #2a2e35,inset 0 0 6px #000;padding-left:0}
@@ -1839,9 +1842,16 @@ function openBonus(k){
   $("#neon").hidden=k!==0;                                         // 〈我的告白氣球〉霓虹男女底圖
   $("#mural").hidden=k!==1;if(k===1){buildMural();muralY=null;requestAnimationFrame(()=>syncMural());}                // 〈泌醫狂想曲〉底部淡淡的石柱圖                         // 〈我的告白氣球〉才飄氣球
   a.src=b.src;D.classList.remove("kpaused");
-  if(re){D.karaokeStart&&D.karaokeStart();}else{placeBonus();D.showModal();document.activeElement?.blur?.();}
+  if(re){D.karaokeStart&&D.karaokeStart();}else{const go=()=>{if(D.open||!$("#bonusAudio").src)return;placeBonus();D.showModal();document.activeElement?.blur?.();};bgReady("bonus-wall.jpg?v=6").then(go);}   // 背景照片解碼好再一起出現
   a.play().catch(()=>{});
 }
+// 背景照片預先下載並解碼；打開廣告機時等它好（最多 1.2 秒）才顯示，避免先出現廣告機、背景後到
+const BG={};
+function bgReady(u){
+  if(!BG[u])BG[u]=new Promise(r=>{const i=new Image();i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(r,r);i.onerror=r;i.src=u;});
+  return Promise.race([BG[u],new Promise(r=>setTimeout(r,1200))]);
+}
+addEventListener("load",()=>setTimeout(()=>{bgReady("kiosk-bar.jpg?v=1");bgReady("bonus-wall.jpg?v=6");},1500));
 // 廣告機底座對齊照片吧台檯面（照片 941×1672，檯面約 y=935）
 function placeBar(){
   const d=$("#lyricsDialog");if(!d.open)return;
@@ -1902,8 +1912,10 @@ function renderKiosk(){
 }
 $("#lyricsBtn").onclick=()=>{
   const t=tracks[current];if(!t)return;
-  renderKiosk();$("#lyricsDialog").showModal();placeBar();
-  const f=document.activeElement;if(f&&f.closest&&f.closest(".kbtns"))f.blur();     // 打開時不要自動框選 ⏮
+  renderKiosk();
+  bgReady("kiosk-bar.jpg?v=1").then(()=>{const d=$("#lyricsDialog");if(d.open)return;   // 酒吧照片解碼好，廣告機與背景一起出現
+  d.showModal();placeBar();
+  const f=document.activeElement;if(f&&f.closest&&f.closest(".kbtns"))f.blur();});     // 打開時不要自動框選 ⏮
 };
 function kioskSync(){const d=$("#lyricsDialog");if(!d.open)return;renderKiosk();d.karaokeStart&&d.karaokeStart();}
 $("#kPrev").onclick=()=>playPrev();$("#kNext").onclick=()=>playNext();
