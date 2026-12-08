@@ -652,6 +652,12 @@ video{
 #animDialog .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 #animDialog .bar h2{margin:0;font-size:17px;flex:1}
 #animDialog .bar a{color:var(--accent);font-size:14px}
+#animDialog .song-pill{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 12px 7px 9px;cursor:pointer;
+  background:linear-gradient(#ff7aa8,#e0457a);color:#fff;font:800 13px/1 system-ui,sans-serif;box-shadow:0 2px 6px #c2185b55}
+#animDialog .song-pill b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#e0457a;font-size:9px}
+#animDialog .song-pill[hidden]{display:none}
+#animDialog .song-pill[aria-pressed="true"]{background:#fff;color:#e0457a;box-shadow:0 0 0 2px #e0457a inset;animation:songPulse 1.6s ease-in-out infinite}
+#animDialog .song-pill[aria-pressed="true"] b{background:#e0457a;color:#fff}
 #animFrame{flex:1;width:100%;border:0;border-radius:10px;background:#0a1633}
 
 @media(prefers-reduced-motion:reduce){
@@ -841,6 +847,7 @@ video{
 <dialog id="animDialog" aria-labelledby="animTitle">
   <div class="bar">
     <h2 id="animTitle">泌尿群島</h2>
+    <button type="button" class="song-pill" id="animSong" hidden aria-pressed="false"><b>▶</b> 懸崖上的花</button>
     <a href="#" id="animLink" target="_blank" rel="noopener">另開新頁</a>
     <button class="close" id="closeAnim" aria-label="關閉動畫">×</button>
   </div>
@@ -2339,20 +2346,22 @@ karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm,()=>(tracks[curre
 // 打開歌詞卡時啟動雪花
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.startSnow&&d.startSnow();};});
 $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
-// 〈懸崖上的花〉：靈魂伴侶旁的播放鍵；播放時背景音樂暫停，其他影音開始就自動停
+// 〈懸崖上的花〉：靈魂伴侶圖示旁、以及打開靈魂伴侶後上方的播放鍵；播放時背景音樂暫停，其他影音開始就自動停
 {
-  const au=new Audio();au.preload="none";const btn=$("#cliffBtn");
-  const ui=on=>{btn.setAttribute("aria-pressed",String(on));btn.firstElementChild.textContent=on?"❚❚":"▶";btn.setAttribute("aria-label",(on?"暫停":"播放")+"〈懸崖上的花〉");};
+  const au=new Audio();au.preload="none";const tileBtn=$("#cliffBtn"),pill=$("#animSong");
+  const ui=on=>{tileBtn.setAttribute("aria-pressed",String(on));tileBtn.firstElementChild.textContent=on?"❚❚":"▶";tileBtn.setAttribute("aria-label",(on?"暫停":"播放")+"〈懸崖上的花〉");
+    pill.setAttribute("aria-pressed",String(on));pill.firstElementChild.textContent=on?"❚❚":"▶";};
   const stop=back=>{if(!cliffOn)return;cliffOn=false;au.pause();ui(false);if(back)resume();};
-  btn.onclick=e=>{e.stopPropagation();
+  const toggle=e=>{e.stopPropagation();
     if(cliffOn){stop(true);return;}
     if(!au.src)au.src="media/cliff-flower.mp3?v=1";
     cliffOn=true;bgm.pause();ui(true);if(au.ended)au.currentTime=0;
     au.play().catch(()=>{cliffOn=false;ui(false);});};
+  tileBtn.onclick=pill.onclick=toggle;
   au.addEventListener("ended",()=>{au.currentTime=0;stop(true);});
-  bgm.addEventListener("play",()=>stop(false));                                  // 使用者開背景音樂
-  $("#bonusAudio").addEventListener("play",()=>stop(false));                     // 同場加映
-  document.addEventListener("play",e=>{if(e.target!==au&&!e.target.muted)stop(false);},true);   // 祝福影片等有聲影音
+  bgm.addEventListener("play",()=>stop(false));
+  $("#bonusAudio").addEventListener("play",()=>stop(false));
+  document.addEventListener("play",e=>{if(e.target!==au&&!e.target.muted)stop(false);},true);
 }
 // 分享：QR code、系統分享、複製網址、下載圖檔
 const SHARE_URL="https://yy3114.github.io/--info/christmas.html";
@@ -2528,6 +2537,7 @@ document.querySelectorAll("[data-anim]").forEach(button=>{
     $("#animFrame").title=button.dataset.title;
     $("#animLink").href=button.dataset.anim;
     $("#animFrame").src=button.dataset.anim;
+    $("#animSong").hidden=!/Soulmate/.test(button.dataset.anim);   // 只有靈魂伴侶上方出現〈懸崖上的花〉
     $("#animDialog").showModal();
   };
 });
