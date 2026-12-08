@@ -1939,6 +1939,7 @@ function renderKiosk(){
 }
 $("#lyricsBtn").onclick=()=>{
   const t=tracks[current];if(!t)return;
+  if(cliffOn){window.songStop();resume();}   // 打開點唱機＝改聽背景音樂：動畫欄位的歌停止（同一時間只有一個聲音）
   renderKiosk();
   bgReady("kiosk-bar.jpg?v=1").then(()=>{const d=$("#lyricsDialog");if(d.open)return;   // 酒吧照片解碼好，廣告機與背景一起出現
   d.showModal();placeBar();
@@ -2403,6 +2404,7 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
   // 播放優先順序：同一時間只有一個聲音；使用者最新按的優先。
   // 影片、同場加映（告白氣球／狂想曲）會暫時打斷歌曲，關掉後歌從原秒數接著唱；原本是背景音樂就回背景音樂
   let songWas=null;
+  window.songStop=()=>{songWas=null;stop(false);};
   window.songSuspend=()=>{songWas=cliffOn?{k:cur,t:au.currentTime}:null;stop(false);};
   window.songRestore=()=>{const w=songWas;songWas=null;if(!w)return false;
     load(w.k);au.currentTime=w.t;cliffOn=true;bgm.pause();paint();
