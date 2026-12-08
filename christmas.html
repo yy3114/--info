@@ -429,10 +429,10 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .lyr .cue{font-size:11.5px;font-style:italic;color:#b9c6dc;margin:-2px 0 2px}
 /* 同場加映：精品店柱子上的壁掛螢幕（照片 bonus-wall.jpg）；360×640 的畫面用 matrix3d 依透視角度貼進照片中的螢幕四角（placeBonus） */
 #bonusDialog{position:fixed;inset:auto;left:0;top:0;margin:0;width:360px;height:640px;max-width:none;max-height:none;box-sizing:border-box;
-  padding:20px 18px 18px;border:0;border-radius:0;display:none;flex-direction:column;transform-origin:0 0;transform:var(--m,none);
+  padding:20px 18px 18px;border:0;border-radius:0;display:none;flex-direction:column;transform-origin:0 0;transform:var(--m,none);zoom:3;
   background:radial-gradient(circle,#ffffff14 1.2px,transparent 1.8px) 0 0/18px 18px,linear-gradient(180deg,#3b1450,#170824);color:#f4efe2;box-shadow:none;overflow:visible}
 #bonusDialog::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(112deg,#ffffff12 0 14%,transparent 32%)}   /* 螢幕玻璃反光 */
-#bonusDialog::backdrop{background:url(bonus-wall.jpg?v=1) center/contain no-repeat,linear-gradient(#f2dcc0,#e3c6a6);backdrop-filter:none}
+#bonusDialog::backdrop{background:url(bonus-wall.jpg?v=2) center/contain no-repeat,linear-gradient(#f2dcc0,#e3c6a6);backdrop-filter:none}
 #bonusAudio,#closeBonus{display:none}
 #bonusDialog .mark{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:600 5px/1 system-ui,sans-serif;letter-spacing:.3em;color:#ffffff4d;z-index:2;pointer-events:none}   /* MADOU · URO 極小 */
 #bonusDialog .wbtns{position:absolute;left:24px;right:24px;top:calc(100% + 26px);height:50px;display:flex;gap:10px;z-index:6}   /* 螢幕下方、貼在柱子上的按鈕（同一透視平面） */
@@ -1827,13 +1827,15 @@ function placeBonus(){
   // 盡量鋪滿畫面，但螢幕＋下方按鈕（照片 x 10–780、y 0–1600）一定要看得到
   const s=Math.min(Math.max(vw/WALL.w,vh/WALL.h),vw/770,vh/1600),iw=WALL.w*s,ih=WALL.h*s,ox=iw>vw?Math.max(vw-iw,-10*s):(vw-iw)/2,oy=(vh-ih)/2;
   let st=$("#wallPos");if(!st){st=document.createElement("style");st.id="wallPos";document.head.append(st);}
-  st.textContent=`#bonusDialog::backdrop{background-size:${iw}px ${ih}px,auto;background-position:${ox}px ${oy}px,0 0}`;
-  const [p0,p1,p2,p3]=WALL.q.map(([x,y])=>[ox+x*s,oy+y*s]);
+  const pc=(o,v,i)=>Math.abs(v-i)<.5?0:o/(v-i)*100;   // 用百分比：背景層會不會跟著 zoom 放大，各瀏覽器不同，百分比都對得上
+  st.textContent=`#bonusDialog::backdrop{background-size:${iw/vw*100}% ${ih/vh*100}%,auto;background-position:${pc(ox,vw,iw)}% ${pc(oy,vh,ih)}%,0 0}`;
+  const Z=parseFloat(getComputedStyle(d).zoom)||1;   // 畫面以 zoom 放大繪製（字比較銳利），座標要除回來
+  const [p0,p1,p2,p3]=WALL.q.map(([x,y])=>[(ox+x*s)/Z,(oy+y*s)/Z]);
   const dx1=p1[0]-p2[0],dx2=p3[0]-p2[0],dx3=p0[0]-p1[0]+p2[0]-p3[0],dy1=p1[1]-p2[1],dy2=p3[1]-p2[1],dy3=p0[1]-p1[1]+p2[1]-p3[1];
   const den=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/den,h=(dx1*dy3-dx3*dy1)/den;
   const a=(p1[0]-p0[0]+g*p1[0])/BW,b=(p3[0]-p0[0]+h*p3[0])/BH,c=p0[0],e1=(p1[1]-p0[1]+g*p1[1])/BW,e2=(p3[1]-p0[1]+h*p3[1])/BH,f=p0[1],G=g/BW,H=h/BH;
   d.style.setProperty("--m",`matrix3d(${a},${e1},0,${G},${b},${e2},0,${H},0,0,1,0,${c},${f},0,1)`);
-  d.toLocal=(x,y)=>{const A1=a-G*x,B1=b-H*x,C1=x-c,A2=e1-G*y,B2=e2-H*y,C2=y-f,D=A1*B2-B1*A2;return[(C1*B2-B1*C2)/D,(A1*C2-C1*A2)/D];};
+  d.toLocal=(x,y)=>{x/=Z;y/=Z;const A1=a-G*x,B1=b-H*x,C1=x-c,A2=e1-G*y,B2=e2-H*y,C2=y-f,D=A1*B2-B1*A2;return[(C1*B2-B1*C2)/D,(A1*C2-C1*A2)/D];};
 }
 addEventListener("resize",()=>{if($("#bonusDialog").open)placeBonus();});
 function bonusBtns(){const a=$("#bonusAudio"),p=!a.paused;$("#wPlay").classList.toggle("on",p);$("#wStop").classList.toggle("on",!p);}
