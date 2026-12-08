@@ -858,8 +858,9 @@ tabs.forEach((t,i)=>{
   };
 });
 
-/* 點擊對話框外的暗色背景即可關閉 */
+/* 點擊對話框外的暗色背景即可關閉（廣告機除外） */
 document.querySelectorAll("dialog").forEach(d=>{
+  if(d.id==="lyricsDialog"||d.id==="bonusDialog")return;   // 兩台廣告機：只有退出鍵或手機返回鍵能關閉
   d.addEventListener("click",e=>{if(e.target===d)d.close()});
 });
 
