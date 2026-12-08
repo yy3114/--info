@@ -735,8 +735,8 @@ video{
     <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
       <div class="row">
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
-        <button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=2" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button><button class="song-btn" id="cliffBtn" type="button" aria-label="播放〈懸崖上的花〉" aria-pressed="false"><span>▶</span></button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=2" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button><button class="song-btn" data-song="bless" type="button" aria-label="播放音樂" aria-pressed="false"><span>▶</span></button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button><button class="song-btn" id="cliffBtn" data-song="cliff" type="button" aria-label="播放〈懸崖上的花〉" aria-pressed="false"><span>▶</span></button></span>
         <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
       </div>
@@ -2349,25 +2349,31 @@ karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm,()=>(tracks[curre
 // 打開歌詞卡時啟動雪花
 ["bonusDialog","lyricsDialog"].forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);d.showModal=()=>{sm();d.startSnow&&d.startSnow();};});
 $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
-// 〈懸崖上的花〉：靈魂伴侶圖示旁、以及打開靈魂伴侶後上方的播放鍵；播放時背景音樂暫停，其他影音開始就自動停
+// 動畫圖示旁、以及打開動畫後上方的歌曲播放鍵：靈魂伴侶＝〈懸崖上的花〉、聖誕祝福＝〈聖誕祝福到你身旁〉
+// 一次只放一首；播放時背景音樂暫停，其他影音開始就自動停
 {
-  const SRC="media/cliff-flower.mp3?v=2";
-  const au=new Audio();au.preload="auto";const tileBtn=$("#cliffBtn"),pill=$("#animSong"),btns=[tileBtn,pill];
-  const ui=on=>btns.forEach(b=>{b.setAttribute("aria-pressed",String(on));b.firstElementChild.textContent=on?"❚❚":"▶";b.setAttribute("aria-label",on?"暫停音樂":"播放音樂");});
-  const busy=x=>btns.forEach(b=>b.classList.toggle("loading",x));   // 下載中：轉圈圈，避免以為沒反應又按一次
-  const load=()=>{if(!au.src){au.src=SRC;au.load();}};
-  window.cliffPreload=load;
-  $("#tab-anim").addEventListener("click",load);   // 切到「動畫」分頁就先下載
-  const stop=back=>{if(!cliffOn)return;cliffOn=false;au.pause();ui(false);busy(false);if(back)resume();};
-  const toggle=e=>{e.stopPropagation();
-    if(cliffOn){stop(true);return;}
-    load();cliffOn=true;bgm.pause();ui(true);if(au.ended)au.currentTime=0;
+  const SONGS={cliff:{src:"media/cliff-flower.mp3?v=2",re:/Soulmate/},bless:{src:"media/blessing.mp3?v=1",re:/ChristianXmas/}};
+  const au=new Audio();au.preload="auto";const pill=$("#animSong");let cur=null,want=null;
+  const btnsOf=k=>[...document.querySelectorAll(`.song-btn[data-song="${k}"]`),...(pill.dataset.song===k?[pill]:[])];
+  const paint=()=>{document.querySelectorAll(".song-btn,#animSong").forEach(b=>{const on=cliffOn&&b.dataset.song===cur;
+    b.setAttribute("aria-pressed",String(on));b.firstElementChild.textContent=on?"❚❚":"▶";b.setAttribute("aria-label",on?"暫停音樂":"播放音樂");
+    b.classList.toggle("loading",on&&au.readyState<3&&!au.played.length);});};
+  const busy=x=>{btnsOf(cur).forEach(b=>b.classList.toggle("loading",x));};
+  const load=k=>{if(cur!==k){au.pause();cur=k;au.src=SONGS[k].src;au.load();}};
+  window.songPreload=k=>{if(!cliffOn)load(k);};
+  const stop=back=>{if(!cliffOn)return;cliffOn=false;au.pause();paint();busy(false);if(back)resume();};
+  const toggle=e=>{e.stopPropagation();const k=e.currentTarget.dataset.song;
+    if(cliffOn&&cur===k){stop(true);return;}
+    if(cliffOn)stop(false);
+    load(k);cliffOn=true;bgm.pause();if(au.ended)au.currentTime=0;paint();
     if(au.readyState<3)busy(true);
-    au.play().catch(()=>{cliffOn=false;ui(false);busy(false);});};
-  tileBtn.onclick=pill.onclick=toggle;
+    au.play().catch(()=>{cliffOn=false;paint();busy(false);});};
+  document.querySelectorAll(".song-btn").forEach(b=>b.onclick=toggle);pill.onclick=toggle;
+  window.songPill=anim=>{const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k;if(k){pill.dataset.song=k;window.songPreload(k);}paint();};
+  $("#tab-anim").addEventListener("click",()=>window.songPreload("cliff"));
   au.addEventListener("playing",()=>busy(false));
   au.addEventListener("waiting",()=>{if(cliffOn)busy(true);});
-  au.addEventListener("error",()=>{busy(false);if(cliffOn){cliffOn=false;ui(false);}});
+  au.addEventListener("error",()=>{busy(false);if(cliffOn){cliffOn=false;paint();}});
   au.addEventListener("ended",()=>{au.currentTime=0;stop(true);});
   bgm.addEventListener("play",()=>stop(false));
   $("#bonusAudio").addEventListener("play",()=>stop(false));
@@ -2547,7 +2553,7 @@ document.querySelectorAll("[data-anim]").forEach(button=>{
     $("#animFrame").title=button.dataset.title;
     $("#animLink").href=button.dataset.anim;
     $("#animFrame").src=button.dataset.anim;
-    {const sm=/Soulmate/.test(button.dataset.anim);$("#animSong").hidden=!sm;if(sm)window.cliffPreload();}   // 只有靈魂伴侶上方出現播放鍵；一打開就先下載歌
+    window.songPill(button.dataset.anim);   // 靈魂伴侶、聖誕祝福上方出現播放鍵；一打開就先下載歌
     $("#animDialog").showModal();
   };
 });
