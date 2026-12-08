@@ -652,12 +652,15 @@ video{
 #animDialog .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 #animDialog .bar h2{margin:0;font-size:17px;flex:1}
 #animDialog .bar a{color:var(--accent);font-size:14px}
-#animDialog .song-pill{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 12px 7px 9px;cursor:pointer;
-  background:linear-gradient(#ff7aa8,#e0457a);color:#fff;font:800 13px/1 system-ui,sans-serif;box-shadow:0 2px 6px #c2185b55}
-#animDialog .song-pill b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#e0457a;font-size:9px}
+#animDialog .song-pill{flex:none;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;padding:0;cursor:pointer;
+  background:linear-gradient(#ff7aa8,#e0457a);color:#fff;font:900 14px/1 system-ui,sans-serif;box-shadow:0 2px 6px #c2185b55}
+#animDialog .song-pill b{translate:1px 0}
 #animDialog .song-pill[hidden]{display:none}
 #animDialog .song-pill[aria-pressed="true"]{background:#fff;color:#e0457a;box-shadow:0 0 0 2px #e0457a inset;animation:songPulse 1.6s ease-in-out infinite}
-#animDialog .song-pill[aria-pressed="true"] b{background:#e0457a;color:#fff}
+#animDialog .song-pill[aria-pressed="true"] b{translate:0 0}
+.song-btn.loading,#animDialog .song-pill.loading{animation:none}
+.song-btn.loading span,#animDialog .song-pill.loading b{display:block;width:10px;height:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;font-size:0;translate:0 0;animation:spin .8s linear infinite}
+@keyframes spin{to{rotate:360deg}}
 #animFrame{flex:1;width:100%;border:0;border-radius:10px;background:#0a1633}
 
 @media(prefers-reduced-motion:reduce){
@@ -847,7 +850,7 @@ video{
 <dialog id="animDialog" aria-labelledby="animTitle">
   <div class="bar">
     <h2 id="animTitle">泌尿群島</h2>
-    <button type="button" class="song-pill" id="animSong" hidden aria-pressed="false"><b>▶</b> 懸崖上的花</button>
+    <button type="button" class="song-pill" id="animSong" hidden aria-pressed="false" aria-label="播放音樂"><b>▶</b></button>
     <a href="#" id="animLink" target="_blank" rel="noopener">另開新頁</a>
     <button class="close" id="closeAnim" aria-label="關閉動畫">×</button>
   </div>
@@ -2348,16 +2351,23 @@ karaoke($("#lyricsDialog"),$("#lyrText"),$("#lyrText"),()=>bgm,()=>(tracks[curre
 $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause();a.removeAttribute("src");a.load();videoOpen=false;if(bonusPrev)resume();});
 // 〈懸崖上的花〉：靈魂伴侶圖示旁、以及打開靈魂伴侶後上方的播放鍵；播放時背景音樂暫停，其他影音開始就自動停
 {
-  const au=new Audio();au.preload="none";const tileBtn=$("#cliffBtn"),pill=$("#animSong");
-  const ui=on=>{tileBtn.setAttribute("aria-pressed",String(on));tileBtn.firstElementChild.textContent=on?"❚❚":"▶";tileBtn.setAttribute("aria-label",(on?"暫停":"播放")+"〈懸崖上的花〉");
-    pill.setAttribute("aria-pressed",String(on));pill.firstElementChild.textContent=on?"❚❚":"▶";};
-  const stop=back=>{if(!cliffOn)return;cliffOn=false;au.pause();ui(false);if(back)resume();};
+  const SRC="media/cliff-flower.mp3?v=2";
+  const au=new Audio();au.preload="auto";const tileBtn=$("#cliffBtn"),pill=$("#animSong"),btns=[tileBtn,pill];
+  const ui=on=>btns.forEach(b=>{b.setAttribute("aria-pressed",String(on));b.firstElementChild.textContent=on?"❚❚":"▶";b.setAttribute("aria-label",on?"暫停音樂":"播放音樂");});
+  const busy=x=>btns.forEach(b=>b.classList.toggle("loading",x));   // 下載中：轉圈圈，避免以為沒反應又按一次
+  const load=()=>{if(!au.src){au.src=SRC;au.load();}};
+  window.cliffPreload=load;
+  $("#tab-anim").addEventListener("click",load);   // 切到「動畫」分頁就先下載
+  const stop=back=>{if(!cliffOn)return;cliffOn=false;au.pause();ui(false);busy(false);if(back)resume();};
   const toggle=e=>{e.stopPropagation();
     if(cliffOn){stop(true);return;}
-    if(!au.src)au.src="media/cliff-flower.mp3?v=1";
-    cliffOn=true;bgm.pause();ui(true);if(au.ended)au.currentTime=0;
-    au.play().catch(()=>{cliffOn=false;ui(false);});};
+    load();cliffOn=true;bgm.pause();ui(true);if(au.ended)au.currentTime=0;
+    if(au.readyState<3)busy(true);
+    au.play().catch(()=>{cliffOn=false;ui(false);busy(false);});};
   tileBtn.onclick=pill.onclick=toggle;
+  au.addEventListener("playing",()=>busy(false));
+  au.addEventListener("waiting",()=>{if(cliffOn)busy(true);});
+  au.addEventListener("error",()=>{busy(false);if(cliffOn){cliffOn=false;ui(false);}});
   au.addEventListener("ended",()=>{au.currentTime=0;stop(true);});
   bgm.addEventListener("play",()=>stop(false));
   $("#bonusAudio").addEventListener("play",()=>stop(false));
@@ -2537,7 +2547,7 @@ document.querySelectorAll("[data-anim]").forEach(button=>{
     $("#animFrame").title=button.dataset.title;
     $("#animLink").href=button.dataset.anim;
     $("#animFrame").src=button.dataset.anim;
-    $("#animSong").hidden=!/Soulmate/.test(button.dataset.anim);   // 只有靈魂伴侶上方出現〈懸崖上的花〉
+    {const sm=/Soulmate/.test(button.dataset.anim);$("#animSong").hidden=!sm;if(sm)window.cliffPreload();}   // 只有靈魂伴侶上方出現播放鍵；一打開就先下載歌
     $("#animDialog").showModal();
   };
 });
