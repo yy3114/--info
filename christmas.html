@@ -443,7 +443,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   box-shadow:0 0 0 1px #c9a46a99 inset,0 4px 10px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
 #bonusDialog .wbtns button small{font-size:10px;font-weight:600;opacity:.85;letter-spacing:.1em}
 #wPlay{color:#5ee69a!important}#wStop{color:#ff6262!important}   /* 播放＝綠、停止＝紅 */
-#wPlay.on{box-shadow:0 0 0 1.5px #5ee69a inset,0 0 14px #2fd07a99!important}
+#wPlay:not(.pause){box-shadow:0 0 0 1.5px #5ee69a inset,0 0 14px #2fd07a99!important}
+#wPlay.pause{color:#fff!important;letter-spacing:-.12em}#wPlay.pause small{letter-spacing:.1em}   /* 播放中顯示白色暫停鍵 */
 #wStop.on{box-shadow:0 0 0 1.5px #ff6262 inset,0 0 14px #ff3b3b99!important}
 #bonusDialog[open]{display:flex}
 #bonusDialog.rhapsody{background:#141210}
@@ -1843,10 +1844,14 @@ function placeBonus(){
   d.toLocal=(x,y)=>{x/=Z;y/=Z;const A1=a-G*x,B1=b-H*x,C1=x-c,A2=e1-G*y,B2=e2-H*y,C2=y-f,D=A1*B2-B1*A2;return[(C1*B2-B1*C2)/D,(A1*C2-C1*A2)/D];};
 }
 addEventListener("resize",()=>{if($("#bonusDialog").open)placeBonus();});
-function bonusBtns(){const a=$("#bonusAudio"),p=!a.paused;$("#wPlay").classList.toggle("on",p);$("#wStop").classList.toggle("on",!p);}
+function bonusBtns(){   // 播放中：▶綠 → ❚❚白（暫停）；停止＝暫停並回到開頭
+  const a=$("#bonusAudio"),p=!a.paused,b=$("#wPlay");
+  b.classList.toggle("pause",p);b.innerHTML=p?"❚❚<small>暫停</small>":"▶<small>播放</small>";b.setAttribute("aria-label",p?"暫停":"播放");
+  $("#wStop").classList.toggle("on",!p&&a.currentTime<.05);}
 $("#bonusAudio").addEventListener("play",bonusBtns);$("#bonusAudio").addEventListener("pause",bonusBtns);
-$("#wPlay").onclick=()=>{const D=$("#bonusDialog");D.classList.remove("kpaused");$("#bonusAudio").play().catch(()=>{});};
-$("#wStop").onclick=()=>{$("#bonusAudio").pause();$("#bonusDialog").classList.add("kpaused");};   // 停止：歌曲與花瓣一起停
+$("#wPlay").onclick=()=>{const D=$("#bonusDialog"),a=$("#bonusAudio");
+  if(a.paused){D.classList.remove("kpaused");a.play().catch(()=>{});}else{a.pause();D.classList.add("kpaused");}};   // 播放／暫停切換
+$("#wStop").onclick=()=>{const a=$("#bonusAudio");a.pause();a.currentTime=0;$("#bonusText").scrollTop=0;$("#bonusDialog").classList.add("kpaused");bonusBtns();};   // 停止：暫停並回到開頭
 $("#wNext").onclick=()=>openBonus((bonusK+1)%BONUS.length);
 $("#wExit").onclick=()=>$("#bonusDialog").close();
 // 歌詞：依段落標示男聲／女聲／合唱
