@@ -735,7 +735,7 @@ video{
     <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
       <div class="row">
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=2" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button><button class="song-btn" data-song="bless" type="button" aria-label="播放音樂" aria-pressed="false"><span>▶</span></button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=3" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button><button class="song-btn" data-song="bless" type="button" aria-label="播放音樂" aria-pressed="false"><span>▶</span></button></span>
         <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button><button class="song-btn" id="cliffBtn" data-song="cliff" type="button" aria-label="播放〈懸崖上的花〉" aria-pressed="false"><span>▶</span></button></span>
         <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
@@ -2355,7 +2355,7 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
   const SONGS={cliff:{src:"media/cliff-flower.mp3?v=2",re:/Soulmate/},bless:{src:"media/blessing.mp3?v=1",re:/ChristianXmas/}};
   const au=new Audio();au.preload="auto";const pill=$("#animSong");let cur=null,want=null;
   const btnsOf=k=>[...document.querySelectorAll(`.song-btn[data-song="${k}"]`),...(pill.dataset.song===k?[pill]:[])];
-  const paint=()=>{document.querySelectorAll(".song-btn,#animSong").forEach(b=>{const on=cliffOn&&b.dataset.song===cur;
+  const paint=()=>{document.querySelectorAll(".song-btn,#animSong").forEach(b=>{if(b.id==="animSong"&&b.dataset.song==="bless"&&frameSong)return;const on=cliffOn&&b.dataset.song===cur;
     b.setAttribute("aria-pressed",String(on));b.firstElementChild.textContent=on?"❚❚":"▶";b.setAttribute("aria-label",on?"暫停音樂":"播放音樂");
     b.classList.toggle("loading",on&&au.readyState<3&&!au.played.length);});};
   const busy=x=>{btnsOf(cur).forEach(b=>b.classList.toggle("loading",x));};
@@ -2368,8 +2368,27 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
     load(k);cliffOn=true;bgm.pause();if(au.ended)au.currentTime=0;paint();
     if(au.readyState<3)busy(true);
     au.play().catch(()=>{cliffOn=false;paint();busy(false);});};
-  document.querySelectorAll(".song-btn").forEach(b=>b.onclick=toggle);pill.onclick=toggle;
-  window.songPill=anim=>{const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k;if(k){pill.dataset.song=k;window.songPreload(k);}paint();};
+  document.querySelectorAll(".song-btn").forEach(b=>b.onclick=toggle);
+  // 〈聖誕祝福到你身旁〉動畫裡面也有同一首歌（跟畫面同步）：打開動畫後，上方播放鍵改為直接控制動畫裡的音樂，兩個鍵合而為一
+  const fr=$("#animFrame");let frameSong=null;   // null＝動畫還沒準備好；"on"/"off"
+  const framed=()=>pill.dataset.song==="bless"&&!pill.hidden;
+  const paintPill=()=>{if(!framed())return;const on=frameSong==="on";pill.setAttribute("aria-pressed",String(on));pill.firstElementChild.textContent=on?"❚❚":"▶";pill.setAttribute("aria-label",on?"暫停音樂":"播放音樂");pill.classList.remove("loading");};
+  pill.onclick=e=>{
+    if(framed()&&frameSong){e.stopPropagation();if(cliffOn)stop(false);
+      if(frameSong==="off"&&!au.played.length){load("bless");au.muted=true;au.play().then(()=>{au.pause();au.muted=false;},()=>{au.muted=false;});}   // 先替外層解鎖，萬一動畫裡被擋可接手
+      fr.contentWindow.postMessage({xmasSong:frameSong==="on"?"off":"on"},"*");return;}
+    toggle(e);};
+  addEventListener("message",e=>{
+    if(e.source!==fr.contentWindow||!e.data||!e.data.xmasSongState)return;
+    const st=e.data.xmasSongState;
+    if(st==="ready"){frameSong="off";
+      if(cliffOn&&cur==="bless"){stop(false);fr.contentWindow.postMessage({xmasSong:"on"},"*");}   // 圖示旁已經在放這首：改由動畫接手
+      paintPill();return;}
+    if(st==="blocked"){frameSong=null;toggle({currentTarget:pill,stopPropagation(){}});return;}   // 手機不讓動畫裡出聲：改用外層播放
+    frameSong=st;if(st==="on"){bgm.pause();}paintPill();});
+  $("#animDialog").addEventListener("close",()=>{frameSong=null;});
+
+  window.songPill=anim=>{frameSong=null;const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k;if(k){pill.dataset.song=k;window.songPreload(k);}paint();};
   $("#tab-anim").addEventListener("click",()=>window.songPreload("cliff"));
   au.addEventListener("playing",()=>busy(false));
   au.addEventListener("waiting",()=>{if(cliffOn)busy(true);});
