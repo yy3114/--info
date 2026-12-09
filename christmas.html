@@ -1262,8 +1262,8 @@ const PRIZES=(()=>{
   const macaron=(x,y,c)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-5" rx="13" ry="6" fill="${c}"/><rect x="-12" y="-4" width="24" height="5" rx="2" fill="#fff8ec"/><ellipse cx="0" cy="5" rx="13" ry="6" fill="${c}"/></g>`;
   const coin=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#f3c45a" stroke="#c99a2e" stroke-width="2.5"/><circle r="7.5" fill="none" stroke="#c99a2e" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#a8761f">$</text></g>`;
   return [
-    {n:"科學麵一包",d:"捏碎、撒上調味粉、搖一搖，童年的味道！",svg:'<img src="media/prize-kexuemian.webp?v=1" alt="科學麵" style="width:100%;height:100%;object-fit:contain">'},
-    {n:"元氣纖果隨手包一包",d:"堅果加果乾，嘴饞時的健康小點心！",svg:'<img src="media/prize-viva-nuts.webp?v=1" alt="元氣纖果" style="width:100%;height:100%;object-fit:contain">'},
+    {n:"科學麵一包",w:.5,d:"捏碎、撒上調味粉、搖一搖，童年的味道！",svg:'<img src="media/prize-kexuemian.webp?v=1" alt="科學麵" style="width:100%;height:100%;object-fit:contain">'},
+    {n:"元氣纖果隨手包一包",w:.5,d:"堅果加果乾，嘴饞時的健康小點心！",svg:'<img src="media/prize-viva-nuts.webp?v=1" alt="元氣纖果" style="width:100%;height:100%;object-fit:contain">'},
     {n:"一小堆巧克力豆餅乾",d:"剛出爐的香氣，配牛奶最對味！",svg:V+cookie(40,82,18)+cookie(80,82,18)+cookie(60,58,18)+cookie(60,92,14)+E},
     {n:"一把繽紛糖果（6 顆）",d:"甜甜的，今年也甜甜的。",svg:V+candy(32,40,'#e63946',-15)+candy(86,36,'#2fb36b',20)+candy(58,62,'#f3c45a',5)+candy(28,88,'#5aa9ff',10)+candy(88,86,'#ff8fab',-20)+candy(58,100,'#9b5de5',0)+E},
     {n:"拐杖糖（4 支）",d:"紅白條紋，掛在樹上也好看。",svg:V+cane(22,40,-12,'#d62839')+cane(46,34,0,'#2fb36b')+cane(70,36,8,'#d62839')+cane(92,44,18,'#2fb36b')+E},
@@ -1302,7 +1302,9 @@ let lastPrize=-1;
 function unwrap(){
   if(!bagGifts){toast("還沒有禮物可以拆喔！先點聖誕老公公，接住他灑下的禮物 🎅",3200);if(window.__callSanta)window.__callSanta();return;}
   bagGifts--;showBag();
-  let k;do{k=Math.floor(Math.random()*PRIZES.length);}while(k===lastPrize&&PRIZES.length>1);lastPrize=k;
+  // 加權抽獎：w 是相對機率（未寫＝1）；科學麵、元氣纖果為 .5，機率減半
+  const pick=()=>{const tot=PRIZES.reduce((a,p)=>a+(p.w??1),0);let r=Math.random()*tot;for(let i=0;i<PRIZES.length;i++){r-=PRIZES[i].w??1;if(r<0)return i;}return PRIZES.length-1;};
+  let k;do{k=pick();}while(k===lastPrize&&PRIZES.length>1);lastPrize=k;
   const pz=PRIZES[k],d=$("#openDialog");
   d.classList.remove("opened");if(!d.open)d.showModal();
   void d.offsetWidth;                                     // 先把上一個禮物藏好、盒子蓋回去，再換內容
