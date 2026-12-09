@@ -735,7 +735,7 @@ video{
     <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
       <div class="row">
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=6" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=7" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button></span>
         <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button></span>
         <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
@@ -2380,6 +2380,11 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
   addEventListener("message",e=>{
     if(e.source!==fr.contentWindow||!e.data)return;const d=e.data,mine=cur==="bless";
     if(d.xmasSongState==="ready"){frameOn=true;clearInterval(clk);clk=setInterval(clock,250);clock();return;}
+    if(d.xmasSongToggle&&pill.dataset.song==="bless"){animHeld=false;const want=!(cliffOn&&mine);   // 動畫控制列上的「♪ 音樂」鍵
+      if(want&&typeof d.at==="number"){load("bless");au.currentTime=d.at;}   // 歌接在動畫目前的秒數
+      toggle({currentTarget:pill,stopPropagation(){}});setTimeout(clock,50);
+      if(want)setTimeout(()=>{if(!(cliffOn&&cur==="bless"))pill.hidden=false;},900);   // 手機若擋下（不算使用者點擊），改顯示外層的音樂鍵讓他再按一次
+      return;}
     if(typeof d.xmasSeek==="number"&&cliffOn&&mine){au.currentTime=d.xmasSeek;clock();}
     if(d.xmasAnim==="pause"&&cliffOn&&mine){animHeld=true;stop(false);clock();}                       // 動畫按暫停：歌也停
     else if(d.xmasAnim==="play"&&animHeld&&pill.dataset.song==="bless"){animHeld=false;               // 動畫再按播放：歌從動畫的秒數接著唱
@@ -2396,7 +2401,7 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
     load(w.k);au.currentTime=w.t;cliffOn=true;bgm.pause();paint();
     au.play().catch(()=>{cliffOn=false;paint();resume();});return true;};
 
-  window.songPill=anim=>{const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k;if(k){pill.dataset.song=k;window.songPreload(k);}paint();};
+  window.songPill=anim=>{const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k||k==="bless";/* 聖誕祝福用動畫自己控制列上的 ♪ 音樂鍵（與播放鍵同列） */if(k){pill.dataset.song=k;window.songPreload(k);}paint();};
   $("#tab-anim").addEventListener("click",()=>window.songPreload("cliff"));
   au.addEventListener("playing",()=>busy(false));
   au.addEventListener("waiting",()=>{if(cliffOn)busy(true);});
