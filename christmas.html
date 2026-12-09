@@ -653,11 +653,11 @@ video{
 #animDialog .bar h2{margin:0;font-size:17px;flex:1}
 #animDialog .bar a{color:var(--accent);font-size:14px}
 #animDialog .astage{position:relative;flex:1;display:flex;min-height:0}
-#animDialog .song-pill{position:absolute;bottom:68px;left:50%;translate:-50% 0;z-index:2;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border:1px solid #ffffff99;border-radius:13px;
-  background:transparent;color:#fff;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 1px 3px #000c;cursor:pointer}   /* 小、透明，浮在動畫畫面上 */
+#animDialog .song-pill{flex:none;align-self:center;margin-top:8px;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 12px;border:1px solid #c9b8ad;border-radius:13px;
+  background:transparent;color:#5a4a42;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;cursor:pointer}   /* 小、透明，放在動畫畫面最下面 */
 #animDialog .song-pill b{font-size:10px}
 #animDialog .song-pill[hidden]{display:none}
-#animDialog .song-pill[aria-pressed="true"]{border-color:#ffb3cf;color:#ffd6e6}
+#animDialog .song-pill[aria-pressed="true"]{border-color:#e0457a;color:#e0457a}
 .song-btn.loading,#animDialog .song-pill.loading{animation:none}
 .song-btn.loading span,#animDialog .song-pill.loading b{display:block;width:10px;height:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;font-size:0;translate:0 0;animation:spin .8s linear infinite}
 @keyframes spin{to{rotate:360deg}}
@@ -854,7 +854,8 @@ video{
     <button class="close" id="closeAnim" aria-label="關閉動畫">×</button>
   </div>
   <div class="astage"><iframe id="animFrame" title="聖誕動畫" allow="autoplay; fullscreen"></iframe>
-  <button type="button" class="song-pill" id="animSong" hidden aria-pressed="false" aria-label="播放音樂"><b>▶</b>音樂</button></div>   <!-- 靈魂伴侶、聖誕祝福：浮在畫面上的音樂鍵 -->
+  </div>
+  <button type="button" class="song-pill" id="animSong" hidden aria-pressed="false" aria-label="播放音樂"><b>▶</b>音樂</button>   <!-- 靈魂伴侶、聖誕祝福：最下面的音樂鍵 -->
 </dialog>
 
 <script>
