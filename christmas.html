@@ -571,7 +571,14 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   box-shadow:0 20px 50px #0008,inset 0 0 0 3px #f3c45a}
 #openDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;color:var(--ink);box-shadow:0 2px 6px #0004}
 /* 一次 3 個禮盒，點一個開一個 */
-#openDialog{width:min(360px,94vw)}
+/* 禮盒放在客廳茶几上（背景照片 2:3），點一個開一個 */
+#openDialog{width:min(360px,94vw,62dvh);aspect-ratio:2/3;padding:0;overflow:visible;
+  background:#3a2a1c url(media/gift-table.jpg?v=1) center/cover no-repeat}
+#openDialog .ohint{position:absolute;left:50%;top:14px;translate:-50% 0;margin:0;padding:6px 12px;border-radius:14px;background:#0008;white-space:nowrap;font-weight:700}
+#openDialog .ostage{position:absolute;left:8px;right:8px;top:39%;margin:0}
+#openDialog .oinfo{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 14px;border-radius:0 0 22px 22px;background:linear-gradient(#0000,#000a 35%,#000c)}
+.obox::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-10px;height:18px;border-radius:50%;background:radial-gradient(#0007,#0000 70%);z-index:-1}   /* 盒子在桌面上的影子 */
+.oslot .sname{text-shadow:0 1px 3px #000,0 0 6px #000}
 .ohint{margin:0 0 4px;font-size:13px;color:#e6f2ec}
 .ostage{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:4px;margin:0 -6px}
 .oslot{position:relative;height:168px;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -812,9 +819,9 @@ video{
   <button class="close" id="closeOpen" aria-label="關閉">×</button>
   <p class="ohint" id="openHint">點禮盒，一個一個打開！</p>
   <div class="ostage" id="ostage"></div>
-  <p class="pname" id="prizeName"></p>
+  <div class="oinfo"><p class="pname" id="prizeName"></p>
   <p class="pnote" id="prizeNote"></p>
-  <button class="btn" id="againGift">收下好禮</button>
+  <button class="btn" id="againGift">收下好禮</button></div>
 </dialog>
 
 <dialog id="wishDialog" aria-label="聖誕祝福卡">
