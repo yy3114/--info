@@ -885,11 +885,11 @@ tabs.forEach((t,i)=>{
   };
 });
 
-/* 所有動畫、影片、音樂（廣告機、歌曲插畫）的畫面：只能按 × ／退出鍵離開（點外面、Esc、手機返回鍵都不關）
+/* 所有動畫、影片、音樂（廣告機、歌曲插畫）的畫面：只能按 × ／退出鍵或手機返回鍵離開（點外面不關）
    其他小視窗（分享、拆禮物、聖誕卡）：點外面的暗色背景即可關閉 */
 const XONLY=["animDialog","videoDialog","lyricsDialog","bonusDialog","artDialog"];
 document.querySelectorAll("dialog").forEach(d=>{
-  if(XONLY.includes(d.id)){d.addEventListener("cancel",e=>e.preventDefault());return;}
+  if(XONLY.includes(d.id))return;
   d.addEventListener("click",e=>{if(e.target===d)d.close()});
 });
 
