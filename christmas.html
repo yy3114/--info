@@ -888,6 +888,13 @@ tabs.forEach((t,i)=>{
 /* 所有動畫、影片、音樂（廣告機、歌曲插畫）的畫面：只能按 × ／退出鍵或手機返回鍵離開（點外面不關）
    其他小視窗（分享、拆禮物、聖誕卡）：點外面的暗色背景即可關閉 */
 const XONLY=["animDialog","videoDialog","lyricsDialog","bonusDialog","artDialog"];
+// 手機返回鍵：打開時記一筆瀏覽紀錄，按返回就關掉這個畫面（音樂一併關閉）、回到首頁，不會離開網站
+const dlgStack=[];let skipPop=false;
+XONLY.forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);
+  d.showModal=()=>{const was=d.open;sm();if(!was){dlgStack.push(d);history.pushState({xmasDlg:id},"");}};
+  d.addEventListener("close",()=>{const i=dlgStack.indexOf(d);if(i<0)return;dlgStack.splice(i,1);
+    if(history.state&&history.state.xmasDlg===id){skipPop=true;history.back();}});});   // 按 × 關閉：把那筆紀錄退掉
+addEventListener("popstate",()=>{if(skipPop){skipPop=false;return;}const d=dlgStack.pop();if(d&&d.open)d.close();});
 document.querySelectorAll("dialog").forEach(d=>{
   if(XONLY.includes(d.id))return;
   d.addEventListener("click",e=>{if(e.target===d)d.close()});
@@ -2376,7 +2383,7 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
   document.querySelectorAll(".song-btn").forEach(b=>b.onclick=toggle);
   // 〈聖誕祝福到你身旁〉：動畫裡不再自己放歌，整首歌從頭到尾只由外層這一個播放器唱
   // （內外頁切換時聲音不換手，所以不會頓挫）；動畫跟著外層歌曲的秒數走，動畫裡的暫停／拖曳回傳給外層
-  const fr=$("#animFrame");let frameOn=false,animHeld=false,clk=0;
+  const fr={get contentWindow(){return $("#animFrame").contentWindow;}};let frameOn=false,animHeld=false,clk=0;   // 動畫框每次關閉都會換新，所以每次重新找
   const clock=()=>{if(!frameOn||!fr.contentWindow)return;fr.contentWindow.postMessage({xmasClock:au.currentTime,on:cliffOn&&cur==="bless"&&!au.paused},"*");};
   pill.onclick=e=>{animHeld=false;toggle(e);setTimeout(clock,50);};
   addEventListener("message",e=>{
@@ -2598,8 +2605,7 @@ document.querySelectorAll("[data-anim]").forEach(button=>{
 });
 $("#closeAnim").onclick=()=>$("#animDialog").close();
 $("#animDialog").addEventListener("close",()=>{
-  $("#animFrame").removeAttribute("src");
-  $("#animFrame").src="about:blank";
+  {const f=$("#animFrame"),n=f.cloneNode(false);n.removeAttribute("src");f.replaceWith(n);}   // 換一個全新的動畫框：不留瀏覽紀錄，手機返回鍵才不會只是讓動畫框「上一頁」
   videoOpen=false;
   resume();
 });
