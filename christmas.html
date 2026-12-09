@@ -885,13 +885,13 @@ tabs.forEach((t,i)=>{
   };
 });
 
-/* 點擊對話框外的暗色背景即可關閉；廣告機、聖誕祝福、靈魂伴侶統一只能按 × ／退出鍵離開 */
+/* 所有動畫、影片、音樂（廣告機、歌曲插畫）的畫面：只能按 × ／退出鍵離開（點外面、Esc、手機返回鍵都不關）
+   其他小視窗（分享、拆禮物、聖誕卡）：點外面的暗色背景即可關閉 */
+const XONLY=["animDialog","videoDialog","lyricsDialog","bonusDialog","artDialog"];
 document.querySelectorAll("dialog").forEach(d=>{
-  if(d.id==="lyricsDialog"||d.id==="bonusDialog"){d.addEventListener("cancel",e=>e.preventDefault());return;}   // 兩台廣告機：只有 × ／退出鍵能關閉（點外面、Esc、返回鍵都不關）
-  d.addEventListener("click",e=>{if(e.target===d&&!d.dataset.lock)d.close()});
+  if(XONLY.includes(d.id)){d.addEventListener("cancel",e=>e.preventDefault());return;}
+  d.addEventListener("click",e=>{if(e.target===d)d.close()});
 });
-// 〈聖誕祝福到你身旁〉、〈靈魂伴侶〉：只能按 × 離開（點外面、Esc、手機返回鍵都不關）
-$("#animDialog").addEventListener("cancel",e=>{if($("#animDialog").dataset.lock)e.preventDefault();});
 
 /* ===== 腦筋急轉彎：一次一題，點吊牌翻面看答案；「下一題」隨機換題 ===== */
 const riddles=[
@@ -1970,7 +1970,7 @@ const openArtOld=()=>{const t=tracks[current];if(!t||!t.art)return;
     v.poster=t.artPoster||t.art;v.src=t.artVideo;v.muted=true;v.load();v.play().catch(()=>{});}
   else{v.hidden=true;v.pause();v.removeAttribute("src");v.load();im.hidden=false;im.src=t.art;im.alt=t.name;}
   $("#artCap").textContent="♫ "+t.name;$("#artDialog").showModal();};
-$("#closeArt").onclick=$("#artImg").onclick=$("#artVid").onclick=()=>$("#artDialog").close();
+$("#closeArt").onclick=()=>$("#artDialog").close();
 $("#artDialog").addEventListener("close",()=>{const v=$("#artVid");v.pause();v.removeAttribute("src");v.load();v.hidden=true;});
 $("#lyricsDialog").addEventListener("close",()=>{const v=$("#lyrScene video");if(v&&!$("#lyricsDialog").open){v.pause();$("#lyrScene").innerHTML="";}});   // 關掉歌詞就停止背景影片
 function reduceMotion(){return matchMedia("(prefers-reduced-motion: reduce)").matches;}
@@ -2592,8 +2592,7 @@ document.querySelectorAll("[data-anim]").forEach(button=>{
     $("#animFrame").title=button.dataset.title;
     $("#animLink").href=button.dataset.anim;
     $("#animFrame").src=button.dataset.anim;
-    window.songPill(button.dataset.anim);
-    if(/ChristianXmas|Soulmate/.test(button.dataset.anim))$("#animDialog").dataset.lock="1";else delete $("#animDialog").dataset.lock;   // 靈魂伴侶、聖誕祝福上方出現播放鍵；一打開就先下載歌
+    window.songPill(button.dataset.anim);   // 靈魂伴侶、聖誕祝福上方出現播放鍵；一打開就先下載歌
     $("#animDialog").showModal();
   };
 });
