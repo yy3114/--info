@@ -652,8 +652,8 @@ video{
 #animDialog .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 #animDialog .bar h2{margin:0;font-size:17px;flex:1}
 #animDialog .bar a{color:var(--accent);font-size:14px}
-#animDialog .song-pill{flex:none;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;padding:0;cursor:pointer;
-  background:linear-gradient(#ff7aa8,#e0457a);color:#fff;font:900 14px/1 system-ui,sans-serif;box-shadow:0 2px 6px #c2185b55}
+#animDialog .song-pill{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:120px;height:42px;margin-top:10px;border:0;border-radius:21px;padding:0 22px;cursor:pointer;letter-spacing:.1em;
+  background:linear-gradient(#ff7aa8,#e0457a);color:#fff;font:900 15px/1 system-ui,sans-serif;box-shadow:0 2px 6px #c2185b55}
 #animDialog .song-pill b{translate:1px 0}
 #animDialog .song-pill[hidden]{display:none}
 #animDialog .song-pill[aria-pressed="true"]{background:#fff;color:#e0457a;box-shadow:0 0 0 2px #e0457a inset;animation:songPulse 1.6s ease-in-out infinite}
@@ -735,8 +735,8 @@ video{
     <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
       <div class="row">
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=6" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button><button class="song-btn" data-song="bless" type="button" aria-label="播放音樂" aria-pressed="false"><span>▶</span></button></span>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button><button class="song-btn" id="cliffBtn" data-song="cliff" type="button" aria-label="播放〈懸崖上的花〉" aria-pressed="false"><span>▶</span></button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=6" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button></span>
         <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
       </div>
@@ -850,11 +850,11 @@ video{
 <dialog id="animDialog" aria-labelledby="animTitle">
   <div class="bar">
     <h2 id="animTitle">泌尿群島</h2>
-    <button type="button" class="song-pill" id="animSong" hidden aria-pressed="false" aria-label="播放音樂"><b>▶</b></button>
     <a href="#" id="animLink" target="_blank" rel="noopener">另開新頁</a>
     <button class="close" id="closeAnim" aria-label="關閉動畫">×</button>
   </div>
   <iframe id="animFrame" title="聖誕動畫" allow="autoplay; fullscreen"></iframe>
+  <button type="button" class="song-pill" id="animSong" hidden aria-pressed="false" aria-label="播放音樂"><b>▶</b>音樂</button>   <!-- 靈魂伴侶、聖誕祝福：下方音樂鍵 -->
 </dialog>
 
 <script>
@@ -1237,7 +1237,7 @@ $("#heroWish").onclick=()=>{
   toast(`點聖誕老公公或麋鹿，他會灑下禮物；點一下落下的禮物就能收下。收滿 ${NEED} 個打開聖誕卡！目前 ${giftsGot}/${NEED}`,4200);
   if(window.__callSanta)window.__callSanta();          // 雪橇不在畫面上時，請他快點飛來
 };
-/* ===== 拆禮物：打開從聖誕老公公那裡收下的禮物，隨機開出 12 種聖誕好禮之一 ===== */
+/* ===== 拆禮物：打開從聖誕老公公那裡收下的禮物，隨機開出 13 種聖誕好禮之一 ===== */
 const PRIZES=(()=>{
   const V='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">',E='</svg>';
   const cookie=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#d9a05b" stroke="#a8692e" stroke-width="2"/>`+
@@ -1252,6 +1252,7 @@ const PRIZES=(()=>{
   const macaron=(x,y,c)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-5" rx="13" ry="6" fill="${c}"/><rect x="-12" y="-4" width="24" height="5" rx="2" fill="#fff8ec"/><ellipse cx="0" cy="5" rx="13" ry="6" fill="${c}"/></g>`;
   const coin=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#f3c45a" stroke="#c99a2e" stroke-width="2.5"/><circle r="7.5" fill="none" stroke="#c99a2e" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#a8761f">$</text></g>`;
   return [
+    {n:"科學麵一包",d:"捏碎、撒上調味粉、搖一搖，童年的味道！",svg:'<img src="media/prize-kexuemian.webp?v=1" alt="科學麵" style="width:100%;height:100%;object-fit:contain">'},
     {n:"一小堆巧克力豆餅乾",d:"剛出爐的香氣，配牛奶最對味！",svg:V+cookie(40,82,18)+cookie(80,82,18)+cookie(60,58,18)+cookie(60,92,14)+E},
     {n:"一把繽紛糖果（6 顆）",d:"甜甜的，今年也甜甜的。",svg:V+candy(32,40,'#e63946',-15)+candy(86,36,'#2fb36b',20)+candy(58,62,'#f3c45a',5)+candy(28,88,'#5aa9ff',10)+candy(88,86,'#ff8fab',-20)+candy(58,100,'#9b5de5',0)+E},
     {n:"拐杖糖（4 支）",d:"紅白條紋，掛在樹上也好看。",svg:V+cane(22,40,-12,'#d62839')+cane(46,34,0,'#2fb36b')+cane(70,36,8,'#d62839')+cane(92,44,18,'#2fb36b')+E},
