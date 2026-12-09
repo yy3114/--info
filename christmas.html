@@ -2390,7 +2390,12 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
     else if(d.xmasAnim==="play"&&animHeld&&pill.dataset.song==="bless"){animHeld=false;               // 動畫再按播放：歌從動畫的秒數接著唱
       load("bless");if(typeof d.at==="number")au.currentTime=d.at;toggle({currentTarget:pill,stopPropagation(){}});setTimeout(clock,50);}
   });
-  $("#animDialog").addEventListener("close",()=>{frameOn=false;animHeld=false;clearInterval(clk);stop(false);});   // 一離開動畫，音樂就關（之後由背景音樂接手）
+  $("#animDialog").addEventListener("close",()=>{frameOn=false;animHeld=false;clearInterval(clk);stop(false);});
+  // 切到別的 App／鎖螢幕：跟背景音樂一樣先暫停，回來時（動畫還開著）再接著唱
+  let hidPaused=false;
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden){if(cliffOn&&!au.paused){au.pause();hidPaused=true;}}
+    else if(hidPaused){hidPaused=false;if(cliffOn&&$("#animDialog").open)au.play().catch(()=>{cliffOn=false;paint();});}});   // 一離開動畫，音樂就關（之後由背景音樂接手）
 
   // 播放優先順序：同一時間只有一個聲音；使用者最新按的優先。
   // 影片、同場加映（告白氣球／狂想曲）會暫時打斷歌曲，關掉後歌從原秒數接著唱；原本是背景音樂就回背景音樂
