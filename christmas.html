@@ -888,8 +888,10 @@ tabs.forEach((t,i)=>{
 /* 點擊對話框外的暗色背景即可關閉（廣告機除外） */
 document.querySelectorAll("dialog").forEach(d=>{
   if(d.id==="lyricsDialog"||d.id==="bonusDialog")return;   // 兩台廣告機：只有退出鍵或手機返回鍵能關閉
-  d.addEventListener("click",e=>{if(e.target===d)d.close()});
+  d.addEventListener("click",e=>{if(e.target===d&&!d.dataset.lock)d.close()});
 });
+// 〈聖誕祝福到你身旁〉、〈靈魂伴侶〉：只能按 × 離開（點外面、Esc、手機返回鍵都不關）
+$("#animDialog").addEventListener("cancel",e=>{if($("#animDialog").dataset.lock)e.preventDefault();});
 
 /* ===== 腦筋急轉彎：一次一題，點吊牌翻面看答案；「下一題」隨機換題 ===== */
 const riddles=[
@@ -2590,7 +2592,8 @@ document.querySelectorAll("[data-anim]").forEach(button=>{
     $("#animFrame").title=button.dataset.title;
     $("#animLink").href=button.dataset.anim;
     $("#animFrame").src=button.dataset.anim;
-    window.songPill(button.dataset.anim);   // 靈魂伴侶、聖誕祝福上方出現播放鍵；一打開就先下載歌
+    window.songPill(button.dataset.anim);
+    if(/ChristianXmas|Soulmate/.test(button.dataset.anim))$("#animDialog").dataset.lock="1";else delete $("#animDialog").dataset.lock;   // 靈魂伴侶、聖誕祝福上方出現播放鍵；一打開就先下載歌
     $("#animDialog").showModal();
   };
 });
