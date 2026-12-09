@@ -570,27 +570,38 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   background:radial-gradient(circle,#ffffff22 1.4px,transparent 2px) 0 0/20px 20px,linear-gradient(180deg,#25804a,#0f4234);color:#fff;
   box-shadow:0 20px 50px #0008,inset 0 0 0 3px #f3c45a}
 #openDialog .close{position:absolute;top:-12px;right:-12px;float:none;background:#fff;color:var(--ink);box-shadow:0 2px 6px #0004}
-.ostage{position:relative;height:200px}
-.obox{position:absolute;left:50%;bottom:6px;width:130px;height:110px;margin-left:-65px}
+/* 一次 3 個禮盒，點一個開一個 */
+#openDialog{width:min(360px,94vw)}
+.ohint{margin:0 0 4px;font-size:13px;color:#e6f2ec}
+.ostage{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:4px;margin:0 -6px}
+.oslot{position:relative;height:168px;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.oslot.opened{cursor:default}
+.oslot .sname{position:absolute;left:0;right:0;bottom:0;margin:0;font-size:12px;line-height:1.25;font-weight:800;color:var(--gold);opacity:0;transition:opacity .4s .6s}
+.obox{position:absolute;left:50%;bottom:30px;width:130px;height:110px;margin-left:-65px;transform:scale(.66);transform-origin:50% 100%}
 .obase{position:absolute;left:8px;right:8px;bottom:0;height:76px;border-radius:6px;background:linear-gradient(90deg,#c0202c,#e0343c 50%,#b01c27)}
+.oslot:nth-child(2) .obase{background:linear-gradient(90deg,#1f7a4a,#2fa865 50%,#1a6b40)}
+.oslot:nth-child(3) .obase{background:linear-gradient(90deg,#2b4fa8,#4373d6 50%,#243f8f)}
 .obase i,.olid i{position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:linear-gradient(90deg,#d9a334,#ffe08a,#d9a334)}
 .olid{position:absolute;left:0;right:0;top:12px;height:26px;border-radius:6px;background:linear-gradient(90deg,#c8232f,#ef4155 50%,#b8202b);
   box-shadow:0 4px 6px #0003;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .7s}
+.oslot:nth-child(2) .olid{background:linear-gradient(90deg,#228250,#38b872 50%,#1d7346)}
+.oslot:nth-child(3) .olid{background:linear-gradient(90deg,#2e55b3,#4d7fe6 50%,#27489c)}
 .olid::before,.olid::after{content:"";position:absolute;top:-20px;width:30px;height:22px;border:6px solid #f3c45a;border-radius:50% 50% 40% 40%}
 .olid::before{left:calc(50% - 32px);transform:rotate(-20deg)}.olid::after{right:calc(50% - 32px);transform:rotate(20deg)}
-#openDialog:not(.opened) .obox{animation:shake .25s ease-in-out 3}
-@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
-#openDialog.opened .olid{transform:translate(70px,-90px) rotate(35deg);opacity:0}
-#openDialog.opened .obase{transform:translateY(30px);opacity:0;transition:transform .6s .25s,opacity .6s .25s}
-.prize{position:absolute;left:50%;top:10px;width:170px;height:170px;margin-left:-85px;opacity:0;transform:translateY(60px) scale(.3);
-  transition:transform .8s cubic-bezier(.3,1.5,.5,1) .15s,opacity .4s .15s;filter:drop-shadow(0 8px 14px #0007)}
+.oslot:not(.opened) .obox{animation:wiggle 2.4s ease-in-out infinite}
+.oslot:nth-child(2):not(.opened) .obox{animation-delay:.8s}.oslot:nth-child(3):not(.opened) .obox{animation-delay:1.6s}
+.oslot.shaking .obox{animation:shake .25s ease-in-out 3}
+@keyframes wiggle{0%,80%,100%{transform:scale(.66)}85%{transform:scale(.66) rotate(-5deg)}90%{transform:scale(.66) rotate(5deg)}95%{transform:scale(.66) rotate(-3deg)}}
+@keyframes shake{0%,100%{transform:scale(.66)}25%{transform:scale(.66) rotate(-7deg)}75%{transform:scale(.66) rotate(7deg)}}
+.oslot.opened .olid{transform:translate(70px,-90px) rotate(35deg);opacity:0}
+.oslot.opened .obase{transform:translateY(30px);opacity:0;transition:transform .6s .25s,opacity .6s .25s}
+.prize{position:absolute;left:50%;top:24px;width:100px;height:100px;margin-left:-50px;opacity:0;transform:translateY(40px) scale(.3);
+  transition:transform .8s cubic-bezier(.3,1.5,.5,1) .15s,opacity .4s .15s;filter:drop-shadow(0 6px 10px #0007)}
 .prize svg{width:100%;height:100%}
-#openDialog.opened .prize{opacity:1;transform:none}
-#openDialog .pname,#openDialog .pnote{opacity:0;transition:opacity .5s .7s}
-#openDialog.opened .pname,#openDialog.opened .pnote{opacity:1}
-/* 拆開以前看不到禮物：重新蓋上時禮物與名稱立即隱藏（不淡出），新禮物要等盒子打開才出現 */
-#openDialog:not(.opened) .prize,#openDialog:not(.opened) .pname,#openDialog:not(.opened) .pnote{transition:none;visibility:hidden}
-#openDialog:not(.opened) .olid,#openDialog:not(.opened) .obase{transition:none}
+.oslot.opened .prize{opacity:1;transform:none}
+.oslot.opened .sname{opacity:1}
+.oslot:not(.opened) .prize{visibility:hidden}
+#openDialog .pname,#openDialog .pnote{min-height:1.3em}
 .pname{margin:6px 0 2px;font-size:20px;font-weight:900;color:var(--gold)}
 .pnote{margin:0 0 14px;font-size:13.5px;color:#e6f2ec}
 #openDialog .btn{background:var(--gold);color:#5b1a14}
@@ -799,10 +810,8 @@ video{
 
 <dialog id="openDialog" aria-label="拆禮物">
   <button class="close" id="closeOpen" aria-label="關閉">×</button>
-  <div class="ostage">
-    <div class="prize" id="prizeArt"></div>
-    <div class="obox" aria-hidden="true"><div class="olid"><i></i></div><div class="obase"><i></i></div></div>
-  </div>
+  <p class="ohint" id="openHint">點禮盒，一個一個打開！</p>
+  <div class="ostage" id="ostage"></div>
   <p class="pname" id="prizeName"></p>
   <p class="pnote" id="prizeNote"></p>
   <button class="btn" id="againGift">收下好禮</button>
@@ -1299,18 +1308,33 @@ const PRIZES=(()=>{
 let bagGifts=0;                                           // 已收下、還沒拆的禮物
 function showBag(){$("#bagCnt").textContent=bagGifts;$("#bagCnt").classList.toggle("zero",!bagGifts);}
 let lastPrize=-1;
+// 加權抽獎：w 是相對機率（未寫＝1）；科學麵、元氣纖果為 .5，機率減半；同一輪 3 個不重複
+function pickPrizes(n){const out=[];
+  for(let m=0;m<n;m++){const pool=PRIZES.map((p,i)=>i).filter(i=>!out.includes(i)&&(m||i!==lastPrize||PRIZES.length<=n));
+    const tot=pool.reduce((a,i)=>a+(PRIZES[i].w??1),0);let r=Math.random()*tot,k=pool[pool.length-1];
+    for(const i of pool){r-=PRIZES[i].w??1;if(r<0){k=i;break;}}out.push(k);}
+  lastPrize=out[out.length-1];return out;}
+// 一次拿出（最多）3 個禮盒，點一個開一個
 function unwrap(){
   if(!bagGifts){toast("還沒有禮物可以拆喔！先點聖誕老公公，接住他灑下的禮物 🎅",3200);if(window.__callSanta)window.__callSanta();return;}
-  bagGifts--;showBag();
-  // 加權抽獎：w 是相對機率（未寫＝1）；科學麵、元氣纖果為 .5，機率減半
-  const pick=()=>{const tot=PRIZES.reduce((a,p)=>a+(p.w??1),0);let r=Math.random()*tot;for(let i=0;i<PRIZES.length;i++){r-=PRIZES[i].w??1;if(r<0)return i;}return PRIZES.length-1;};
-  let k;do{k=pick();}while(k===lastPrize&&PRIZES.length>1);lastPrize=k;
-  const pz=PRIZES[k],d=$("#openDialog");
-  d.classList.remove("opened");if(!d.open)d.showModal();
-  void d.offsetWidth;                                     // 先把上一個禮物藏好、盒子蓋回去，再換內容
-  $("#prizeArt").innerHTML=pz.svg;$("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;
-  $("#againGift").textContent=bagGifts?`再拆一個（還有 ${bagGifts} 個）`:"收下好禮";
-  setTimeout(()=>{d.classList.add("opened");confetti();},750);   // 先搖一搖，再打開
+  const n=Math.min(3,bagGifts);bagGifts-=n;showBag();
+  const ks=pickPrizes(n),d=$("#openDialog"),st=$("#ostage");let left=n;
+  st.style.setProperty("--n",n);st.innerHTML="";
+  $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;
+  $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
+  ks.forEach(k=>{const pz=PRIZES[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
+    b.innerHTML=`<div class="prize">${pz.svg}</div><div class="obox" aria-hidden="true"><div class="olid"><i></i></div><div class="obase"><i></i></div></div><p class="sname">${pz.n}</p>`;
+    b.onclick=()=>{
+      if(b.classList.contains("opened")){$("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;return;}   // 已打開：再點一下看說明
+      if(b.classList.contains("shaking"))return;
+      b.classList.add("shaking");
+      setTimeout(()=>{b.classList.remove("shaking");b.classList.add("opened");b.setAttribute("aria-label",pz.n);confetti();
+        $("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;
+        if(--left===0){$("#openHint").textContent=n>1?`恭喜！收到 ${n} 份好禮 🎉`:"恭喜！🎉";
+          $("#againGift").textContent=bagGifts?`再拆一輪（還有 ${bagGifts} 個）`:"收下好禮";$("#againGift").hidden=false;}},750);   // 先搖一搖，再打開
+    };
+    st.append(b);});
+  if(!d.open)d.showModal();
 }
 $("#heroGift").onclick=unwrap;
 $("#againGift").onclick=()=>{if(bagGifts)unwrap();else $("#openDialog").close();};
