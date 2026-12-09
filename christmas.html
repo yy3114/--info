@@ -575,34 +575,51 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #openDialog{width:min(360px,94vw,62dvh);aspect-ratio:2/3;padding:0;overflow:visible;
   background:#3a2a1c url(media/gift-table.jpg?v=1) center/cover no-repeat}
 #openDialog .ohint{position:absolute;left:50%;top:14px;translate:-50% 0;margin:0;padding:6px 12px;border-radius:14px;background:#0008;white-space:nowrap;font-weight:700}
-#openDialog .ostage{position:absolute;left:8px;right:8px;top:39%;margin:0}
+#openDialog .ostage{position:absolute;left:4px;right:4px;top:35%;margin:0}
 #openDialog .oinfo{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 14px;border-radius:0 0 22px 22px;background:linear-gradient(#0000,#000a 35%,#000c)}
-.obox::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-10px;height:18px;border-radius:50%;background:radial-gradient(#0007,#0000 70%);z-index:-1}   /* 盒子在桌面上的影子 */
 .oslot .sname{text-shadow:0 1px 3px #000,0 0 6px #000}
 .ohint{margin:0 0 4px;font-size:13px;color:#e6f2ec}
 .ostage{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:4px;margin:0 -6px}
-.oslot{position:relative;height:168px;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.oslot{position:relative;height:196px;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .oslot.opened{cursor:default}
 .oslot .sname{position:absolute;left:0;right:0;bottom:0;margin:0;font-size:12px;line-height:1.25;font-weight:800;color:var(--gold);opacity:0;transition:opacity .4s .6s}
-.obox{position:absolute;left:50%;bottom:30px;width:130px;height:110px;margin-left:-65px;transform:scale(.66);transform-origin:50% 100%}
-.obase{position:absolute;left:8px;right:8px;bottom:0;height:76px;border-radius:6px;background:linear-gradient(90deg,#c0202c,#e0343c 50%,#b01c27)}
-.oslot:nth-child(2) .obase{background:linear-gradient(90deg,#1f7a4a,#2fa865 50%,#1a6b40)}
-.oslot:nth-child(3) .obase{background:linear-gradient(90deg,#2b4fa8,#4373d6 50%,#243f8f)}
-.obase i,.olid i{position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:linear-gradient(90deg,#d9a334,#ffe08a,#d9a334)}
-.olid{position:absolute;left:0;right:0;top:12px;height:26px;border-radius:6px;background:linear-gradient(90deg,#c8232f,#ef4155 50%,#b8202b);
-  box-shadow:0 4px 6px #0003;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .7s}
-.oslot:nth-child(2) .olid{background:linear-gradient(90deg,#228250,#38b872 50%,#1d7346)}
-.oslot:nth-child(3) .olid{background:linear-gradient(90deg,#2e55b3,#4d7fe6 50%,#27489c)}
-.olid::before,.olid::after{content:"";position:absolute;top:-20px;width:30px;height:22px;border:6px solid #f3c45a;border-radius:50% 50% 40% 40%}
-.olid::before{left:calc(50% - 32px);transform:rotate(-20deg)}.olid::after{right:calc(50% - 32px);transform:rotate(20deg)}
-.oslot:not(.opened) .obox{animation:wiggle 2.4s ease-in-out infinite}
+/* 立體禮盒（CSS 3D）：略為俯視，跟茶几照片的視角一致；盒身＋盒蓋＋緞帶＋蝴蝶結 */
+.obox{--w:64px;--h:50px;--d:64px;--lh:15px;--c:#d42a36;--c2:#e8434f;position:absolute;left:50%;bottom:44px;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2);perspective:800px;transform-origin:50% 100%}
+.oslot:nth-child(2) .obox{--c:#1f8a50;--c2:#35ad6c}.oslot:nth-child(3) .obox{--c:#2e58b8;--c2:#4a7ae0}
+.cube,.lid{position:absolute;transform-style:preserve-3d}
+.cube{inset:0;transform:rotateX(-24deg) rotateY(-32deg)}
+.obox .f{position:absolute;backface-visibility:hidden;transition:opacity .5s .3s;
+  background:linear-gradient(90deg,#0000 43%,#f6cf63 43% 57%,#0000 57%),var(--c)}       /* 盒面＋直向金色緞帶 */
+.cube>.f{width:var(--w);height:var(--h);left:0;top:0}
+.cube>.fr{transform:translateZ(calc(var(--d)/2))}
+.cube>.bk{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+.cube>.rt,.cube>.lf{width:var(--d);left:calc((var(--w) - var(--d))/2);filter:brightness(.72)}
+.cube>.rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+.cube>.lf{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
+.lid{--W:calc(var(--w) + 8px);--D:calc(var(--d) + 8px);left:-4px;top:calc(var(--lh)*-1 + 2px);width:var(--W);height:var(--lh);
+  transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.lid>.f{width:var(--W);height:var(--lh);left:0;top:0;background:linear-gradient(90deg,#0000 44%,#f6cf63 44% 56%,#0000 56%),var(--c2)}
+.lid>.fr{transform:translateZ(calc(var(--D)/2))}
+.lid>.bk{transform:rotateY(180deg) translateZ(calc(var(--D)/2))}
+.lid>.rt,.lid>.lf{width:var(--D);left:calc((var(--W) - var(--D))/2);filter:brightness(.72)}
+.lid>.rt{transform:rotateY(90deg) translateZ(calc(var(--W)/2))}
+.lid>.lf{transform:rotateY(-90deg) translateZ(calc(var(--W)/2))}
+.lid>.tp{height:var(--D);top:calc(var(--D)/-2);transform:rotateX(90deg);filter:brightness(1.18);
+  background:linear-gradient(90deg,#0000 44%,#f6cf63 44% 56%,#0000 56%),linear-gradient(0deg,#0000 44%,#f6cf63 44% 56%,#0000 56%),var(--c2)}
+.bow{position:absolute;left:50%;bottom:calc(var(--h) + 2px);width:12px;height:10px;margin-left:-6px;border-radius:4px;background:#e9b640;box-shadow:inset 0 -2px 0 #b8862a;z-index:2;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .4s .2s}   /* 蝴蝶結：平面疊在盒蓋正中（不進 3D，才清晰） */
+.bow::before,.bow::after{content:"";position:absolute;bottom:2px;width:24px;height:19px;border:6px solid #f3c45a;border-radius:55% 55% 45% 45%;box-sizing:border-box;box-shadow:inset 0 2px 0 #fff8,0 1px 0 #b8862a}
+.bow::before{right:6px;transform:rotate(-22deg);transform-origin:100% 100%}.bow::after{left:6px;transform:rotate(22deg);transform-origin:0 100%}
+.obox::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-16px;height:26px;border-radius:50%;background:radial-gradient(#0008,#0000 68%);z-index:-1;transition:opacity .5s .3s}   /* 盒子在桌面上的影子 */
+.oslot:not(.opened) .obox{animation:gwiggle 2.4s ease-in-out infinite}
 .oslot:nth-child(2):not(.opened) .obox{animation-delay:.8s}.oslot:nth-child(3):not(.opened) .obox{animation-delay:1.6s}
-.oslot.shaking .obox{animation:shake .25s ease-in-out 3}
-@keyframes wiggle{0%,80%,100%{transform:scale(.66)}85%{transform:scale(.66) rotate(-5deg)}90%{transform:scale(.66) rotate(5deg)}95%{transform:scale(.66) rotate(-3deg)}}
-@keyframes shake{0%,100%{transform:scale(.66)}25%{transform:scale(.66) rotate(-7deg)}75%{transform:scale(.66) rotate(7deg)}}
-.oslot.opened .olid{transform:translate(70px,-90px) rotate(35deg);opacity:0}
-.oslot.opened .obase{transform:translateY(30px);opacity:0;transition:transform .6s .25s,opacity .6s .25s}
-.prize{position:absolute;left:50%;top:24px;width:100px;height:100px;margin-left:-50px;opacity:0;transform:translateY(40px) scale(.3);
+.oslot.shaking .obox{animation:gshake .25s ease-in-out 3}
+@keyframes gwiggle{0%,80%,100%{transform:none}85%{transform:rotate(-5deg)}90%{transform:rotate(5deg)}95%{transform:rotate(-3deg)}}
+@keyframes gshake{0%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.oslot.opened .lid{transform:translate3d(34px,-78px,0) rotateZ(28deg)}
+.oslot.opened .f,.oslot.opened .bow,.oslot.opened .obox::after{opacity:0}
+.oslot.opened .bow{transform:translate(34px,-78px) rotate(28deg)}
+.oslot.opened .lid>.f{transition-delay:.15s}
+.prize{position:absolute;left:50%;top:30px;width:118px;height:118px;margin-left:-59px;opacity:0;transform:translateY(40px) scale(.3);
   transition:transform .8s cubic-bezier(.3,1.5,.5,1) .15s,opacity .4s .15s;filter:drop-shadow(0 6px 10px #0007)}
 .prize svg{width:100%;height:100%}
 .oslot.opened .prize{opacity:1;transform:none}
@@ -1330,7 +1347,7 @@ function unwrap(){
   $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;
   $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
-    b.innerHTML=`<div class="prize">${pz.svg}</div><div class="obox" aria-hidden="true"><div class="olid"><i></i></div><div class="obase"><i></i></div></div><p class="sname">${pz.n}</p>`;
+    b.innerHTML=`<div class="prize">${pz.svg}</div><div class="obox" aria-hidden="true"><div class="cube"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
     b.onclick=()=>{
       if(b.classList.contains("opened")){$("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;return;}   // 已打開：再點一下看說明
       if(b.classList.contains("shaking"))return;
