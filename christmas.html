@@ -885,9 +885,9 @@ tabs.forEach((t,i)=>{
   };
 });
 
-/* 點擊對話框外的暗色背景即可關閉（廣告機除外） */
+/* 點擊對話框外的暗色背景即可關閉；廣告機、聖誕祝福、靈魂伴侶統一只能按 × ／退出鍵離開 */
 document.querySelectorAll("dialog").forEach(d=>{
-  if(d.id==="lyricsDialog"||d.id==="bonusDialog")return;   // 兩台廣告機：只有退出鍵或手機返回鍵能關閉
+  if(d.id==="lyricsDialog"||d.id==="bonusDialog"){d.addEventListener("cancel",e=>e.preventDefault());return;}   // 兩台廣告機：只有 × ／退出鍵能關閉（點外面、Esc、返回鍵都不關）
   d.addEventListener("click",e=>{if(e.target===d&&!d.dataset.lock)d.close()});
 });
 // 〈聖誕祝福到你身旁〉、〈靈魂伴侶〉：只能按 × 離開（點外面、Esc、手機返回鍵都不關）
