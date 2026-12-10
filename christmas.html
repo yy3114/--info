@@ -574,6 +574,13 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 /* 禮盒放在客廳茶几上（背景照片 2:3），點一個開一個 */
 #openDialog{width:min(360px,94vw,62dvh);aspect-ratio:2/3;padding:0;overflow:visible;
   background:#3a2a1c url(media/gift-table.jpg?v=1) center/cover no-repeat}
+/* 背景照片裡聖誕樹倒影的燈泡：疊一層暖光，各自不同節奏閃爍 */
+#openDialog .otw{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.otw i{position:absolute;width:5%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(#fff8e0 0 12%,#ffc65acc 30%,#ff9d2a44 55%,#0000 72%);animation:otw var(--d) ease-in-out var(--dl) infinite}
+.otw i.r{background:radial-gradient(#ffe6dc 0 12%,#ff6a4acc 30%,#e0302044 55%,#0000 72%)}
+@keyframes otw{0%,100%{opacity:0}45%,60%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.otw i{animation:none;opacity:.5}}
 #openDialog[open]{animation:ogIn .3s ease-out}@keyframes ogIn{from{opacity:0;transform:scale(.96)}}   /* 茶几照片和禮盒一起淡入 */
 #openDialog .ohint{position:absolute;left:50%;top:14px;translate:-50% 0;margin:0;padding:6px 12px;border-radius:14px;background:#0008;white-space:nowrap;font-weight:700}
 #openDialog .ostage{position:absolute;left:4px;right:4px;top:35%;margin:0}
@@ -864,6 +871,7 @@ video{
 
 <dialog id="openDialog" aria-label="拆禮物">
   <button class="close" id="closeOpen" aria-label="關閉">×</button>
+  <div class="otw" id="otw" aria-hidden="true"></div>
   <p class="ohint" id="openHint">點禮盒，一個一個打開！</p>
   <div class="ostage" id="ostage"></div>
   <div class="oinfo"><p class="pname" id="prizeName"></p>
@@ -1325,9 +1333,9 @@ const PRIZES=(()=>{
   const macaron=(x,y,c)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-5" rx="13" ry="6" fill="${c}"/><rect x="-12" y="-4" width="24" height="5" rx="2" fill="#fff8ec"/><ellipse cx="0" cy="5" rx="13" ry="6" fill="${c}"/></g>`;
   const coin=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#f3c45a" stroke="#c99a2e" stroke-width="2.5"/><circle r="7.5" fill="none" stroke="#c99a2e" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#a8761f">$</text></g>`;
   return [
-    {n:"科學麵一包",w:2,d:"捏碎、撒上調味粉、搖一搖，童年的味道！",svg:'<img src="media/prize-kexuemian.webp?v=1" alt="科學麵" style="width:100%;height:100%;object-fit:contain">'},
-    {n:"77乳加巧克力一條",w:2,d:"花生、牛軋糖、巧克力，一口咬下超滿足！",svg:'<img src="media/prize-77bar.webp?v=2" alt="77乳加巧克力" style="width:100%;height:100%;object-fit:contain">'},
-    {n:"元氣纖果隨手包一包",w:2,d:"堅果加果乾，嘴饞時的健康小點心！",svg:'<img src="media/prize-viva-nuts.webp?v=1" alt="元氣纖果" style="width:100%;height:100%;object-fit:contain">'},
+    {n:"科學麵一包",d:"捏碎、撒上調味粉、搖一搖，童年的味道！",svg:'<img src="media/prize-kexuemian.webp?v=1" alt="科學麵" style="width:100%;height:100%;object-fit:contain">'},
+    {n:"77乳加巧克力一條",d:"花生、牛軋糖、巧克力，一口咬下超滿足！",svg:'<img src="media/prize-77bar.webp?v=2" alt="77乳加巧克力" style="width:100%;height:100%;object-fit:contain">'},
+    {n:"元氣纖果隨手包一包",d:"堅果加果乾，嘴饞時的健康小點心！",svg:'<img src="media/prize-viva-nuts.webp?v=1" alt="元氣纖果" style="width:100%;height:100%;object-fit:contain">'},
     {n:"虛擬一小堆巧克力豆餅乾",d:"剛出爐的香氣，配牛奶最對味！",solid:1,svg:'<img src="media/prize3d-cookies.webp?v=1" alt="一小堆巧克力豆餅乾" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+cookie(40,82,18)+cookie(80,82,18)+cookie(60,58,18)+cookie(60,92,14)+E},
     {n:"虛擬一把繽紛糖果（6 顆）",d:"甜甜的，今年也甜甜的。",solid:1,svg:'<img src="media/prize3d-candies.webp?v=1" alt="一把繽紛糖果（6 顆）" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+candy(32,40,'#e63946',-15)+candy(86,36,'#2fb36b',20)+candy(58,62,'#f3c45a',5)+candy(28,88,'#5aa9ff',10)+candy(88,86,'#ff8fab',-20)+candy(58,100,'#9b5de5',0)+E},
     {n:"虛擬拐杖糖（4 支）",d:"紅白條紋，掛在樹上也好看。",solid:1,svg:'<img src="media/prize3d-canes.webp?v=1" alt="拐杖糖（4 支）" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+cane(22,40,-12,'#d62839')+cane(46,34,0,'#2fb36b')+cane(70,36,8,'#d62839')+cane(92,44,18,'#2fb36b')+E},
@@ -1425,6 +1433,8 @@ function giftMusic(on){
   else{giftAu.pause();videoOpen=false;if(!window.songRestore())resume();}}
 $("#openDialog").addEventListener("close",()=>giftMusic(false));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)giftAu.pause();else if($("#openDialog").open)giftAu.play().catch(()=>{});});
+{const B=[[41.9,23.1,0],[24.6,8.6,0],[35.4,20.6,0],[26.9,5.5,0],[30.3,25.8,0],[35.7,10.1,0],[19.3,18.0,1],[35.4,4.1,0],[31.4,21.9,0],[39.2,13.0,0],[21.8,14.8,1],[26.9,23.2,1],[31.0,9.7,1],[28.5,11.9,1],[31.4,12.2,1],[22.5,24.4,1],[29.2,8.4,1],[19.7,12.1,1],[27.1,10.9,1],[40.0,18.1,1],[39.6,7.6,1],[25.4,21.1,1],[25.1,23.3,1],[36.4,5.6,1],[32.1,20.9,1],[29.2,16.8,0],[39.6,5.5,0],[36.1,14.9,0],[29.0,22.9,1],[44.6,24.7,1],[38.1,26.9,1],[37.9,19.0,0]];   // 燈泡位置（照片的百分比座標），1＝紅燈
+  $("#otw").innerHTML=B.map(([x,y,r])=>`<i class="${r?"r":""}" style="left:${x}%;top:${y}%;--d:${(1.4+Math.random()*2.2).toFixed(2)}s;--dl:${(-Math.random()*3).toFixed(2)}s"></i>`).join("");}
 const tableImg=new Image();tableImg.src="media/gift-table.jpg?v=1";   // 先預載茶几照片
 $("#heroGift").onclick=unwrap;
 $("#againGift").onclick=()=>{if(bagGifts)unwrap();else $("#openDialog").close();};
