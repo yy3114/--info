@@ -1366,10 +1366,13 @@ let bagGifts=0;                                           // 已收下、還沒�
 function showBag(){$("#bagCnt").textContent=bagGifts;$("#bagCnt").classList.toggle("zero",!bagGifts);}
 let lastPrize=-1;
 // 加權抽獎：w 是相對機率（未寫＝1）；科學麵、元氣纖果為 .5，機率減半；同一輪 3 個不重複
+let realGot=false;   // 實物（照片：擦手巾、保溫杯、3 種零食）在 3 個禮物裡最多 1 樣，分幾輪拆也一樣
 function pickPrizes(n){const out=[];
-  for(let m=0;m<n;m++){const pool=PRIZES.map((p,i)=>i).filter(i=>!out.includes(i)&&(m||i!==lastPrize||PRIZES.length<=n));
+  for(let m=0;m<n;m++){const realOut=realGot||out.some(i=>!PRIZES[i].solid);
+    const pool=PRIZES.map((p,i)=>i).filter(i=>!out.includes(i)&&!(realOut&&!PRIZES[i].solid)&&(m||i!==lastPrize||PRIZES.length<=n));
     const tot=pool.reduce((a,i)=>a+(PRIZES[i].w??1),0);let r=Math.random()*tot,k=pool[pool.length-1];
     for(const i of pool){r-=PRIZES[i].w??1;if(r<0){k=i;break;}}out.push(k);}
+  if(out.some(i=>!PRIZES[i].solid))realGot=true;
   lastPrize=out[out.length-1];return out;}
 // 禮盒外觀隨機：顏色、尺寸、花紋、緞帶樣式（同一輪不重複顏色）
 const BOXC=[["#d42a36","#e8434f","#f6cf63"],["#1f8a50","#35ad6c","#f6cf63"],["#2e58b8","#4a7ae0","#f2f4f7"],["#7b3fb0","#9659cc","#f6cf63"],
@@ -3072,8 +3075,8 @@ function snowOut(dt){
 }
 let sparks=[];
 let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[],flights=0;
-// 請他快點飛來：最多縮短到最短間隔（第一趟 2 秒、之後 5.5 秒），收滿 3 個最快仍要約 30 秒
-window.__callSanta=()=>{if(!santa)santaNext=Math.min(santaNext,Math.max(santaClock+.4,flights?5.5:2));};
+// 請他快點飛來：最多縮短到最短間隔（2 秒）；接到禮物後他會加速離開，收滿 3 個最快約 30～45 秒
+window.__callSanta=()=>{if(!santa)santaNext=Math.min(santaNext,Math.max(santaClock+.4,2));};
 // 點到聖誕老公公或麋鹿：揮手、灑禮物、Ho Ho Ho! Merry Christmas!（1.8 秒內不重複觸發）
 // 規則：每一趟只灑一次；一堆禮物只能接到 1 個；全部最多收 3 個
 let caughtTotal=0;const MAXGIFT=3;
@@ -3643,7 +3646,7 @@ function catchGift(pd){
     popText(pd.x,pd.y,['差一點！','滑掉了～'][(Math.random()*2)|0],'#fff');return;
   }
   {
-    S3.scene.remove(o.g);S3.gifts.splice(i,1);caughtTotal++;S3.doneBatch=o.batch;
+    S3.scene.remove(o.g);S3.gifts.splice(i,1);caughtTotal++;S3.doneBatch=o.batch;if(santa)santa.caught=true;
     S3.gifts.forEach(x=>{if(x.batch===o.batch&&!x.spent){x.spent=true;   // 同一堆的其他禮物：變淡、不能再點
       x.g.traverse(m=>{if(m.material&&m.material!==S3.hitM){m.material.transparent=true;m.material.opacity=.3;}});}});
     const b=document.getElementById('heroWish').getBoundingClientRect(),bx=b.left+b.width*.18,by=b.top+b.height/2;
@@ -3963,9 +3966,10 @@ function frame(now){
       if(S3.ready)Object.assign(santa,makeFlight(mode));   // 3D：直線入場→盤旋/巡航→直線離場，切線相接不急轉
     }
     if(santa){
-      santa.t+=dt;
+      if(santa.caught)santa.k=Math.min(3,(santa.k||1)+dt*2);   // 接到禮物後：約 1 秒內平順加速到 3 倍，趕回去拿下一批
+      santa.t+=dt*(santa.k||1);
       const q=santa.t/santa.dur;
-      if(q>=1){santa=null;santaClock=0;santaNext=rnd(5.5,9);hide3D();}
+      if(q>=1){santa=null;santaClock=0;santaNext=rnd(1.5,4);hide3D();}
       else{
         // 絲滑處理：位置、大小、朝向、傾斜、透明度全部是時間的連續函數，沒有任何瞬間跳變
         const ss=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v);};
