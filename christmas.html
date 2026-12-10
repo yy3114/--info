@@ -3964,7 +3964,7 @@ function frame(now){
     if(santa){
       santa.t+=dt;
       const q=santa.t/santa.dur;
-      if(q>=1){santa=null;santaClock=0;santaNext=rnd(2.5,5);hide3D();}
+      if(q>=1){santa=null;santaClock=0;santaNext=rnd(4,7);hide3D();}
       else{
         // 絲滑處理：位置、大小、朝向、傾斜、透明度全部是時間的連續函數，沒有任何瞬間跳變
         const ss=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v);};
