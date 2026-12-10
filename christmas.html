@@ -366,7 +366,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .close{position:absolute;top:10px;right:10px;float:none;background:#ffffffdd;color:var(--ink)}
 #lyricsDialog[open]{display:flex}
 /* 對唱歌曲的底部插畫：放在卡片底部、上緣漸隱；人物只做小幅動作，歌詞區加深色襯底，不影響閱讀 */
-#lyricsDialog>*:not(.scene):not(.lyr-snow):not(.close):not(.kbtns):not(.kmarq):not(.ksign){position:relative;z-index:1}
+#lyricsDialog>*:not(.scene):not(.cfan):not(.lyr-snow):not(.close):not(.kbtns):not(.kmarq):not(.ksign){position:relative;z-index:1}
 #lyricsDialog>.close{position:absolute}
 #lyricsDialog .scene{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:0;overflow:hidden;border-radius:0 0 22px 22px;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26%);mask-image:linear-gradient(180deg,transparent 0,#000 26%)}
@@ -412,6 +412,22 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   #lyricsDialog>.ksign{right:auto;left:-12px}}
 /* 廣告機與背景同時淡入 */
 #lyricsDialog[open],#bonusDialog[open],#lyricsDialog::backdrop,#bonusDialog::backdrop{animation:kioskIn .28s ease-out}
+/* 天花板吊扇：裝在照片中吊燈的天花板接座上（位置由 placeBar() 換算），慢慢轉、極輕微晃動 */
+#lyricsDialog>.cfan{position:absolute;left:0;top:0;width:0;height:0;z-index:0;pointer-events:none;--s:1}
+.cfan .rod{position:absolute;left:calc(var(--s)*-4px);top:calc(var(--s)*10px);width:calc(var(--s)*8px);height:calc(var(--s)*10px);
+  background:linear-gradient(90deg,#6b4a22,#e6c27a 45%,#8a6030);border-radius:2px}
+.cfan .wob{position:absolute;left:0;top:calc(var(--s)*22px);width:0;height:0;perspective:calc(var(--s)*600px);transform-origin:0 calc(var(--s)*-16px);
+  animation:cfWob 3.7s ease-in-out infinite}
+.cfan .hub{position:absolute;left:calc(var(--s)*-15px);top:calc(var(--s)*-5px);width:calc(var(--s)*30px);height:calc(var(--s)*12px);border-radius:40% 40% 50% 50%/50% 50% 60% 60%;
+  background:radial-gradient(60% 50% at 45% 30%,#f6dc9c,#b88a43 55%,#5c3d18);box-shadow:0 2px 4px #0008}
+.cfan .blades{position:absolute;left:0;top:calc(var(--s)*3px);width:0;height:0;transform-style:preserve-3d;transform:rotateX(84deg);opacity:.9}
+.cfan .blades b{position:absolute;left:calc(var(--s)*-9px);top:0;width:calc(var(--s)*20px);height:calc(var(--s)*105px);transform-origin:50% 0;
+  border-radius:40% 40% 45% 45%/8% 8% 14% 14%;background:linear-gradient(90deg,#2b1a0c,#5a3a1c 40%,#3a2410);box-shadow:0 0 calc(var(--s)*3px) #0006;
+  animation:cfSpin 2.6s linear infinite}
+.cfan .blades b:nth-child(2){--a:72deg}.cfan .blades b:nth-child(3){--a:144deg}.cfan .blades b:nth-child(4){--a:216deg}.cfan .blades b:nth-child(5){--a:288deg}
+@keyframes cfSpin{from{transform:rotate(var(--a,0deg))}to{transform:rotate(calc(var(--a,0deg) + 360deg))}}
+@keyframes cfWob{0%,100%{transform:rotate(.6deg)}50%{transform:rotate(-.6deg)}}
+@media(prefers-reduced-motion:reduce){.cfan .blades b,.cfan .wob{animation:none}}
 @keyframes kioskIn{from{opacity:0}to{opacity:1}}
 #musicName{cursor:pointer}
 #lyricsDialog>.kmarq{position:absolute;left:-4px;right:164px;top:calc(100% + 9px);height:22px;z-index:7;overflow:hidden;
@@ -865,6 +881,7 @@ video{
 </dialog>
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
+  <div class="cfan" id="cfan" aria-hidden="true"><i class="rod"></i><div class="wob"><div class="blades"><b></b><b></b><b></b><b></b><b></b></div><i class="hub"></i></div></div>
   <h2 id="lyrTitle"></h2>
   <div class="ksign" aria-hidden="true"><b>FLOW BAR</b><small class="jj">Jingle Jukebox</small><strong>順流點唱機</strong></div>
   <div class="kmarq" aria-label="麻豆新樓泌尿科 敬祝您聖誕快樂、新年快樂"><b class="led"></b><div class="trk"><div><span><em class="kb">麻豆新樓・泌尿科</em>　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span><span aria-hidden="true"><em class="kb">麻豆新樓・泌尿科</em>　敬祝您 聖誕快樂・新年快樂 🎄　✝ 以馬內利，願神與你同在（馬太福音 1:23）　✦ 「因有一嬰孩為我們而生」——願和平之君賜你平安（以賽亞書 9:6）　✦ 願耶穌基督的愛充滿你的家　✦ 願主賜福你、保護你，使你身心靈都蒙福（民數記 6:24）　✦ 新的一年，主恩滿溢、年年順暢 ✨　</span></div></div></div>
@@ -2044,6 +2061,8 @@ function placeBar(){
   const ox=vw<600?Math.min(0,Math.max(vw-iw,Math.max((r+vw)/2,vw-40*s)-718*s)):(vw-iw)/2;   // 空位不夠時，讓杯子右緣貼齊螢幕右緣，露出最多
   let st=$("#barPos");if(!st){st=document.createElement("style");st.id="barPos";document.head.append(st);}
   st.textContent=`#lyricsDialog::backdrop{background-size:${iw}px ${ih}px;background-position:${ox}px ${oy}px}`;
+  const f=$("#cfan"),dr=d.getBoundingClientRect();   // 吊扇：照片中天花板吊燈接座（x≈470, y≈44）
+  f.style.cssText=`--s:${s.toFixed(3)};transform:translate(${ox+470*s-dr.left-d.clientLeft}px,${oy+44*s-dr.top-d.clientTop}px)`;
 }
 addEventListener("resize",placeBar);
 // 照片中螢幕的四角（照片像素），畫面 360×640 依透視貼上；toLocal 供歌詞位置換算回畫面座標
