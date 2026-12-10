@@ -99,7 +99,9 @@ h2{margin:0 0 16px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:c
 .sky{position:relative;width:100%;aspect-ratio:16/9;min-height:300px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#070b24 0,#141a44 55%,#3a0f26 100%);border:1px solid var(--line);box-shadow:0 22px 44px rgba(0,0,0,.4)}
 .sky canvas,.sky svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sky svg{pointer-events:none}
-.cap{position:absolute;left:12px;bottom:12px;max-width:min(78%,440px);background:rgba(5,6,24,.66);border:1px solid var(--line);border-radius:12px;padding:8px 14px;opacity:0;transition:opacity .4s}
+.sky canvas{z-index:1}
+.skyw{position:relative}
+.cap{z-index:2;position:absolute;left:12px;bottom:12px;max-width:min(78%,440px);background:rgba(5,6,24,.66);border:1px solid var(--line);border-radius:12px;padding:8px 14px;opacity:0;transition:opacity .4s}
 .cap.on{opacity:1}
 .cap b{display:block;font:900 clamp(17px,3vw,22px) "Noto Serif TC",serif;color:#fff0c8}
 .cap span{font-size:13px;color:var(--dim)}
@@ -114,7 +116,7 @@ h2{margin:0 0 16px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:c
 footer{text-align:center;padding:30px 16px 46px;color:rgba(233,207,155,.7);font-size:13px;position:relative;z-index:2}
 footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
 @media(max-width:700px){.cd,.ft{grid-template-columns:minmax(0,1fr)}.tube{margin:0 auto}.sq{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.sky{min-height:280px}.cp{font-size:22px;padding:12px 5px;letter-spacing:.06em}.tri{gap:8px}.card{padding:12px 10px}.card p{font-size:12.5px;line-height:1.65;margin-bottom:5px}.card .to{font-size:15px}.card .from{font-size:17px}form.who{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.who .btn{grid-column:1/-1}}
+@media(max-width:600px){.sky{min-height:280px}.cap{position:static;max-width:none;margin-top:10px;opacity:1;background:rgba(0,0,0,.25)}.cap:not(.on){display:none}.cp{font-size:22px;padding:12px 5px;letter-spacing:.06em}.tri{gap:8px}.card{padding:12px 10px}.card p{font-size:12.5px;line-height:1.65;margin-bottom:5px}.card .to{font-size:15px}.card .from{font-size:17px}form.who{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.who .btn{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.card,.flap,.stage{transition:none}.shake{animation:none}}
 </style>
 </head>
@@ -171,6 +173,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
 
 <section class="band" aria-labelledby="skT">
   <h2 id="skT">夜空大秀：馬年交棒給羊年</h2>
+  <div class="skyw">
   <div class="sky" id="sky">
     <canvas id="skyCv" aria-label="無人機與煙火動畫"></canvas>
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -181,6 +184,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
       </g>
       <g fill="#ffd98a" opacity=".55"><rect x="780" y="720" width="6" height="8"/><rect x="814" y="760" width="6" height="8"/><rect x="1120" y="800" width="6" height="8"/><rect x="200" y="820" width="6" height="8"/><rect x="1300" y="790" width="6" height="8"/></g>
     </svg>
+  </div>
     <div class="cap" id="cap"><b id="capB"></b><span id="capS"></span></div>
   </div>
   <div class="prog" aria-hidden="true"><i id="prog"></i></div>
@@ -189,7 +193,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
     <button class="btn" id="btnTower" type="button">101 煙火秀</button>
     <button class="btn" id="btnStop" type="button">停止</button>
   </div>
-  <p class="note">配樂〈羊咩咩來囉〉約 76 秒，開演時從頭播放：馬謝幕奔離 → 羊登場 → 泌尿科三連（腎、水滴、愛心）→ 福字收尾。注意：國曆元旦仍是馬年，羊年要到 2027/2/6 春節才開始。</p>
+  <p class="note">配樂〈羊咩咩來囉〉約 76 秒，開演時從頭播放並跟著歌曲對時：星球升空 → 馬奔離 → 羊咩咩登場 → 3D 泌尿道（轉個角度看腎在後、膀胱在前）→ 跳動的 3D 心臟與心電圖 → 福字斗方 → 新春快樂與 101 煙火。注意：國曆元旦仍是馬年，羊年要到 2027/2/6 春節才開始。</p>
 </section>
 
 <section class="band" aria-labelledby="ftT">
@@ -393,46 +397,15 @@ if (!RM) {
 
 /* ---------- sky show: drones + tower fireworks ---------- */
 const sky = $('sky'), sc = $('skyCv'), sx = sc.getContext('2d');
-let SW = 0, SH = 0, dr = [], sR = [], sP = [], cur = null, mode = {}, timers = [], t0 = 0, total = 0, skyOn = false, skyRun = false;
-const off = document.createElement('canvas'); off.width = off.height = 160;
-const oc = off.getContext('2d', {willReadFrequently: true});
-const sample = fn => {
-  oc.clearRect(0, 0, 160, 160); oc.globalCompositeOperation = 'source-over'; oc.fillStyle = '#fff'; fn(oc);
-  const d = oc.getImageData(0, 0, 160, 160).data, pts = [];
-  for (let y = 0; y < 160; y += 2) for (let x = 0; x < 160; x += 2) if (d[(y * 160 + x) * 4 + 3] > 128) pts.push([x / 160, y / 160]);
-  for (let k = pts.length - 1; k > 0; k--) { const j = Math.random() * (k + 1) | 0; [pts[k], pts[j]] = [pts[j], pts[k]]; }
-  return pts;
-};
-const glyph = ch => c => { c.font = 'bold 138px "LXGW WenKai TC","Noto Serif TC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 80, 86); };
-const kidney = c => {
-  c.beginPath(); c.ellipse(48, 80, 28, 46, -.15, 0, 7); c.ellipse(112, 80, 28, 46, .15, 0, 7); c.fill();
-  c.globalCompositeOperation = 'destination-out';
-  c.beginPath(); c.arc(80, 82, 21, 0, 7); c.fill();
-};
-const drop = c => { c.beginPath(); c.moveTo(80, 14); c.quadraticCurveTo(128, 82, 128, 102); c.arc(80, 102, 48, 0, Math.PI); c.quadraticCurveTo(32, 82, 80, 14); c.fill(); };
-const heart = c => { c.beginPath(); c.moveTo(80, 140); c.bezierCurveTo(8, 92, 18, 26, 80, 56); c.bezierCurveTo(142, 26, 152, 92, 80, 140); c.fill(); };
+let SW = 0, SH = 0, dr = [], sR = [], sP = [], timers = [], total = 0, skyOn = false, skyRun = false;
 const sizeSky = () => {
   const d = Math.min(devicePixelRatio || 1, 2);
   SW = sky.clientWidth; SH = sky.clientHeight;
   sc.width = SW * d; sc.height = SH * d; sx.setTransform(d, 0, 0, d, 0, 0);
-  const n = SW < 600 ? 520 : 900;
-  while (dr.length < n) dr.push({x: SW / 2, y: SH + 20, bx: SW / 2, by: SH + 20, c: '#fff'});
-  dr.length = n;
-  if (cur) place(cur);
 };
 const skyRO = new ResizeObserver(sizeSky); skyRO.observe(sky);
 /* tower geometry follows the SVG skyline (viewBox 1600x900, xMidYMax slice) */
 const towerGeo = () => { const s2 = Math.max(SW / 1600, SH / 900), ox = (SW - 1600 * s2) / 2, oy = SH - 900 * s2, P = (x, y) => ({x: ox + x * s2, y: oy + y * s2}); return {top: P(800, 338), tiers: [[654,40],[614,35],[574,31],[534,27],[494,23],[454,19]].map(([y, h]) => ({l: P(800 - h, y), r: P(800 + h, y)}))}; };
-function place(c){
-  cur = c;
-  const sc2 = Math.min(SW * .5, SH * .62), cx0 = SW * c.cx, cy0 = SH * .4;
-  dr.forEach((d, k) => {
-    const p = c.pts[k % c.pts.length], extra = k >= c.pts.length;
-    d.bx = cx0 + (p[0] - .5) * sc2 + (extra ? Math.random() * 4 - 2 : 0);
-    d.by = cy0 + (p[1] - .5) * sc2 + (extra ? Math.random() * 4 - 2 : 0);
-    d.c = c.cols[k % c.cols.length];
-  });
-}
 const PAL = [['#ffd166','#fff5dc'],['#ff4d4d','#ffd166'],['#5dff9a','#d6ffe4'],['#6fb8ff','#ffffff'],['#c18cff','#ffb3f0'],['#ff8fa3','#ff4d6d'],['#3ee0e0','#b5fff6'],['#ff9f43','#ffe08a']];
 const TYPES = ['peony','chrys','ring','double','heart','star','willow','palm','crossette','glitter'];
 let em = [];
@@ -470,44 +443,192 @@ const towerShow = () => {
     G.tiers.forEach(tr => { fountain(tr.l, -1, 2200, '#ffd98a'); fountain(tr.r, 1, 2200, '#ffd98a'); });
   });
 };
-const SEQ = [
-  {f: glyph('馬'), cols: ['#ffd166', '#ffb347'], b: '馬年謝幕', s: '奔騰了一整年，辛苦了。'},
-  {run: 1, b: '馬兒奔離', s: '撒開四蹄，把夜空讓給下一位。'},
-  {f: glyph('羊'), cols: ['#fff5dc', '#ffd6e0'], bob: 1, b: '羊年登場', s: '三陽開泰，喜氣洋洋。'},
-  {f: kidney, cols: ['#ff6b5e', '#e8453c'], b: '腎氣十足', s: '兩顆腎顧乎好，元氣底氣攏總來。'},
-  {f: drop, cols: ['#7fd3ff', '#bfe9ff'], b: '年年順暢', s: '該通的通，該順的順。'},
-  {f: heart, cols: ['#ff4d6d', '#ff8fa3'], b: '心繫健康', s: '把健康放在心上，新年安心又放心。'},
-  {f: glyph('福'), cols: ['#fbe3a0', '#e8bd5b'], fin: 1, b: '福到人間', s: '祝你新春快樂，福氣滿滿一整年。'}
+/* ---- drone engine: 3D points in world units, spring flight, glow with trails ---- */
+const TAU = Math.PI * 2;
+let N = 0, scene = -1, el = 0, lastNow = 0, map = null, land = false, capI = -1, gen = null;
+const L = (a, b) => u => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] ?? 0];
+const E = (cx, cy, rx, ry, a0 = 0, a1 = TAU, z = 0, rot = 0) => u => { const a = a0 + (a1 - a0) * u, x = Math.cos(a) * rx, y = Math.sin(a) * ry; return [cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot), z]; };
+const B = (p0, p1, p2, p3, z = 0) => u => { const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u; return [a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1], typeof z === 'function' ? z(u) : z]; };
+const clen = f => { let s = 0, p = f(0); for (let i = 1; i <= 20; i++) { const q = f(i / 20); s += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; } return s; };
+/* part = [curve, [h,s,l], closed, weight] */
+const alloc = (parts, n) => {
+  const w = parts.map(p => clen(p[0]) * (p[3] || 1)), tot = w.reduce((a, b) => a + b, 0);
+  const c = w.map(x => Math.max(2, Math.floor(n * x / tot)));
+  let s = c.reduce((a, b) => a + b, 0), i = 0;
+  while (s > n) { const j = c.indexOf(Math.max(...c)); c[j]--; s--; }
+  while (s < n) { c[i++ % c.length]++; s++; }
+  return c;
+};
+const curves = fn => { let cnt = null; return (t, n) => {
+  const parts = fn(t), out = [];
+  if (!cnt || cnt.n !== n) { cnt = alloc(parts, n); cnt.n = n; }
+  parts.forEach((p, i) => { const m = cnt[i]; for (let k = 0; k < m; k++) { const q = p[0](p[2] ? k / m : (m === 1 ? .5 : k / (m - 1))); out.push([q[0], q[1], q[2], p[1]]); } });
+  return out;
+}; };
+/* glyph outline + light fill, sampled from an offscreen canvas */
+const gcv = document.createElement('canvas'); gcv.width = 560; gcv.height = 300;
+const gx = gcv.getContext('2d', {willReadFrequently: true});
+const glyphPts = (paint, n) => {
+  const W2 = 560, H2 = 300; gx.clearRect(0, 0, W2, H2); gx.fillStyle = '#fff'; gx.textAlign = 'center'; gx.textBaseline = 'middle'; paint(gx, W2, H2);
+  const d = gx.getImageData(0, 0, W2, H2).data, on = (x, y) => x >= 0 && y >= 0 && x < W2 && y < H2 && d[(y * W2 + x) * 4 + 3] > 120;
+  const edge = [], fill = [];
+  for (let y = 0; y < H2; y += 2) for (let x = 0; x < W2; x += 2) if (on(x, y)) {
+    if (!on(x - 3, y) || !on(x + 3, y) || !on(x, y - 3) || !on(x, y + 3)) edge.push([x, y]); else if (x % 8 === 0 && y % 8 === 0) fill.push([x, y]);
+  }
+  const take = (a, k) => Array.from({length: k}, (_, i) => a[Math.floor(i * a.length / k)] || a[0]);
+  const ne = Math.round(n * .78), u = H2 / 2 / .95;
+  return take(edge, ne).concat(take(fill.length ? fill : edge, n - ne)).map(([x, y]) => [(x - W2 / 2) / u, (y - H2 / 2) / u, 0]);
+};
+const font = px => 'bold ' + px + 'px "LXGW WenKai TC","Noto Serif TC",serif';
+const heart2 = q => [16 * Math.sin(q) ** 3 / 17, -(13 * Math.cos(q) - 5 * Math.cos(2 * q) - 2 * Math.cos(3 * q) - Math.cos(4 * q)) / 17];
+
+/* --- scenes --- */
+const horse = curves(t => {
+  const run = Math.max(0, t - 8.5), ox = (run / 3.5) ** 2 * 3.4, ph = t * (7 + run * 3), bob = .035 * Math.sin(2 * ph);
+  const P = (x, y) => [x + ox, y + bob], G = [42, 95, 62], M = [26, 95, 58], LG = [40, 80, 54];
+  const parts = [
+    [B(P(-.5, -.15), P(-.2, -.25), P(.15, -.2), P(.38, -.2)), G],
+    [B(P(-.5, -.15), P(-.63, -.08), P(-.6, .1), P(-.42, .16)), G],
+    [B(P(-.42, .16), P(-.1, .23), P(.15, .23), P(.36, .14)), G],
+    [L(P(.36, .14), P(.48, .02)), G],
+    [B(P(.35, -.18), P(.45, -.35), P(.52, -.55), P(.56, -.66)), G],
+    [B(P(.48, .02), P(.6, -.12), P(.7, -.3), P(.74, -.4)), G],
+    [B(P(.56, -.66), P(.68, -.68), P(.86, -.52), P(.98, -.44)), G],
+    [L(P(.98, -.44), P(.97, -.33)), G],
+    [B(P(.97, -.33), P(.88, -.31), P(.8, -.35), P(.74, -.4)), G],
+    [L(P(.58, -.68), P(.61, -.81)), G], [L(P(.61, -.81), P(.65, -.69)), G],
+    [E(.8 + ox, -.53 + bob, .018, .018), [0, 0, 100], 1, 3]
+  ];
+  for (let j = 0; j < 4; j++) { const q = B(P(.35, -.18), P(.45, -.35), P(.52, -.55), P(.56, -.66))(.15 + j * .22), w = .045 * Math.sin(ph + j); parts.push([B(q, [q[0] - .08, q[1] - .02 + w], [q[0] - .16, q[1] + .03], [q[0] - .24, q[1] + .03 + w]), M]); }
+  for (let j = 0; j < 2; j++) { const w = .07 * Math.sin(ph + j * .6), b0 = P(-.5, -.13); parts.push([B(b0, [b0[0] - .18, b0[1] - .1 + w], [b0[0] - .34, b0[1] + .06 - w], [b0[0] - .42 + j * .06, b0[1] + .32 + w]), M]); }
+  [[.3, 0, -.12, 1], [.3, .55, .22, 1], [-.38, Math.PI, -.12, 0], [-.38, Math.PI + .55, .22, 0]].forEach(([hx, f, z, front]) => {
+    const a1 = (front ? .55 : .45) * Math.sin(ph + f) - (front ? 0 : .05), bend = .95 * Math.max(0, Math.sin(ph + f + 1.4));
+    const a2 = front ? a1 - bend : a1 + bend * .7, hip = P(hx, .13), knee = [hip[0] + .3 * Math.sin(a1), hip[1] + .3 * Math.cos(a1)], foot = [knee[0] + .3 * Math.sin(a2), knee[1] + .3 * Math.cos(a2)];
+    const c = z > 0 ? [LG[0], LG[1], LG[2] - 14] : LG;
+    parts.push([L([...hip, z], [...knee, z]), c, 0, 1.5], [L([...knee, z], [...foot, z]), c, 0, 1.5], [L([...foot, z], [foot[0] + .06, foot[1], z]), [30, 90, 70]]);
+  });
+  return parts;
+});
+const sheep = curves(t => {
+  const e = Math.min(1, t / 2.2), ox = -2.8 * (1 - e) ** 2, hop = -Math.abs(Math.sin(t * 5.5)) * .16, P = (x, y, z = 0) => [x + ox, y + hop, z];
+  const W = [45, 35, 96], H = [32, 70, 82], GD = [40, 92, 62], PK = [345, 90, 72];
+  const fluff = u => { const a = u * TAU, r = 1 + .08 * Math.sin(9 * a); return P(-.1 + .56 * r * Math.cos(a), .12 + .38 * r * Math.sin(a), .1); };
+  const spiral = (cx, dir) => u => { const a = u * TAU * 1.6, r = .1 * (1 - u * .75); return P(cx + dir * r * Math.cos(a), -.27 + r * Math.sin(a), -.15); };
+  const sh = (fn) => u => { const q = fn(u); return [q[0] + ox, q[1] + hop, q[2]]; };
+  const parts = [
+    [fluff, W, 1],
+    [u => { const q = E(-.68, .02, .07, .06)(u); return [q[0] + ox, q[1] + hop, .1]; }, W, 1],
+    [sh(E(.42, -.12, .2, .24, 0, TAU, -.15)), H, 1],
+    [sh(E(.42, -.37, .13, .06, Math.PI, TAU, -.15)), W],
+    [spiral(.24, -1), GD], [spiral(.6, 1), GD],
+    [sh(E(.2, -.1, .09, .035, 0, TAU, -.15, .5)), H, 1], [sh(E(.64, -.1, .09, .035, 0, TAU, -.15, -.5)), H, 1],
+    [sh(E(.36, -.13, .022, .03, 0, TAU, -.2)), [200, 90, 80], 1, 3], [sh(E(.48, -.13, .022, .03, 0, TAU, -.2)), [200, 90, 80], 1, 3],
+    [sh(E(.31, -.02, .04, .02, 0, TAU, -.2)), PK, 1, 2], [sh(E(.53, -.02, .04, .02, 0, TAU, -.2)), PK, 1, 2],
+    [sh(E(.42, -.03, .05, .035, .2 * Math.PI, .8 * Math.PI, -.2)), PK, 0, 2]
+  ];
+  [-.45, -.25, .05, .25].forEach((x, i) => { const k = .05 * Math.sin(t * 11 + i * 1.7); parts.push([L(P(x, .46), P(x + k, .64)), W]); });
+  for (let j = 0; j < 3; j++) { const p = (t * .32 + j / 3) % 1, cx = .85 + .12 * Math.sin(p * 6 + j) + ox, cy = -.25 - p * .85, s = .07 + p * .06; parts.push([u => { const q = heart2(u * TAU); return [cx + q[0] * s, cy + q[1] * s, -.2]; }, [345, 95, 72 - p * 18], 1, 2]); }
+  return parts;
+});
+const tract = curves(t => {
+  const K = [8, 75, 58], U = [42, 45, 86], BL = [48, 95, 60], AD = [45, 90, 62], FL = [195, 95, 66];
+  const kid = s => u => { const a = u * TAU, hil = s > 0 ? Math.PI : 0, da = Math.atan2(Math.sin(a - hil), Math.cos(a - hil)), r = 1 - .62 * Math.exp(-da * da / .3), x = .2 * r * Math.cos(a), y = .29 * r * Math.sin(a), ro = s * .22; return [s * .42 + x * Math.cos(ro) - y * Math.sin(ro), -.42 + x * Math.sin(ro) + y * Math.cos(ro), .3]; };
+  const ure = s => B([s * .33, -.38], [s * .22, -.1], [s * .3, .25], [s * .15, .5], u => .3 - .4 * u);
+  const bl = u => { const a = u * TAU, sn = Math.sin(a); return [.32 * Math.cos(a) * (1 - .08 * sn), .68 + (sn > 0 ? .22 : .15) * sn, -.1]; };
+  const parts = [[kid(-1), K, 1], [kid(1), K, 1], [E(-.38, -.74, .11, .06, Math.PI, TAU, .3, .3), AD], [E(.38, -.74, .11, .06, Math.PI, TAU, .3, -.3), AD], [ure(-1), U], [ure(1), U], [bl, BL, 1], [L([0, .87, -.1], [0, 1.06, -.1]), U]];
+  [-1, 1].forEach(s => { for (let j = 0; j < 4; j++) { const q = ure(s)((t * .35 + j / 4) % 1); parts.push([E(q[0], q[1], .02, .02, 0, TAU, q[2]), FL, 1, 3]); } });
+  return parts;
+});
+const ecg = p => .08 * Math.exp(-(((p - .2) / .04) ** 2)) + (p > .44 && p < .48 ? (p - .44) / .04 : p >= .48 && p < .52 ? 1 - (p - .48) / .02 * 1.3 : p >= .52 && p < .55 ? -.3 + (p - .52) / .03 * .3 : 0) + .15 * Math.exp(-(((p - .72) / .06) ** 2));
+const heart = curves(t => {
+  const p = (t % .86) / .86, beat = 1 + .1 * Math.exp(-(((p - .05) / .05) ** 2)) + .06 * Math.exp(-(((p - .3) / .06) ** 2)), parts = [];
+  for (let i = -3; i <= 3; i++) { const l = i / 3.4, sc = .62 * beat * Math.sqrt(1 - l * l), z = l * .3; parts.push([u => { const q = heart2(u * TAU); return [q[0] * sc, q[1] * sc - .12, z]; }, [350 + i * 4, 90, 58 + (3 - Math.abs(i)) * 4], 1]); }
+  parts.push([u => [-1.3 + 2.6 * u, .86 - .26 * ecg(((u * 2.2 - t * .75) % 1 + 1) % 1), 0], [140, 85, 58], 0, .8]);
+  return parts;
+});
+const glyphScene = (paint, tint, extra) => { let cache = null; return (t, n) => {
+  const ne = extra ? Math.round(n * .22) : 0;
+  if (!cache || cache.n !== n) { cache = glyphPts(paint, n - ne).concat(extra ? extra(ne) : []); cache.n = n; }
+  return cache.map((q, i) => [q[0], q[1], q[2], i >= n - ne ? [0, 85, 52 + 10 * Math.sin(t * 4 + i * .3)] : tint(q, t, i)]);
+}; };
+const diamond = n => { const c = [[0, -1.02], [1.02, 0], [0, 1.02], [-1.02, 0]], out = []; for (let i = 0; i < n; i++) { const u = i / n * 4, s = Math.floor(u), f = u - s, a = c[s], b = c[(s + 1) % 4]; out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, .05]); } return out; };
+const fu = glyphScene((c, W2, H2) => { c.font = font(250); c.fillText('福', W2 / 2, H2 / 2 + 8); }, (q, t) => { const sw = -1.6 + (t * .9) % 3.2; return [44, 95, 56 + 30 * Math.exp(-((q[0] + q[1] * .4 - sw) ** 2) / .04)]; }, diamond);
+const fin = glyphScene((c, W2, H2) => { c.font = font(132); c.fillText('新春快樂', W2 / 2, H2 / 2 + 6); }, (q, t) => { const w = .5 + .5 * Math.sin(q[0] * 2.2 - t * 2.4); return [8 + 38 * w, 95, 56 + 14 * w]; });
+const intro = (() => { let cache = null; return (t, n) => {
+  if (!cache || cache.n !== n) { cache = []; cache.n = n; const ns = Math.round(n * .78); for (let i = 0; i < ns; i++) { const y = 1 - 2 * (i + .5) / ns, r = Math.sqrt(1 - y * y), a = i * 2.39996; cache.push([Math.cos(a) * r, y, Math.sin(a) * r, 0]); } for (let i = ns; i < n; i++) { const a = (i - ns) / (n - ns) * TAU; cache.push([Math.cos(a), 0, Math.sin(a), 1]); } }
+  const br = .72 * (1 + .04 * Math.sin(t * 2.2)), tl = .42;
+  return cache.map(q => q[3] ? [q[0] * 1.2, q[2] * 1.2 * Math.sin(tl), q[2] * 1.2 * Math.cos(tl), [42, 95, 64]] : [q[0] * br, q[1] * br, q[2] * br, [((200 + q[1] * 120 + t * 50) % 360 + 360) % 360, 90, 62]]);
+}; })();
+const SCN = [
+  {d: 9000, g: intro, rot: t => t * .55, caps: [[0, '夜空點亮', '無人機從城市升空，旋成一顆星球。']]},
+  {d: 12000, g: horse, rot: t => -.28 + .08 * Math.sin(t * .5), caps: [[0, '馬年謝幕', '奔騰了一整年，辛苦了。'], [8.5, '馬兒奔離', '撒開四蹄，把夜空讓給下一位。']]},
+  {d: 11000, g: sheep, rot: t => .25 * Math.sin(t * .8), caps: [[0, '羊咩咩來囉', '三陽開泰，蹦蹦跳跳登場。']]},
+  {d: 12000, g: tract, rot: t => .6 * Math.sin(t * .45), caps: [[0, '腎氣十足', '雙腎在後、膀胱在前，轉個角度就看得出來。'], [6, '一路順暢', '腎盂、輸尿管到膀胱，水流暢通無阻。']]},
+  {d: 10000, g: heart, rot: t => t * .9, caps: [[0, '心繫健康', '心跳穩穩的，新的一年才跑得遠。']]},
+  {d: 11000, g: fu, rot: t => .5 * Math.sin(t * .6), caps: [[0, '福到人間', '福氣滿滿，一整年都用得到。']]},
+  {d: 10500, g: fin, rot: t => .3 * Math.sin(t * .7), fin: 1, caps: [[0, '新春快樂', '丁未羊年，祝你平安、健康、順心。']]}
 ];
-const STEP = 10800; /* 7 scenes span the 76-second song */
+const STARTS = SCN.reduce((a, s, i) => (a.push(i ? a[i - 1] + SCN[i - 1].d : 0), a), []);
+total = STARTS[STARTS.length - 1] + SCN[SCN.length - 1].d;
+const view = () => ({S: Math.min(SW / 2.8, SH * .36), CX: SW / 2, CY: SH * .42});
+const project = (x, y, z, rot, v) => { const c = Math.cos(rot), s = Math.sin(rot), xr = x * c + z * s, zr = -x * s + z * c, f = 2.8 / (2.8 + zr); return [v.CX + xr * v.S * f, v.CY + y * v.S * f, f]; };
 const caption = (b, s) => { $('capB').textContent = b; $('capS').textContent = s; $('cap').classList.toggle('on', !!b); };
+const enter = i => {
+  scene = i; capI = -1; gen = SCN[i].g;
+  const v = view(), rot = SCN[i].rot(0), pts = gen(0, N);
+  const ds = dr.map((d, k) => [project(d.x, d.y, d.z, d.rot || 0, v)[0], k]).sort((a, b) => a[0] - b[0]);
+  const ts = pts.map((q, k) => [project(q[0], q[1], q[2], rot, v)[0], k]).sort((a, b) => a[0] - b[0]);
+  map = new Array(N); ds.forEach((e, j) => { map[e[1]] = ts[j][1]; });
+  if (SCN[i].fin) towerShow();
+};
 const stopShow = () => {
-  timers.forEach(clearTimeout); timers = []; em = []; mode = {}; skyRun = false; caption('', '');
-  dr.forEach(d => { d.by = SH + 30; }); cur = null; $('prog').style.width = '0';
-  setTimeout(() => { if (!skyRun) skyOn = false; }, 3500);
+  timers.forEach(clearTimeout); timers = []; em = []; caption('', ''); $('prog').style.width = '0';
+  if (skyRun) land = true;
+  skyRun = false; scene = -1;
+  setTimeout(() => { if (!skyRun && !land) skyOn = false; }, 3500);
 };
 const runShow = () => {
-  stopShow(); skyRun = true; t0 = performance.now(); total = SEQ.length * STEP;
-  dr.forEach(d => { d.x = SW / 2 + (Math.random() - .5) * SW * .5; d.y = SH + 10 + Math.random() * 30; });
-  SEQ.forEach((st, k) => timers.push(setTimeout(() => {
-    caption(st.b, st.s);
-    mode = {run: st.run, bob: st.bob, off: 0, v: 1};
-    if (st.f) place({pts: sample(st.f), cols: st.cols, cx: .5});
-    if (st.fin) towerShow();
-  }, k * STEP)));
-  timers.push(setTimeout(stopShow, total));
+  stopShow(); land = false; skyRun = true; el = 0; lastNow = performance.now();
+  N = SW < 600 ? 460 : 820;
+  dr = Array.from({length: N}, (_, i) => { const gxp = -2.4 + 4.8 * (i + Math.random()) / N, gz = Math.random() * .8 - .4; return {x: gxp, y: 1.3, z: gz, gx: gxp, gy: 1.3, gz, vx: 0, vy: 0, vz: 0, h: 42, s: 90, l: 70, a: 0, k: .6 + Math.random() * .8, rot: 0}; });
   startSky();
 };
-const skyLoop = now => {
-  sx.clearRect(0, 0, SW, SH); sx.globalCompositeOperation = 'lighter';
-  if (mode.run) { mode.off += mode.v; mode.v = Math.min(mode.v * 1.035, 40); }
-  const ease = RM ? 1 : .05, tt = now / 1000;
-  dr.forEach((d, k) => {
-    const tx = d.bx + (mode.off || 0), ty = d.by + (mode.bob ? Math.sin(tt * 5) * 10 * (1 - Math.abs(Math.sin(tt * 2.5))) : 0) + (mode.run ? Math.sin(tt * 14 + k) * 2 : 0);
-    d.x += (tx - d.x) * ease; d.y += (ty - d.y) * ease;
-    if (d.y < SH + 8) { sx.globalAlpha = .75 + .25 * Math.sin(tt * 3 + k); sx.fillStyle = d.c; sx.fillRect(d.x - 1, d.y - 1, 2.2, 2.2); }
+const stepDrones = (now, v) => {
+  const dt = Math.min(50, now - lastNow); lastNow = now;
+  if (skyRun) {
+    el = (!song.paused && song.currentTime > 0) ? song.currentTime * 1000 : el + dt;
+    if (el >= total) { stopShow(); return; }
+    let i = 0; while (i < SCN.length - 1 && el >= STARTS[i + 1]) i++;
+    if (i !== scene) enter(i);
+    const age = (el - STARTS[i]) / 1000, sc = SCN[i], caps = sc.caps;
+    let ci = 0; while (ci < caps.length - 1 && age >= caps[ci + 1][0]) ci++;
+    if (ci !== capI) { capI = ci; caption(caps[ci][1], caps[ci][2]); }
+    const pts = gen(age, N), rot = sc.rot(age), stiff = .006 + .2 * Math.min(1, Math.max(0, (age - .3) / 2.4)) ** 2;
+    $('prog').style.width = Math.min(100, el / total * 100) + '%';
+    dr.forEach((d, k) => {
+      const q = pts[map[k]], c = q[3];
+      if (RM) { d.x = q[0]; d.y = q[1]; d.z = q[2]; } else { const st = Math.min(.32, stiff * d.k); d.vx = d.vx * .84 + (q[0] - d.x) * st; d.vy = d.vy * .84 + (q[1] - d.y) * st; d.vz = d.vz * .84 + (q[2] - d.z) * st; d.x += d.vx; d.y += d.vy; d.z += d.vz; }
+      d.h += (c[0] - d.h) * .08; d.s += (c[1] - d.s) * .08; d.l += (c[2] - d.l) * .08; d.a = Math.min(1, d.a + .02); d.rot = rot;
+    });
+  } else if (land) {
+    let any = false;
+    dr.forEach(d => { d.vx = d.vx * .86 + (d.gx - d.x) * .01; d.vy = d.vy * .86 + (d.gy - d.y) * .01; d.vz = d.vz * .86 + (d.gz - d.z) * .01; d.x += d.vx; d.y += d.vy; d.z += d.vz; d.a = Math.max(0, d.a - .012); if (d.a > 0) any = true; });
+    if (!any) { land = false; dr = []; }
+  }
+  const r0 = Math.max(.9, v.S / 170);
+  dr.forEach(d => {
+    if (d.a <= 0) return;
+    const [X, Y, f] = project(d.x, d.y, d.z, d.rot, v), col = 'hsl(' + d.h.toFixed(0) + ',' + d.s.toFixed(0) + '%,';
+    sx.globalAlpha = d.a * .2 * f; sx.fillStyle = col + d.l.toFixed(0) + '%)'; sx.beginPath(); sx.arc(X, Y, r0 * 3.4 * f, 0, TAU); sx.fill();
+    sx.globalAlpha = d.a * Math.min(1, f * .95); sx.fillStyle = col + Math.min(96, d.l + 22).toFixed(0) + '%)'; sx.beginPath(); sx.arc(X, Y, r0 * f, 0, TAU); sx.fill();
   });
   sx.globalAlpha = 1;
+};
+const skyLoop = now => {
+  const v = view();
+  sx.globalCompositeOperation = 'destination-out'; sx.fillStyle = 'rgba(0,0,0,.34)'; sx.fillRect(0, 0, SW, SH);
+  sx.globalCompositeOperation = 'lighter';
+  if (skyRun || land) stepDrones(now, v); else lastNow = now;
   const kk = Math.max(.35, Math.min(SW, SH) / 700);
   for (let k = em.length - 1; k >= 0; k--) {
     const e = em[k]; if (now > e.until) { em.splice(k, 1); continue; }
@@ -526,8 +647,7 @@ const skyLoop = now => {
     sx.globalAlpha = p.tw ? (Math.random() < .5 ? p.l : p.l * .15) : p.l; sx.fillStyle = p.c; sx.fillRect(p.x - p.sz, p.y - p.sz, p.sz * 2, p.sz * 2);
   }
   sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over';
-  if (skyRun) $('prog').style.width = Math.min(100, (now - t0) / total * 100) + '%';
-  if (skyOn || sR.length || sP.length || em.length) requestAnimationFrame(skyLoop); else sx.clearRect(0, 0, SW, SH);
+  if (skyOn || land || sR.length || sP.length || em.length) requestAnimationFrame(skyLoop); else sx.clearRect(0, 0, SW, SH);
 };
 function startSky(){ if (!skyOn) { skyOn = true; requestAnimationFrame(skyLoop); } }
 const fontsReady = () => (document.fonts && document.fonts.load ? document.fonts.load('bold 138px "LXGW WenKai TC"') : Promise.resolve()).catch(() => {});
