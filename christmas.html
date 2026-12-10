@@ -1401,9 +1401,16 @@ function unwrap(){
     };
     {const L=boxLook(cols[st.children.length]),o=b.querySelector(".obox");o.style.cssText=L.css;o.classList.toggle("bag",L.bag);}
     st.append(b);});
-  if(!d.open){let done=0;const go=()=>{if(!done++&&!d.open)d.showModal();};
+  if(!d.open){let done=0;const go=()=>{if(!done++&&!d.open){d.showModal();giftMusic(true);}};
     tableImg.decode().then(go,go);setTimeout(go,2500);}   // 等茶几照片載好再一起出現（網路太慢最多等 2.5 秒）
 }
+// 拆禮物音樂「最美的禮物就是你」：打開就播、重複播放；關閉拆禮物即停止，原本的音樂再接回來（同一時間只有一個聲音）
+const giftAu=new Audio("media/gift-music.mp3?v=1");giftAu.loop=true;giftAu.preload="none";
+function giftMusic(on){
+  if(on){videoOpen=true;bgm.pause();window.songSuspend();giftAu.currentTime=0;giftAu.play().catch(()=>{});}
+  else{giftAu.pause();videoOpen=false;if(!window.songRestore())resume();}}
+$("#openDialog").addEventListener("close",()=>giftMusic(false));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)giftAu.pause();else if($("#openDialog").open)giftAu.play().catch(()=>{});});
 const tableImg=new Image();tableImg.src="media/gift-table.jpg?v=1";   // 先預載茶几照片
 $("#heroGift").onclick=unwrap;
 $("#againGift").onclick=()=>{if(bagGifts)unwrap();else $("#openDialog").close();};
