@@ -617,9 +617,17 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 @keyframes gwiggle{0%,80%,100%{transform:none}85%{transform:rotate(-5deg)}90%{transform:rotate(5deg)}95%{transform:rotate(-3deg)}}
 @keyframes gshake{0%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 .oslot.opened .lid{transform:translate3d(34px,-78px,0) rotateZ(28deg)}
-/* 打開：蓋子＋蝴蝶結彈飛 → 整個盒子一起往桌面縮下淡出（不再一面一面變透明） → 禮物升起 */
-.obox{transition:opacity .4s ease-in .45s,transform .45s ease-in .45s}
-.oslot.opened .obox{opacity:0;transform:translateY(10px) scale(.7,.55)}
+/* 打開：蓋子＋蝴蝶結彈飛 → 盒子四面像花瓣往外攤開、倒在桌上 → 禮物從中間升起 */
+.cube>.f{transform-origin:50% 100%;transition:transform .65s cubic-bezier(.45,1.35,.6,1) .2s}
+.cube>.bt{height:var(--d);top:calc(var(--h) - var(--d)/2);transform-origin:50% 50%;transform:rotateX(90deg);backface-visibility:visible;filter:brightness(.8)}
+.oslot.opened .cube>.f{backface-visibility:visible}
+.oslot.opened .cube>.fr{transform:translateZ(calc(var(--d)/2)) rotateX(-90deg)}
+.oslot.opened .cube>.bk{transform:rotateY(180deg) translateZ(calc(var(--d)/2)) rotateX(-90deg)}
+.oslot.opened .cube>.rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2)) rotateX(-90deg)}
+.oslot.opened .cube>.lf{transform:rotateY(-90deg) translateZ(calc(var(--w)/2)) rotateX(-90deg)}
+.oslot.opened .cube>.bt{transform:rotateX(90deg)}
+.oslot.opened .obox{transform:scale(.8);transition:transform .6s .2s}.oslot.opened .prize{z-index:1;transform:translateY(10px)}   /* 攤開的盒片略縮小、禮物站在上面 */
+.oslot.opened .lid>.f{opacity:0;transition:opacity .35s .35s}.oslot.opened .bow{opacity:0}
 .oslot.opened .bow{transform:translate(34px,-78px) rotate(28deg)}
 .prize{position:absolute;left:50%;top:30px;width:118px;height:118px;margin-left:-59px;opacity:0;transform:translateY(40px) scale(.3);perspective:420px;
   transition:transform .8s cubic-bezier(.3,1.5,.5,1) .3s,opacity .35s .3s}
@@ -1356,7 +1364,7 @@ function unwrap(){
   $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;
   $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
-    b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
+    b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f bt"></i><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
     b.onclick=()=>{
       if(b.classList.contains("opened")){$("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;return;}   // 已打開：再點一下看說明
       if(b.classList.contains("shaking"))return;
