@@ -586,11 +586,11 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .oslot .sname{position:absolute;left:0;right:0;bottom:0;margin:0;font-size:12px;line-height:1.25;font-weight:800;color:var(--gold);opacity:0;transition:opacity .4s .6s}
 /* 立體禮盒（CSS 3D）：略為俯視，跟茶几照片的視角一致；盒身＋盒蓋＋緞帶＋蝴蝶結 */
 .obox{--w:64px;--h:50px;--d:64px;--lh:15px;--c:#d42a36;--c2:#e8434f;position:absolute;left:50%;bottom:44px;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2);perspective:800px;transform-origin:50% 100%}
-.oslot:nth-child(2) .obox{--c:#1f8a50;--c2:#35ad6c}.oslot:nth-child(3) .obox{--c:#2e58b8;--c2:#4a7ae0}
+.obox{--rb:#f6cf63;--pat:linear-gradient(#0000,#0000);--rs:linear-gradient(90deg,#0000 43%,var(--rb) 43% 57%,#0000 57%);--rt:var(--rs),linear-gradient(0deg,#0000 43%,var(--rb) 43% 57%,#0000 57%)}   /* 顏色／花紋／緞帶／尺寸由 JS 每次隨機 */
 .cube,.lid{position:absolute;transform-style:preserve-3d}
 .cube{inset:0;transform:rotateX(-24deg) rotateY(-32deg)}
 .obox .f{position:absolute;backface-visibility:hidden;
-  background:linear-gradient(90deg,#0000 43%,#f6cf63 43% 57%,#0000 57%),var(--c)}       /* 盒面＋直向金色緞帶 */
+  background:var(--rs),var(--pat),var(--c)}       /* 盒面＝緞帶＋花紋＋底色 */
 .cube>.f{width:var(--w);height:var(--h);left:0;top:0}
 .cube>.fr{transform:translateZ(calc(var(--d)/2))}
 .cube>.bk{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
@@ -599,16 +599,16 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .cube>.lf{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
 .lid{--W:calc(var(--w) + 8px);--D:calc(var(--d) + 8px);left:-4px;top:calc(var(--lh)*-1 + 2px);width:var(--W);height:var(--lh);
   transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
-.lid>.f{width:var(--W);height:var(--lh);left:0;top:0;background:linear-gradient(90deg,#0000 44%,#f6cf63 44% 56%,#0000 56%),var(--c2)}
+.lid>.f{width:var(--W);height:var(--lh);left:0;top:0;background:var(--rs),var(--pat),var(--c2)}
 .lid>.fr{transform:translateZ(calc(var(--D)/2))}
 .lid>.bk{transform:rotateY(180deg) translateZ(calc(var(--D)/2))}
 .lid>.rt,.lid>.lf{width:var(--D);left:calc((var(--W) - var(--D))/2);filter:brightness(.72)}
 .lid>.rt{transform:rotateY(90deg) translateZ(calc(var(--W)/2))}
 .lid>.lf{transform:rotateY(-90deg) translateZ(calc(var(--W)/2))}
 .lid>.tp{height:var(--D);top:calc(var(--D)/-2);transform:rotateX(90deg);filter:brightness(1.18);
-  background:linear-gradient(90deg,#0000 44%,#f6cf63 44% 56%,#0000 56%),linear-gradient(0deg,#0000 44%,#f6cf63 44% 56%,#0000 56%),var(--c2)}
-.bow{position:absolute;left:50%;bottom:calc(var(--h) + 2px);width:12px;height:10px;margin-left:-6px;border-radius:4px;background:#e9b640;box-shadow:inset 0 -2px 0 #b8862a;z-index:2;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .4s .2s}   /* 蝴蝶結：平面疊在盒蓋正中（不進 3D，才清晰） */
-.bow::before,.bow::after{content:"";position:absolute;bottom:2px;width:24px;height:19px;border:6px solid #f3c45a;border-radius:55% 55% 45% 45%;box-sizing:border-box;box-shadow:inset 0 2px 0 #fff8,0 1px 0 #b8862a}
+  background:var(--rt),var(--pat),var(--c2)}
+.bow{position:absolute;left:50%;bottom:calc(var(--h) + 2px);width:12px;height:10px;margin-left:-6px;border-radius:4px;background:var(--rb);box-shadow:inset 0 -2px 0 #0003;z-index:2;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .4s .2s}   /* 蝴蝶結：平面疊在盒蓋正中（不進 3D，才清晰） */
+.bow::before,.bow::after{content:"";position:absolute;bottom:2px;width:24px;height:19px;border:6px solid var(--rb);border-radius:55% 55% 45% 45%;box-sizing:border-box;box-shadow:inset 0 2px 0 #fff8,0 1px 0 #0004}
 .bow::before{right:6px;transform:rotate(-22deg);transform-origin:100% 100%}.bow::after{left:6px;transform:rotate(22deg);transform-origin:0 100%}
 .obox::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-16px;height:26px;border-radius:50%;background:radial-gradient(#0008,#0000 68%);z-index:-1}   /* 盒子在桌面上的影子 */
 .oslot:not(.opened) .obox{animation:gwiggle 2.4s ease-in-out infinite}
@@ -1355,12 +1355,31 @@ function pickPrizes(n){const out=[];
     const tot=pool.reduce((a,i)=>a+(PRIZES[i].w??1),0);let r=Math.random()*tot,k=pool[pool.length-1];
     for(const i of pool){r-=PRIZES[i].w??1;if(r<0){k=i;break;}}out.push(k);}
   lastPrize=out[out.length-1];return out;}
+// 禮盒外觀隨機：顏色、尺寸、花紋、緞帶樣式（同一輪不重複顏色）
+const BOXC=[["#d42a36","#e8434f","#f6cf63"],["#1f8a50","#35ad6c","#f6cf63"],["#2e58b8","#4a7ae0","#f2f4f7"],["#7b3fb0","#9659cc","#f6cf63"],
+  ["#e46a9a","#f28cb4","#ffffff"],["#16908e","#2bb3ad","#f2f4f7"],["#e0a81e","#f0c03e","#c62b34"],["#f1ede4","#fffdf8","#c62b34"],
+  ["#1f2f5c","#2f4580","#e9c46a"],["#e2702b","#f08a45","#1f6b45"]];
+const BOXPAT=[c=>"linear-gradient(#0000,#0000)",                                                    // 素面
+  c=>`repeating-linear-gradient(45deg,${c} 0 4px,#0000 4px 10px)`,                                     // 斜條紋
+  c=>`repeating-linear-gradient(90deg,${c} 0 3px,#0000 3px 9px)`,                                      // 直條紋
+  c=>`radial-gradient(${c} 1.7px,#0000 2.3px) 0 0/9px 9px`,                                            // 圓點
+  c=>`linear-gradient(90deg,${c} 50%,#0000 0) 0 0/12px 12px,linear-gradient(${c} 50%,#0000 0) 0 0/12px 12px`,   // 格紋
+  c=>`repeating-linear-gradient(-45deg,${c} 0 2px,#0000 2px 6px,${c} 6px 8px,#0000 8px 16px)`];          // 雙斜紋
+const BOXRIB=[["43%","57%"],["46.5%","53.5%"],["40%","45%","55%","60%"],null];   // 寬緞帶、細緞帶、雙緞帶、無緞帶（只有蝴蝶結）
+function boxLook(ci){const[c,c2,rb]=BOXC[ci],R=(a,b)=>a+Math.round(Math.random()*(b-a)),
+  light=ci===7,pc=light?"#c62b3455":(Math.random()<.5?"#ffffff38":"#00000026"),
+  pat=BOXPAT[Math.random()*BOXPAT.length|0](pc),rib=BOXRIB[Math.random()*BOXRIB.length|0],
+  g=d=>!rib?"linear-gradient(#0000,#0000)":rib.length===2?`linear-gradient(${d},#0000 ${rib[0]},${rb} ${rib[0]} ${rib[1]},#0000 ${rib[1]})`
+    :`linear-gradient(${d},#0000 ${rib[0]},${rb} ${rib[0]} ${rib[1]},#0000 ${rib[1]} ${rib[2]},${rb} ${rib[2]} ${rib[3]},#0000 ${rib[3]})`,
+  w=R(54,74),h=R(38,64),dd=R(54,72);
+  return `--c:${c};--c2:${c2};--rb:${rb};--pat:${pat};--rs:${g("90deg")};--rt:${g("90deg")},${g("0deg")};--w:${w}px;--h:${h}px;--d:${dd}px;--lh:${R(11,17)}px`;}
 // 一次拿出（最多）3 個禮盒，點一個開一個
 function unwrap(){
   if(!bagGifts){toast("還沒有禮物可以拆喔！先點聖誕老公公，接住他灑下的禮物 🎅",3200);if(window.__callSanta)window.__callSanta();return;}
   const n=Math.min(3,bagGifts);bagGifts-=n;showBag();
   const ks=pickPrizes(n),d=$("#openDialog"),st=$("#ostage");let left=n;
   st.style.setProperty("--n",n);st.innerHTML="";
+  const cols=[...BOXC.keys()].sort(()=>Math.random()-.5);
   $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;
   $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
@@ -1374,6 +1393,7 @@ function unwrap(){
         if(--left===0){$("#openHint").textContent=n>1?`恭喜！收到 ${n} 份好禮 🎉`:"恭喜！🎉";
           $("#againGift").textContent=bagGifts?`再拆一輪（還有 ${bagGifts} 個）`:"收下好禮";$("#againGift").hidden=false;}},750);   // 先搖一搖，再打開
     };
+    b.querySelector(".obox").style.cssText=boxLook(cols[st.children.length]);
     st.append(b);});
   if(!d.open){let done=0;const go=()=>{if(!done++&&!d.open)d.showModal();};
     tableImg.decode().then(go,go);setTimeout(go,2500);}   // 等茶几照片載好再一起出現（網路太慢最多等 2.5 秒）
