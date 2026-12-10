@@ -159,7 +159,9 @@ def house():
         o = sph(0.045, (x, D / 2 + 0.03, z)); o.scale = (1, 0.6, 1); put(o, m)
     return 1.2
 
-h = {"cocoa": cocoa, "cake": cake, "house": house}[KIND]()
+import os
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models2.py")).read())
+h = {"cocoa": cocoa, "cake": cake, "house": house, **MODELS2}[KIND]()
 
 # ---------------------------------------------------------------- shadow catcher floor
 bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0)); fl = bpy.context.object
@@ -180,7 +182,7 @@ w.node_tree.nodes["Background"].inputs[1].default_value = 0.35
 # ---------------------------------------------------------------- camera: same slightly-from-above view as the table photo
 bpy.ops.object.camera_add(); cam = bpy.context.object; sc.camera = cam
 cam.data.lens = 70
-el, az, dist = math.radians(22), math.radians(28), 4.3
+el, az, dist = math.radians(22), math.radians(28), 3.9 * max(h, 1.1)
 tgt = Vector((0, 0, h * 0.45))
 cam.location = tgt + Vector((math.sin(-az) * math.cos(el) * dist, math.cos(-az) * math.cos(el) * dist, math.sin(el) * dist))
 # camera looks from +Y toward the front faces (models face +Y)
