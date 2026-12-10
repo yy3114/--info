@@ -1291,7 +1291,7 @@ window.__gotGift=()=>{                       // 由 3D 圖層在禮物飛進按�
   const g2=$("#heroGift");g2.classList.remove("bump");void g2.offsetWidth;g2.classList.add("bump");
   const b=$("#heroWish");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");
   if(giftsGot>=NEED)setTimeout(openGreeting,500);
-  else toast(`收到 1 個禮物！按「拆禮物」打開看看；再接住 ${NEED-giftsGot} 個還能打開聖誕卡 🎄`,2600);
+  else toast(`收到 1 個禮物！每一趟只能接 1 個，等聖誕老公公下一趟再接 ${NEED-giftsGot} 個，就能打開聖誕卡 🎄`,3200);
 };
 function openGreeting(){
   drawWish();$("#gwrap").classList.remove("open");$("#wishDialog").showModal();
@@ -1307,7 +1307,7 @@ function confetti(){
 $("#gcover").onclick=()=>{if(!$("#gwrap").classList.contains("open")){$("#gwrap").classList.add("open");confetti();}};
 $("#heroWish").onclick=()=>{
   if(giftsGot>=NEED){openGreeting();return;}
-  toast(`點聖誕老公公或麋鹿，他會灑下禮物；點一下落下的禮物就能收下。收滿 ${NEED} 個打開聖誕卡！目前 ${giftsGot}/${NEED}`,4200);
+  toast(`點聖誕老公公或麋鹿，他會灑下一堆禮物；每一趟只能接到 1 個，禮物掉得有快有慢。收滿 ${NEED} 個打開聖誕卡！目前 ${giftsGot}/${NEED}`,4600);
   if(window.__callSanta)window.__callSanta();          // 雪橇不在畫面上時，請他快點飛來
 };
 /* ===== 拆禮物：打開從聖誕老公公那裡收下的禮物，隨機開出 14 種聖誕好禮之一 ===== */
@@ -1393,7 +1393,8 @@ function boxLook(ci){const[c,c2,rb]=BOXC[ci],R=(a,b)=>a+Math.round(Math.random()
   return{bag,css:`--c:${c};--c2:${c2};--rb:${rb};--pat:${pat};--rs:${g("90deg")};--rt:${g("90deg")},${g("0deg")};--w:${w}px;--h:${h}px;--d:${dd}px;--lh:${R(11,17)}px`};}
 // 一次拿出（最多）3 個禮盒，點一個開一個
 function unwrap(){
-  if(!bagGifts){toast("還沒有禮物可以拆喔！先點聖誕老公公，接住他灑下的禮物 🎅",3200);if(window.__callSanta)window.__callSanta();return;}
+  if(!bagGifts){if(giftsGot>=NEED){toast("3 個禮物都拆完囉！聖誕快樂 🎄",3000);return;}
+    toast("還沒有禮物可以拆喔！先點聖誕老公公，接住他灑下的禮物 🎅",3200);if(window.__callSanta)window.__callSanta();return;}
   const n=Math.min(3,bagGifts);bagGifts-=n;showBag();
   const ks=pickPrizes(n),d=$("#openDialog"),st=$("#ostage");let left=n;
   st.style.setProperty("--n",n);st.innerHTML="";
@@ -3073,12 +3074,16 @@ let sparks=[];
 let santa=null,santaClock=0,santaNext=rnd(2,5),trail=[],flights=0;
 window.__callSanta=()=>{if(!santa)santaClock=Math.max(santaClock,santaNext-.4);};
 // 點到聖誕老公公或麋鹿：揮手、灑禮物、Ho Ho Ho! Merry Christmas!（1.8 秒內不重複觸發）
+// 規則：每一趟只灑一次；一堆禮物只能接到 1 個；全部最多收 3 個
+let caughtTotal=0;const MAXGIFT=3;
 window.__tapSanta=()=>{
   if(!santa||!santa.pos||!S3.ready)return;
   if(santa.tapT!==undefined&&santa.t-santa.tapT<1.8)return;
-  santa.tapT=santa.t;
+  santa.tapT=santa.t;santaSays(true);
+  if(caughtTotal>=MAXGIFT){toast(`你已經收滿 ${MAXGIFT} 個禮物囉！按「拆禮物」打開看看 🎁`,3000);return;}
+  if(santa.dropped){toast("這一趟的禮物已經灑過了，等聖誕老公公下一趟再來 🛷",2800);return;}
+  santa.dropped=true;
   dropGifts(S3.team.position.clone(),santa.vel||new S3.T.Vector3());
-  santaSays(true);
 };
 // 雪橇造型（面朝右，原點在雪橇中心；f=-1 時左右翻轉）：四隻麋鹿兩兩並排＋聖誕老公公
 function drawSleigh(x,y,k,f,alpha,tt,rot=0){
@@ -3350,12 +3355,13 @@ function init3D(){
     if(!S3.ready||document.querySelector('dialog[open]'))return;
     ray.setFromCamera({x:e.clientX/S3.w*2-1,y:-(e.clientY/S3.h)*2+1},cam);
     if(S3.gifts.length){                                    // 先看有沒有點中落下的禮物
-      const hs=ray.intersectObjects(S3.gifts.map(o=>o.hit));
+      const live=S3.gifts.filter(o=>!o.spent);
+      const hs=ray.intersectObjects(live.map(o=>o.hit));
       if(hs.length){e.stopPropagation();pending={type:'gift',obj:hs[0].object,x:e.clientX,y:e.clientY};return;}
       // 沒點中但很接近：算「差一點」，也不讓底下的聖誕樹被打散
-      let best=null,bd=70;                                  // 點在禮物附近：很近算接到，稍遠算「差一點」
-      S3.gifts.forEach(o=>{const v=o.g.position.clone().project(cam),d=Math.hypot((v.x+1)/2*S3.w-e.clientX,(1-v.y)/2*S3.h-e.clientY);if(d<bd){bd=d;best=o;}});
-      if(best){e.stopPropagation();pending=bd<38?{type:'gift',obj:best.hit,x:e.clientX,y:e.clientY}:{type:'near',x:e.clientX,y:e.clientY};return;}
+      let best=null,bd=60;                                  // 點在禮物附近：很近算接到，稍遠算「差一點」
+      live.forEach(o=>{const v=o.g.position.clone().project(cam),d=Math.hypot((v.x+1)/2*S3.w-e.clientX,(1-v.y)/2*S3.h-e.clientY);if(d<bd){bd=d;best=o;}});
+      if(best){e.stopPropagation();pending=bd<26?{type:'gift',obj:best.hit,x:e.clientX,y:e.clientY}:{type:'near',x:e.clientX,y:e.clientY};return;}
     }
     if(!team.visible||!window.__tapSanta)return;
     if(ray.intersectObjects([hit1,hit2,hit3]).length){
@@ -3606,7 +3612,7 @@ function setTeamOpacity(o){
 /* 從雪橇灑下的立體禮物：受重力落下、翻滾，掉出畫面底部才消失 */
 function dropGifts(p,vel){
   const T=S3.T,cols=[0xd62839,0x2b59c3,0x1f8a4c,0xf2c14e,0x7b2cbf,0xff8fab];
-  const n=4+((Math.random()*3)|0);       // 每次灑 4～6 個
+  const n=4+((Math.random()*3)|0),batch=(S3.batch=(S3.batch||0)+1);       // 每次灑 4～6 個，同一堆只能接 1 個
   for(let i=0;i<n;i++)setTimeout(()=>{
     if(!S3.ready)return;
     const g=new T.Group(),sz=rnd(11,15),c=cols[(Math.random()*cols.length)|0];
@@ -3618,21 +3624,27 @@ function dropGifts(p,vel){
     const tp=S3.team.localToWorld(new T.Vector3(-26,10,rnd(-8,8)));       // 從禮物袋位置掉出
     g.position.copy(tp);
     S3.scene.add(g);
-    const hs=new T.Mesh(S3.hitSphere,S3.hitM);hs.scale.setScalar(sz*2.4);g.add(hs);    // 命中範圍比禮物大一圈
-    S3.gifts.push({g,hit:hs,v:vel.clone().multiplyScalar(.35).add(new T.Vector3(rnd(-25,25),rnd(10,40),rnd(-25,25))),
-      w:new T.Vector3(rnd(-3,3),rnd(-3,3),rnd(-3,3)),life:0});
+    const hs=new T.Mesh(S3.hitSphere,S3.hitM);hs.scale.setScalar(sz*1.8);g.add(hs);    // 命中範圍只比禮物大一點（增加難度）
+    const gs=Math.random()<.35?rnd(1.6,2.3):rnd(.55,1.2);                            // 掉落速度有快有慢：約三分之一特別快
+    S3.gifts.push({g,hit:hs,batch,gs,v:vel.clone().multiplyScalar(.35).add(new T.Vector3(rnd(-30,30),rnd(0,40)-(gs>1.5?40:0),rnd(-25,25))),
+      w:new T.Vector3(rnd(-3,3),rnd(-3,3),rnd(-3,3)).multiplyScalar(gs),life:0});
+    if(S3.doneBatch===batch||caughtTotal>=MAXGIFT){S3.gifts[S3.gifts.length-1].spent=true;   // 這一堆已經接過：之後才掉出來的也變淡、不能點
+      g.traverse(m=>{if(m.material&&m.material!==S3.hitM){m.material.transparent=true;m.material.opacity=.3;}});}
   },i*rnd(140,260));
 }
 /* 接禮物：點中約八成五機率接住（一點點難度）；沒接住會滑開，可以再點 */
 function catchGift(pd){
   const i=S3.gifts.findIndex(o=>o.hit===pd.obj);if(i<0)return;
   const o=S3.gifts[i];
+  if(o.spent||caughtTotal>=MAXGIFT){popText(pd.x,pd.y,'這一堆已經拿過了','#fff');return;}
   if(Math.random()>=.85){                                   // 滑掉了：輕輕彈開
     o.v.x+=rnd(-50,50);o.v.y+=rnd(30,60);o.w.multiplyScalar(1.6);
     popText(pd.x,pd.y,['差一點！','滑掉了～'][(Math.random()*2)|0],'#fff');return;
   }
   {
-    S3.scene.remove(o.g);S3.gifts.splice(i,1);
+    S3.scene.remove(o.g);S3.gifts.splice(i,1);caughtTotal++;S3.doneBatch=o.batch;
+    S3.gifts.forEach(x=>{if(x.batch===o.batch&&!x.spent){x.spent=true;   // 同一堆的其他禮物：變淡、不能再點
+      x.g.traverse(m=>{if(m.material&&m.material!==S3.hitM){m.material.transparent=true;m.material.opacity=.3;}});}});
     const b=document.getElementById('heroWish').getBoundingClientRect(),bx=b.left+b.width*.18,by=b.top+b.height/2;
     const f=document.createElement('span');f.className='fly-gift';f.textContent='🎁';document.body.append(f);
     f.animate([{transform:`translate(${pd.x-15}px,${pd.y-15}px) scale(1.3)`},{transform:`translate(${(pd.x+bx)/2-15}px,${Math.min(pd.y,by)-80}px) scale(1.1)`},
@@ -3648,7 +3660,7 @@ function popText(x,y,t,c){
 function updateGifts(dt){
   const T=S3.T,cam=S3.cam;
   S3.gifts=S3.gifts.filter(o=>{
-    o.life+=dt;o.v.y-=125*dt;            // 落得稍慢，來得及點
+    o.life+=dt;o.v.y-=125*o.gs*dt;       // 每個禮物落下速度不同
     o.g.position.addScaledVector(o.v,dt);
     o.g.rotation.x+=o.w.x*dt;o.g.rotation.y+=o.w.y*dt;o.g.rotation.z+=o.w.z*dt;
     const sp=o.g.position.clone().project(cam);
