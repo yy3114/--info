@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>丁未羊年新春祝福</title>
-<meta name="claude:search" content="一張農曆新年電子賀卡：大門兩側貼著春聯，中間是一個可點開的紅包，打開後抽出寫著收件人與署名的祝福信。下方有除夕、春節與元旦倒數、可搖的籤筒抽新年籤，以及八張斗方吉祥話，背景會放煙火。">
+<meta name="claude:search" content="一張農曆新年電子賀卡：大門兩側貼著春聯，中間是一個可點開的紅包，打開後抽出寫著收件人與署名的祝福信。下方有除夕、春節與元旦倒數、配上歌曲的無人機燈光秀、可搖的籤筒抽新年籤，以及八張斗方吉祥話，背景會放煙火。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -189,7 +189,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
     <button class="btn" id="btnTower" type="button">高樓煙火</button>
     <button class="btn" id="btnStop" type="button">停止</button>
   </div>
-  <p class="note">約 50 秒：馬謝幕奔離 → 羊登場 → 泌尿科三連（腎、水滴、愛心）→ 福字收尾。注意：國曆元旦仍是馬年，羊年要到 2027/2/6 春節才開始。</p>
+  <p class="note">配樂〈羊咩咩來囉〉約 76 秒，開演時從頭播放：馬謝幕奔離 → 羊登場 → 泌尿科三連（腎、水滴、愛心）→ 福字收尾。注意：國曆元旦仍是馬年，羊年要到 2027/2/6 春節才開始。</p>
 </section>
 
 <section class="band" aria-labelledby="ftT">
@@ -228,7 +228,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
 </section>
 
 <footer><span class="brush">恭賀新禧</span>丁未羊年・2027</footer>
-<button class="fab" id="fab" type="button" aria-pressed="false"><span class="disc" aria-hidden="true">♪</span><span id="fabL">播放音樂</span></button>
+<button class="fab" id="fab" type="button" aria-pressed="false"><span class="disc" aria-hidden="true">♪</span><span id="fabL">播放・羊咩咩來囉</span></button>
 
 <script>
 {
@@ -454,7 +454,7 @@ const SEQ = [
   {f: heart, cols: ['#ff4d6d', '#ff8fa3'], b: '心繫健康', s: '把健康放在心上，新年安心又放心。'},
   {f: glyph('福'), cols: ['#fbe3a0', '#e8bd5b'], fin: 1, b: '福到人間', s: '祝你新春快樂，福氣滿滿一整年。'}
 ];
-const STEP = 7000;
+const STEP = 10800; /* 7 scenes span the 76-second song */
 const caption = (b, s) => { $('capB').textContent = b; $('capS').textContent = s; $('cap').classList.toggle('on', !!b); };
 const stopShow = () => {
   timers.forEach(clearTimeout); timers = []; mode = {}; skyRun = false; caption('', '');
@@ -499,39 +499,17 @@ const skyLoop = now => {
 };
 function startSky(){ if (!skyOn) { skyOn = true; requestAnimationFrame(skyLoop); } }
 const fontsReady = () => (document.fonts && document.fonts.load ? document.fonts.load('bold 138px "LXGW WenKai TC"') : Promise.resolve()).catch(() => {});
-$('btnShow').addEventListener('click', () => fontsReady().then(runShow));
+$('btnShow').addEventListener('click', () => { play(true); fontsReady().then(runShow); });
 $('btnTower').addEventListener('click', () => { towerShow(); startSky(); setTimeout(() => { if (!skyRun) skyOn = false; }, 6000); });
-$('btnStop').addEventListener('click', stopShow);
+$('btnStop').addEventListener('click', () => { stopShow(); song.pause(); });
 
-/* ---------- music: original pentatonic loop, synthesized ---------- */
-const MEL = [[72,1],[74,1],[76,2],[79,1],[76,1],[74,2],[72,1],[69,1],[67,2],[69,1],[72,1],[74,2],[76,1],[79,1],[81,2],[79,1],[76,1],[74,1],[76,1],[72,1],[74,1],[69,1],[67,1],[72,4]];
-const BASS = [48,48,45,43,48,43,45,48], BEAT = .42, mf = m => 440 * 2 ** ((m - 69) / 12);
-const mel = {}; { let b = 0; MEL.forEach(n => { mel[b] = n; b += n[1]; }); }
-let AC = null, master = null, beat = 0, nextT = 0, timer = null;
-const tone = (f, t, dur, vol, type) => {
-  const g = AC.createGain(), o = AC.createOscillator();
-  o.type = type; o.frequency.value = f; o.connect(g); g.connect(master);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
-  o.start(t); o.stop(t + dur + .05);
-};
-const sched = () => {
-  while (nextT < AC.currentTime + .25) {
-    const b = beat % 32, n = mel[b];
-    if (n) { tone(mf(n[0]), nextT, n[1] * BEAT * 1.6, .22, 'triangle'); tone(mf(n[0]) * 2, nextT, .5, .05, 'sine'); }
-    if (b % 4 === 0) { tone(mf(BASS[b / 4]), nextT, BEAT * 3.5, .2, 'sine'); tone(90, nextT, .18, .35, 'sine'); }
-    if (b % 2 === 1) tone(1800, nextT, .05, .03, 'square');
-    nextT += BEAT; beat++;
-  }
-};
-const setFab = on => { $('fab').setAttribute('aria-pressed', on); $('fabL').textContent = on ? '暫停音樂' : '播放音樂'; };
-$('fab').addEventListener('click', () => {
-  try {
-    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .5; master.connect(AC.destination); }
-    if (timer) { clearInterval(timer); timer = null; AC.suspend(); setFab(false); return; }
-    AC.resume(); nextT = AC.currentTime + .05; timer = setInterval(sched, 100); sched(); setFab(true);
-  } catch (e) { $('fabL').textContent = '此瀏覽器無法播放'; }
-});
-document.addEventListener('visibilitychange', () => { if (document.hidden && timer) { clearInterval(timer); timer = null; AC.suspend(); setFab(false); } });
+/* ---------- music: 羊咩咩來囉 (media/yang-mie-mie.mp3) ---------- */
+const song = new Audio('media/yang-mie-mie.mp3'); song.loop = true; song.preload = 'none';
+const setFab = on => { $('fab').setAttribute('aria-pressed', on); $('fabL').textContent = on ? '暫停・羊咩咩來囉' : '播放・羊咩咩來囉'; };
+const play = (fromStart) => { if (fromStart) song.currentTime = 0; return song.play().then(() => setFab(true)).catch(() => { $('fabL').textContent = '音樂無法播放'; }); };
+song.addEventListener('pause', () => setFab(false));
+$('fab').addEventListener('click', () => { song.paused ? play(false) : song.pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); });
 }
 </script>
 </body>
