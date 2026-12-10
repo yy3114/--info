@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>丁未羊年新春祝福</title>
+<meta name="claude:search" content="一張農曆新年電子賀卡：大門兩側貼著春聯，中間是一個可點開的紅包，打開後抽出寫著收件人與署名的祝福信。下方有除夕、春節與元旦倒數、可搖的籤筒抽新年籤，以及八張斗方吉祥話，背景會放煙火。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: warm, festive, one red-and-gold night
+   IDEA a front door at Lunar New Year: couplets, a red envelope handed to you, a temple fortune tube
+   PICTURE a large red envelope between the couplets that opens and slides out a personal letter
+   COLOUR vermilion door red ground, lacquer-dark night, gold leaf, rice-paper cream
+   TYPE LXGW WenKai TC (traditional kai) brush for couplets and titles + Noto Serif TC / Noto Sans TC
+   LAYOUT laptop: banner on top, couplet | envelope | couplet, countdown under; phone: same triptych, narrower */
+:root{color-scheme:dark;--bg:#2a0508;--red:#b3141f;--red2:#7e0b14;--gold:#e8bd5b;--gold2:#fbe3a0;--paper:#fff5dc;--ink:#fff1d2;--dim:#e9cf9b;--line:rgba(232,189,91,.35)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;color:var(--ink);font:16px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(900px 520px at 50% 0,#8d1520 0,transparent 70%),linear-gradient(180deg,#5a0a12 0,var(--bg) 46%,#160203 100%);background-color:var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,.env:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1100px;margin:0 auto;position:relative;z-index:2}
+.brush{font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700}
+.serif{font-family:"Noto Serif TC",serif}
+/* door */
+.door{padding-top:clamp(18px,3vw,36px)}
+.lintel{margin:0 auto 18px;width:max-content;max-width:100%;padding:8px 28px;background:linear-gradient(180deg,#c81e28,#9a111b);color:#1c0a02;font-size:clamp(30px,6vw,48px);letter-spacing:.2em;text-indent:.2em;border-radius:4px;box-shadow:inset 0 0 0 2px rgba(251,227,160,.55),0 10px 24px rgba(0,0,0,.35)}
+.lintel span{background:linear-gradient(180deg,#fff0bd,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tri{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(10px,3vw,40px);align-items:start}
+.cp{writing-mode:vertical-rl;text-orientation:upright;font-size:clamp(26px,5vw,44px);letter-spacing:.12em;padding:18px 8px;background:linear-gradient(90deg,#a3121c,#cf2430 50%,#a3121c);border-radius:4px;box-shadow:inset 0 0 0 2px rgba(251,227,160,.5),0 12px 26px rgba(0,0,0,.4);line-height:1.1}
+.cp span{background:linear-gradient(180deg,#fff0bd,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mid{text-align:center}
+.year{margin:0;color:var(--gold2);font-weight:700;font-size:15px;letter-spacing:.1em}
+h1{margin:4px 0 0;font-size:clamp(56px,12vw,112px);line-height:1.05;background:linear-gradient(180deg,#fff4c9 10%,var(--gold) 60%,#c58b2d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+/* envelope */
+.stage{position:relative;margin:20px auto 0;width:min(280px,58vw);transition:margin .8s}
+.env{position:relative;width:100%;aspect-ratio:3/4;cursor:pointer;perspective:900px;border-radius:14px}
+.e-back{position:absolute;inset:0;border-radius:14px;background:linear-gradient(160deg,#c21c27,#8a0d17);box-shadow:0 26px 50px rgba(0,0,0,.5)}
+.card{position:absolute;left:7%;right:7%;top:6%;height:86%;background:linear-gradient(180deg,#fffaf0,#fbe9c2);border-radius:8px;color:#4a1d0c;padding:18px 16px;text-align:left;transition:transform .9s cubic-bezier(.2,.8,.2,1) .25s;z-index:1;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.card .to{font-family:"Noto Serif TC",serif;font-weight:900;color:#9b1520;font-size:18px;margin:0 0 6px}
+.card p{margin:0 0 8px;font-size:14px;line-height:1.8}
+.card .from{text-align:right;font-family:"LXGW WenKai TC",serif;font-size:21px;color:#9b1520;margin-top:6px}
+.e-front{position:absolute;inset:0;z-index:2;border-radius:14px;background:linear-gradient(170deg,#d42532,#a3121c);clip-path:polygon(0 32%,50% 50%,100% 32%,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:12%}
+.e-front b{font-family:"LXGW WenKai TC",serif;font-weight:700;font-size:clamp(44px,10vw,68px);letter-spacing:.08em;background:linear-gradient(180deg,#fff0bd,#d29a39);-webkit-background-clip:text;background-clip:text;color:transparent}
+.e-front::after{content:"";position:absolute;inset:7px;border:1.5px solid rgba(251,227,160,.55);border-radius:10px;clip-path:inherit}
+.flap{position:absolute;left:0;right:0;top:0;height:50%;z-index:3;transform-origin:50% 0;transition:transform .6s ease,z-index 0s .3s;transform-style:preserve-3d}
+.flap i{position:absolute;inset:0;background:linear-gradient(180deg,#e0303c,#b3141f);clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%);border-radius:14px 14px 0 0}
+.seal{position:absolute;left:50%;bottom:-26px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2c4,#e2ac44 55%,#a8701d);display:grid;place-items:center;color:#7e0b14;font:900 24px "Noto Serif TC",serif;box-shadow:0 6px 14px rgba(0,0,0,.4);backface-visibility:hidden}
+.open .flap{transform:rotateX(180deg);z-index:0}
+.open .card{transform:translateY(-62%)}
+.open.stage{margin-top:calc(min(280px,58vw)*.76)}
+.tip{margin:16px 0 0;color:var(--dim);font-size:14px}
+.edit{margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{border-radius:999px;padding:10px 22px;font-weight:700;border:1px solid var(--line);background:rgba(255,241,210,.07);color:var(--ink)}
+.btn.gold{background:linear-gradient(180deg,#fbe3a0,#dba23f);color:#4a1d03;border-color:transparent;box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.btn:active{transform:scale(.97)}
+form.who{display:none;margin:14px auto 0;max-width:420px;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;text-align:left}
+form.who.on{display:grid}
+label{font-size:13px;color:var(--dim)}
+input{display:block;width:100%;margin-top:4px;font:16px "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+/* countdown */
+h2{margin:0 0 16px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(26px,5vw,36px);line-height:1.15;color:#fff0c8}
+.cd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.cd-big{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cd-big .n{font:900 clamp(64px,13vw,120px)/1 "Noto Serif TC",serif;color:var(--gold2);font-variant-numeric:tabular-nums}
+.cd-big .u{font-size:22px;color:var(--dim)}
+.hms{margin-top:6px;font:700 clamp(22px,4vw,30px) "Noto Serif TC",serif;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.cd-lab{margin:0 0 4px;color:var(--dim);font-weight:700}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(232,189,91,.18)}
+.tl li:last-child{border:0}
+.tl .d{font-weight:700;color:var(--gold2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl .r{color:var(--dim);font-size:14px;white-space:nowrap}
+.tl li.past{opacity:.45}
+.tl li.next .r{color:var(--gold2);font-weight:700}
+.note{font-size:13px;color:rgba(233,207,155,.75);margin:10px 0 0}
+/* fortune */
+.ft{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:center}
+.tube{width:clamp(120px,24vw,170px);cursor:pointer;background:none;border:0;padding:0}
+.tube svg{display:block;width:100%;height:auto;overflow:visible}
+.shake{animation:shake .7s ease}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.slip{background:linear-gradient(180deg,#fffaf0,#f8e4b6);color:#4a1d0c;border-radius:10px;padding:20px 22px;box-shadow:0 14px 30px rgba(0,0,0,.35);min-height:190px}
+.slip .no{font-size:14px;font-weight:700;color:#9b1520}
+.slip .main{font:900 clamp(28px,5vw,38px)/1.25 "Noto Serif TC",serif;margin:4px 0 8px}
+.slip .poem{font-family:"Noto Serif TC",serif;font-weight:700;font-size:17px;color:#7e0b14;margin:0 0 8px}
+.slip .sub{margin:0;font-size:15px;line-height:1.8}
+/* blessings */
+.sq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,3vw,28px)}
+.sq article{text-align:center}
+.dia{width:clamp(70px,14vw,104px);aspect-ratio:1;margin:12px auto 18px;transform:rotate(45deg);background:linear-gradient(135deg,#d42532,#9a111b);border-radius:6px;box-shadow:inset 0 0 0 2px rgba(251,227,160,.5),0 10px 20px rgba(0,0,0,.35);display:grid;place-items:center}
+.dia span{transform:rotate(-45deg);font-family:"LXGW WenKai TC",serif;font-size:clamp(17px,3.2vw,24px);line-height:1.1;width:2.3em;color:#ffe7a6;letter-spacing:.05em}
+.sq h3{margin:0;font:900 18px "Noto Serif TC",serif;color:#fff0c8}
+.sq p{margin:4px 0 0;font-size:14px;color:var(--dim);line-height:1.7}
+/* sky show */
+.sky{position:relative;width:100%;aspect-ratio:16/9;min-height:300px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#070b24 0,#141a44 55%,#3a0f26 100%);border:1px solid var(--line);box-shadow:0 22px 44px rgba(0,0,0,.4)}
+.sky canvas,.sky svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sky svg{pointer-events:none}
+.cap{position:absolute;left:12px;bottom:12px;max-width:min(78%,440px);background:rgba(5,6,24,.66);border:1px solid var(--line);border-radius:12px;padding:8px 14px;opacity:0;transition:opacity .4s}
+.cap.on{opacity:1}
+.cap b{display:block;font:900 clamp(17px,3vw,22px) "Noto Serif TC",serif;color:#fff0c8}
+.cap span{font-size:13px;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.prog{height:4px;border-radius:2px;background:rgba(232,189,91,.18);margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold)}
+.fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:6;border-radius:999px;padding:8px 16px 8px 8px;display:flex;align-items:center;gap:8px;font-weight:700;border:1px solid var(--line);background:rgba(30,4,7,.85);color:var(--ink);backdrop-filter:blur(4px)}
+.fab .disc{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#7e0b14;color:var(--gold2)}
+.fab[aria-pressed=true]{background:linear-gradient(180deg,#fbe3a0,#dba23f);color:#4a1d03}
+.fab[aria-pressed=true] .disc{animation:spin 2.6s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+footer{text-align:center;padding:30px 16px 46px;color:rgba(233,207,155,.7);font-size:13px;position:relative;z-index:2}
+footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
+@media(max-width:700px){.cd,.ft{grid-template-columns:minmax(0,1fr)}.tube{margin:0 auto}.sq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.sky{min-height:280px}.cp{font-size:22px;padding:12px 5px;letter-spacing:.06em}.tri{gap:8px}.card{padding:12px 10px}.card p{font-size:12.5px;line-height:1.65;margin-bottom:5px}.card .to{font-size:15px}.card .from{font-size:17px}form.who{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.who .btn{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.card,.flap,.stage{transition:none}.shake{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fw" aria-hidden="true"></canvas>
+
+<header class="band door">
+  <div class="lintel brush"><span>三陽開泰</span></div>
+  <div class="tri">
+    <div class="cp brush" aria-label="下聯：春到人間萬象新"><span>春到人間萬象新</span></div>
+    <div class="mid">
+      <p class="year">2027・丁未羊年</p>
+      <h1 class="brush">新春快樂</h1>
+      <div class="stage" id="stage">
+        <div class="env" id="env" role="button" tabindex="0" aria-label="打開紅包" aria-expanded="false">
+          <div class="e-back"></div>
+          <div class="card" id="card">
+            <div class="to" id="toLine">給 親愛的你：</div>
+            <p>舊的一年辛苦了。新的一年，願你吃得下、睡得好，想去的地方就出發，想見的人就去見。</p>
+            <p>累了就休息，把自己照顧好，就是最大的福氣。</p>
+            <div class="from" id="fromLine">新春大吉</div>
+          </div>
+          <div class="e-front"><b>大吉</b></div>
+          <div class="flap"><i></i><div class="seal">福</div></div>
+        </div>
+      </div>
+      <p class="tip" id="tip">點紅包，打開看看</p>
+      <div class="edit">
+        <button class="btn gold" id="btnFire" type="button">放煙火</button>
+        <button class="btn" id="btnWho" type="button" aria-expanded="false">寫上名字</button>
+      </div>
+      <form class="who" id="who">
+        <label for="inTo">送給<input id="inTo" maxlength="12" placeholder="親愛的你"></label>
+        <label for="inFrom">署名<input id="inFrom" maxlength="12" placeholder="你的名字"></label>
+        <button class="btn gold" type="submit">好了</button>
+      </form>
+    </div>
+    <div class="cp brush" aria-label="上聯：羊開泰運千家喜"><span>羊開泰運千家喜</span></div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="cdT">
+  <h2 id="cdT">還有幾天過年</h2>
+  <div class="cd">
+    <div>
+      <p class="cd-lab" id="cdName">距離除夕</p>
+      <div class="cd-big"><span class="n" id="cdD">--</span><span class="u">天</span></div>
+      <div class="hms" id="cdHMS">--:--:--</div>
+    </div>
+    <ul class="tl" id="tl"></ul>
+  </div>
+  <p class="note">以台灣時間（UTC+8）計算；農曆日期依中央氣象署公布之曆法。</p>
+</section>
+
+<section class="band" aria-labelledby="skT">
+  <h2 id="skT">夜空大秀：馬年交棒給羊年</h2>
+  <div class="sky" id="sky">
+    <canvas id="skyCv" aria-label="無人機與煙火動畫"></canvas>
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g fill="#05061a">
+        <path d="M0 900V790h70v-40h60v60h50v-90h80v120h40v-60h70v70h60V760h90v150z"/>
+        <path d="M1050 900V770h60v-50h70v90h50v-60h80v100h60v-70h70v50h60V700h100v200z"/>
+        <path d="M758 900V700h84v200zM766 700l-6-46h80l-6 46zM770 654l-5-40h70l-5 40zM774 614l-5-40h62l-5 40zM778 574l-5-40h54l-5 40zM782 534l-5-40h46l-5 40zM786 494l-5-40h38l-5 40zM790 454l-4-34h28l-4 34zM794 420h12v-22h-12zM798 398h4v-60h-4z"/>
+      </g>
+      <g fill="#ffd98a" opacity=".55"><rect x="780" y="720" width="6" height="8"/><rect x="814" y="760" width="6" height="8"/><rect x="1120" y="800" width="6" height="8"/><rect x="200" y="820" width="6" height="8"/><rect x="1300" y="790" width="6" height="8"/></g>
+    </svg>
+    <div class="cap" id="cap"><b id="capB"></b><span id="capS"></span></div>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+  <div class="row">
+    <button class="btn gold" id="btnShow" type="button">開演無人機秀</button>
+    <button class="btn" id="btnTower" type="button">高樓煙火</button>
+    <button class="btn" id="btnStop" type="button">停止</button>
+  </div>
+  <p class="note">約 50 秒：馬謝幕奔離 → 羊登場 → 泌尿科三連（腎、水滴、愛心）→ 福字收尾。注意：國曆元旦仍是馬年，羊年要到 2027/2/6 春節才開始。</p>
+</section>
+
+<section class="band" aria-labelledby="ftT">
+  <h2 id="ftT">搖一支新年籤</h2>
+  <div class="ft">
+    <button class="tube" id="tube" type="button" aria-label="搖籤筒">
+      <svg viewBox="0 0 160 220" aria-hidden="true">
+        <g id="sticks" fill="#e8c27a" stroke="#9c6b22" stroke-width="1.5">
+          <rect x="44" y="18" width="9" height="90" rx="3" transform="rotate(-10 48 100)"/>
+          <rect x="60" y="8" width="9" height="100" rx="3" transform="rotate(-4 64 100)"/>
+          <rect x="76" y="2" width="9" height="106" rx="3"/>
+          <rect x="92" y="10" width="9" height="98" rx="3" transform="rotate(5 96 100)"/>
+          <rect x="106" y="22" width="9" height="86" rx="3" transform="rotate(11 110 100)"/>
+        </g>
+        <rect x="76" y="2" width="9" height="16" rx="3" fill="#c81e28"/>
+        <path d="M30 70 H130 L122 206 Q80 216 38 206 Z" fill="#b3141f"/>
+        <path d="M30 70 H60 L56 210 Q44 209 38 206 Z" fill="#d42532" opacity=".7"/>
+        <path d="M100 70 H130 L122 206 Q112 209 104 210 Z" fill="#7e0b14" opacity=".55"/>
+        <rect x="26" y="64" width="108" height="12" rx="4" fill="#e8bd5b"/>
+        <rect x="36" y="190" width="88" height="8" rx="3" fill="#e8bd5b" opacity=".85"/>
+        <text x="80" y="150" text-anchor="middle" font-size="40" fill="#fbe3a0" font-family="'LXGW WenKai TC',serif">籤</text>
+      </svg>
+    </button>
+    <div class="slip" id="slip" aria-live="polite">
+      <div class="no" id="sNo">籤筒已備好</div>
+      <div class="main" id="sMain">誠心默念一個願望</div>
+      <p class="poem" id="sPoem"></p>
+      <p class="sub" id="sSub">然後點籤筒搖一搖。每支都是好籤，抽到喜歡的為止。</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="bsT">
+  <h2 id="bsT">貼在門上的八句吉祥話</h2>
+  <div class="sq" id="sq"></div>
+</section>
+
+<footer><span class="brush">恭賀新禧</span>丁未羊年・2027</footer>
+<button class="fab" id="fab" type="button" aria-pressed="false"><span class="disc" aria-hidden="true">♪</span><span id="fabL">播放音樂</span></button>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+/* ---------- names (kept in this browser only) ---------- */
+let who = {to:'', from:''};
+try { who = Object.assign(who, JSON.parse(localStorage.getItem('cny2027-who') || '{}')); } catch(e){}
+const paintWho = () => {
+  $('toLine').textContent = '給 ' + (who.to || '親愛的你') + '：';
+  $('fromLine').textContent = who.from ? who.from + ' 敬賀' : '新春大吉';
+  $('inTo').value = who.to; $('inFrom').value = who.from;
+};
+paintWho();
+$('btnWho').addEventListener('click', () => {
+  const on = $('who').classList.toggle('on');
+  $('btnWho').setAttribute('aria-expanded', on);
+  if (on) $('inTo').focus();
+});
+$('who').addEventListener('submit', e => {
+  e.preventDefault();
+  who.to = $('inTo').value.trim(); who.from = $('inFrom').value.trim();
+  try { localStorage.setItem('cny2027-who', JSON.stringify(who)); } catch(e){}
+  paintWho(); $('who').classList.remove('on'); $('btnWho').setAttribute('aria-expanded', false);
+  if (!$('stage').classList.contains('open')) toggleEnv();
+});
+
+/* ---------- envelope ---------- */
+const toggleEnv = () => {
+  const open = $('stage').classList.toggle('open');
+  $('env').setAttribute('aria-expanded', open);
+  $('env').setAttribute('aria-label', open ? '收起紅包' : '打開紅包');
+  $('tip').textContent = open ? '再點一下可以收起來' : '點紅包，打開看看';
+  if (open) burst(3);
+};
+$('env').addEventListener('click', toggleEnv);
+$('env').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleEnv(); } });
+
+/* ---------- countdown (Taiwan time) ---------- */
+const EV = [
+  {n:'元旦', d:'2027-01-01', w:'五'},
+  {n:'除夕', d:'2027-02-05', w:'五'},
+  {n:'春節・初一', d:'2027-02-06', w:'六'},
+  {n:'元宵', d:'2027-02-20', w:'六'},
+  {n:'2028 元旦', d:'2028-01-01', w:'六'},
+  {n:'2028 除夕', d:'2028-01-25', w:'二'},
+  {n:'2028 初一（猴年）', d:'2028-01-26', w:'三'}
+].map(e => Object.assign(e, {t: Date.parse(e.d + 'T00:00:00+08:00')}));
+const pad = n => String(n).padStart(2, '0');
+const tick = () => {
+  const now = Date.now();
+  const nx = EV.find(e => e.t > now);
+  const cny = EV[2].t, lantern = EV[3].t + 864e5;
+  const inNewYear = now >= cny && now < lantern;
+  if (inNewYear) {
+    $('cdT').textContent = '新年到了，新春快樂！';
+    $('cdName').textContent = '過年第';
+    $('cdD').textContent = Math.floor((now - cny) / 864e5) + 1;
+    $('cdHMS').textContent = '元宵前都還是年';
+  } else if (nx) {
+    const s = Math.floor((nx.t - now) / 1000);
+    $('cdName').textContent = '距離' + nx.n;
+    $('cdD').textContent = Math.floor(s / 86400);
+    $('cdHMS').textContent = pad(Math.floor(s % 86400 / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
+  }
+  const show = EV.filter(e => e.t + 864e5 > now).slice(0, 4);
+  $('tl').innerHTML = show.map(e => {
+    const days = Math.ceil((e.t - now) / 864e5);
+    const cls = e === nx ? 'next' : (e.t <= now ? 'past' : '');
+    const r = e.t <= now ? '就是今天' : days + ' 天後';
+    return '<li class="' + cls + '"><span class="d">' + e.d.slice(5).replace('-', '/') + '（' + e.w + '）</span><span>' + e.n + '</span><span class="r">' + r + '</span></li>';
+  }).join('');
+};
+tick(); setInterval(tick, 1000);
+
+/* ---------- blessings ---------- */
+const BL = [
+  ['三陽開泰','羊年的老祝福：冬去春來，好運一路打開。'],
+  ['身體健康','吃得下、睡得好，比什麼都實在。'],
+  ['萬事如意','卡關的時候，總有人拉你一把。'],
+  ['恭喜發財','荷包一年比一年有底氣。'],
+  ['闔家平安','一家人圍爐，笑聲比年菜還熱鬧。'],
+  ['心想事成','心裡那個願望，今年輪到它。'],
+  ['步步高升','努力的都會被看見。'],
+  ['笑口常開','煩惱少一點，好心情多一點。']
+];
+$('sq').innerHTML = BL.map(b => '<article><div class="dia" aria-hidden="true"><span>' + b[0] + '</span></div><h3>' + b[0] + '</h3><p>' + b[1] + '</p></article>').join('');
+
+/* ---------- fortune ---------- */
+const FT = [
+  ['上上籤','鴻運當頭','春風得意馬蹄疾，一路花開到年終。','今年做什麼都順，機會來了就大膽把握。'],
+  ['上上籤','貴人相助','山窮水盡疑無路，轉角自有引路人。','遇到難題別一個人扛，開口求助，幫你的人比想像中多。'],
+  ['大吉籤','財源廣進','細水長流聚成河，年年有餘不須愁。','正財穩、偏財偶有驚喜；見好就收，把錢花在讓自己開心的地方。'],
+  ['大吉籤','心想事成','一念既起莫遲疑，第一步後路自開。','那個願望今年很有機會實現。先踏出第一步。'],
+  ['上吉籤','身體康泰','早睡早起精神好，三餐有味氣色佳。','維持運動和睡眠，好運自然跟著來。'],
+  ['上吉籤','喜事臨門','門前喜鵲叫連聲，好消息在路上。','也許是新家、升遷、新成員，或一場說走就走的旅行。'],
+  ['上吉籤','步步高升','十年磨劍今朝試，台下功夫台上見。','準備已久的那件事，今年輪到你發光。'],
+  ['中吉籤','穩中求進','慢工細活出好貨，根深自然葉茂繁。','不用急，今年適合打好基礎，年底回頭會發現走了很遠。'],
+  ['中吉籤','平安是福','不求富貴求自在，粗茶淡飯也是福。','這支籤提醒你：慢下來，享受當下。'],
+  ['大吉籤','笑口常開','少與煩惱爭長短，多和知己話家常。','今年的快樂特別多，多跟喜歡的人吃飯聊天。']
+];
+let last = -1;
+const draw = () => {
+  let i; do { i = Math.floor(Math.random() * FT.length); } while (i === last);
+  last = i;
+  const f = FT[i], tube = $('tube');
+  tube.classList.remove('shake'); void tube.offsetWidth; tube.classList.add('shake');
+  setTimeout(() => {
+    $('sNo').textContent = '第 ' + '一二三四五六七八九十'[i] + ' 籤・' + f[0];
+    $('sMain').textContent = f[1];
+    $('sPoem').textContent = f[2];
+    $('sSub').textContent = f[3];
+    burst(2);
+  }, RM ? 0 : 650);
+};
+$('tube').addEventListener('click', draw);
+
+/* ---------- fireworks (hi-DPI canvas) ---------- */
+const cv = $('fw'), cx = cv.getContext('2d');
+const COL = ['#fbe3a0','#e8bd5b','#ff6b5e','#ffd166','#fff5dc','#ff4d6d'];
+let W = 0, H = 0, rk = [], pt = [], running = false;
+const size = () => {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+};
+size(); addEventListener('resize', size);
+const launch = (x, y) => {
+  const tx = x ?? W * (.15 + Math.random() * .7), ty = y ?? H * (.12 + Math.random() * .28);
+  rk.push({x: tx, y: H + 6, tx, ty, v: -(10 + Math.random() * 3), c: COL[Math.random() * COL.length | 0]});
+};
+const pop = r => {
+  const n = 60 + (Math.random() * 40 | 0);
+  for (let k = 0; k < n; k++) {
+    const a = Math.PI * 2 * k / n, sp = 1.5 + Math.random() * 4.2;
+    pt.push({x: r.tx, y: r.ty, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1, dc: .009 + Math.random() * .012, c: Math.random() < .2 ? '#fff5dc' : r.c, r: 1.3 + Math.random() * 1.7});
+  }
+};
+const loop = () => {
+  cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter';
+  for (let k = rk.length - 1; k >= 0; k--) {
+    const r = rk[k]; r.y += r.v; r.v += .09;
+    cx.fillStyle = '#fff1d2'; cx.beginPath(); cx.arc(r.tx, r.y, 2.2, 0, 7); cx.fill();
+    if (r.y <= r.ty || r.v >= -1) { pop(r); rk.splice(k, 1); }
+  }
+  for (let k = pt.length - 1; k >= 0; k--) {
+    const p = pt[k]; p.x += p.vx; p.y += p.vy; p.vy += .035; p.vx *= .985; p.vy *= .985; p.l -= p.dc;
+    if (p.l <= 0) { pt.splice(k, 1); continue; }
+    cx.globalAlpha = p.l; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+  }
+  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+  if (rk.length || pt.length) requestAnimationFrame(loop); else { running = false; cx.clearRect(0, 0, W, H); }
+};
+const start = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+function burst(n){ if (RM) return; for (let k = 0; k < n; k++) setTimeout(() => { launch(); start(); }, k * 240); }
+$('btnFire').addEventListener('click', () => burst(6));
+if (!RM) {
+  setTimeout(() => burst(3), 600);
+  setInterval(() => { if (!document.hidden && Math.random() < .5) burst(1); }, 6000);
+}
+
+/* ---------- sky show: drones + tower fireworks ---------- */
+const sky = $('sky'), sc = $('skyCv'), sx = sc.getContext('2d');
+let SW = 0, SH = 0, dr = [], sR = [], sP = [], cur = null, mode = {}, timers = [], t0 = 0, total = 0, skyOn = false, skyRun = false;
+const off = document.createElement('canvas'); off.width = off.height = 160;
+const oc = off.getContext('2d', {willReadFrequently: true});
+const sample = fn => {
+  oc.clearRect(0, 0, 160, 160); oc.globalCompositeOperation = 'source-over'; oc.fillStyle = '#fff'; fn(oc);
+  const d = oc.getImageData(0, 0, 160, 160).data, pts = [];
+  for (let y = 0; y < 160; y += 2) for (let x = 0; x < 160; x += 2) if (d[(y * 160 + x) * 4 + 3] > 128) pts.push([x / 160, y / 160]);
+  for (let k = pts.length - 1; k > 0; k--) { const j = Math.random() * (k + 1) | 0; [pts[k], pts[j]] = [pts[j], pts[k]]; }
+  return pts;
+};
+const glyph = ch => c => { c.font = 'bold 138px "LXGW WenKai TC","Noto Serif TC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 80, 86); };
+const kidney = c => {
+  c.beginPath(); c.ellipse(48, 80, 28, 46, -.15, 0, 7); c.ellipse(112, 80, 28, 46, .15, 0, 7); c.fill();
+  c.globalCompositeOperation = 'destination-out';
+  c.beginPath(); c.arc(80, 82, 21, 0, 7); c.fill();
+};
+const drop = c => { c.beginPath(); c.moveTo(80, 14); c.quadraticCurveTo(128, 82, 128, 102); c.arc(80, 102, 48, 0, Math.PI); c.quadraticCurveTo(32, 82, 80, 14); c.fill(); };
+const heart = c => { c.beginPath(); c.moveTo(80, 140); c.bezierCurveTo(8, 92, 18, 26, 80, 56); c.bezierCurveTo(142, 26, 152, 92, 80, 140); c.fill(); };
+const sizeSky = () => {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  SW = sky.clientWidth; SH = sky.clientHeight;
+  sc.width = SW * d; sc.height = SH * d; sx.setTransform(d, 0, 0, d, 0, 0);
+  const n = SW < 600 ? 520 : 900;
+  while (dr.length < n) dr.push({x: SW / 2, y: SH + 20, bx: SW / 2, by: SH + 20, c: '#fff'});
+  dr.length = n;
+  if (cur) place(cur);
+};
+const skyRO = new ResizeObserver(sizeSky); skyRO.observe(sky);
+const towerTop = () => { const s = Math.max(SW / 1600, SH / 900); return {x: SW / 2, y: SH - 900 * s + 338 * s, s}; };
+function place(c){
+  cur = c;
+  const sc2 = Math.min(SW * .5, SH * .62), cx0 = SW * c.cx, cy0 = SH * .4;
+  dr.forEach((d, k) => {
+    const p = c.pts[k % c.pts.length], extra = k >= c.pts.length;
+    d.bx = cx0 + (p[0] - .5) * sc2 + (extra ? Math.random() * 4 - 2 : 0);
+    d.by = cy0 + (p[1] - .5) * sc2 + (extra ? Math.random() * 4 - 2 : 0);
+    d.c = c.cols[k % c.cols.length];
+  });
+}
+const sLaunch = (x, y, tx, ty, col) => sR.push({x, y, tx, ty, c: col || COL[Math.random() * COL.length | 0]});
+const sPop = (x, y, col, n = 70) => {
+  for (let k = 0; k < n; k++) { const a = Math.PI * 2 * k / n, sp = 1 + Math.random() * 3.4; sP.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1, dc: .01 + Math.random() * .012, c: Math.random() < .2 ? '#fff5dc' : col}); }
+};
+const towerShow = () => {
+  const T = towerTop();
+  for (let k = 0; k < 8; k++) timers.push(setTimeout(() => {
+    sLaunch(T.x, T.y, SW * (.2 + Math.random() * .6), SH * (.1 + Math.random() * .25));
+    const lv = T.y + (60 + Math.random() * 300) * T.s, side = Math.random() < .5 ? -1 : 1;
+    sPop(T.x + side * 40 * T.s, lv, '#ffd98a', 26);
+    startSky();
+  }, k * 420));
+};
+const SEQ = [
+  {f: glyph('馬'), cols: ['#ffd166', '#ffb347'], b: '馬年謝幕', s: '奔騰了一整年，辛苦了。'},
+  {run: 1, b: '馬兒奔離', s: '撒開四蹄，把夜空讓給下一位。'},
+  {f: glyph('羊'), cols: ['#fff5dc', '#ffd6e0'], bob: 1, b: '羊年登場', s: '三陽開泰，喜氣洋洋。'},
+  {f: kidney, cols: ['#ff6b5e', '#e8453c'], b: '腎氣十足', s: '兩顆腎顧乎好，元氣底氣攏總來。'},
+  {f: drop, cols: ['#7fd3ff', '#bfe9ff'], b: '年年順暢', s: '該通的通，該順的順。'},
+  {f: heart, cols: ['#ff4d6d', '#ff8fa3'], b: '心繫健康', s: '把健康放在心上，新年安心又放心。'},
+  {f: glyph('福'), cols: ['#fbe3a0', '#e8bd5b'], fin: 1, b: '福到人間', s: '祝你新春快樂，福氣滿滿一整年。'}
+];
+const STEP = 7000;
+const caption = (b, s) => { $('capB').textContent = b; $('capS').textContent = s; $('cap').classList.toggle('on', !!b); };
+const stopShow = () => {
+  timers.forEach(clearTimeout); timers = []; mode = {}; skyRun = false; caption('', '');
+  dr.forEach(d => { d.by = SH + 30; }); cur = null; $('prog').style.width = '0';
+  setTimeout(() => { if (!skyRun) skyOn = false; }, 3500);
+};
+const runShow = () => {
+  stopShow(); skyRun = true; t0 = performance.now(); total = SEQ.length * STEP;
+  dr.forEach(d => { d.x = SW / 2 + (Math.random() - .5) * SW * .5; d.y = SH + 10 + Math.random() * 30; });
+  SEQ.forEach((st, k) => timers.push(setTimeout(() => {
+    caption(st.b, st.s);
+    mode = {run: st.run, bob: st.bob, off: 0, v: 1};
+    if (st.f) place({pts: sample(st.f), cols: st.cols, cx: .5});
+    if (st.fin) towerShow();
+  }, k * STEP)));
+  timers.push(setTimeout(stopShow, total));
+  startSky();
+};
+const skyLoop = now => {
+  sx.clearRect(0, 0, SW, SH); sx.globalCompositeOperation = 'lighter';
+  if (mode.run) { mode.off += mode.v; mode.v = Math.min(mode.v * 1.035, 40); }
+  const ease = RM ? 1 : .05, tt = now / 1000;
+  dr.forEach((d, k) => {
+    const tx = d.bx + (mode.off || 0), ty = d.by + (mode.bob ? Math.sin(tt * 5) * 10 * (1 - Math.abs(Math.sin(tt * 2.5))) : 0) + (mode.run ? Math.sin(tt * 14 + k) * 2 : 0);
+    d.x += (tx - d.x) * ease; d.y += (ty - d.y) * ease;
+    if (d.y < SH + 8) { sx.globalAlpha = .75 + .25 * Math.sin(tt * 3 + k); sx.fillStyle = d.c; sx.fillRect(d.x - 1, d.y - 1, 2.2, 2.2); }
+  });
+  sx.globalAlpha = 1;
+  for (let k = sR.length - 1; k >= 0; k--) {
+    const r = sR[k]; r.x += (r.tx - r.x) * .06; r.y += (r.ty - r.y) * .06;
+    sx.fillStyle = '#fff1d2'; sx.fillRect(r.x - 1, r.y - 1, 2.5, 2.5);
+    if (Math.abs(r.y - r.ty) < 4) { sPop(r.x, r.y, r.c); sR.splice(k, 1); }
+  }
+  for (let k = sP.length - 1; k >= 0; k--) {
+    const p = sP[k]; p.x += p.vx; p.y += p.vy; p.vy += .03; p.vx *= .98; p.vy *= .98; p.l -= p.dc;
+    if (p.l <= 0) { sP.splice(k, 1); continue; }
+    sx.globalAlpha = p.l; sx.fillStyle = p.c; sx.beginPath(); sx.arc(p.x, p.y, 1.6, 0, 7); sx.fill();
+  }
+  sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over';
+  if (skyRun) $('prog').style.width = Math.min(100, (now - t0) / total * 100) + '%';
+  if (skyOn || sR.length || sP.length) requestAnimationFrame(skyLoop); else sx.clearRect(0, 0, SW, SH);
+};
+function startSky(){ if (!skyOn) { skyOn = true; requestAnimationFrame(skyLoop); } }
+const fontsReady = () => (document.fonts && document.fonts.load ? document.fonts.load('bold 138px "LXGW WenKai TC"') : Promise.resolve()).catch(() => {});
+$('btnShow').addEventListener('click', () => fontsReady().then(runShow));
+$('btnTower').addEventListener('click', () => { towerShow(); startSky(); setTimeout(() => { if (!skyRun) skyOn = false; }, 6000); });
+$('btnStop').addEventListener('click', stopShow);
+
+/* ---------- music: original pentatonic loop, synthesized ---------- */
+const MEL = [[72,1],[74,1],[76,2],[79,1],[76,1],[74,2],[72,1],[69,1],[67,2],[69,1],[72,1],[74,2],[76,1],[79,1],[81,2],[79,1],[76,1],[74,1],[76,1],[72,1],[74,1],[69,1],[67,1],[72,4]];
+const BASS = [48,48,45,43,48,43,45,48], BEAT = .42, mf = m => 440 * 2 ** ((m - 69) / 12);
+const mel = {}; { let b = 0; MEL.forEach(n => { mel[b] = n; b += n[1]; }); }
+let AC = null, master = null, beat = 0, nextT = 0, timer = null;
+const tone = (f, t, dur, vol, type) => {
+  const g = AC.createGain(), o = AC.createOscillator();
+  o.type = type; o.frequency.value = f; o.connect(g); g.connect(master);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  o.start(t); o.stop(t + dur + .05);
+};
+const sched = () => {
+  while (nextT < AC.currentTime + .25) {
+    const b = beat % 32, n = mel[b];
+    if (n) { tone(mf(n[0]), nextT, n[1] * BEAT * 1.6, .22, 'triangle'); tone(mf(n[0]) * 2, nextT, .5, .05, 'sine'); }
+    if (b % 4 === 0) { tone(mf(BASS[b / 4]), nextT, BEAT * 3.5, .2, 'sine'); tone(90, nextT, .18, .35, 'sine'); }
+    if (b % 2 === 1) tone(1800, nextT, .05, .03, 'square');
+    nextT += BEAT; beat++;
+  }
+};
+const setFab = on => { $('fab').setAttribute('aria-pressed', on); $('fabL').textContent = on ? '暫停音樂' : '播放音樂'; };
+$('fab').addEventListener('click', () => {
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .5; master.connect(AC.destination); }
+    if (timer) { clearInterval(timer); timer = null; AC.suspend(); setFab(false); return; }
+    AC.resume(); nextT = AC.currentTime + .05; timer = setInterval(sched, 100); sched(); setFab(true);
+  } catch (e) { $('fabL').textContent = '此瀏覽器無法播放'; }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && timer) { clearInterval(timer); timer = null; AC.suspend(); setFab(false); } });
+}
+</script>
+</body>
+</html>
