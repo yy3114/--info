@@ -472,6 +472,9 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .kbtns .kpow svg{fill:none;stroke:#ff6b5e;filter:drop-shadow(0 0 3px #ff5b4c)}
 #lyricsDialog .scene.clear.art::after{background:linear-gradient(180deg,#0d1f3db3 0%,#0d1f3d33 16%,#0d1f3d00 30%,#0d1f3d00 82%,#0d1f3d73 100%)}
 #lyricsDialog .scene.clear.art .box{object-position:center}
+#lyricsDialog .scene .box.b2{opacity:0;animation:artSwap 18s ease-in-out 4s infinite}   /* 第二張插畫：每 18 秒淡入淡出輪流（兩張各停約 7 秒） */
+@keyframes artSwap{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#lyricsDialog .scene .box.b2{animation:none}}
 #lyricsDialog .scene.clear.art.top .box{object-position:center top}   /* 影片鋪滿、上緣對齊：梯子上的人在標題正下方，底下的狗也盡量露出 */
 #lyricsDialog .sync-btn{right:12px}
 #lyricsDialog .lyr{flex:1;min-height:0;overflow:auto;padding:0 4px;text-align:center}
@@ -1562,7 +1565,8 @@ const tracks=[
   },
   {
     name:"Silent Night 平安夜",description:"長笛・豎琴琶音・弦樂鋪底（6/8 慢板）",
-    art:"media/art-silent.jpg?v=5",barPos:"76%",bpm:128,bar:6,lead:"flute",oct:12,leadVol:.13,style:"harp",swing:0,
+    art:"media/art-silent.jpg?v=5",art2:"media/art-silent2.jpg?v=1",   // 天花板投影兩張輪流：海中接吻／海景房擁抱
+    barPos:"76%",bpm:128,bar:6,lead:"flute",oct:12,leadVol:.13,style:"harp",swing:0,
     melody:[...sn1,...sn1,[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],
             ...sn2,...sn1,...sn2,...sn1,
             [74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],
@@ -2153,7 +2157,7 @@ function renderKiosk(){
   sc.classList.toggle("art",!t.lyrics&&!!S2);
   sc.classList.toggle("top",!t.lyrics&&!!t.artTop);
   sc.classList.toggle("ski",!!(S2&&t.lyrics&&!S2.disco));
-  sc.innerHTML=!S2?'<div class="box"></div>':S2.img?`<img class="box" src="${S2.img}" alt="">`
+  sc.innerHTML=!S2?'<div class="box"></div>':S2.img?`<img class="box" src="${S2.img}" alt="">`+(t.art2&&!t.lyrics?`<img class="box b2" src="${t.art2}" alt="">`:"")
     :`<video class="box" src="${S2.video}" poster="${S2.poster}" muted loop playsinline autoplay preload="auto"></video>`;
   const v=sc.querySelector("video");if(v){if(!reduceMotion()&&enabled)v.play().catch(()=>{});else{v.removeAttribute("autoplay");v.pause();}}
 }
