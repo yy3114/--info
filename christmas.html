@@ -121,7 +121,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .tab[aria-selected="true"]{background:#fff;color:var(--accent);box-shadow:0 2px 6px #2a22201f}
 
 /* 內容區：固定高度，內容置中 */
-.panels{height:196px;position:relative}            /* 固定高度：換題、換分頁都不會忽大忽小 */
+.panels{height:clamp(130px,calc(36dvh - 110px),196px);position:relative}   /* 高度跟著螢幕：換題、換分頁不會忽大忽小；螢幕矮時縮小，讓上方聖誕樹卡片不被壓扁 */
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 38px;overflow:auto}
 .panel[hidden]{display:none}
 .row{display:flex;justify-content:space-evenly;align-items:flex-start;gap:6px}
@@ -256,8 +256,24 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .music small{font-size:11px;color:#b9d3c7}
 
 /* 矮螢幕：收起副標，讓聖誕樹保有空間 */
+/* 螢幕較矮時，下方卡片內容區跟著縮小（.panels 高度隨螢幕），裡面的東西也一起收緊 */
+@media(max-height:805px){
+  .panel{padding-bottom:26px}#panel-wish{padding:4px 0 31px}
+  .fine{bottom:16px;font-size:10px}
+  .tag .face>div::before,.tag .n{display:none}
+  .tag .face{padding:6px 5px 5px}.tag .face>div{padding:4px}
+  .tag .flip{inset:10px 0 0}
+  .tag .q{font-size:13.5px;line-height:1.3}.tag .a{font-size:17px}.tag .x{margin-top:2px;font-size:10.5px}
+  .tag{width:clamp(140px,42vw,170px)}
+  .side{gap:5px}.side h3{font-size:15px}.side .count{font-size:18px}.side .btn{padding:7px 14px}
+  .tile small{display:none}.tile{gap:3px}
+}
+@media(max-height:700px){
+  .side h3{display:none}
+  .tag{width:clamp(150px,48vw,190px)}
+  .tag .q{font-size:13px}
+}
 @media(max-height:600px){
-  .panels{height:150px}
   .tag .face>div::before,.tag .n{display:none}
   .tag .face>div{padding:6px}
   .status{margin-bottom:6px}
