@@ -626,6 +626,21 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .oslot.opened .cube>.rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2)) rotateX(-90deg)}
 .oslot.opened .cube>.lf{transform:rotateY(-90deg) translateZ(calc(var(--w)/2)) rotateX(-90deg)}
 .oslot.opened .cube>.bt{transform:rotateX(90deg)}
+/* 提袋：沒有蓋子，上方有提把和露出的包裝紙；打開時紙飛出、提把淡出、袋身一樣攤開 */
+.tissue,.handle,.cube>.in{display:none}
+.obox.bag .lid,.obox.bag .bow{display:none}
+.obox.bag .tissue,.obox.bag .handle,.obox.bag .cube>.in{display:block}
+.cube>.in{height:var(--d);top:calc(var(--d)/-2);transform:rotateX(90deg);backface-visibility:visible;background:linear-gradient(#0008,#0005),var(--c);transition:opacity .2s .2s}
+.handle{position:absolute;left:50%;bottom:calc(var(--h) - 6px);width:calc(var(--w)*.62);height:22px;translate:-50% 0;border:3px solid var(--rb);border-bottom:0;border-radius:14px 14px 0 0;filter:drop-shadow(0 0 1px #0006);z-index:1;transition:opacity .3s .1s}
+.tissue{position:absolute;left:50%;bottom:calc(var(--h) - 4px);width:0;height:0;z-index:2}
+.tissue i{position:absolute;bottom:0;width:26px;height:30px;margin-left:-13px;background:var(--t1);clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:50% 100%;
+  transition:transform .7s cubic-bezier(.2,.9,.4,1),opacity .4s .3s}
+.tissue i:nth-child(1){transform:rotate(-24deg) translateX(-4px)}.tissue i:nth-child(2){background:var(--t2);height:36px}.tissue i:nth-child(3){transform:rotate(26deg) translateX(4px)}
+.oslot.opened .tissue i{opacity:0}
+.oslot.opened .tissue i:nth-child(1){transform:translate(-30px,-70px) rotate(-70deg)}
+.oslot.opened .tissue i:nth-child(2){transform:translate(4px,-90px) rotate(15deg)}
+.oslot.opened .tissue i:nth-child(3){transform:translate(34px,-66px) rotate(80deg)}
+.oslot.opened .handle,.oslot.opened .cube>.in{opacity:0}
 .oslot.opened .obox{transform:scale(.8);transition:transform .6s .2s}.oslot.opened .prize{z-index:1;transform:translateY(10px)}   /* 攤開的盒片略縮小、禮物站在上面 */
 .oslot.opened .lid>.f{opacity:0;transition:opacity .35s .35s}.oslot.opened .bow{opacity:0}
 .oslot.opened .bow{transform:translate(34px,-78px) rotate(28deg)}
@@ -1371,8 +1386,10 @@ function boxLook(ci){const[c,c2,rb]=BOXC[ci],R=(a,b)=>a+Math.round(Math.random()
   pat=BOXPAT[Math.random()*BOXPAT.length|0](pc),rib=BOXRIB[Math.random()*BOXRIB.length|0],
   g=d=>!rib?"linear-gradient(#0000,#0000)":rib.length===2?`linear-gradient(${d},#0000 ${rib[0]},${rb} ${rib[0]} ${rib[1]},#0000 ${rib[1]})`
     :`linear-gradient(${d},#0000 ${rib[0]},${rb} ${rib[0]} ${rib[1]},#0000 ${rib[1]} ${rib[2]},${rb} ${rib[2]} ${rib[3]},#0000 ${rib[3]})`,
-  w=R(54,74),h=R(38,64),dd=R(54,72);
-  return `--c:${c};--c2:${c2};--rb:${rb};--pat:${pat};--rs:${g("90deg")};--rt:${g("90deg")},${g("0deg")};--w:${w}px;--h:${h}px;--d:${dd}px;--lh:${R(11,17)}px`;}
+  bag=Math.random()<.35,w=bag?R(50,62):R(54,74),h=bag?R(62,80):R(38,64),dd=bag?R(26,36):R(54,72),
+  TS=["#ffffff","#fde2ec","#fff1b8","#dff3e6","#e3ecff"],t1=TS[Math.random()*5|0],t2=TS[Math.random()*5|0];
+  if(bag)return{bag,css:`--c:${c};--c2:${c2};--rb:${rb};--pat:${pat};--rs:linear-gradient(#0000,#0000);--t1:${t1};--t2:${t2};--w:${w}px;--h:${h}px;--d:${dd}px`};
+  return{bag,css:`--c:${c};--c2:${c2};--rb:${rb};--pat:${pat};--rs:${g("90deg")};--rt:${g("90deg")},${g("0deg")};--w:${w}px;--h:${h}px;--d:${dd}px;--lh:${R(11,17)}px`};}
 // 一次拿出（最多）3 個禮盒，點一個開一個
 function unwrap(){
   if(!bagGifts){toast("還沒有禮物可以拆喔！先點聖誕老公公，接住他灑下的禮物 🎅",3200);if(window.__callSanta)window.__callSanta();return;}
@@ -1383,7 +1400,7 @@ function unwrap(){
   $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;
   $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
-    b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f bt"></i><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
+    b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f bt"></i><i class="f in"></i><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b><b class="tissue"><i></i><i></i><i></i></b><b class="handle"></b></div><p class="sname">${pz.n}</p>`;
     b.onclick=()=>{
       if(b.classList.contains("opened")){$("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;return;}   // 已打開：再點一下看說明
       if(b.classList.contains("shaking"))return;
@@ -1393,7 +1410,7 @@ function unwrap(){
         if(--left===0){$("#openHint").textContent=n>1?`恭喜！收到 ${n} 份好禮 🎉`:"恭喜！🎉";
           $("#againGift").textContent=bagGifts?`再拆一輪（還有 ${bagGifts} 個）`:"收下好禮";$("#againGift").hidden=false;}},750);   // 先搖一搖，再打開
     };
-    b.querySelector(".obox").style.cssText=boxLook(cols[st.children.length]);
+    {const L=boxLook(cols[st.children.length]),o=b.querySelector(".obox");o.style.cssText=L.css;o.classList.toggle("bag",L.bag);}
     st.append(b);});
   if(!d.open){let done=0;const go=()=>{if(!done++&&!d.open)d.showModal();};
     tableImg.decode().then(go,go);setTimeout(go,2500);}   // 等茶几照片載好再一起出現（網路太慢最多等 2.5 秒）
