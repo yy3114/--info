@@ -3531,7 +3531,7 @@ function makeFlight(mode){
   const segT=(L,a)=>a?Math.log(1+a*L/v)/a:L/v,dist=(tau,a)=>a?v/a*(Math.exp(a*tau)-1):v*tau;
   // 降落：約一半航次。像飛機一樣——斜斜滑翔下降 → 著地後往前滑行減速停住 → 停留（下車揮手）
   //       → 在地面往前加速 → 緩緩爬升接回航線。全程都有水平前進，不會垂直升降。
-  let Tg=2.8;const Ts=1.3,Th=9.2;                        // 滑翔／滑行／停留 秒數
+  let Tg=2.8;const Ts=1.3,Th=18;                        // 滑翔／滑行／停留 秒數
   const tk=Math.min(W,560)/560*1.08,vg=v*.75;             // 雪橇縮放、著地速度
   const sheet=document.querySelector('.sheet').getBoundingClientRect();
   const gyCard=-sheet.top+21*tk;                          // 地面高度（下方白色卡片上緣）
@@ -3658,22 +3658,15 @@ function update3D(fl,t,dt){
   const q=new T.Vector3(-46,-4,0);team.localToWorld(q);q.project(cam);
   return {x:(q.x+1)/2*S3.w,y:(1-q.y)/2*S3.h,a:far};
 }
-/* 聖誕老公公動作：坐著 →（懸停時）跳下車站到靠鏡頭那側、轉身 → 揮手 → 回到座位 */
+/* 聖誕老公公動作（擬人化）：轉身扶車沿 → 雙腿跨出 → 起身踏下 → 大步走向鏡頭 → 揮手 → 原地轉身 → 走回 → 抬腳踏上、撐上車 → 轉正坐好 */
 function poseSanta(fl,t){
-  const {santaG,hips,arms,head}=S3,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-  // 懸停動作時間軸（秒）：0–0.9 跳下車｜0.9–3.1 往鏡頭走近｜3.1–5.3 揮手｜5.3–5.8 轉身
-  //                     5.8–8.0 走回雪橇｜8.0–8.3 轉回｜8.3–9.2 跳上車坐好
-  const WALK=fl.walkD===undefined?0:fl.walkD;             // 走近的距離（越近越大；不出畫面）
-  const walkAt=x=>ss((x-.9)/2.2)*(1-ss((x-5.8)/2.2));
-  let e=0,wave=0,turn=0,walk=0,mv=0,h=-1;
-  if(fl.Th){
-    h=t-fl.hold0;const Th=fl.Th;
-    e=ss(h/.9)*(1-ss((h-(Th-.9))/.9));
-    walk=walkAt(h);mv=Math.min(1,Math.abs(walkAt(h+.05)-walkAt(h-.05))*9);   // 走路中的程度
-    wave=ss((h-3.1)/.4)*(1-ss((h-5.0)/.4));
-    turn=ss((h-5.3)/.5)*(1-ss((h-8.0)/.3));
-  }
-  if(fl.tapT!==undefined){const k=t-fl.tapT;wave=Math.max(wave,ss(k/.35)*(1-ss((k-1.9)/.45)));if(h<0||e<.01)h=k;}  // 被點到：揮手
+  const {santaG,hips,arms,head}=S3,cl=x=>Math.max(0,Math.min(1,x)),ss=x=>{x=cl(x);return x*x*(3-2*x);},seg=(h,a,b)=>ss((h-a)/(b-a)),
+        arc=(h,a,b)=>{const u=(h-a)/(b-a);return u<=0||u>=1?0:Math.sin(PI*u);};
+  // 停留時間軸（秒，共 18）：0–0.7 轉身、雙手扶車沿｜0.7–1.5 雙腿跨到車外｜1.5–3.1 起身、先伸前腳踏下、後腳跟上｜3.1–3.5 站穩
+  //   3.5–7.7 大步走向鏡頭｜8.0–10.4 揮手｜10.4–11.4 小碎步原地轉身｜11.4–15.6 走回雪橇
+  //   16.0–17.2 抬前腳踏上踏板、扶車沿撐上車、後腳跟上｜17.1–17.8 轉正、坐下
+  santaG.rotation.order='YXZ';
+  const h=fl.Th?t-fl.hold0:-1;
   const side=(fl.yawT===null?Math.cos(S3.team.rotation.y):Math.cos(fl.yawT))>=0?1:-1;  // 朝鏡頭的那一側
   if(fl.Th&&h>.5&&fl.walkD===undefined){                    // 落地後算一次：最多能往前走多遠而不出畫面
     const T=S3.T,cam=S3.cam,inView=v=>{v.project(cam);return Math.abs(v.x)<.86&&v.y<.9&&v.y>-.78;};
@@ -3682,27 +3675,53 @@ function poseSanta(fl,t){
       if(inView(S3.team.localToWorld(new T.Vector3(8,66,z)))&&inView(S3.team.localToWorld(new T.Vector3(8,-16,z)))
         &&inView(S3.team.localToWorld(new T.Vector3(8,30,z+side*22)))&&inView(S3.team.localToWorld(new T.Vector3(8,30,z-side*22))))break;
       d-=20;}
-    fl.walkD=Math.max(0,d);
-    // 腳底的螢幕位置要等於原本站的地面線：二分搜尋抬高量
-    const footY=z=>{const v=S3.team.localToWorld(new T.Vector3(8,-16,z)).project(cam);return v.y;};
-    const y0=footY(side*30);let lo=0,hi=400;
+    fl.walkD=Math.min(190,Math.max(0,d));                   // 4 秒內用自然步幅走得到的距離（太遠會變成滑行）
+    const y0=S3.team.localToWorld(new T.Vector3(8,-16,side*30)).project(cam).y;let lo=0,hi=400;   // 腳底的螢幕位置要等於原本站的地面線
     for(let i=0;i<24;i++){const m=(lo+hi)/2,v=S3.team.localToWorld(new T.Vector3(8,-16+m,side*(30+fl.walkD))).project(cam).y;if(v<y0)lo=m;else hi=m;}
     fl.walkLift=(lo+hi)/2;
-    // 抬高後頭頂仍要在畫面內，否則縮短距離
     while(fl.walkD>0){const z=side*(30+fl.walkD),v=S3.team.localToWorld(new T.Vector3(8,66+fl.walkLift,z)).project(cam);if(v.y<.9)break;fl.walkD-=20;fl.walkLift*=.95;}
+    fl.nSteps=Math.max(4,Math.round(fl.walkD/26));         // 整數步：走完時雙腳併攏站定
   }
-  const step=h*8.5,bob=Math.abs(Math.sin(step))*2.4*mv;
-  const zz=side*(30*e+WALK*walk);
-  santaG.position.set(8*e,-6*e+Math.sin(e*PI)*10+bob+(fl.walkLift||0)*walk,zz);
-  santaG.rotation.y=-side*PI/2*e+PI*turn;                          // 面向鏡頭；走回時轉身背對
-  santaG.rotation.z=Math.sin(step)*.05*mv;                         // 走路時身體微微左右晃
-  hips.forEach((hp,i)=>{const sw=Math.sin(step+i*PI)*.5*mv;
-    hp.rotation.z=-PI/2*e+sw;hp.userData.knee.rotation.z=PI/2*e+Math.max(0,-sw)*.9;});  // 坐→站、走路抬腿
-  const wi=side>0?1:0,wa=arms[wi],other=arms[1-wi],out=wi?1:-1;
-  const swing=(i)=>Math.sin(step+i*PI+PI)*.45*mv;                  // 走路擺手
-  wa.rotation.set((out*.75+Math.sin(h*7.5)*.45)*wave,0,1.55*wave+(-.5*e+swing(wi))*(1-wave));
-  other.rotation.set(0,0,-.5*e+swing(1-wi));
-  head.rotation.z=Math.sin(h*3)*.12*wave;head.rotation.x=Math.sin(h*2.2)*.1*wave;
+  const D=fl.walkD||0,n=D<26?0:fl.nSteps||4;                // 沒有空間走（例如停在最下方積雪）：原地站著，不踏步
+  // —— 上下車 ——
+  const legsOut=seg(h,.7,1.5)*(1-seg(h,17.1,17.8));        // 雙腿跨到車外（仍坐著）
+  const aOut=seg(h,1.5,3.1),aIn=seg(h,16.0,17.6),off=aOut*(1-aIn);   // 人在車外的程度
+  const grip=seg(h,.3,.7)*(1-seg(h,2.4,2.9))+seg(h,15.8,16.2)*(1-seg(h,17.2,17.7));   // 雙手扶車沿
+  const stand=[seg(h,1.5,2.3),seg(h,1.9,2.9)].map(v=>v*(1-seg(h,17.1,17.7)));         // 前腳先伸直踏下、後腳跟上；最後一起彎回坐姿
+  // —— 走路：步伐與移動距離綁在一起（腳不會打滑） ——
+  const w1=seg(h,3.5,7.7),w2=seg(h,11.4,15.6),walk=w1*(1-w2);
+  const sp=(a,b)=>{const u=(h-a)/(b-a);return u<=0||u>=1?0:6*u*(1-u);};            // 速度曲線（起步、停步都是漸變）
+  const mv=n?Math.min(1,Math.max(sp(3.5,7.7),sp(11.4,15.6))/1.1):0;
+  const ph=(w1+w2)*n*PI;                                    // 步態相位：每走一步 = π
+  const tp=seg(h,10.4,11.4),tph=tp*2*PI,tmv=arc(h,10.4,11.4);  // 原地轉身：兩小步
+  // —— 位置 ——
+  const bob=1.5*mv*Math.cos(2*ph)-1.5*mv;                   // 支撐腳直立時身體最高
+  const y=-6*off+3.2*arc(h,1.5,2.7)+3.2*arc(h,16.0,17.0)-1.6*arc(h,2.9,3.5)+bob+(fl.walkLift||0)*walk;
+  santaG.position.set(8*off,y,side*(5*legsOut*(1-off)+30*off+D*walk));
+  // —— 朝向：轉身面向鏡頭 → 回程背對 → 上車後轉正 ——
+  const sideFace=-side*PI/2;
+  santaG.rotation.y=sideFace*(.35*seg(h,0,.7)+.65*seg(h,.7,1.5))+PI*tp-side*PI/2*seg(h,17.1,17.8);
+  santaG.rotation.z=-.07*mv-.28*arc(h,1.5,2.5)-.3*arc(h,16.0,17.1)-.08*arc(h,2.9,3.5);   // 起身、撐上車時身體前傾
+  santaG.rotation.x=.045*mv*Math.sin(ph)+.03*tmv*Math.sin(tph);                          // 重心左右移
+  // —— 腿 ——
+  hips.forEach((hp,i)=>{
+    const e=stand[i],g=Math.sin(ph+i*PI),c=Math.cos(ph+i*PI);
+    let sw=.62*mv*g+.22*tmv*Math.sin(tph+i*PI);                                      // 大步：髖擺幅
+    let flex=1.05*mv*Math.max(0,c)**1.4+.5*tmv*Math.max(0,Math.cos(tph+i*PI))+.12*mv; // 擺動腳屈膝抬腳
+    if(i===0){sw+=.45*arc(h,2.0,2.9)+.95*arc(h,16.0,16.8);flex+=.2*arc(h,2.0,2.9)+1.25*arc(h,16.0,16.8);}   // 前腳：伸向地面／抬上踏板
+    else{flex+=.7*arc(h,2.5,3.1)+1.1*arc(h,16.5,17.2);sw+=.6*arc(h,16.5,17.2);}                       // 後腳：離開踏板／跟上車
+    flex+=.25*arc(h,2.9,3.5);                                                                          // 落地緩衝
+    hp.rotation.z=-PI/2*e+sw;hp.userData.knee.rotation.z=PI/2*e-flex*e;});
+  // —— 手：扶車沿、走路擺手、揮手 ——
+  let wave=seg(h,8.0,8.4)*(1-seg(h,10.0,10.4)),hw=h;
+  if(fl.tapT!==undefined){const k=t-fl.tapT,w=ss(k/.35)*(1-ss((k-1.9)/.45));if(w>wave){wave=w;hw=k;}}  // 被點到：揮手
+  const wi=side>0?1:0,out=wi?1:-1,down=Math.max(stand[0],off);
+  arms.forEach((a,i)=>{
+    const swing=-.55*mv*Math.sin(ph+i*PI)-.15*tmv*Math.sin(tph+i*PI);
+    const base=-.55*down+swing-.55*grip;
+    if(i===wi)a.rotation.set((out*.75+Math.sin(hw*7.5)*.45)*wave,0,1.55*wave+base*(1-wave));
+    else a.rotation.set(0,0,base);});
+  head.rotation.z=Math.sin(hw*3)*.12*wave+.05*mv*Math.cos(2*ph)-.15*grip;head.rotation.x=Math.sin(hw*2.2)*.1*wave;
 }
 function setTeamOpacity(o){
   if(S3.teamOp===o)return;S3.teamOp=o;
@@ -4062,7 +4081,8 @@ function frame(now){
       if(S3.ready)Object.assign(santa,makeFlight(mode));   // 3D：直線入場→盤旋/巡航→直線離場，切線相接不急轉
     }
     if(santa){
-      if(santa.caught)santa.k=Math.min(4,(santa.k||1)+dt*3);   // 接到禮物後：約 1 秒內平順加速到 4 倍，趕回去拿下一批
+      const onGround=santa.hold0!==undefined&&santa.t>santa.hold0-1.5&&santa.t<santa.hold0+santa.Th+1;   // 停在地上下車走動時不加速（動作要從容）
+      if(santa.caught)santa.k=onGround?1:Math.min(4,(santa.k||1)+dt*3);   // 接到禮物後：約 1 秒內平順加速到 4 倍，趕回去拿下一批
       santa.t+=dt*(santa.k||1);
       const q=santa.t/santa.dur;
       if(q>=1){santa=null;santaClock=0;santaNext=rnd(1,3);hide3D();}
