@@ -626,14 +626,19 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .oslot.opened .cube>.rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2)) rotateX(-90deg)}
 .oslot.opened .cube>.lf{transform:rotateY(-90deg) translateZ(calc(var(--w)/2)) rotateX(-90deg)}
 .oslot.opened .cube>.bt{transform:rotateX(90deg)}
-/* 提袋：沒有蓋子，上方有提把；打開時提把淡出、袋身一樣攤開 */
+/* 提袋：沒有蓋子；兩個提耳真的黏在前片、後片的上緣（同一個 3D 平面），打開時跟著袋片一起倒下 */
+.cube>.in{display:none}
 .obox.bag .lid,.obox.bag .bow{display:none}
-.obox.bag .cube>.in{height:var(--d);top:calc(var(--d)/-2);transform:rotateX(90deg);backface-visibility:visible;background:linear-gradient(#0008,#0005),var(--c);transition:opacity .2s .2s}
-.handle{position:absolute;left:50%;bottom:calc(var(--h) - 6px);width:calc(var(--w)*.5);height:20px;translate:-50% 0;z-index:1;transition:opacity .3s .1s}   /* 兩個提耳：前片一個、後片一個 */
-.handle::before,.handle::after{content:"";position:absolute;inset:0;border:3px solid var(--rb);border-bottom:0;border-radius:14px 14px 0 0;filter:drop-shadow(0 0 1px #0006)}
-.handle::before{transform:translate(8px,-7px);filter:brightness(.78) drop-shadow(0 0 1px #0006)}
-.handle::after{transform:translate(-3px,1px)}
-.oslot.opened .oslot.opened .oslot.opened .oslot.opened .oslot.opened .handle,.oslot.opened .cube>.in{opacity:0}
+.obox.bag .cube>.in{display:block;height:var(--d);top:calc(var(--d)/-2);transform-origin:50% 50%;transform:rotateX(90deg);backface-visibility:visible;background:linear-gradient(#0008,#0005),var(--c);transition:opacity .2s .2s}
+.cube>.h{display:none;position:absolute;left:27%;width:46%;top:-15px;height:18px;box-sizing:border-box;border:3px solid var(--rb);border-bottom:0;border-radius:40% 40% 0 0/90% 90% 0 0;
+  backface-visibility:visible;transform-origin:50% calc(var(--h) + 15px);transition:transform .65s cubic-bezier(.45,1.35,.6,1) .2s}   /* 轉軸＝袋片底邊，才會跟著袋片一起倒 */
+.obox.bag .cube>.h{display:block}
+.cube>.hf{transform:translateZ(calc(var(--d)/2))}
+.cube>.hb{transform:rotateY(180deg) translateZ(calc(var(--d)/2));filter:brightness(.75)}
+.oslot.opened .cube>.hf{transform:translateZ(calc(var(--d)/2)) rotateX(-90deg)}
+.oslot.opened .cube>.hb{transform:rotateY(180deg) translateZ(calc(var(--d)/2)) rotateX(-90deg)}
+.obox.bag .cube>.bk{backface-visibility:visible}   /* 後片內側從袋口看得到 */
+.oslot.opened .cube>.in{opacity:0}
 .oslot.opened .obox{transform:scale(.8);transition:transform .6s .2s}.oslot.opened .prize{z-index:1;transform:translateY(10px)}   /* 攤開的盒片略縮小、禮物站在上面 */
 .oslot.opened .lid>.f{opacity:0;transition:opacity .35s .35s}.oslot.opened .bow{opacity:0}
 .oslot.opened .bow{transform:translate(34px,-78px) rotate(28deg)}
@@ -1393,7 +1398,7 @@ function unwrap(){
   $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;
   $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
-    b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f bt"></i><i class="f in"></i><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b><b class="handle"></b></div><p class="sname">${pz.n}</p>`;
+    b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f bt"></i><i class="f in"></i><i class="h hb"></i><i class="h hf"></i><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
     b.onclick=()=>{
       if(b.classList.contains("opened")){$("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;return;}   // 已打開：再點一下看說明
       if(b.classList.contains("shaking"))return;
