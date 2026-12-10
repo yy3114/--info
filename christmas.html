@@ -1326,7 +1326,6 @@ const PRIZES=(()=>{
   const coin=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#f3c45a" stroke="#c99a2e" stroke-width="2.5"/><circle r="7.5" fill="none" stroke="#c99a2e" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#a8761f">$</text></g>`;
   return [
     {n:"科學麵一包",w:2,d:"捏碎、撒上調味粉、搖一搖，童年的味道！",svg:'<img src="media/prize-kexuemian.webp?v=1" alt="科學麵" style="width:100%;height:100%;object-fit:contain">'},
-    {n:"聖誕擦手巾一條",d:"雪人陪你洗手，乾乾淨淨過聖誕！",svg:'<img src="media/prize-towel.webp?v=1" alt="聖誕擦手巾" style="width:100%;height:100%;object-fit:contain">'},
     {n:"77乳加巧克力一條",w:2,d:"花生、牛軋糖、巧克力，一口咬下超滿足！",svg:'<img src="media/prize-77bar.webp?v=2" alt="77乳加巧克力" style="width:100%;height:100%;object-fit:contain">'},
     {n:"元氣纖果隨手包一包",w:2,d:"堅果加果乾，嘴饞時的健康小點心！",svg:'<img src="media/prize-viva-nuts.webp?v=1" alt="元氣纖果" style="width:100%;height:100%;object-fit:contain">'},
     {n:"虛擬一小堆巧克力豆餅乾",d:"剛出爐的香氣，配牛奶最對味！",solid:1,svg:'<img src="media/prize3d-cookies.webp?v=1" alt="一小堆巧克力豆餅乾" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+cookie(40,82,18)+cookie(80,82,18)+cookie(60,58,18)+cookie(60,92,14)+E},
@@ -1365,7 +1364,7 @@ let bagGifts=0;                                           // 已收下、還沒�
 function showBag(){$("#bagCnt").textContent=bagGifts;$("#bagCnt").classList.toggle("zero",!bagGifts);}
 let lastPrize=-1;
 // 加權抽獎：w 是相對機率（未寫＝1）；科學麵、元氣纖果為 .5，機率減半；同一輪 3 個不重複
-let realGot=false;   // 實物（照片：擦手巾、3 種零食）在 3 個禮物裡最多 1 樣，分幾輪拆也一樣
+let realGot=false;   // 實物（照片：3 種零食）在 3 個禮物裡最多 1 樣，分幾輪拆也一樣
 function pickPrizes(n){const out=[];
   for(let m=0;m<n;m++){const realOut=realGot||out.some(i=>!PRIZES[i].solid);
     const pool=PRIZES.map((p,i)=>i).filter(i=>!out.includes(i)&&!(realOut&&!PRIZES[i].solid)&&(m||i!==lastPrize||PRIZES.length<=n));
