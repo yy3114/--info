@@ -574,6 +574,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 /* 禮盒放在客廳茶几上（背景照片 2:3），點一個開一個 */
 #openDialog{width:min(360px,94vw,62dvh);aspect-ratio:2/3;padding:0;overflow:visible;
   background:#3a2a1c url(media/gift-table.jpg?v=1) center/cover no-repeat}
+#openDialog[open]{animation:ogIn .3s ease-out}@keyframes ogIn{from{opacity:0;transform:scale(.96)}}   /* 茶几照片和禮盒一起淡入 */
 #openDialog .ohint{position:absolute;left:50%;top:14px;translate:-50% 0;margin:0;padding:6px 12px;border-radius:14px;background:#0008;white-space:nowrap;font-weight:700}
 #openDialog .ostage{position:absolute;left:4px;right:4px;top:35%;margin:0}
 #openDialog .oinfo{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 14px;border-radius:0 0 22px 22px;background:linear-gradient(#0000,#000a 35%,#000c)}
@@ -588,7 +589,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .oslot:nth-child(2) .obox{--c:#1f8a50;--c2:#35ad6c}.oslot:nth-child(3) .obox{--c:#2e58b8;--c2:#4a7ae0}
 .cube,.lid{position:absolute;transform-style:preserve-3d}
 .cube{inset:0;transform:rotateX(-24deg) rotateY(-32deg)}
-.obox .f{position:absolute;backface-visibility:hidden;transition:opacity .5s .3s;
+.obox .f{position:absolute;backface-visibility:hidden;
   background:linear-gradient(90deg,#0000 43%,#f6cf63 43% 57%,#0000 57%),var(--c)}       /* 盒面＋直向金色緞帶 */
 .cube>.f{width:var(--w);height:var(--h);left:0;top:0}
 .cube>.fr{transform:translateZ(calc(var(--d)/2))}
@@ -609,18 +610,19 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .bow{position:absolute;left:50%;bottom:calc(var(--h) + 2px);width:12px;height:10px;margin-left:-6px;border-radius:4px;background:#e9b640;box-shadow:inset 0 -2px 0 #b8862a;z-index:2;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .4s .2s}   /* 蝴蝶結：平面疊在盒蓋正中（不進 3D，才清晰） */
 .bow::before,.bow::after{content:"";position:absolute;bottom:2px;width:24px;height:19px;border:6px solid #f3c45a;border-radius:55% 55% 45% 45%;box-sizing:border-box;box-shadow:inset 0 2px 0 #fff8,0 1px 0 #b8862a}
 .bow::before{right:6px;transform:rotate(-22deg);transform-origin:100% 100%}.bow::after{left:6px;transform:rotate(22deg);transform-origin:0 100%}
-.obox::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-16px;height:26px;border-radius:50%;background:radial-gradient(#0008,#0000 68%);z-index:-1;transition:opacity .5s .3s}   /* 盒子在桌面上的影子 */
+.obox::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-16px;height:26px;border-radius:50%;background:radial-gradient(#0008,#0000 68%);z-index:-1}   /* 盒子在桌面上的影子 */
 .oslot:not(.opened) .obox{animation:gwiggle 2.4s ease-in-out infinite}
 .oslot:nth-child(2):not(.opened) .obox{animation-delay:.8s}.oslot:nth-child(3):not(.opened) .obox{animation-delay:1.6s}
 .oslot.shaking .obox{animation:gshake .25s ease-in-out 3}
 @keyframes gwiggle{0%,80%,100%{transform:none}85%{transform:rotate(-5deg)}90%{transform:rotate(5deg)}95%{transform:rotate(-3deg)}}
 @keyframes gshake{0%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 .oslot.opened .lid{transform:translate3d(34px,-78px,0) rotateZ(28deg)}
-.oslot.opened .f,.oslot.opened .bow,.oslot.opened .obox::after{opacity:0}
+/* 打開：蓋子＋蝴蝶結彈飛 → 整個盒子一起往桌面縮下淡出（不再一面一面變透明） → 禮物升起 */
+.obox{transition:opacity .4s ease-in .45s,transform .45s ease-in .45s}
+.oslot.opened .obox{opacity:0;transform:translateY(10px) scale(.7,.55)}
 .oslot.opened .bow{transform:translate(34px,-78px) rotate(28deg)}
-.oslot.opened .lid>.f{transition-delay:.15s}
 .prize{position:absolute;left:50%;top:30px;width:118px;height:118px;margin-left:-59px;opacity:0;transform:translateY(40px) scale(.3);perspective:420px;
-  transition:transform .8s cubic-bezier(.3,1.5,.5,1) .15s,opacity .4s .15s}
+  transition:transform .8s cubic-bezier(.3,1.5,.5,1) .3s,opacity .35s .3s}
 /* 禮物立體化：同一張圖疊 8 層往後推，做出厚度（像壓克力立牌），桌上有影子 */
 .p3d{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-18deg)}   /* 固定斜角、不轉動，看得到側面厚度 */
 .p3d .ly{position:absolute;inset:0;backface-visibility:visible}
@@ -1365,8 +1367,10 @@ function unwrap(){
           $("#againGift").textContent=bagGifts?`再拆一輪（還有 ${bagGifts} 個）`:"收下好禮";$("#againGift").hidden=false;}},750);   // 先搖一搖，再打開
     };
     st.append(b);});
-  if(!d.open)d.showModal();
+  if(!d.open){let done=0;const go=()=>{if(!done++&&!d.open)d.showModal();};
+    tableImg.decode().then(go,go);setTimeout(go,2500);}   // 等茶几照片載好再一起出現（網路太慢最多等 2.5 秒）
 }
+const tableImg=new Image();tableImg.src="media/gift-table.jpg?v=1";   // 先預載茶几照片
 $("#heroGift").onclick=unwrap;
 $("#againGift").onclick=()=>{if(bagGifts)unwrap();else $("#openDialog").close();};
 $("#closeOpen").onclick=()=>$("#openDialog").close();
