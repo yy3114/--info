@@ -624,6 +624,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 /* 禮物立體化：同一張圖疊 8 層往後推，做出厚度（像壓克力立牌），桌上有影子 */
 .p3d{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-18deg)}   /* 固定斜角、不轉動，看得到側面厚度 */
 .p3d .ly{position:absolute;inset:0;backface-visibility:visible}
+.prize.solid .p3d{transform:none}.prize.solid::after{display:none}   /* Blender 算好的 3D 圖：本身已有光影和桌面影子 */
 .p3d .ly:not(:first-child){filter:brightness(.55) saturate(.8)}
 .p3d .ly img,.p3d .ly svg{width:100%;height:100%;object-fit:contain}
 .prize::after{content:"";position:absolute;left:12%;right:12%;bottom:-6px;height:16px;border-radius:50%;background:radial-gradient(#0009,#0000 70%)}
@@ -1306,7 +1307,7 @@ const PRIZES=(()=>{
     {n:"一小堆巧克力豆餅乾",d:"剛出爐的香氣，配牛奶最對味！",svg:V+cookie(40,82,18)+cookie(80,82,18)+cookie(60,58,18)+cookie(60,92,14)+E},
     {n:"一把繽紛糖果（6 顆）",d:"甜甜的，今年也甜甜的。",svg:V+candy(32,40,'#e63946',-15)+candy(86,36,'#2fb36b',20)+candy(58,62,'#f3c45a',5)+candy(28,88,'#5aa9ff',10)+candy(88,86,'#ff8fab',-20)+candy(58,100,'#9b5de5',0)+E},
     {n:"拐杖糖（4 支）",d:"紅白條紋，掛在樹上也好看。",svg:V+cane(22,40,-12,'#d62839')+cane(46,34,0,'#2fb36b')+cane(70,36,8,'#d62839')+cane(92,44,18,'#2fb36b')+E},
-    {n:"草莓聖誕蛋糕",d:"切一塊，許一個願。",svg:V+`<rect x="22" y="56" width="76" height="40" rx="8" fill="#fff4ea" stroke="#e7c9a9" stroke-width="2"/><rect x="22" y="70" width="76" height="6" fill="#f6a5b5"/>
+    {n:"草莓聖誕蛋糕",d:"切一塊，許一個願。",solid:1,svg:'<img src="media/prize3d-cake.webp?v=1" alt="草莓聖誕蛋糕" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+`<rect x="22" y="56" width="76" height="40" rx="8" fill="#fff4ea" stroke="#e7c9a9" stroke-width="2"/><rect x="22" y="70" width="76" height="6" fill="#f6a5b5"/>
       <path d="M22 60q9 8 19 0t19 0 19 0 19 0" fill="#fff" stroke="#e7c9a9" stroke-width="2"/><path d="M32 56l-2-8 5 4zM60 54l-2-8 5 4zM88 56l-2-8 5 4z" fill="#2fb36b"/>
       <circle cx="34" cy="52" r="7" fill="#e63946"/><circle cx="60" cy="50" r="7" fill="#e63946"/><circle cx="86" cy="52" r="7" fill="#e63946"/>
       <rect x="57" y="22" width="6" height="22" fill="#5aa9ff"/><path d="M60 10q6 8 0 12q-6-4 0-12" fill="#ffb02e"/><ellipse cx="60" cy="100" rx="46" ry="6" fill="#0002"/>`+E},
@@ -1315,12 +1316,12 @@ const PRIZES=(()=>{
       <ellipse cx="57" cy="45" rx="31" ry="8" fill="#b9814f"/><ellipse cx="57" cy="45" rx="25" ry="5.6" fill="#d9a86c"/>
       <path d="M57 49c-9-4-10-9-5-9.6 2.6-.3 4 1.4 5 3 1-1.6 2.4-3.3 5-3 5 .6 4 5.6-5 9.6z" fill="#fff8ec"/>
       <ellipse cx="57" cy="104" rx="40" ry="5" fill="#e9e2d8"/><path d="M44 30q4-6 0-12M57 30q4-6 0-12M70 30q4-6 0-12" stroke="#c9c2b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>`+E},
-    {n:"薑餅屋",d:"糖霜屋頂、軟糖窗戶，一口一口拆來吃。",svg:V+`<path d="M24 58h72v44H24z" fill="#b8692e" stroke="#4a2a12" stroke-width="2"/><path d="M14 62L60 24l46 38z" fill="#8a4a1e" stroke="#4a2a12" stroke-width="2"/>
+    {n:"薑餅屋",d:"糖霜屋頂、軟糖窗戶，一口一口拆來吃。",solid:1,svg:'<img src="media/prize3d-house.webp?v=1" alt="薑餅屋" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+`<path d="M24 58h72v44H24z" fill="#b8692e" stroke="#4a2a12" stroke-width="2"/><path d="M14 62L60 24l46 38z" fill="#8a4a1e" stroke="#4a2a12" stroke-width="2"/>
       <path d="M14 62q6 7 11 0t12 0 11 0 12 0 11 0 12 0 11 0 12 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M22 56L60 25l38 31" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
       <path d="M50 102V84a10 10 0 0 1 20 0v18z" fill="#6b3a17" stroke="#fff" stroke-width="2"/><rect x="30" y="72" width="14" height="13" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/><rect x="76" y="72" width="14" height="13" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/>
       <circle cx="60" cy="46" r="5" fill="#e63946" stroke="#fff" stroke-width="2"/><circle cx="32" cy="64" r="3" fill="#2fb36b"/><circle cx="88" cy="64" r="3" fill="#f3c45a"/>`+E},
     {n:"薑餅人（3 個）",d:"跑不掉了，乖乖被你收下！",svg:V+gman(32,72,1.15)+gman(60,60,1.35)+gman(88,72,1.15)+E},
-    {n:"棉花糖熱可可",d:"冬天就是要一杯熱熱的。",svg:V+`<path d="M30 46h52v40a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z" fill="#d62839"/><path d="M82 56h6a10 10 0 0 1 0 20h-6" fill="none" stroke="#d62839" stroke-width="6"/>
+    {n:"棉花糖熱可可",d:"冬天就是要一杯熱熱的。",solid:1,svg:'<img src="media/prize3d-cocoa.webp?v=1" alt="棉花糖熱可可" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+`<path d="M30 46h52v40a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z" fill="#d62839"/><path d="M82 56h6a10 10 0 0 1 0 20h-6" fill="none" stroke="#d62839" stroke-width="6"/>
       <ellipse cx="56" cy="46" rx="26" ry="7" fill="#6b3a17"/><rect x="40" y="38" width="10" height="9" rx="3" fill="#fff"/><rect x="54" y="36" width="10" height="9" rx="3" fill="#ffe0ea"/><rect x="64" y="40" width="10" height="9" rx="3" fill="#fff"/>
       <path d="M38 68h36" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/><path d="M48 28q4-6 0-12M60 28q4-6 0-12" stroke="#c9c2b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>`+E},
     {n:"巧克力禮盒",d:"濃濃可可香，分一顆給身邊的人。",svg:V+`<rect x="18" y="40" width="84" height="56" rx="6" fill="#7a2730" stroke="#4d1219" stroke-width="2"/><rect x="24" y="46" width="72" height="44" rx="4" fill="#f3e3c6"/>
@@ -1353,7 +1354,7 @@ function unwrap(){
   $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;
   $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
-    b.innerHTML=`<div class="prize"><div class="p3d">${[0,1,2,3,4,5,6,7].map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
+    b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
     b.onclick=()=>{
       if(b.classList.contains("opened")){$("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;return;}   // 已打開：再點一下看說明
       if(b.classList.contains("shaking"))return;
