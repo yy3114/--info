@@ -441,7 +441,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .kbtns .kpow svg{fill:none;stroke:#ff6b5e;filter:drop-shadow(0 0 3px #ff5b4c)}
 #lyricsDialog .scene.clear.art::after{background:linear-gradient(180deg,#0d1f3db3 0%,#0d1f3d33 16%,#0d1f3d00 30%,#0d1f3d00 82%,#0d1f3d73 100%)}
 #lyricsDialog .scene.clear.art .box{object-position:center}
-#lyricsDialog .scene.clear.art.top .box{top:46px;height:calc(100% - 46px);object-position:center top}   /* 不讓標題蓋到畫面最上緣的人 */
+#lyricsDialog .scene.clear.art.top .box{object-position:center top}   /* 影片鋪滿、上緣對齊：梯子上的人在標題正下方，底下的狗也盡量露出 */
 #lyricsDialog .sync-btn{right:12px}
 #lyricsDialog .lyr{flex:1;min-height:0;overflow:auto;padding:0 4px;text-align:center}
 #bonusDialog{overflow:visible}
@@ -1521,7 +1521,7 @@ const tracks=[
   },
   {
     name:"Deck the Halls 佈置大廳",description:"電鋼琴・搖擺爵士・行走低音（4/4 Swing）",
-    art:"media/art-deck.jpg?v=6",artVideo:"media/art-deck.mp4?v=3",artPoster:"media/art-deck-poster.jpg?v=3",artTop:1,   // 梯子上的人頭在畫面最上緣：影片從標題下方開始、上緣對齊
+    art:"media/art-deck.jpg?v=6",artVideo:"media/art-deck.mp4?v=3",artPoster:"media/art-deck-poster.jpg?v=3",artTop:1,   // 梯子上的人頭在畫面上緣：影片上緣對齊，只從底部裁
     bpm:120,bar:4,lead:"epiano",oct:12,leadVol:.15,style:"jazz",swing:.17,
     melody:[...dh1,...dh2,...dh1,...dh2,
             [62,1.5],[64,.5],[65,1],[62,1],[64,1.5],[65,.5],[67,1],[62,1],
