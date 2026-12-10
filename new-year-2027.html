@@ -186,7 +186,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
   <div class="prog" aria-hidden="true"><i id="prog"></i></div>
   <div class="row">
     <button class="btn gold" id="btnShow" type="button">開演無人機秀</button>
-    <button class="btn" id="btnTower" type="button">高樓煙火</button>
+    <button class="btn" id="btnTower" type="button">101 煙火秀</button>
     <button class="btn" id="btnStop" type="button">停止</button>
   </div>
   <p class="note">配樂〈羊咩咩來囉〉約 76 秒，開演時從頭播放：馬謝幕奔離 → 羊登場 → 泌尿科三連（腎、水滴、愛心）→ 福字收尾。注意：國曆元旦仍是馬年，羊年要到 2027/2/6 春節才開始。</p>
@@ -421,7 +421,8 @@ const sizeSky = () => {
   if (cur) place(cur);
 };
 const skyRO = new ResizeObserver(sizeSky); skyRO.observe(sky);
-const towerTop = () => { const s = Math.max(SW / 1600, SH / 900); return {x: SW / 2, y: SH - 900 * s + 338 * s, s}; };
+/* tower geometry follows the SVG skyline (viewBox 1600x900, xMidYMax slice) */
+const towerGeo = () => { const s2 = Math.max(SW / 1600, SH / 900), ox = (SW - 1600 * s2) / 2, oy = SH - 900 * s2, P = (x, y) => ({x: ox + x * s2, y: oy + y * s2}); return {top: P(800, 338), tiers: [[654,40],[614,35],[574,31],[534,27],[494,23],[454,19]].map(([y, h]) => ({l: P(800 - h, y), r: P(800 + h, y)}))}; };
 function place(c){
   cur = c;
   const sc2 = Math.min(SW * .5, SH * .62), cx0 = SW * c.cx, cy0 = SH * .4;
@@ -432,18 +433,42 @@ function place(c){
     d.c = c.cols[k % c.cols.length];
   });
 }
-const sLaunch = (x, y, tx, ty, col) => sR.push({x, y, tx, ty, c: col || COL[Math.random() * COL.length | 0]});
-const sPop = (x, y, col, n = 70) => {
-  for (let k = 0; k < n; k++) { const a = Math.PI * 2 * k / n, sp = 1 + Math.random() * 3.4; sP.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1, dc: .01 + Math.random() * .012, c: Math.random() < .2 ? '#fff5dc' : col}); }
+const PAL = [['#ffd166','#fff5dc'],['#ff4d4d','#ffd166'],['#5dff9a','#d6ffe4'],['#6fb8ff','#ffffff'],['#c18cff','#ffb3f0'],['#ff8fa3','#ff4d6d'],['#3ee0e0','#b5fff6'],['#ff9f43','#ffe08a']];
+const TYPES = ['peony','chrys','ring','double','heart','star','willow','palm','crossette','glitter'];
+let em = [];
+const pick = a => a[Math.random() * a.length | 0];
+const addP = (x, y, vx, vy, o) => { if (sP.length < 4500) sP.push({x, y, vx, vy, l: 1, dc: o.dc ?? .012, c: o.c, g: o.g ?? .03, dr: o.dr ?? .98, tw: o.tw, sz: o.sz ?? 1.6, sp: o.sp, c2: o.c2}); };
+const shell = (t, x, y, pal) => {
+  const [a, b] = pal, k = Math.max(.35, Math.min(SW, SH) / 700), T = Math.PI * 2;
+  const ring = (n, v, c, o = {}) => { for (let i = 0; i < n; i++) { const an = T * i / n; addP(x, y, Math.cos(an) * v * k, Math.sin(an) * v * k, Object.assign({c, dc: .011}, o)); } };
+  if (t === 'peony') for (let i = 0; i < 80; i++) { const an = Math.random() * T, v = (1 + Math.random() * 3.4) * k; addP(x, y, Math.cos(an) * v, Math.sin(an) * v, {c: i % 3 ? a : b}); }
+  else if (t === 'chrys') ring(110, 3.2, a, {dc: .007, sz: 1.3});
+  else if (t === 'ring') ring(64, 3.6, a, {g: .015});
+  else if (t === 'double') { ring(60, 3.8, a, {g: .015}); ring(40, 2.1, b, {g: .015}); }
+  else if (t === 'heart') for (let i = 0; i < 80; i++) { const q = T * i / 80, hx = 16 * Math.sin(q) ** 3, hy = -(13 * Math.cos(q) - 5 * Math.cos(2 * q) - 2 * Math.cos(3 * q) - Math.cos(4 * q)); addP(x, y, hx * .22 * k, hy * .22 * k, {c: i % 4 ? '#ff4d6d' : '#ffb3c1', g: .012, dc: .01}); }
+  else if (t === 'star') { const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? .42 : 1, an = -Math.PI / 2 + Math.PI * i / 5; pts.push([Math.cos(an) * r, Math.sin(an) * r]); } for (let i = 0; i < 10; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % 10]; for (let j = 0; j < 10; j++) { const f = j / 10; addP(x, y, (x1 + (x2 - x1) * f) * 3.8 * k, (y1 + (y2 - y1) * f) * 3.8 * k, {c: a, g: .012, dc: .01}); } } }
+  else if (t === 'willow') for (let i = 0; i < 75; i++) { const an = Math.random() * T, v = (.8 + Math.random() * 2.4) * k; addP(x, y, Math.cos(an) * v, Math.sin(an) * v, {c: '#ffcf6b', dc: .005, g: .022, dr: .965, sz: 1.3}); }
+  else if (t === 'palm') for (let f = 0; f < 8; f++) { const an = T * f / 8 + Math.random() * .2; for (let j = 0; j < 12; j++) { const v = (1 + j * .28) * k; addP(x, y, Math.cos(an) * v, Math.sin(an) * v, {c: a, g: .045, sz: 2, dc: .012}); } }
+  else if (t === 'crossette') ring(12, 3, a, {sp: 1, c2: b, sz: 2.2, dc: .01});
+  else for (let i = 0; i < 90; i++) { const an = Math.random() * T, v = Math.random() * 3.6 * k; addP(x, y, Math.cos(an) * v, Math.sin(an) * v, {c: i % 2 ? '#fff5dc' : a, tw: 1, dc: .009}); }
 };
+const sLaunch = (x, y, tx, ty, t, pal) => sR.push({x, y, tx, ty, t: t || pick(TYPES), p: pal || pick(PAL)});
+const fountain = (pt, dir, ms, c) => em.push({x: pt.x, y: pt.y, dir, until: performance.now() + ms, c});
 const towerShow = () => {
-  const T = towerTop();
-  for (let k = 0; k < 8; k++) timers.push(setTimeout(() => {
-    sLaunch(T.x, T.y, SW * (.2 + Math.random() * .6), SH * (.1 + Math.random() * .25));
-    const lv = T.y + (60 + Math.random() * 300) * T.s, side = Math.random() < .5 ? -1 : 1;
-    sPop(T.x + side * 40 * T.s, lv, '#ffd98a', 26);
-    startSky();
-  }, k * 420));
+  const at = (ms, fn) => timers.push(setTimeout(() => { fn(towerGeo()); startSky(); }, ms));
+  /* tiers light up bottom to top, then the spire flares */
+  for (let i = 0; i < 6; i++) at(i * 300, G => { const c = PAL[i % PAL.length][0]; fountain(G.tiers[i].l, -1, 1300, c); fountain(G.tiers[i].r, 1, 1300, c); });
+  at(1900, G => fountain(G.top, 0, 1500, '#fff5dc'));
+  /* shells from the spire and tier corners, every type and colour */
+  for (let i = 0; i < 22; i++) at(2400 + i * 380, G => {
+    const o = Math.random() < .45 ? G.top : pick(G.tiers)[Math.random() < .5 ? 'l' : 'r'];
+    sLaunch(o.x, o.y, SW * (.1 + Math.random() * .8), SH * (.18 + Math.random() * .22), TYPES[i % TYPES.length]);
+  });
+  /* finale: a fan of seven from the top while every tier pours gold */
+  at(11400, G => {
+    ['heart','star','double','willow','chrys','crossette','ring'].forEach((t, j) => sLaunch(G.top.x, G.top.y, SW * (.14 + j * .12), SH * (j % 2 ? .24 : .34), t, PAL[j]));
+    G.tiers.forEach(tr => { fountain(tr.l, -1, 2200, '#ffd98a'); fountain(tr.r, 1, 2200, '#ffd98a'); });
+  });
 };
 const SEQ = [
   {f: glyph('馬'), cols: ['#ffd166', '#ffb347'], b: '馬年謝幕', s: '奔騰了一整年，辛苦了。'},
@@ -457,7 +482,7 @@ const SEQ = [
 const STEP = 10800; /* 7 scenes span the 76-second song */
 const caption = (b, s) => { $('capB').textContent = b; $('capS').textContent = s; $('cap').classList.toggle('on', !!b); };
 const stopShow = () => {
-  timers.forEach(clearTimeout); timers = []; mode = {}; skyRun = false; caption('', '');
+  timers.forEach(clearTimeout); timers = []; em = []; mode = {}; skyRun = false; caption('', '');
   dr.forEach(d => { d.by = SH + 30; }); cur = null; $('prog').style.width = '0';
   setTimeout(() => { if (!skyRun) skyOn = false; }, 3500);
 };
@@ -483,24 +508,31 @@ const skyLoop = now => {
     if (d.y < SH + 8) { sx.globalAlpha = .75 + .25 * Math.sin(tt * 3 + k); sx.fillStyle = d.c; sx.fillRect(d.x - 1, d.y - 1, 2.2, 2.2); }
   });
   sx.globalAlpha = 1;
+  const kk = Math.max(.35, Math.min(SW, SH) / 700);
+  for (let k = em.length - 1; k >= 0; k--) {
+    const e = em[k]; if (now > e.until) { em.splice(k, 1); continue; }
+    for (let j = 0; j < 3; j++) addP(e.x, e.y, e.dir ? e.dir * (1.2 + Math.random() * 2.6) * kk : (Math.random() - .5) * 1.6 * kk, e.dir ? -(Math.random() * 2) * kk : -(2 + Math.random() * 3) * kk, {c: e.c, g: .06, dc: .028, sz: 1.4});
+  }
   for (let k = sR.length - 1; k >= 0; k--) {
     const r = sR[k]; r.x += (r.tx - r.x) * .06; r.y += (r.ty - r.y) * .06;
-    sx.fillStyle = '#fff1d2'; sx.fillRect(r.x - 1, r.y - 1, 2.5, 2.5);
-    if (Math.abs(r.y - r.ty) < 4) { sPop(r.x, r.y, r.c); sR.splice(k, 1); }
+    addP(r.x, r.y, (Math.random() - .5) * .4, .6, {c: '#ffd98a', dc: .06, sz: 1});
+    sx.fillStyle = '#fff1d2'; sx.fillRect(r.x - 1.2, r.y - 1.2, 2.6, 2.6);
+    if (Math.abs(r.y - r.ty) < 4) { shell(r.t, r.x, r.y, r.p); sR.splice(k, 1); }
   }
   for (let k = sP.length - 1; k >= 0; k--) {
-    const p = sP[k]; p.x += p.vx; p.y += p.vy; p.vy += .03; p.vx *= .98; p.vy *= .98; p.l -= p.dc;
+    const p = sP[k]; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= p.dr; p.vy *= p.dr; p.l -= p.dc;
+    if (p.sp && p.l < .55) { p.sp = 0; for (let j = 0; j < 4; j++) { const an = j * Math.PI / 2 + .4; addP(p.x, p.y, Math.cos(an) * 1.6 * kk, Math.sin(an) * 1.6 * kk, {c: p.c2, dc: .02, sz: 1.3}); } }
     if (p.l <= 0) { sP.splice(k, 1); continue; }
-    sx.globalAlpha = p.l; sx.fillStyle = p.c; sx.beginPath(); sx.arc(p.x, p.y, 1.6, 0, 7); sx.fill();
+    sx.globalAlpha = p.tw ? (Math.random() < .5 ? p.l : p.l * .15) : p.l; sx.fillStyle = p.c; sx.fillRect(p.x - p.sz, p.y - p.sz, p.sz * 2, p.sz * 2);
   }
   sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over';
   if (skyRun) $('prog').style.width = Math.min(100, (now - t0) / total * 100) + '%';
-  if (skyOn || sR.length || sP.length) requestAnimationFrame(skyLoop); else sx.clearRect(0, 0, SW, SH);
+  if (skyOn || sR.length || sP.length || em.length) requestAnimationFrame(skyLoop); else sx.clearRect(0, 0, SW, SH);
 };
 function startSky(){ if (!skyOn) { skyOn = true; requestAnimationFrame(skyLoop); } }
 const fontsReady = () => (document.fonts && document.fonts.load ? document.fonts.load('bold 138px "LXGW WenKai TC"') : Promise.resolve()).catch(() => {});
 $('btnShow').addEventListener('click', () => { play(true); fontsReady().then(runShow); });
-$('btnTower').addEventListener('click', () => { towerShow(); startSky(); setTimeout(() => { if (!skyRun) skyOn = false; }, 6000); });
+$('btnTower').addEventListener('click', () => { towerShow(); startSky(); timers.push(setTimeout(() => { if (!skyRun) skyOn = false; }, 15000)); });
 $('btnStop').addEventListener('click', () => { stopShow(); song.pause(); });
 
 /* ---------- music: 羊咩咩來囉 (media/yang-mie-mie.mp3) ---------- */
