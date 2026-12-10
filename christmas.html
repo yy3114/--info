@@ -396,7 +396,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .scene{border-radius:0 0 7px 7px}
 #lyricsDialog .scene.clear{border-radius:7px}
 #lyricsDialog .lyr-snow{border-radius:7px}
-#lyricsDialog::backdrop{background:#120a06 url(kiosk-bar.jpg?v=1) no-repeat;backdrop-filter:none}   /* 酒吧背景；位置由 placeBar() 讓廣告機底座站在吧台上 */
+#lyricsDialog::backdrop{background:#120a06 url(kiosk-bar.jpg?v=2) no-repeat;backdrop-filter:none}   /* 酒吧背景；位置由 placeBar() 讓廣告機底座站在吧台上 */
 /* 吧台上的立牌：FLOW BAR 暢流點唱機（泌尿科的「暢流」雙關） */
 #lyricsDialog>.ksign{position:absolute;right:-12px;top:calc(100% + 86px);translate:0 -100%;width:86px;padding:5px 3px 4px;z-index:8;pointer-events:none;text-align:center;
   border-radius:4px;background:linear-gradient(180deg,#1b120c,#0b0705);box-shadow:0 0 0 2px #b8873a,0 0 0 3px #3a2410,0 6px 10px #000c,inset 0 0 10px #000;
@@ -855,7 +855,7 @@ video{
     <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
       <div class="row">
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=7" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=8" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button></span>
         <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button></span>
         <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
@@ -2093,7 +2093,7 @@ function bgReady(u){
   if(!BG[u])BG[u]=new Promise(r=>{const i=new Image();i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(()=>{BGok[u]=1;r();},()=>{BGok[u]=1;r();});i.onerror=r;i.src=u;});
   return Promise.race([BG[u],new Promise(r=>setTimeout(r,1200))]);
 }
-addEventListener("load",()=>setTimeout(()=>{bgReady("kiosk-bar.jpg?v=1");bgReady("bonus-wall.jpg?v=6");},1500));
+addEventListener("load",()=>setTimeout(()=>{bgReady("kiosk-bar.jpg?v=2");bgReady("bonus-wall.jpg?v=6");},1500));
 // 廣告機底座對齊照片吧台檯面（照片 941×1672，檯面約 y=935）
 function placeBar(){
   const d=$("#lyricsDialog");if(!d.open)return;
@@ -2161,7 +2161,7 @@ $("#lyricsBtn").onclick=()=>{
   const t=tracks[current];if(!t)return;
   if(cliffOn){window.songStop();resume();}   // 打開點唱機＝改聽背景音樂：動畫欄位的歌停止（同一時間只有一個聲音）
   renderKiosk();
-  bgReady("kiosk-bar.jpg?v=1").then(()=>{const d=$("#lyricsDialog");if(d.open)return;   // 酒吧照片解碼好，廣告機與背景一起出現
+  bgReady("kiosk-bar.jpg?v=2").then(()=>{const d=$("#lyricsDialog");if(d.open)return;   // 酒吧照片解碼好，廣告機與背景一起出現
   d.showModal();placeBar();
   const f=document.activeElement;if(f&&f.closest&&f.closest(".kbtns"))f.blur();});     // 打開時不要自動框選 ⏮
 };
