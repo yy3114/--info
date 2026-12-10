@@ -1304,14 +1304,14 @@ const PRIZES=(()=>{
   return [
     {n:"科學麵一包",w:.5,d:"捏碎、撒上調味粉、搖一搖，童年的味道！",svg:'<img src="media/prize-kexuemian.webp?v=1" alt="科學麵" style="width:100%;height:100%;object-fit:contain">'},
     {n:"元氣纖果隨手包一包",w:.5,d:"堅果加果乾，嘴饞時的健康小點心！",svg:'<img src="media/prize-viva-nuts.webp?v=1" alt="元氣纖果" style="width:100%;height:100%;object-fit:contain">'},
-    {n:"一小堆巧克力豆餅乾",d:"剛出爐的香氣，配牛奶最對味！",svg:V+cookie(40,82,18)+cookie(80,82,18)+cookie(60,58,18)+cookie(60,92,14)+E},
-    {n:"一把繽紛糖果（6 顆）",d:"甜甜的，今年也甜甜的。",svg:V+candy(32,40,'#e63946',-15)+candy(86,36,'#2fb36b',20)+candy(58,62,'#f3c45a',5)+candy(28,88,'#5aa9ff',10)+candy(88,86,'#ff8fab',-20)+candy(58,100,'#9b5de5',0)+E},
-    {n:"拐杖糖（4 支）",d:"紅白條紋，掛在樹上也好看。",svg:V+cane(22,40,-12,'#d62839')+cane(46,34,0,'#2fb36b')+cane(70,36,8,'#d62839')+cane(92,44,18,'#2fb36b')+E},
+    {n:"一小堆巧克力豆餅乾",d:"剛出爐的香氣，配牛奶最對味！",solid:1,svg:'<img src="media/prize3d-cookies.webp?v=1" alt="一小堆巧克力豆餅乾" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+cookie(40,82,18)+cookie(80,82,18)+cookie(60,58,18)+cookie(60,92,14)+E},
+    {n:"一把繽紛糖果（6 顆）",d:"甜甜的，今年也甜甜的。",solid:1,svg:'<img src="media/prize3d-candies.webp?v=1" alt="一把繽紛糖果（6 顆）" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+candy(32,40,'#e63946',-15)+candy(86,36,'#2fb36b',20)+candy(58,62,'#f3c45a',5)+candy(28,88,'#5aa9ff',10)+candy(88,86,'#ff8fab',-20)+candy(58,100,'#9b5de5',0)+E},
+    {n:"拐杖糖（4 支）",d:"紅白條紋，掛在樹上也好看。",solid:1,svg:'<img src="media/prize3d-canes.webp?v=1" alt="拐杖糖（4 支）" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+cane(22,40,-12,'#d62839')+cane(46,34,0,'#2fb36b')+cane(70,36,8,'#d62839')+cane(92,44,18,'#2fb36b')+E},
     {n:"草莓聖誕蛋糕",d:"切一塊，許一個願。",solid:1,svg:'<img src="media/prize3d-cake.webp?v=1" alt="草莓聖誕蛋糕" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+`<rect x="22" y="56" width="76" height="40" rx="8" fill="#fff4ea" stroke="#e7c9a9" stroke-width="2"/><rect x="22" y="70" width="76" height="6" fill="#f6a5b5"/>
       <path d="M22 60q9 8 19 0t19 0 19 0 19 0" fill="#fff" stroke="#e7c9a9" stroke-width="2"/><path d="M32 56l-2-8 5 4zM60 54l-2-8 5 4zM88 56l-2-8 5 4z" fill="#2fb36b"/>
       <circle cx="34" cy="52" r="7" fill="#e63946"/><circle cx="60" cy="50" r="7" fill="#e63946"/><circle cx="86" cy="52" r="7" fill="#e63946"/>
       <rect x="57" y="22" width="6" height="22" fill="#5aa9ff"/><path d="M60 10q6 8 0 12q-6-4 0-12" fill="#ffb02e"/><ellipse cx="60" cy="100" rx="46" ry="6" fill="#0002"/>`+E},
-    {n:"熱拿鐵（一杯）",d:"綿密奶泡拉一顆愛心，暖手又暖心。",svg:V+`<path d="M26 44h62l-6 44a12 12 0 0 1-12 10H44a12 12 0 0 1-12-10z" fill="#fff" stroke="#d9d4cc" stroke-width="2"/>
+    {n:"熱拿鐵（一杯）",d:"綿密奶泡拉一顆愛心，暖手又暖心。",solid:1,svg:'<img src="media/prize3d-latte.webp?v=1" alt="熱拿鐵（一杯）" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+`<path d="M26 44h62l-6 44a12 12 0 0 1-12 10H44a12 12 0 0 1-12-10z" fill="#fff" stroke="#d9d4cc" stroke-width="2"/>
       <path d="M88 54h4a11 11 0 0 1 0 22h-5" fill="none" stroke="#fff" stroke-width="6"/><path d="M88 54h4a11 11 0 0 1 0 22h-5" fill="none" stroke="#d9d4cc" stroke-width="1.5"/>
       <ellipse cx="57" cy="45" rx="31" ry="8" fill="#b9814f"/><ellipse cx="57" cy="45" rx="25" ry="5.6" fill="#d9a86c"/>
       <path d="M57 49c-9-4-10-9-5-9.6 2.6-.3 4 1.4 5 3 1-1.6 2.4-3.3 5-3 5 .6 4 5.6-5 9.6z" fill="#fff8ec"/>
@@ -1320,20 +1320,20 @@ const PRIZES=(()=>{
       <path d="M14 62q6 7 11 0t12 0 11 0 12 0 11 0 12 0 11 0 12 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M22 56L60 25l38 31" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
       <path d="M50 102V84a10 10 0 0 1 20 0v18z" fill="#6b3a17" stroke="#fff" stroke-width="2"/><rect x="30" y="72" width="14" height="13" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/><rect x="76" y="72" width="14" height="13" rx="2" fill="#ffd76a" stroke="#fff" stroke-width="2"/>
       <circle cx="60" cy="46" r="5" fill="#e63946" stroke="#fff" stroke-width="2"/><circle cx="32" cy="64" r="3" fill="#2fb36b"/><circle cx="88" cy="64" r="3" fill="#f3c45a"/>`+E},
-    {n:"薑餅人（3 個）",d:"跑不掉了，乖乖被你收下！",svg:V+gman(32,72,1.15)+gman(60,60,1.35)+gman(88,72,1.15)+E},
+    {n:"薑餅人（3 個）",d:"跑不掉了，乖乖被你收下！",solid:1,svg:'<img src="media/prize3d-gmen.webp?v=1" alt="薑餅人（3 個）" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+gman(32,72,1.15)+gman(60,60,1.35)+gman(88,72,1.15)+E},
     {n:"棉花糖熱可可",d:"冬天就是要一杯熱熱的。",solid:1,svg:'<img src="media/prize3d-cocoa.webp?v=1" alt="棉花糖熱可可" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+`<path d="M30 46h52v40a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z" fill="#d62839"/><path d="M82 56h6a10 10 0 0 1 0 20h-6" fill="none" stroke="#d62839" stroke-width="6"/>
       <ellipse cx="56" cy="46" rx="26" ry="7" fill="#6b3a17"/><rect x="40" y="38" width="10" height="9" rx="3" fill="#fff"/><rect x="54" y="36" width="10" height="9" rx="3" fill="#ffe0ea"/><rect x="64" y="40" width="10" height="9" rx="3" fill="#fff"/>
       <path d="M38 68h36" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/><path d="M48 28q4-6 0-12M60 28q4-6 0-12" stroke="#c9c2b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>`+E},
-    {n:"巧克力禮盒",d:"濃濃可可香，分一顆給身邊的人。",svg:V+`<rect x="18" y="40" width="84" height="56" rx="6" fill="#7a2730" stroke="#4d1219" stroke-width="2"/><rect x="24" y="46" width="72" height="44" rx="4" fill="#f3e3c6"/>
+    {n:"巧克力禮盒",d:"濃濃可可香，分一顆給身邊的人。",solid:1,svg:'<img src="media/prize3d-chocbox.webp?v=1" alt="巧克力禮盒" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+`<rect x="18" y="40" width="84" height="56" rx="6" fill="#7a2730" stroke="#4d1219" stroke-width="2"/><rect x="24" y="46" width="72" height="44" rx="4" fill="#f3e3c6"/>
       ${[0,1,2,3].map(i=>[0,1].map(j=>`<circle cx="${34+i*17}" cy="${58+j*20}" r="7" fill="${(i+j)%2?'#5a3218':'#3a1f0e'}"/><path d="M${30+i*17} ${57+j*20}q4 -4 8 0" stroke="#d8b07a" stroke-width="1.4" fill="none"/>`).join('')).join('')}
       <rect x="56" y="40" width="8" height="56" fill="#f3c45a" opacity=".85"/><path d="M60 40q-14-14-18-2 4 6 18 2q14 4 18-2-4-12-18 2" fill="#f3c45a"/>`+E},
-    {n:"塞滿禮物的聖誕襪",d:"打開一看，還藏著小驚喜！",svg:V+`<path d="M44 26h32v44l20 14a12 12 0 0 1-10 20H62a18 18 0 0 1-18-18z" fill="#d62839" stroke="#9e1520" stroke-width="2"/>
+    {n:"塞滿禮物的聖誕襪",d:"打開一看，還藏著小驚喜！",solid:1,svg:'<img src="media/prize3d-stocking.webp?v=1" alt="塞滿禮物的聖誕襪" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+`<path d="M44 26h32v44l20 14a12 12 0 0 1-10 20H62a18 18 0 0 1-18-18z" fill="#d62839" stroke="#9e1520" stroke-width="2"/>
       <rect x="40" y="20" width="40" height="14" rx="5" fill="#fff"/><path d="M50 50l4 4M64 46l4 4M54 66l4 4M70 80l4 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
       ${cane(66,4,10,'#2fb36b')}<rect x="44" y="8" width="12" height="12" fill="#f3c45a"/><rect x="48" y="8" width="3" height="12" fill="#2b59c3"/>`+E},
-    {n:"雪花水晶球",d:"搖一搖，整個冬天都在裡面。",svg:V+`<circle cx="60" cy="52" r="34" fill="#cfe9ff" opacity=".55" stroke="#9fc8ea" stroke-width="2"/><path d="M60 28L44 56h8L40 74h40L68 56h8z" fill="#1f8a4c"/>
+    {n:"雪花水晶球",d:"搖一搖，整個冬天都在裡面。",solid:1,svg:'<img src="media/prize3d-globe.webp?v=1" alt="雪花水晶球" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+`<circle cx="60" cy="52" r="34" fill="#cfe9ff" opacity=".55" stroke="#9fc8ea" stroke-width="2"/><path d="M60 28L44 56h8L40 74h40L68 56h8z" fill="#1f8a4c"/>
       <path d="M30 70q30 12 60 0v6q-30 10-60 0z" fill="#fff"/>${[[40,36],[78,40],[50,60],[74,62],[64,32],[44,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}
       <path d="M30 84h60l6 18H24z" fill="#8a4a1e"/><rect x="34" y="90" width="52" height="4" fill="#f3c45a"/><ellipse cx="48" cy="38" rx="8" ry="4" fill="#fff" opacity=".6" transform="rotate(-30 48 38)"/>`+E},
-    {n:"馬卡龍（5 顆）＋金幣巧克力",d:"繽紛又閃亮，好運跟著來。",svg:V+macaron(30,46,'#ff8fab')+macaron(60,38,'#8fd3a4')+macaron(90,46,'#ffd76a')+macaron(44,74,'#b8a3ff')+macaron(76,74,'#8fc8ff')+coin(30,100)+coin(60,102)+coin(90,100)+E}
+    {n:"馬卡龍（5 顆）＋金幣巧克力",d:"繽紛又閃亮，好運跟著來。",solid:1,svg:'<img src="media/prize3d-macaron.webp?v=1" alt="馬卡龍（5 顆）＋金幣巧克力" style="width:100%;height:100%;object-fit:contain">',svgFlat:V+macaron(30,46,'#ff8fab')+macaron(60,38,'#8fd3a4')+macaron(90,46,'#ffd76a')+macaron(44,74,'#b8a3ff')+macaron(76,74,'#8fc8ff')+coin(30,100)+coin(60,102)+coin(90,100)+E}
   ];
 })();
 let bagGifts=0;                                           // 已收下、還沒拆的禮物
