@@ -629,7 +629,10 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 /* 提袋：沒有蓋子，上方有提把；打開時提把淡出、袋身一樣攤開 */
 .obox.bag .lid,.obox.bag .bow{display:none}
 .obox.bag .cube>.in{height:var(--d);top:calc(var(--d)/-2);transform:rotateX(90deg);backface-visibility:visible;background:linear-gradient(#0008,#0005),var(--c);transition:opacity .2s .2s}
-.handle{position:absolute;left:50%;bottom:calc(var(--h) - 6px);width:calc(var(--w)*.62);height:22px;translate:-50% 0;border:3px solid var(--rb);border-bottom:0;border-radius:14px 14px 0 0;filter:drop-shadow(0 0 1px #0006);z-index:1;transition:opacity .3s .1s}
+.handle{position:absolute;left:50%;bottom:calc(var(--h) - 6px);width:calc(var(--w)*.5);height:20px;translate:-50% 0;z-index:1;transition:opacity .3s .1s}   /* 兩個提耳：前片一個、後片一個 */
+.handle::before,.handle::after{content:"";position:absolute;inset:0;border:3px solid var(--rb);border-bottom:0;border-radius:14px 14px 0 0;filter:drop-shadow(0 0 1px #0006)}
+.handle::before{transform:translate(8px,-7px);filter:brightness(.78) drop-shadow(0 0 1px #0006)}
+.handle::after{transform:translate(-3px,1px)}
 .oslot.opened .oslot.opened .oslot.opened .oslot.opened .oslot.opened .handle,.oslot.opened .cube>.in{opacity:0}
 .oslot.opened .obox{transform:scale(.8);transition:transform .6s .2s}.oslot.opened .prize{z-index:1;transform:translateY(10px)}   /* 攤開的盒片略縮小、禮物站在上面 */
 .oslot.opened .lid>.f{opacity:0;transition:opacity .35s .35s}.oslot.opened .bow{opacity:0}
@@ -941,8 +944,8 @@ tabs.forEach((t,i)=>{
 });
 
 /* 所有動畫、影片、音樂（廣告機、歌曲插畫）的畫面：只能按 × ／退出鍵或手機返回鍵離開（點外面不關）
-   其他小視窗（分享、拆禮物、聖誕卡）：點外面的暗色背景即可關閉 */
-const XONLY=["animDialog","videoDialog","lyricsDialog","bonusDialog","artDialog"];
+   拆禮物也一樣；其他小視窗（分享、聖誕卡）：點外面的暗色背景即可關閉 */
+const XONLY=["animDialog","videoDialog","lyricsDialog","bonusDialog","artDialog","openDialog"];
 // 手機返回鍵：打開時記一筆瀏覽紀錄，按返回就關掉這個畫面（音樂一併關閉）、回到首頁，不會離開網站
 const dlgStack=[];let skipPop=false;
 XONLY.forEach(id=>{const d=$("#"+id),sm=d.showModal.bind(d);
@@ -1376,7 +1379,8 @@ function boxLook(ci){const[c,c2,rb]=BOXC[ci],R=(a,b)=>a+Math.round(Math.random()
   pat=BOXPAT[Math.random()*BOXPAT.length|0](pc),rib=BOXRIB[Math.random()*BOXRIB.length|0],
   g=d=>!rib?"linear-gradient(#0000,#0000)":rib.length===2?`linear-gradient(${d},#0000 ${rib[0]},${rb} ${rib[0]} ${rib[1]},#0000 ${rib[1]})`
     :`linear-gradient(${d},#0000 ${rib[0]},${rb} ${rib[0]} ${rib[1]},#0000 ${rib[1]} ${rib[2]},${rb} ${rib[2]} ${rib[3]},#0000 ${rib[3]})`,
-  bag=Math.random()<.35,w=bag?R(50,62):R(54,74),h=bag?R(62,80):R(38,64),dd=bag?R(26,36):R(54,72);
+  bag=Math.random()<.35,wide=bag&&Math.random()<.5,   // 提袋有直式、寬式
+  w=bag?(wide?R(70,84):R(50,62)):R(54,74),h=bag?(wide?R(46,58):R(62,80)):R(38,64),dd=bag?R(26,36):R(54,72);
   if(bag)return{bag,css:`--c:${c};--c2:${c2};--rb:${rb};--pat:${pat};--rs:linear-gradient(#0000,#0000);--w:${w}px;--h:${h}px;--d:${dd}px`};
   return{bag,css:`--c:${c};--c2:${c2};--rb:${rb};--pat:${pat};--rs:${g("90deg")};--rt:${g("90deg")},${g("0deg")};--w:${w}px;--h:${h}px;--d:${dd}px;--lh:${R(11,17)}px`};}
 // 一次拿出（最多）3 個禮盒，點一個開一個
