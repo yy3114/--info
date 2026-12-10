@@ -472,9 +472,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .kbtns .kpow svg{fill:none;stroke:#ff6b5e;filter:drop-shadow(0 0 3px #ff5b4c)}
 #lyricsDialog .scene.clear.art::after{background:linear-gradient(180deg,#0d1f3db3 0%,#0d1f3d33 16%,#0d1f3d00 30%,#0d1f3d00 82%,#0d1f3d73 100%)}
 #lyricsDialog .scene.clear.art .box{object-position:center}
-#lyricsDialog .scene .box.b2{opacity:0;animation:artSwap 18s ease-in-out 4s infinite}   /* 第二張插畫：每 18 秒淡入淡出輪流（兩張各停約 7 秒） */
-@keyframes artSwap{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){#lyricsDialog .scene .box.b2{animation:none}}
+#lyricsDialog .scene .box.sl{opacity:0;transition:opacity .7s ease-in-out}   /* 插畫輪播：疊在第一張上，輪到的那張淡入 */
+#lyricsDialog .scene .box.sl.on{opacity:1}
 #lyricsDialog .scene.clear.art.top .box{object-position:center top}   /* 影片鋪滿、上緣對齊：梯子上的人在標題正下方，底下的狗也盡量露出 */
 #lyricsDialog .sync-btn{right:12px}
 #lyricsDialog .lyr{flex:1;min-height:0;overflow:auto;padding:0 4px;text-align:center}
@@ -1493,9 +1492,9 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)giftAu.paus
 (()=>{const d=$("#lyricsDialog"),cv=$("#smoke"),cx=cv.getContext("2d");let tm=0,raf=0,P=[],last=0,emitUntil=0,src=null;const rr=(a,b)=>a+Math.random()*(b-a);
   const spr=document.createElement("canvas");spr.width=spr.height=64;{const g=spr.getContext("2d"),gr=g.createRadialGradient(32,32,0,32,32,32);
     gr.addColorStop(0,"rgba(238,233,225,1)");gr.addColorStop(.45,"rgba(232,226,218,.45)");gr.addColorStop(1,"rgba(232,226,218,0)");g.fillStyle=gr;g.fillRect(0,0,64,64);}
-  function size(){const dr=d.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),R=Math.min(innerWidth,dr.right+120),W=Math.min(260,R),H=dr.height*.9;
-    const L=R-W-dr.left-d.clientLeft,T=-d.clientTop;cv.style.cssText=`left:${L}px;top:${T}px;width:${W}px;height:${H}px`;   // 畫布右緣＝點唱機右側 120px（或螢幕邊）
-    cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);return {W,H,sx:Math.min(R-8,dr.right+45)-(R-W)};}
+  function size(){const dr=d.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),R=innerWidth,W=Math.min(R,Math.max(260,R-dr.right+140)),H=dr.height*.9;
+    const L=R-W-dr.left-d.clientLeft,T=-d.clientTop;cv.style.cssText=`left:${L}px;top:${T}px;width:${W}px;height:${H}px`;   // 畫布右緣＝螢幕右緣，往左蓋到點唱機右半部
+    cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);return {W,H,sx:W+22};}   // 煙源在螢幕右邊界外，飄進畫面
   let acc=0,seed=0;
   function start(){
     if(!d.open||document.hidden||reduceMotion())return;
@@ -1503,7 +1502,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)giftAu.paus
     if(!raf){last=performance.now();raf=requestAnimationFrame(step);}}
   // 每顆霧粒沿著「共同的波」走：同一時間出生的粒子位置相連 → 一條彎曲的煙帶；越老擺幅越大、越淡 → 散開
   function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;const T=now/1000;
-    if(src&&now<emitUntil){acc+=dt*55;while(acc>=1){acc--;P.push({x0:src.x+rr(-2,2),y0:src.y,vx:rr(-30,-18),vy:rr(-30,-22),r:rr(2,4),gr:rr(4,8),am:rr(.17,.27),age:0,life:rr(5.5,8),bt:T,j:rr(-1,1)});}}
+    if(src&&now<emitUntil){acc+=dt*55;while(acc>=1){acc--;P.push({x0:src.x+rr(-2,2),y0:src.y,vx:rr(-42,-28),vy:rr(-30,-22),r:rr(2,4),gr:rr(4,8),am:rr(.17,.27),age:0,life:rr(5.5,8),bt:T,j:rr(-1,1)});}}
     cx.clearRect(0,0,src?src.W:cv.width,src?src.H:cv.height);
     P=P.filter(q=>{q.age+=dt;if(q.age>q.life)return false;const u=q.age/q.life,a=q.age;
       const sway=(6+a*7)*Math.sin(seed+q.bt*1.3-a*.9)+q.j*a*5;   // 煙帶的彎曲＋隨年齡擴散
@@ -1565,7 +1564,7 @@ const tracks=[
   },
   {
     name:"Silent Night 平安夜",description:"長笛・豎琴琶音・弦樂鋪底（6/8 慢板）",
-    art:"media/art-silent.jpg?v=5",art2:"media/art-silent2.jpg?v=1",   // 天花板投影兩張輪流：海中接吻／海景房擁抱
+    art:"media/art-silent.jpg?v=5",arts:["media/art-silent2.jpg?v=1","media/art-silent3.jpg?v=1","media/art-silent4.jpg?v=1","media/art-silent5.jpg?v=1"],   // 天花板投影 5 張輪播（每 3 秒換一張）：海中接吻／海景房擁抱／海邊牽手／棧橋擁抱／海景早餐
     barPos:"76%",bpm:128,bar:6,lead:"flute",oct:12,leadVol:.13,style:"harp",swing:0,
     melody:[...sn1,...sn1,[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],
             ...sn2,...sn1,...sn2,...sn1,
@@ -2157,9 +2156,12 @@ function renderKiosk(){
   sc.classList.toggle("art",!t.lyrics&&!!S2);
   sc.classList.toggle("top",!t.lyrics&&!!t.artTop);
   sc.classList.toggle("ski",!!(S2&&t.lyrics&&!S2.disco));
-  sc.innerHTML=!S2?'<div class="box"></div>':S2.img?`<img class="box" src="${S2.img}" alt="">`+(t.art2&&!t.lyrics?`<img class="box b2" src="${t.art2}" alt="">`:"")
+  sc.innerHTML=!S2?'<div class="box"></div>':S2.img?`<img class="box" src="${S2.img}" alt="">`+(t.arts&&!t.lyrics?t.arts.map(u=>`<img class="box sl" src="${u}" alt="">`).join(""):"")
     :`<video class="box" src="${S2.video}" poster="${S2.poster}" muted loop playsinline autoplay preload="auto"></video>`;
   const v=sc.querySelector("video");if(v){if(!reduceMotion()&&enabled)v.play().catch(()=>{});else{v.removeAttribute("autoplay");v.pause();}}
+  clearInterval(window.__artTm);const sl=[...sc.querySelectorAll(".box.sl")];   // 多張插畫：每 3 秒換一張（第 0 張＝底圖）
+  if(sl.length&&!reduceMotion()){let k=0;window.__artTm=setInterval(()=>{if(!$("#lyricsDialog").open){clearInterval(window.__artTm);return;}
+    k=(k+1)%(sl.length+1);sl.forEach((x,i)=>x.classList.toggle("on",i===k-1));},3000);}
 }
 $("#lyricsBtn").onclick=()=>{
   const t=tracks[current];if(!t)return;
