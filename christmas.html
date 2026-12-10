@@ -366,7 +366,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .close{position:absolute;top:10px;right:10px;float:none;background:#ffffffdd;color:var(--ink)}
 #lyricsDialog[open]{display:flex}
 /* 對唱歌曲的底部插畫：放在卡片底部、上緣漸隱；人物只做小幅動作，歌詞區加深色襯底，不影響閱讀 */
-#lyricsDialog>*:not(.scene):not(.cfan):not(.lyr-snow):not(.close):not(.kbtns):not(.kmarq):not(.ksign){position:relative;z-index:1}
+#lyricsDialog>*:not(.scene):not(.cfan):not(.smoke):not(.lyr-snow):not(.close):not(.kbtns):not(.kmarq):not(.ksign){position:relative;z-index:1}
 #lyricsDialog>.close{position:absolute}
 #lyricsDialog .scene{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:0;overflow:hidden;border-radius:0 0 22px 22px;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26%);mask-image:linear-gradient(180deg,transparent 0,#000 26%)}
@@ -425,6 +425,9 @@ dialog h2{margin:4px 0 10px;font-size:20px}
   border-radius:40% 40% 45% 45%/8% 8% 14% 14%;background:linear-gradient(90deg,#2b1a0c,#5a3a1c 40%,#3a2410);box-shadow:0 0 calc(var(--s)*3px) #0006;
   animation:cfSpin 2.6s linear infinite}
 .cfan .blades b:nth-child(2){--a:72deg}.cfan .blades b:nth-child(3){--a:144deg}.cfan .blades b:nth-child(4){--a:216deg}.cfan .blades b:nth-child(5){--a:288deg}
+/* 偶爾從點唱機右邊飄來淡淡的煙（酒吧氣氛）：幾團模糊的白霧往左上飄、慢慢散開消失 */
+#lyricsDialog>.smoke{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}   /* 煙飄在點唱機前面 */
+.smoke i{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,#f2ede5,#e9e3d988 50%,#e9e3d900);filter:blur(7px);opacity:0;will-change:transform,opacity}
 @keyframes cfSpin{from{transform:rotate(var(--a,0deg))}to{transform:rotate(calc(var(--a,0deg) + 360deg))}}
 @keyframes cfWob{0%,100%{transform:rotate(.6deg)}50%{transform:rotate(-.6deg)}}
 @media(prefers-reduced-motion:reduce){.cfan .blades b,.cfan .wob{animation:none}}
@@ -881,6 +884,7 @@ video{
 </dialog>
 
 <dialog id="lyricsDialog" aria-labelledby="lyrTitle">
+  <div class="smoke" id="smoke" aria-hidden="true"></div>
   <div class="cfan" id="cfan" aria-hidden="true"><i class="rod"></i><div class="wob"><div class="blades"><b></b><b></b><b></b><b></b><b></b></div><i class="hub"></i></div></div>
   <h2 id="lyrTitle"></h2>
   <div class="ksign" aria-hidden="true"><b>FLOW BAR</b><small class="jj">Jingle Jukebox</small><strong>順流點唱機</strong></div>
@@ -1469,6 +1473,23 @@ $("#openDialog").addEventListener("close",()=>giftMusic(false));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)giftAu.pause();else if($("#openDialog").open)giftAu.play().catch(()=>{});});
 {const B=[[41.9,23.1,0],[24.6,8.6,0],[35.4,20.6,0],[26.9,5.5,0],[30.3,25.8,0],[35.7,10.1,0],[19.3,18.0,1],[35.4,4.1,0],[31.4,21.9,0],[39.2,13.0,0],[21.8,14.8,1],[26.9,23.2,1],[31.0,9.7,1],[28.5,11.9,1],[31.4,12.2,1],[22.5,24.4,1],[29.2,8.4,1],[19.7,12.1,1],[27.1,10.9,1],[40.0,18.1,1],[39.6,7.6,1],[25.4,21.1,1],[25.1,23.3,1],[36.4,5.6,1],[32.1,20.9,1],[29.2,16.8,0],[39.6,5.5,0],[36.1,14.9,0],[29.0,22.9,1],[44.6,24.7,1],[38.1,26.9,1],[37.9,19.0,0]];   // 燈泡位置（照片的百分比座標），1＝紅燈
   $("#otw").innerHTML=B.map(([x,y,r])=>`<i class="${r?"r":""}" style="left:${x}%;top:${y}%;--d:${(1.4+Math.random()*2.2).toFixed(2)}s;--dl:${(-Math.random()*3).toFixed(2)}s"></i>`).join("");}
+// 點唱機的煙：開著時每隔 7～16 秒飄來一縷
+(()=>{const d=$("#lyricsDialog"),box=$("#smoke");let tm=0;const rr=(a,b)=>a+Math.random()*(b-a);
+  function puff(){
+    if(!d.open||document.hidden||reduceMotion())return;
+    const dr=d.getBoundingClientRect(),vw=innerWidth,x0=Math.min(vw-8,dr.right+Math.max(16,(vw-dr.right)*.6))-dr.left-d.clientLeft,
+      y0=dr.height*rr(.62,.8)-d.clientTop,n=8;
+    for(let k=0;k<n;k++){const i=document.createElement("i"),w=rr(34,60);i.style.width=i.style.height=w+"px";box.append(i);
+      const dx=-rr(50,120),dy=-rr(170,280),wob=rr(-22,22),dur=rr(7500,10500),pk=rr(.45,.6);
+      i.animate([{transform:`translate(${x0}px,${y0}px) scale(.5)`,opacity:0},
+        {transform:`translate(${x0+dx*.3+wob}px,${y0+dy*.3}px) scale(1.1)`,opacity:pk,offset:.25},
+        {transform:`translate(${x0+dx*.65-wob}px,${y0+dy*.65}px) scale(1.8)`,opacity:pk*.6,offset:.6},
+        {transform:`translate(${x0+dx}px,${y0+dy}px) scale(2.6)`,opacity:0}],
+        {duration:dur,delay:k*rr(350,650),easing:"ease-out",fill:"both"}).onfinish=()=>i.remove();}
+  }
+  function loop(){clearTimeout(tm);if(!d.open)return;puff();tm=setTimeout(loop,rr(7000,16000));}
+  new MutationObserver(()=>{clearTimeout(tm);if(d.open)tm=setTimeout(loop,rr(2500,5000));else box.innerHTML="";}).observe(d,{attributes:true,attributeFilter:["open"]});
+})();
 const tableImg=new Image();tableImg.src="media/gift-table.jpg?v=1";   // 先預載茶几照片
 $("#heroGift").onclick=unwrap;
 $("#againGift").onclick=()=>{if(bagGifts)unwrap();else $("#openDialog").close();};
