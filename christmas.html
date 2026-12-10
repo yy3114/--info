@@ -3508,11 +3508,11 @@ function makeFlight(mode){
   // 切線朝向指定方向的角度（橢圓速度 ∝ dir·(−Rx sinθ, …, Rz cosθ)）
   const thFor=need=>need==='+x'?-dir*PI/2:need==='-x'?dir*PI/2:need==='+z'?(dir>0?0:PI):(dir>0?PI:0);
   const ein=(mode==='page'?['left','right']:['left','right','deep'])[(Math.random()*(mode==='page'?2:3))|0];
-  const eout=(mode==='page'?['left','right']:['left','right','deep','camera'])[(Math.random()*(mode==='page'?2:4))|0];
+  const eout=mode==='page'?ein:['left','right','deep','camera'][(Math.random()*4)|0];   // 整頁巡航：從哪邊進來就繞半圈從哪邊出去（不必繞整圈，每趟較短）
   const thS=thFor(ein==='left'?'+x':ein==='right'?'-x':'+z');
   const thE=thFor(eout==='left'?'-x':eout==='right'?'+x':eout==='deep'?'-z':'+z');
   let span=((thE-thS)*dir%TAU+TAU)%TAU;
-  if(span<1.2*PI)span+=TAU;                                   // 至少盤旋大半圈以上
+  if(span<.5*PI)span+=TAU;                                    // 盤旋弧度縮短（約 1/4～1 又 1/4 圈），每趟較短、下一趟較快來
   // 弧長表：等速前進
   const N=480,len=[0];let prev=E(thS,0);
   for(let i=1;i<=N;i++){const p=E(thS+dir*span*i/N,i/N);len.push(len[i-1]+p.distanceTo(prev));prev=p;}
@@ -3529,7 +3529,7 @@ function makeFlight(mode){
   const Lin=lineLen(J0,t0,ein),Lout=lineLen(J1,t1,eout);
   const acc=k=>k==='deep'||k==='camera'?.9:0;                            // 長直線段平滑加速
   const segT=(L,a)=>a?Math.log(1+a*L/v)/a:L/v,dist=(tau,a)=>a?v/a*(Math.exp(a*tau)-1):v*tau;
-  // 降落：約一半航次。像飛機一樣——斜斜滑翔下降 → 著地後往前滑行減速停住 → 停留（下車揮手）
+  // 降落：約 1/4 航次。像飛機一樣——斜斜滑翔下降 → 著地後往前滑行減速停住 → 停留（下車揮手）
   //       → 在地面往前加速 → 緩緩爬升接回航線。全程都有水平前進，不會垂直升降。
   let Tg=2.8;const Ts=1.3,Th=18;                        // 滑翔／滑行／停留 秒數
   const tk=Math.min(W,560)/560*1.08,vg=v*.75;             // 雪橇縮放、著地速度
@@ -3543,7 +3543,7 @@ function makeFlight(mode){
   // ── 降落航次（約一半）：像飛機一樣低空進場 ──
   //   從畫面外斜斜滑翔下降（約 25°）→ 拉平著地 → 往前滑行減速停住 → 停留（下車揮手）
   //   → 在地面往前加速 → 以約 20° 緩緩爬升，從另一側飛出畫面。全程都在往前飛，不會垂直升降。
-  if(Math.random()<.5){
+  if(Math.random()<.25){                                      // 降落下車：約 1/4 航次
     const VW=S3.w,dir=Math.random()<.5?1:-1,vv=v*1.05;
     const Lx=ar.left+ar.width*(dir>0?.34:.66);                         // 雪橇停在偏後方，前面三對麋鹿才不會超出畫面
     // 降落地點隨機：下方白色卡片上緣，或螢幕最下方的積雪上
@@ -4081,11 +4081,11 @@ function frame(now){
       if(S3.ready)Object.assign(santa,makeFlight(mode));   // 3D：直線入場→盤旋/巡航→直線離場，切線相接不急轉
     }
     if(santa){
-      const onGround=santa.hold0!==undefined&&santa.t>santa.hold0-1.5&&santa.t<santa.hold0+santa.Th+1;   // 停在地上下車走動時不加速（動作要從容）
-      if(santa.caught)santa.k=onGround?1:Math.min(4,(santa.k||1)+dt*3);   // 接到禮物後：約 1 秒內平順加速到 4 倍，趕回去拿下一批
-      santa.t+=dt*(santa.k||1);
+      let away=false;                                     // 整組雪橇完全在畫面外（還沒進場／已離場）時才快轉，看得到的時候一律原速
+      if(S3.team&&S3.team.visible&&santa.pos){const v=S3.team.position.clone().project(S3.cam);away=Math.abs(v.x)>1.8||Math.abs(v.y)>1.8;}
+      santa.t+=dt*(away?3:1);                           // 看得到的部分全程原速（接到禮物後不再加速暴衝）
       const q=santa.t/santa.dur;
-      if(q>=1){santa=null;santaClock=0;santaNext=rnd(1,3);hide3D();}
+      if(q>=1){santa=null;santaClock=0;santaNext=rnd(.3,1);hide3D();}   // 兩趟之間的空檔縮短，補回不加速的時間
       else{
         // 絲滑處理：位置、大小、朝向、傾斜、透明度全部是時間的連續函數，沒有任何瞬間跳變
         const ss=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v);};
