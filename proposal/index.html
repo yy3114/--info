@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>聖誕網站提案翻頁書</title>
+<meta name="claude:search" content="一本可翻頁的互動提案書，內容是泌尿科聖誕互動網站的發想、規模、時程、人員與預算。點擊、滑動或用方向鍵翻頁，桌面為左右兩頁攤開，手機為單頁。外觀像放在深綠色桌面上的精裝冊子，類似電子書或數位型錄。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work, formal proposal
+   IDEA a bound printed proposal lying open on a desk
+   PICTURE the book itself, pages turning in 3D
+   COLOUR deep green desk, paper white, red and gold accents from the report
+   TYPE system sans, small and quiet around the book
+   LAYOUT laptop: two-page spread centred; phone: one page, controls under it */
+:root{color-scheme:dark;--desk:#123528;--desk2:#1d4a39;--ink:#eef3ef;--mute:#a9c2b6;--gold:#d9c48f;--red:#a3283a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 40%,var(--desk2),var(--desk) 70%);color:var(--ink);font:15px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{padding:14px 0 6px;text-align:center}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.02em}
+header p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.stage{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;perspective:2600px;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.book{position:relative;transition:transform .7s cubic-bezier(.3,.7,.3,1);cursor:pointer}
+.book::before{content:"";position:absolute;inset:4% 2% -3%;background:rgba(0,0,0,.45);filter:blur(22px);z-index:-1;transition:left .7s,right .7s}
+.book.closed::before{left:52%}
+.book.ended::before{right:52%}
+.leaf{position:absolute;top:0;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.45,.05,.25,1)}
+.leaf.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff center/cover no-repeat;overflow:hidden}
+.face.back{transform:rotateY(180deg)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none}
+.face.front::after{background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,0) 7%)}
+.face.back::after{background:linear-gradient(270deg,rgba(0,0,0,.16),rgba(0,0,0,0) 7%)}
+.face.blank{background:#fbfaf6}
+.face.endcover{background:linear-gradient(160deg,#173f32,#1f5b46 55%,#2b6e56);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#cfe0d7;font-size:13px}
+.face.endcover{box-shadow:inset 0 0 0 10px transparent,inset 0 0 0 11.5px #c9a54f}
+.face.endcover b{font-size:18px;font-weight:600;letter-spacing:.3em;background:linear-gradient(115deg,#8a6a26,#e6cc84 25%,#fff4c8 35%,#cfa84e 50%,#8f6d28 65%,#e8cc7c 85%,#a7843a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.single .face.front::after{background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(0,0,0,0) 4%)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;padding:8px 0 14px}
+button{font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:22px;min-width:44px;height:44px;padding:0 16px;cursor:pointer}
+a.dl{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:22px;height:44px;padding:0 16px;white-space:nowrap}
+button:hover,a.dl:hover{background:rgba(255,255,255,.16)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+#ind{min-width:7.5em;text-align:center;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.dots{display:flex;gap:6px;justify-content:center;padding-bottom:6px}
+.dots button{min-width:0;width:28px;height:28px;padding:0;border-radius:50%;font-size:11px;color:var(--mute)}
+.dots button.on{background:var(--gold);color:#123528;border-color:var(--gold);font-weight:700}
+.hint{font-size:12px;color:var(--mute);text-align:center;padding-bottom:10px}
+.zoom{position:fixed;inset:0;z-index:1000;background:#0a1d15;display:flex;flex-direction:column}
+.zoom[hidden]{display:none!important}
+.ztools{background:#0c2219;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.ztools span{color:var(--mute);min-width:4.5em;text-align:center;font-variant-numeric:tabular-nums}
+.zscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;touch-action:pan-x pan-y pinch-zoom}
+.zscroll img{display:block;margin:0 auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);max-width:none}
+@media(max-width:600px){.hint{display:none}.dots button{width:26px;height:26px}}
+@media(prefers-reduced-motion:reduce){.leaf,.book{transition:none}}
+</style>
+</head><body>
+
+<header><h1>泌尿科聖誕互動網站建置提案書</h1><p>麻豆新樓醫院泌尿科 · 2026 年 12 月 11 日</p></header>
+<div class="stage" id="stage"><div class="book" id="book" role="region" aria-label="提案書翻頁本"></div></div>
+<div class="bar"><button id="prev" aria-label="上一頁">‹ 上一頁</button><span id="ind" aria-live="polite"></span><button id="next" aria-label="下一頁">下一頁 ›</button><button id="zbtn">放大閱讀</button><a class="dl" href="proposal.pdf" download="泌尿科聖誕互動網站建置提案書.pdf">下載 PDF</a></div>
+<div class="dots" id="dots"></div>
+<div class="hint">點擊書頁左右兩側、滑動，或按 ← → 鍵翻頁；雙擊書頁放大閱讀</div>
+<div class="zoom" id="zoom" hidden role="dialog" aria-label="放大閱讀"><div class="ztools"><button id="zprev" aria-label="上一頁">‹</button><span id="zind"></span><button id="znext" aria-label="下一頁">›</button><button id="zout" aria-label="縮小">－</button><button id="zin" aria-label="放大">＋</button><button id="zclose">關閉</button></div><div class="zscroll" id="zscroll"><img id="zimg" alt=""></div></div>
+
+<script>
+{
+const PAGES=[1,2,3,4,5,6,7].map(n=>`p/p-${n}.svg`);
+const NAMES=["封面","一 專案概述","二 內容與規模","三 時程／四 人員","五 預算","六 品質與風險","七 附錄"];
+const book=document.getElementById('book'),stage=document.getElementById('stage');
+const prevB=document.getElementById('prev'),nextB=document.getElementById('next'),ind=document.getElementById('ind'),dots=document.getElementById('dots');
+PAGES.forEach(src=>{const i=new Image();i.src=src});
+let spread=null,leaves=[],f=0,cur=1,pw=0,busy=0;
+
+function face(cls,src){const d=document.createElement('div');d.className='face '+cls;
+  if(src==='END'){d.classList.add('endcover');d.innerHTML='<b>麻豆新樓醫院　泌尿科</b>'}
+  else if(src)d.style.backgroundImage=`url("${src}")`;else d.classList.add('blank');return d}
+
+function build(){
+  const W=stage.clientWidth,H=Math.max(200,stage.clientHeight-16);
+  const sp=innerWidth>=820;
+  pw=Math.floor(Math.min(H/1.4142,W/(sp?2:1)));const ph=Math.round(pw*1.4142);
+  spread=sp;book.innerHTML='';leaves=[];
+  book.className='book '+(sp?'spread':'single');
+  book.style.width=(sp?2*pw:pw)+'px';book.style.height=ph+'px';
+  const pairs=sp?[[PAGES[0],PAGES[1]],[PAGES[2],PAGES[3]],[PAGES[4],PAGES[5]],[PAGES[6],'END']]:PAGES.map(p=>[p,null]);
+  pairs.forEach(([a,b],k)=>{const l=document.createElement('div');l.className='leaf';
+    l.style.left=(sp?pw:0)+'px';l.style.width=pw+'px';
+    l.append(face('front',a),face('back',b));book.append(l);leaves.push(l)});
+  f=sp?Math.floor(cur/2):cur-1;
+  leaves.forEach((l,k)=>{l.style.transition='none';l.classList.toggle('flipped',k<f);if(!sp)l.style.visibility=k<f?'hidden':''});
+  book.offsetWidth;leaves.forEach(l=>l.style.transition='');
+  dots.innerHTML=PAGES.map((_,i)=>`<button data-p="${i+1}" aria-label="第 ${i+1} 頁：${NAMES[i]}" title="${NAMES[i]}">${i+1}</button>`).join('');
+  render();
+}
+function maxF(){return spread?leaves.length:leaves.length-1}
+function render(){
+  const L=leaves.length;
+  leaves.forEach((l,k)=>{if(!l.dataset.moving)l.style.zIndex=k<f?k+1:L-k+1});
+  book.classList.toggle('closed',spread&&f===0);book.classList.toggle('ended',spread&&f===L);
+  if(spread){book.style.transform=f===0?`translateX(${-pw/2}px)`:f===L?`translateX(${pw/2}px)`:'none';
+    cur=f===0?1:Math.min(2*f,7);
+    ind.textContent=f===0?'封面':f===L?'封底':`第 ${2*f}–${Math.min(2*f+1,7)} 頁 / 7`;
+  }else{book.style.transform='none';cur=f+1;ind.textContent=`第 ${cur} 頁 / 7`}
+  prevB.disabled=f===0;nextB.disabled=f===maxF();
+  const vis=spread?(f===0?[1]:[2*f,2*f+1]):[cur];
+  [...dots.children].forEach(b=>b.classList.toggle('on',vis.includes(+b.dataset.p)));
+}
+function turn(dir){
+  if(dir>0&&f>=maxF()||dir<0&&f<=0)return;
+  const k=dir>0?f:f-1,l=leaves[k];
+  l.dataset.moving=1;l.style.zIndex=500+(busy++);
+  if(!spread)l.style.visibility='';
+  requestAnimationFrame(()=>{l.classList.toggle('flipped',dir>0)});
+  f+=dir;render();
+  const done=()=>{delete l.dataset.moving;busy=Math.max(0,busy-1);if(!spread&&l.classList.contains('flipped'))l.style.visibility='hidden';render()};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)done();else setTimeout(done,920);
+}
+function goPage(p){const t=spread?Math.floor(p/2):p-1,dir=Math.sign(t-f);let n=Math.abs(t-f);
+  const step=()=>{if(n--<=0)return;turn(dir);setTimeout(step,140)};step()}
+prevB.onclick=()=>turn(-1);nextB.onclick=()=>turn(1);
+dots.onclick=e=>{const b=e.target.closest('button');if(b)goPage(+b.dataset.p)};
+addEventListener('keydown',e=>{if(!zoom.hidden){if(e.key==='Escape')zclose();if(e.key==='ArrowRight')document.getElementById('znext').click();if(e.key==='ArrowLeft')document.getElementById('zprev').click();return}if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();turn(1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();turn(-1)}});
+let sx=null,sy=0;
+stage.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+stage.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){turn(dx<0?1:-1);return}
+  if(Math.abs(dx)<8&&Math.abs(dy)<8){const r=book.getBoundingClientRect();if(e.clientX<r.left-20||e.clientX>r.right+20)return;const x=e.clientX;if(ct){clearTimeout(ct);ct=0;dbl(x);return}ct=setTimeout(()=>{ct=0;turn(x<innerWidth/2?-1:1)},260)}});
+let ct=0;
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const sp=innerWidth>=820;if(sp!==spread||Math.abs(innerWidth-32-(spread?2:1)*pw)>4)build()},150)});
+const zoom=document.getElementById('zoom'),zimg=document.getElementById('zimg'),zind=document.getElementById('zind'),zscroll=document.getElementById('zscroll');
+const LV=[1,1.5,2.2,3];let zp=1,zl=0;
+function zshow(){zimg.src=PAGES[zp-1];zimg.alt=`第 ${zp} 頁：${NAMES[zp-1]}`;zimg.style.width=Math.round(Math.min(innerWidth-32,860)*LV[zl])+'px';zind.textContent=`${zp} / 7`;
+  document.getElementById('zprev').disabled=zp===1;document.getElementById('znext').disabled=zp===7;document.getElementById('zout').disabled=zl===0;document.getElementById('zin').disabled=zl===LV.length-1}
+function zopen(p){zp=p||cur;zl=innerWidth<600?1:0;zoom.hidden=false;zshow();zscroll.scrollTo(0,0)}
+function zclose(){zoom.hidden=true;const t=spread?Math.floor(zp/2):zp-1;if(t!==f)goPage(zp)}
+function zlevel(d){const r=zscroll.scrollTop/Math.max(1,zscroll.scrollHeight),c=(zscroll.scrollLeft+zscroll.clientWidth/2)/Math.max(1,zscroll.scrollWidth);zl=Math.max(0,Math.min(LV.length-1,zl+d));zshow();zscroll.scrollTop=r*zscroll.scrollHeight;zscroll.scrollLeft=c*zscroll.scrollWidth-zscroll.clientWidth/2}
+document.getElementById('zbtn').onclick=()=>zopen();
+document.getElementById('zclose').onclick=zclose;
+document.getElementById('zin').onclick=()=>zlevel(1);document.getElementById('zout').onclick=()=>zlevel(-1);
+document.getElementById('zprev').onclick=()=>{if(zp>1){zp--;zshow();zscroll.scrollTo(0,0)}};
+document.getElementById('znext').onclick=()=>{if(zp<7){zp++;zshow();zscroll.scrollTo(0,0)}};
+function dbl(x){let p=cur;if(spread&&f>0&&f<leaves.length)p=x<book.getBoundingClientRect().left+pw?2*f:Math.min(2*f+1,7);zopen(p)}
+build();
+}
+</script>
+</body></html>
