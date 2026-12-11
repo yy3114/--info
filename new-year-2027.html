@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>丁未羊年新春祝福</title>
-<meta name="claude:search" content="一張農曆新年電子賀卡，可填入收件人、署名與祝福話，產生專屬網址分享：大門兩側貼著春聯，中間是一個可點開的紅包，打開後抽出寫著收件人與署名的祝福信。下方有除夕、春節與元旦倒數、配上歌曲的無人機燈光秀、可搖的籤筒抽新年籤，以及八張斗方吉祥話，背景會放煙火。">
+<meta name="claude:search" content="一張農曆新年電子賀卡，製作者可填入收件人、署名與祝福話，產生專屬網址：大門兩側貼著春聯，中間是一個可點開的紅包，打開後抽出寫著收件人與署名的祝福信。下方有除夕、春節與元旦倒數、配上歌曲的無人機燈光秀、可搖的籤筒抽新年籤，以及八張斗方吉祥話，背景會放煙火。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -123,6 +123,7 @@ h2{margin:0 0 16px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:c
 .fab[aria-pressed=true] .disc{animation:spin 2.6s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 footer{text-align:center;padding:30px 16px 46px;color:rgba(233,207,155,.7);font-size:13px;position:relative;z-index:2}
+footer .own{display:inline-block;margin-top:8px;font-size:13px}
 footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
 @media(max-width:700px){.cd,.ft{grid-template-columns:minmax(0,1fr)}.tube{margin:0 auto}.sq{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.sky{min-height:280px}.cap{position:static;max-width:none;margin-top:10px;opacity:1;background:rgba(0,0,0,.25)}.cap:not(.on){display:none}.cp{font-size:22px;padding:12px 5px;letter-spacing:.06em}.tri{gap:8px}.card{padding:12px 10px}.card p{font-size:12.5px;line-height:1.65;margin-bottom:5px}.card .to{font-size:15px}.card .from{font-size:17px}}
@@ -246,7 +247,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
   <div class="sq" id="sq"></div>
 </section>
 
-<footer><span class="brush">恭賀新禧</span>丁未羊年・2027</footer>
+<footer><span class="brush">恭賀新禧</span>丁未羊年・2027<br><span class="own" id="own">本頁為原創設計，僅供收件人個人觀看，請勿轉傳、截錄或翻製。</span></footer>
 <button class="fab" id="fab" type="button" aria-pressed="false"><span class="disc" aria-hidden="true">♪</span><span id="fabL">播放・羊咩咩來囉</span></button>
 
 <script>
@@ -273,14 +274,19 @@ if (shared) {
   document.title = (who.from ? who.from + ' 送給 ' : '送給 ') + (who.to || '你') + ' 的新春紅包';
   $('tip').textContent = (who.from ? who.from + ' 送你一個紅包，' : '') + '點開看看';
 }
-if (!shared) { $('inTo').value = who.to; $('inFrom').value = who.from; $('inMsg').value = who.msg || ''; }
-$('btnWho').addEventListener('click', () => {
+/* only the maker sees the card form: open the page once with #make on your own device */
+let maker = false;
+if (!shared) { try { if (location.hash === '#make') localStorage.setItem('cny2027-maker', '1'); maker = localStorage.getItem('cny2027-maker') === '1'; } catch (e) { maker = location.hash === '#make'; } }
+if (!maker) { $('btnWho').hidden = true; $('who').remove(); }
+if (shared && who.to) $('own').textContent = '這是送給 ' + who.to + ' 的專屬紅包，僅供個人觀看，請勿轉傳。';
+if (maker) { $('inTo').value = who.to; $('inFrom').value = who.from; $('inMsg').value = who.msg || ''; }
+if (maker) $('btnWho').addEventListener('click', () => {
   const on = $('who').classList.toggle('on');
   $('btnWho').setAttribute('aria-expanded', on);
   if (on) $('inTo').focus();
 });
 const base = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : HOME;
-$('who').addEventListener('submit', e => {
+if (maker) $('who').addEventListener('submit', e => {
   e.preventDefault();
   const card = {to: clip($('inTo').value, 12), from: clip($('inFrom').value, 12), msg: clip($('inMsg').value, 120)};
   try { localStorage.setItem('cny2027-who', JSON.stringify(card)); } catch(e){}
