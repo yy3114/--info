@@ -58,16 +58,16 @@ button:disabled{opacity:.35;cursor:default}
 </style>
 </head><body>
 
-<header><h1>泌尿科聖誕互動網站建置提案書</h1><p>麻豆新樓醫院泌尿科 · 2026 年 12 月 11 日</p></header>
+<header><h1>泌尿科聖誕互動網站建置提案書</h1><p>麻豆新樓醫院泌尿科 · 2026 年 12 月 12 日</p></header>
 <div class="stage" id="stage"><div class="book" id="book" role="region" aria-label="提案書翻頁本"></div></div>
-<div class="bar"><button id="prev" aria-label="上一頁">‹ 上一頁</button><span id="ind" aria-live="polite"></span><button id="next" aria-label="下一頁">下一頁 ›</button><button id="zbtn">放大閱讀</button><a class="dl" href="proposal.pdf" download="泌尿科聖誕互動網站建置提案書.pdf">下載 PDF</a></div>
+<div class="bar"><button id="prev" aria-label="上一頁">‹ 上一頁</button><span id="ind" aria-live="polite"></span><button id="next" aria-label="下一頁">下一頁 ›</button><button id="zbtn">放大閱讀</button><a class="dl" href="proposal.pdf?v=2" download="泌尿科聖誕互動網站建置提案書.pdf">下載 PDF</a></div>
 <div class="dots" id="dots"></div>
 <div class="hint">點擊書頁左右兩側、滑動，或按 ← → 鍵翻頁；雙擊書頁放大閱讀</div>
 <div class="zoom" id="zoom" hidden role="dialog" aria-label="放大閱讀"><div class="ztools"><button id="zprev" aria-label="上一頁">‹</button><span id="zind"></span><button id="znext" aria-label="下一頁">›</button><button id="zout" aria-label="縮小">－</button><button id="zin" aria-label="放大">＋</button><button id="zclose">關閉</button></div><div class="zscroll" id="zscroll"><img id="zimg" alt=""></div></div>
 
 <script>
 {
-const PAGES=[1,2,3,4,5,6,7].map(n=>`p/p-${n}.svg`);
+const PAGES=[1,2,3,4,5,6,7].map(n=>`p/p-${n}.svg?v=2`);
 const NAMES=["封面","一 專案概述","二 內容與規模","三 時程／四 人員","五 預算","六 品質與風險","七 附錄"];
 const book=document.getElementById('book'),stage=document.getElementById('stage');
 const prevB=document.getElementById('prev'),nextB=document.getElementById('next'),ind=document.getElementById('ind'),dots=document.getElementById('dots');
