@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山海圳新年走春</title>
+<meta name="claude:search" content="台南版新年賀卡與鄉土認識互動網頁，以山海圳國家綠道從台江內海到玉山的 177 公里為主軸。拖動滑桿讓走春小人沿高度剖面從海走到山，閱讀台江、大圳、原鄉、聖山四篇章，答題集滿四枚印章後解鎖新年賀卡並可抽春聯。插畫海報風格，海藍、稻綠、山靛搭配春聯紅。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a hushed, warm New Year poster for a hometown
+   IDEA a hiking stamp booklet for the 山海圳 greenway, sea to summit
+   PICTURE the trail's elevation profile drawn as a landscape, a walker you drag from 台江 to 玉山
+   COLOUR sea teal, paddy green, mountain indigo, one spring-couplet red
+   TYPE Noto Serif TC 900 display + Noto Sans TC
+   LAYOUT title over full-width panorama, readout + slider under it; chapters in 4 columns, quiz + card below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f5,#0d1a1f);--ink:light-dark(#14262b,#e7f0ec);--mute:light-dark(#4a6168,#9fb5b2);--sea:light-dark(#1d8a8f,#3fb3b3);--rice:light-dark(#5f9e34,#86c35a);--mt:light-dark(#2d4766,#8fa9cf);--red:light-dark(#c62a2f,#ec5a5a);--card:light-dark(#ffffff,#132a30);--line:light-dark(#d4e2dd,#24423f);--sky1:light-dark(#fde9c7,#16263b);--sky2:light-dark(#d9eef0,#0d1a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+h1{font-size:clamp(40px,7vw,76px);font-weight:900;color:var(--mt)}
+h1 span{color:var(--red)}
+.sub{font-size:17px;color:var(--mute);margin:8px 0 0}
+.count{display:flex;gap:10px;flex-wrap:wrap}
+.cd{background:var(--red);color:#fff;border-radius:10px;padding:8px 14px;line-height:1.25}
+.cd b{font:900 28px/1 "Noto Serif TC",serif;white-space:nowrap}
+.cd small{display:block;font-size:13px;opacity:.9}
+.fig{position:relative;height:clamp(300px,42vw,460px);border-radius:18px;overflow:hidden;margin-top:18px;background:var(--sky2)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:700 14px "Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:14px}
+.read div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.read small{display:block;color:var(--mute);font-size:13px}
+.read b{font:900 clamp(22px,3vw,30px)/1.2 "Noto Serif TC",serif;white-space:nowrap}
+.ctl{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+input[type=range]{flex:1 1 260px;appearance:none;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--sea),var(--rice) 45%,var(--mt))}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--sea),var(--rice) 45%,var(--mt))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:30px;border-radius:50%;background:var(--red);border:4px solid #fff;margin-top:-10px;box-shadow:0 1px 4px #0005}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--red);border:4px solid #fff}
+button{font:700 16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--mt);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--mt) 12%,var(--card))}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.chap{background:color-mix(in srgb,var(--sea) 10%,var(--bg))}
+.chap h2,.quiz h2{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.c{background:var(--card);border-radius:14px;padding:18px;border-top:8px solid var(--k);position:relative;cursor:pointer;transition:transform .2s}
+.c.on{outline:3px solid var(--k);transform:translateY(-4px)}
+.c h3{font-size:26px;color:var(--k)}
+.c .km{font-size:14px;color:var(--mute);margin:2px 0 8px}
+.c ul{margin:0;padding-left:1.1em}
+.c li{margin-bottom:6px}
+.stamp{position:absolute;top:12px;right:12px;width:52px;height:52px;border-radius:50%;border:3px solid var(--red);color:var(--red);display:grid;place-items:center;font:900 18px "Noto Serif TC",serif;transform:rotate(-12deg);opacity:.15}
+.stamp.got{opacity:1;background:color-mix(in srgb,var(--red) 10%,transparent)}
+.qz{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.q p{margin:0 0 10px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{border-width:1px;font-weight:400}
+.opts button.ok{background:var(--rice);border-color:var(--rice);color:#fff}
+.opts button.no{border-color:var(--red);color:var(--red)}
+.fb{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1.2em}
+.card{background:var(--red);color:#fff;border-radius:16px;padding:24px;position:sticky;top:16px;text-align:center;overflow:hidden}
+.card .yr{font:900 clamp(44px,7vw,64px)/1 "Noto Serif TC",serif}
+.card .lock{font-size:15px;opacity:.9;margin:10px 0 16px}
+.couplet{display:flex;justify-content:center;gap:14px;margin:16px 0}
+.couplet div{writing-mode:vertical-rl;background:#fff4dc;color:#7a1215;font:900 22px/1.3 "Noto Serif TC",serif;padding:14px 8px;border-radius:4px;letter-spacing:.12em}
+.card .hor{display:inline-block;background:#fff4dc;color:#7a1215;font:900 20px "Noto Serif TC",serif;padding:4px 16px;border-radius:4px;letter-spacing:.2em}
+.card button{background:#fff;color:var(--red);border-color:#fff}
+.card.locked .couplet,.card.locked .hor{filter:blur(6px);opacity:.6}
+.card .tw{font-size:15px;margin:12px 0 14px}
+footer{font-size:13px;color:var(--mute)}
+footer a{color:var(--sea)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qz{grid-template-columns:minmax(0,1fr)}.card{position:static}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.cd b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top">
+<div><h1>山海圳 <span>新年走春</span></h1>
+<p class="sub">從台江內海出發，沿嘉南大圳、穿過原鄉，走上玉山。拖動紅點，一路認識台南的山與海。</p></div>
+<div class="count" id="count"></div>
+</div>
+<div class="fig" id="fig"><svg id="s" role="img" aria-label="山海圳由海到山的高度剖面示意圖"></svg></div>
+<div class="read">
+<div><small>已走里程</small><b id="rk">0 km</b></div>
+<div><small>目前高度（示意）</small><b id="ra">0 m</b></div>
+<div><small>所在篇章</small><b id="rc">台江</b></div>
+</div>
+<div class="ctl">
+<label for="km" class="note" style="margin:0">里程</label>
+<input type="range" id="km" min="0" max="177" step="1" value="0">
+<button id="walk" class="pri">一路走春 ▸</button>
+</div>
+<p class="note">高度與篇章分界為示意，非實測路線資料。</p>
+</div></header>
+
+<section class="band chap"><div class="wrap">
+<h2>四大篇章</h2>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band quiz"><div class="wrap">
+<h2>集章換春聯</h2>
+<div class="qz">
+<div id="qs"></div>
+<div class="card locked" id="card">
+<div class="yr">2027 新年快樂</div>
+<div class="lock" id="lk">丁未羊年 · 答對四題、集滿四章即可解鎖</div>
+<div class="hor" id="ch">山海同春</div>
+<div class="couplet"><div id="cr">台江潮起迎新歲</div><div id="cl">玉嶺雲開納福來</div></div>
+<p class="tw" id="tw">新年恭喜，好年冬，大趁錢！</p>
+<button id="draw" disabled>再抽一副春聯</button>
+</div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+資料依據：台江國家公園、農業部嘉南農田水利管理處、玉山國家公園公開資料；黑面琵鷺數字為 2024 年全球同步普查約數。春聯與台語吉祥話為本頁原創。插圖為景觀示意，非實際地圖。
+</div></footer>
+
+<script>
+{
+const C=[
+ {n:'台江',k:'var(--sea)',a:0,b:40,t:'海',p:['17 世紀的台江內海是大員港所在，鄭成功 1661 年由鹿耳門水道進入。','1823 年大風雨、曾文溪改道，泥沙淤積，內海漸成陸地與魚塭。','2009 年成立台江國家公園；曾文溪口是黑面琵鷺最重要的度冬地，全球約 7 千隻、近六成在台灣過冬。','四草綠色隧道：欖李、海茄苳、五梨跤、紅海欖四種紅樹林並存。']},
+ {n:'大圳',k:'var(--rice)',a:40,b:85,t:'圳',p:['嘉南大圳由八田與一設計，1920 年動工、1930 年完工。','烏山頭水庫（珊瑚潭）以半水力填充式工法築壩，至今仍在供水。','灌溉嘉南平原約 15 萬公頃，以「三年輪作」分配有限的水。','把「看天田」變成台灣重要糧倉，是台南人飯碗裡的歷史。']},
+ {n:'原鄉',k:'#b5782b',a:85,b:150,t:'鄉',p:['台南淺山是西拉雅族的傳統領域，阿立祖信仰、夜祭至今延續。','向東進入嘉義山區，是阿里山鄒族的生活空間。','沿途有咖啡、竹林與梅子，山村也是步道上的補給站。','走進部落時，尊重祭儀與私人土地，是步道禮儀的一部分。']},
+ {n:'聖山',k:'var(--mt)',a:150,b:177,t:'山',p:['玉山主峰海拔約 3,952 m，東北亞最高峰。','鄒族稱玉山為 Patungkuonʉ，是族人心中的聖山與起源之地。','一般由塔塔加登山口（約 2,600 m）上山，需申請入園與山屋。','177 公里由海平面走到近 4 千公尺，等於台灣的縮影。']}
+];
+const P=[[0,0],[20,5],[40,15],[55,60],[70,90],[85,180],[100,350],[115,600],[130,1000],[145,1600],[158,2300],[167,2650],[172,3300],[177,3952]];
+const alt=k=>{for(let i=1;i<P.length;i++)if(k<=P[i][0]){const[a,b]=[P[i-1],P[i]];return b[1]===a[1]?a[1]:a[1]+(b[1]-a[1])*(k-a[0])/(b[0]-a[0])}return 3952};
+const chOf=k=>C.findIndex(c=>k>=c.a&&k<=c.b);
+const s=document.getElementById('s'),km=document.getElementById('km');
+let cur=0,timer=null,got=JSON.parse((()=>{try{return localStorage.getItem('shz-got')}catch(e){return null}})()||'[false,false,false,false]');
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,sm=W<520,top=H*.14,base=H*.9;
+ const x=k=>16+k/177*(W-32),y=a=>base-Math.sqrt(a/3952)*(base-top);
+ const pts=[];for(let k=0;k<=177;k+=1)pts.push([x(k),y(alt(k))]);
+ const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+ let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+ let far='';for(let i=0;i<6;i++){const cx=W*(.35+i*.13),h=H*(.25+rnd()*.25);far+=`<path d="M${cx-W*.2} ${base} Q${cx} ${base-h*1.6} ${cx+W*.2} ${base}Z" fill="var(--mt)" opacity="${.12+i*.03}"/>`}
+ let trees='';for(let k=44;k<140;k+=sm?9:5){const tx=x(k)+rnd()*6,ty=y(alt(k));trees+=`<circle cx="${tx}" cy="${ty-6}" r="${5+rnd()*4}" fill="var(--rice)" opacity=".9"/>`}
+ let birds='';for(let i=0;i<(sm?3:5);i++){const bx=x(6+i*6),by=base-8-rnd()*18;birds+=`<g transform="translate(${bx} ${by})"><ellipse rx="7" ry="4" fill="#fff"/><path d="M5 -2 L14 1 L5 2Z" fill="#222"/><line x1="-2" y1="3" x2="-2" y2="12" stroke="#333"/></g>`}
+ const lab=C.map((c,i)=>{const m=(c.a+c.b)/2,lx=x(m),ly=Math.min(y(alt(m))-52,base-40);return `<g class="st" data-i="${i}" style="cursor:pointer"><line x1="${x(c.a)}" y1="${base}" x2="${x(c.a)}" y2="${y(alt(c.a))}" stroke="var(--ink)" stroke-dasharray="3 4" opacity=".3"/><text x="${lx}" y="${Math.max(ly,top+4)}" text-anchor="middle" style="font-size:${sm?14:17}px;fill:${c.k}">${c.n}</text></g>`}).join('');
+ const hx=x(cur),hy=y(alt(cur));
+ s.innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+ <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--rice)"/><stop offset=".6" stop-color="#4f8a3a"/><stop offset="1" stop-color="var(--mt)"/></linearGradient></defs>
+ <rect width="${W}" height="${H}" fill="url(#sk)"/><circle cx="${W*.22}" cy="${H*.24}" r="${H*.08}" fill="#f6b94a" opacity=".8"/>
+ ${far}
+ <path d="${line} L${W-16} ${H} L16 ${H}Z" fill="url(#gd)"/>
+ <path d="${line}" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>
+ <path d="M${x(171)} ${y(alt(171))} L${x(177)} ${y(3952)} L${x(177)} ${y(alt(174))}Z" fill="#fff" opacity=".85"/>
+ <rect x="0" y="${base}" width="${x(22)}" height="${H-base}" fill="var(--sea)"/>
+ <path d="M${x(40)} ${base+6} C${x(55)} ${base-2} ${x(70)} ${base+10} ${x(85)} ${base+4}" stroke="var(--sea)" stroke-width="5" fill="none"/>
+ ${trees}${birds}${lab}
+ <text x="${x(177)-4}" y="${top-8}" text-anchor="end">玉山 3,952 m</text>
+ <text x="20" y="${H-8}" style="fill:#fff;stroke:none">台江 0 m</text>
+ <g transform="translate(${hx} ${hy})"><line y1="0" y2="-34" stroke="var(--ink)" stroke-width="2"/><path d="M0 -34 L18 -28 L0 -22Z" fill="var(--red)"/><circle r="9" fill="var(--red)" stroke="#fff" stroke-width="3"/></g>`;
+ s.querySelectorAll('.st').forEach(g=>g.onclick=()=>go(C[g.dataset.i].a+(g.dataset.i==='0'?0:1)));
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const go=k=>{cur=Math.max(0,Math.min(177,k));km.value=cur;const i=chOf(cur);
+ document.getElementById('rk').textContent=cur+' km';
+ document.getElementById('ra').textContent=Math.round(alt(cur)).toLocaleString()+' m';
+ document.getElementById('rc').textContent=C[i].n;
+ document.querySelectorAll('.c').forEach((e,j)=>e.classList.toggle('on',j===i));draw()};
+km.oninput=()=>{stop();go(+km.value)};
+const stop=()=>{clearInterval(timer);timer=null;document.getElementById('walk').textContent='一路走春 ▸'};
+document.getElementById('walk').onclick=()=>{if(timer)return stop();if(cur>=177)go(0);
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm){go(177);return}
+ document.getElementById('walk').textContent='暫停 ❚❚';timer=setInterval(()=>{if(cur>=177)return stop();go(cur+1)},45)};
+document.getElementById('grid').innerHTML=C.map((c,i)=>`<article class="c" style="--k:${c.k}" data-i="${i}"><div class="stamp" id="st${i}">${c.t}</div><h3>${c.n}篇</h3><div class="km">約 ${c.a}–${c.b} km（示意）</div><ul>${c.p.map(t=>`<li>${t}</li>`).join('')}</ul></article>`).join('');
+document.querySelectorAll('.c').forEach(e=>e.onclick=()=>go(C[e.dataset.i].a+(e.dataset.i==='0'?0:1)));
+const Q=[
+ {q:'台江內海在 1823 年後快速陸化，主要原因是？',o:['填海造陸工程','曾文溪改道帶來泥沙','地震抬升'],a:1,e:'大風雨使曾文溪改道，大量泥沙淤積內海。'},
+ {q:'嘉南大圳與烏山頭水庫的設計者是？',o:['八田與一','後藤新平','劉銘傳'],a:0,e:'八田與一主持設計，1930 年完工。'},
+ {q:'台南淺山一帶，是哪一族的傳統領域？',o:['西拉雅族','達悟族','泰雅族'],a:0,e:'西拉雅族的阿立祖信仰與夜祭至今仍在延續。'},
+ {q:'玉山在鄒族心中是？',o:['捕魚的聖地','族人起源的聖山','交易市集'],a:1,e:'鄒語 Patungkuonʉ，傳說洪水時族人避居玉山。'}
+];
+const rq=()=>{document.getElementById('qs').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-j="${j}" class="${ans[i]&&j===q.a?'ok':''}">${o}</button>`).join('')}</div><p class="fb" id="fb${i}">${ans[i]?q.e:''}</p></div>`).join('');
+ document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j,q=Q[i];
+  if(j===q.a){ans[i]=true;b.className='ok';document.getElementById('fb'+i).textContent='答對！'+q.e;stampSet()}
+  else{b.className='no';document.getElementById('fb'+i).textContent='再想想看。'}})};
+const ans=[false,false,false,false];
+const stampSet=()=>{got=[ans[0],ans[1],ans[2],ans[3]];
+ got.forEach((v,i)=>document.getElementById('st'+i).classList.toggle('got',v));
+ const all=got.every(Boolean),card=document.getElementById('card');
+ card.classList.toggle('locked',!all);document.getElementById('draw').disabled=!all;
+ document.getElementById('lk').textContent=all?'丁未羊年 · 四章集滿，春聯送給你':'丁未羊年 · 已集 '+got.filter(Boolean).length+' / 4 章，答對四題即可解鎖';
+ try{localStorage.setItem('shz-got',JSON.stringify(got))}catch(e){}};
+const CP=[['台江潮起迎新歲','玉嶺雲開納福來','山海同春','新年恭喜，好年冬，大趁錢！'],['大圳長流滋稻穗','府城燈暖照人家','年年有餘','食甜甜，予你大趁錢！'],['琵鷺翩躚添喜氣','青羊踏雪報春光','羊年吉祥','新年快樂，身體勇健，萬事如意！'],['一碗米糕甜故里','千層山色壯新程','步步高升','行春行予好運，一年比一年較好！'],['紅樹映波春水綠','玉峰迎日曉霞紅','春滿府城','恭喜發財，囡仔大漢，大人大趁錢！']];
+let ci=0;
+document.getElementById('draw').onclick=()=>{ci=(ci+1)%CP.length;const c=CP[ci];
+ [['cr',0],['cl',1],['ch',2],['tw',3]].forEach(([id,n])=>document.getElementById(id).textContent=c[n])};
+got.forEach((v,i)=>{ans[i]=v});
+rq();stampSet();
+const cd=()=>{const now=new Date(),t=[['2027 元旦',new Date(2027,0,1)],['丁未羊年 春節',new Date(2027,1,6)]];
+ document.getElementById('count').innerHTML=t.map(([n,d])=>{const days=Math.ceil((d-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  return `<div class="cd"><small>${n}</small><b>${days>0?'還有 '+days+' 天':days===0?'就是今天':'新年快樂'}</b></div>`}).join('')};
+cd();go(0);
+}
+</script>
+</body>
+</html>
