@@ -2176,8 +2176,8 @@ function renderKiosk(){
     const flash=()=>{                                   // 投影機換片：光束、鏡頭、天花板畫面一起閃兩下
       const b=sc.querySelector(".box"),r=b.getBoundingClientRect(),q=sc.getBoundingClientRect(),z=Math.max(r.width/900,r.height/1598);
       fx.style.transform=`translate(${r.left-q.left+(r.width-900*z)/2}px,${r.top-q.top+(r.height-1598*z)/2}px) scale(${z})`;
-      const K=[{opacity:0},{opacity:1,offset:.1},{opacity:.15,offset:.24},{opacity:.95,offset:.38},{opacity:0}],A=(c,k)=>fx.querySelector(c).animate(K.map(f=>({...f,opacity:f.opacity*k})),{duration:650,easing:"ease-out"});
-      A(".quad",.92);A(".halo",.55);A(".lens",1);A(".beam",.4);};   // 天花板畫面整片亮白閃兩下，周圍泛光；光束只是淡淡白光
+      const K=[{opacity:0},{opacity:1,offset:.22},{opacity:0}],A=(c,k)=>fx.querySelector(c).animate(K.map(f=>({...f,opacity:f.opacity*k})),{duration:600,easing:"ease-in-out"});
+      A(".quad",.4);A(".halo",.2);A(".lens",.6);A(".beam",.18);};   // 換片時柔和地亮一下（單次、不刺眼，不像閃電）
     window.__artTm=setInterval(()=>{if(!$("#lyricsDialog").open){clearInterval(window.__artTm);return;}
       flash();setTimeout(()=>{k=(k+1)%(sl.length+1);sl.forEach((x,i)=>x.classList.toggle("on",i===k-1));},60);},3000);}
 }
