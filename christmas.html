@@ -472,7 +472,16 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #lyricsDialog .kbtns .kpow svg{fill:none;stroke:#ff6b5e;filter:drop-shadow(0 0 3px #ff5b4c)}
 #lyricsDialog .scene.clear.art::after{background:linear-gradient(180deg,#0d1f3db3 0%,#0d1f3d33 16%,#0d1f3d00 30%,#0d1f3d00 82%,#0d1f3d73 100%)}
 #lyricsDialog .scene.clear.art .box{object-position:center}
-#lyricsDialog .scene .box.sl{opacity:0;transition:opacity .7s ease-in-out}   /* 插畫輪播：疊在第一張上，輪到的那張淡入 */
+#lyricsDialog .scene .box.sl{opacity:0;transition:opacity .18s ease-out}   /* 插畫輪播：疊在第一張上；換片在投影機閃光下瞬間切換 */
+/* 投影機換片閃光：以照片座標（900×1598）畫光束與天花板投影框，依 object-fit:cover 對齊 */
+#lyricsDialog .scene .pfx{position:absolute;left:0;top:0;width:900px;height:1598px;transform-origin:0 0;pointer-events:none;mix-blend-mode:screen}
+.pfx i{position:absolute;inset:0;opacity:0}
+.pfx i b{position:absolute;inset:0}
+.pfx .beam{filter:blur(14px)}   /* 先裁形狀、再整體模糊：邊緣柔和，不會出現硬邊三角形 */
+.pfx .beam b{clip-path:polygon(66px 1172px,98px 1172px,540px 600px,110px 470px);background:radial-gradient(circle at 82px 1165px,#e2e9ff 0,#9db3ff 170px,#7d95ff66 380px,#7d95ff00 620px)}
+.pfx .quad{filter:blur(4px)}
+.pfx .quad b{clip-path:polygon(330px 110px,866px 342px,548px 564px,112px 400px);background:#fff8ec}
+.pfx .lens{left:52px;top:1135px;width:56px;height:56px;border-radius:50%;background:radial-gradient(#fff,#a9bbff 45%,#6f86ff00 72%)}
 #lyricsDialog .scene .box.sl.on{opacity:1}
 #lyricsDialog .scene.clear.art.top .box{object-position:center top}   /* 影片鋪滿、上緣對齊：梯子上的人在標題正下方，底下的狗也盡量露出 */
 #lyricsDialog .sync-btn{right:12px}
@@ -2160,8 +2169,16 @@ function renderKiosk(){
     :`<video class="box" src="${S2.video}" poster="${S2.poster}" muted loop playsinline autoplay preload="auto"></video>`;
   const v=sc.querySelector("video");if(v){if(!reduceMotion()&&enabled)v.play().catch(()=>{});else{v.removeAttribute("autoplay");v.pause();}}
   clearInterval(window.__artTm);const sl=[...sc.querySelectorAll(".box.sl")];   // 多張插畫：每 3 秒換一張（第 0 張＝底圖）
-  if(sl.length&&!reduceMotion()){let k=0;window.__artTm=setInterval(()=>{if(!$("#lyricsDialog").open){clearInterval(window.__artTm);return;}
-    k=(k+1)%(sl.length+1);sl.forEach((x,i)=>x.classList.toggle("on",i===k-1));},3000);}
+  if(sl.length&&!reduceMotion()){let k=0;
+    const fx=document.createElement("div");fx.className="pfx";fx.innerHTML='<i class="beam"><b></b></i><i class="quad"><b></b></i><i class="lens"></i>';sc.append(fx);
+    const flash=()=>{                                   // 投影機換片：光束、鏡頭、天花板畫面一起閃兩下
+      const b=sc.querySelector(".box"),r=b.getBoundingClientRect(),q=sc.getBoundingClientRect(),z=Math.max(r.width/900,r.height/1598);
+      fx.style.transform=`translate(${r.left-q.left+(r.width-900*z)/2}px,${r.top-q.top+(r.height-1598*z)/2}px) scale(${z})`;
+      const K=[{opacity:0},{opacity:.85,offset:.1},{opacity:.2,offset:.22},{opacity:.7,offset:.34},{opacity:0}];
+      fx.querySelector(".beam").animate(K,{duration:520,easing:"ease-out"});fx.querySelector(".lens").animate(K,{duration:520,easing:"ease-out"});
+      fx.querySelector(".quad").animate(K.map(f=>({...f,opacity:f.opacity*.55})),{duration:520,easing:"ease-out"});};
+    window.__artTm=setInterval(()=>{if(!$("#lyricsDialog").open){clearInterval(window.__artTm);return;}
+      flash();setTimeout(()=>{k=(k+1)%(sl.length+1);sl.forEach((x,i)=>x.classList.toggle("on",i===k-1));},60);},3000);}
 }
 $("#lyricsBtn").onclick=()=>{
   const t=tracks[current];if(!t)return;
