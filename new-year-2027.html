@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>丁未羊年新春祝福</title>
-<meta name="claude:search" content="一張農曆新年電子賀卡：大門兩側貼著春聯，中間是一個可點開的紅包，打開後抽出寫著收件人與署名的祝福信。下方有除夕、春節與元旦倒數、配上歌曲的無人機燈光秀、可搖的籤筒抽新年籤，以及八張斗方吉祥話，背景會放煙火。">
+<meta name="claude:search" content="一張農曆新年電子賀卡，可填入收件人、署名與祝福話，產生專屬網址分享：大門兩側貼著春聯，中間是一個可點開的紅包，打開後抽出寫著收件人與署名的祝福信。下方有除夕、春節與元旦倒數、配上歌曲的無人機燈光秀、可搖的籤筒抽新年籤，以及八張斗方吉祥話，背景會放煙火。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -57,7 +57,16 @@ h1{margin:4px 0 0;font-size:clamp(56px,12vw,112px);line-height:1.05;background:l
 .btn{border-radius:999px;padding:10px 22px;font-weight:700;border:1px solid var(--line);background:rgba(255,241,210,.07);color:var(--ink)}
 .btn.gold{background:linear-gradient(180deg,#fbe3a0,#dba23f);color:#4a1d03;border-color:transparent;box-shadow:0 10px 22px rgba(0,0,0,.35)}
 .btn:active{transform:scale(.97)}
-form.who{display:none;margin:14px auto 0;max-width:420px;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;text-align:left}
+form.who{display:none;margin:14px auto 0;max-width:440px;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;text-align:left}
+form.who .wide{grid-column:1/-1}
+textarea{display:block;width:100%;margin-top:4px;font:16px/1.6 "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);resize:vertical}
+.share{margin:14px auto 0;max-width:440px;text-align:left;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.share-t{margin:0 0 8px;font-size:14px;color:var(--dim)}
+.share-row{display:flex;gap:8px}
+.share-row input{margin:0;font-size:14px}
+.share-row .btn{flex:none}
+.share-n{margin:8px 0 0;font-size:13px}
+.share-n a{color:var(--gold2)}
 form.who.on{display:grid}
 label{font-size:13px;color:var(--dim)}
 input{display:block;width:100%;margin-top:4px;font:16px "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
@@ -116,7 +125,7 @@ h2{margin:0 0 16px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:c
 footer{text-align:center;padding:30px 16px 46px;color:rgba(233,207,155,.7);font-size:13px;position:relative;z-index:2}
 footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
 @media(max-width:700px){.cd,.ft{grid-template-columns:minmax(0,1fr)}.tube{margin:0 auto}.sq{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.sky{min-height:280px}.cap{position:static;max-width:none;margin-top:10px;opacity:1;background:rgba(0,0,0,.25)}.cap:not(.on){display:none}.cp{font-size:22px;padding:12px 5px;letter-spacing:.06em}.tri{gap:8px}.card{padding:12px 10px}.card p{font-size:12.5px;line-height:1.65;margin-bottom:5px}.card .to{font-size:15px}.card .from{font-size:17px}form.who{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.who .btn{grid-column:1/-1}}
+@media(max-width:600px){.sky{min-height:280px}.cap{position:static;max-width:none;margin-top:10px;opacity:1;background:rgba(0,0,0,.25)}.cap:not(.on){display:none}.cp{font-size:22px;padding:12px 5px;letter-spacing:.06em}.tri{gap:8px}.card{padding:12px 10px}.card p{font-size:12.5px;line-height:1.65;margin-bottom:5px}.card .to{font-size:15px}.card .from{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.card,.flap,.stage{transition:none}.shake{animation:none}}
 </style>
 </head>
@@ -135,8 +144,8 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
           <div class="e-back"></div>
           <div class="card" id="card">
             <div class="to" id="toLine">給 親愛的你：</div>
-            <p>舊的一年辛苦了。新的一年，願你吃得下、睡得好，想去的地方就出發，想見的人就去見。</p>
-            <p>累了就休息，把自己照顧好，就是最大的福氣。</p>
+            <div id="msg"><p>舊的一年辛苦了。新的一年，願你吃得下、睡得好，想去的地方就出發，想見的人就去見。</p>
+            <p>累了就休息，把自己照顧好，就是最大的福氣。</p></div>
             <div class="from" id="fromLine">新春大吉</div>
           </div>
           <div class="e-front"><b>大吉</b></div>
@@ -146,13 +155,19 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
       <p class="tip" id="tip">點紅包，打開看看</p>
       <div class="edit">
         <button class="btn gold" id="btnFire" type="button">放煙火</button>
-        <button class="btn" id="btnWho" type="button" aria-expanded="false">寫上名字</button>
+        <button class="btn" id="btnWho" type="button" aria-expanded="false">做一張專屬紅包</button>
       </div>
       <form class="who" id="who">
         <label for="inTo">送給<input id="inTo" maxlength="12" placeholder="親愛的你"></label>
         <label for="inFrom">署名<input id="inFrom" maxlength="12" placeholder="你的名字"></label>
-        <button class="btn gold" type="submit">好了</button>
+        <label for="inMsg" class="wide">祝福話（選填，留空用預設內容）<textarea id="inMsg" maxlength="120" rows="3" placeholder="例如：謝謝你這一年的照顧，新的一年一起加油！"></textarea></label>
+        <button class="btn gold wide" type="submit">產生專屬網址</button>
       </form>
+      <div class="share" id="share" hidden>
+        <p class="share-t">專屬網址做好了，複製後貼到 LINE 或簡訊傳給對方：</p>
+        <div class="share-row"><input id="shareUrl" readonly aria-label="專屬網址"><button class="btn gold" id="btnCopy" type="button">複製</button></div>
+        <p class="share-n"><a id="shareOpen" href="#" target="_blank" rel="noopener">打開看看對方會看到什麼</a></p>
+      </div>
     </div>
     <div class="cp brush" aria-label="上聯：羊開泰運千家喜"><span>羊開泰運千家喜</span></div>
   </div>
@@ -239,26 +254,49 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
 
-/* ---------- names (kept in this browser only) ---------- */
-let who = {to:'', from:''};
-try { who = Object.assign(who, JSON.parse(localStorage.getItem('cny2027-who') || '{}')); } catch(e){}
+/* ---------- names: ?to=&from=&msg= makes a personal card; otherwise remembered in this browser ---------- */
+const HOME = 'https://yy3114.github.io/--info/new-year-2027.html';
+const qs = new URLSearchParams(location.search);
+const shared = qs.has('to') || qs.has('from');
+const clip = (v, n) => (v || '').trim().slice(0, n);
+let who = {to: '', from: '', msg: ''};
+if (shared) who = {to: clip(qs.get('to'), 12), from: clip(qs.get('from'), 12), msg: clip(qs.get('msg'), 120)};
+else try { who = Object.assign(who, JSON.parse(localStorage.getItem('cny2027-who') || '{}')); } catch(e){}
+const DEF_MSG = $('msg').innerHTML;
 const paintWho = () => {
   $('toLine').textContent = '給 ' + (who.to || '親愛的你') + '：';
   $('fromLine').textContent = who.from ? who.from + ' 敬賀' : '新春大吉';
-  $('inTo').value = who.to; $('inFrom').value = who.from;
+  if (who.msg) { const m = $('msg'); m.textContent = ''; who.msg.split(/\n+/).forEach(t => { const p = document.createElement('p'); p.textContent = t; m.appendChild(p); }); }
 };
 paintWho();
+if (shared) {
+  document.title = (who.from ? who.from + ' 送給 ' : '送給 ') + (who.to || '你') + ' 的新春紅包';
+  $('tip').textContent = (who.from ? who.from + ' 送你一個紅包，' : '') + '點開看看';
+}
+if (!shared) { $('inTo').value = who.to; $('inFrom').value = who.from; $('inMsg').value = who.msg || ''; }
 $('btnWho').addEventListener('click', () => {
   const on = $('who').classList.toggle('on');
   $('btnWho').setAttribute('aria-expanded', on);
   if (on) $('inTo').focus();
 });
+const base = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : HOME;
 $('who').addEventListener('submit', e => {
   e.preventDefault();
-  who.to = $('inTo').value.trim(); who.from = $('inFrom').value.trim();
-  try { localStorage.setItem('cny2027-who', JSON.stringify(who)); } catch(e){}
-  paintWho(); $('who').classList.remove('on'); $('btnWho').setAttribute('aria-expanded', false);
+  const card = {to: clip($('inTo').value, 12), from: clip($('inFrom').value, 12), msg: clip($('inMsg').value, 120)};
+  try { localStorage.setItem('cny2027-who', JSON.stringify(card)); } catch(e){}
+  const q = new URLSearchParams();
+  if (card.to) q.set('to', card.to);
+  q.set('from', card.from || '');
+  if (card.msg) q.set('msg', card.msg);
+  const url = base + '?' + q.toString();
+  $('shareUrl').value = url; $('shareOpen').href = url; $('share').hidden = false; $('btnCopy').textContent = '複製';
+  who = card; $('msg').innerHTML = DEF_MSG; paintWho();
+  $('who').classList.remove('on'); $('btnWho').setAttribute('aria-expanded', false);
   if (!$('stage').classList.contains('open')) toggleEnv();
+});
+$('btnCopy').addEventListener('click', () => {
+  const u = $('shareUrl').value, done = ok => { $('btnCopy').textContent = ok ? '已複製' : '請長按網址複製'; if (!ok) $('shareUrl').select(); };
+  try { navigator.clipboard.writeText(u).then(() => done(true), () => done(false)); } catch (e) { done(false); }
 });
 
 /* ---------- envelope ---------- */
