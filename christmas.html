@@ -122,7 +122,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
 /* 內容區：固定高度，內容置中 */
 .panels{height:clamp(130px,calc(36dvh - 110px),196px);position:relative}   /* 高度跟著螢幕：換題、換分頁不會忽大忽小；螢幕矮時縮小，讓上方聖誕樹卡片不被壓扁 */
-.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 50px;overflow:auto}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 38px;overflow:auto}
 .panel[hidden]{display:none}
 .row{display:flex;justify-content:space-evenly;align-items:flex-start;gap:6px}
 .tile{
@@ -227,6 +227,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .fine a{display:inline-block;margin-left:4px;padding:2px 9px;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#b8862b;text-decoration:none;border:1.5px solid #d4a640;border-radius:999px;background:rgba(255,250,235,.9);pointer-events:auto;position:relative;z-index:40;animation:propBlink 1.4s ease-in-out infinite}
 @keyframes propBlink{0%,100%{box-shadow:0 0 0 0 rgba(212,166,64,0);border-color:#d4a640;color:#b8862b}50%{box-shadow:0 0 12px 3px rgba(240,190,70,.75);border-color:#f3c45a;color:#d0262f}}
 @media (prefers-reduced-motion:reduce){.fine a{animation:none}}
+#panel-wish[hidden]~.fine .prop{display:none}
 
 /* 底部音樂列 */
 .bottombar{flex:none;color:#f4efe2;position:relative;margin:10px 10px 0;border-radius:16px;overflow:hidden;background:#0c241d;box-shadow:inset 0 0 0 1.5px #f3c45a66,0 6px 16px #0006}
@@ -261,7 +262,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 /* 矮螢幕：收起副標，讓聖誕樹保有空間 */
 /* 螢幕較矮時，下方卡片內容區跟著縮小（.panels 高度隨螢幕），裡面的東西也一起收緊 */
 @media(max-height:805px){
-  .panel{padding-bottom:36px}#panel-wish{padding:4px 0 39px}
+  .panel{padding-bottom:26px}#panel-wish{padding:4px 0 39px}
   .fine{bottom:11px;font-size:10px}
   .tag .face>div::before,.tag .n{display:none}
   .tag .face{padding:6px 5px 5px}.tag .face>div{padding:4px}
@@ -877,7 +878,7 @@ video{
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
       </div>
     </section>
-    <p class="fine">節慶趣味新解・非醫療診斷　·　<a href="proposal/" target="_blank" rel="noopener">本站建置提案書</a></p>
+    <p class="fine">節慶趣味新解・非醫療診斷<span class="prop">　·　<a href="proposal/" target="_blank" rel="noopener">本站建置提案書</a></span></p>
   </div>
   </div>
 
