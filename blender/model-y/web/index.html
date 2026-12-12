@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電動休旅 3D 模型</title>
+<meta name="claude:search" content="可在手機上用手指旋轉、縮放的電動跨界休旅車 3D 模型檢視器，以 Blender 建模。可切換車色、自動旋轉與預設視角。類似車廠官網的 3D 賞車頁。">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#121417);--ink:light-dark(#121417,#eef0f2);--mute:light-dark(#5b6168,#9aa1a9);--chip:light-dark(#fff,#1e2226);--line:light-dark(#d5d9dd,#2c3136);--acc:#e8322c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:14px 18px 0}
+h1{font-size:clamp(22px,5vw,34px);line-height:1.1;margin:0}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+model-viewer{flex:1;width:100%;--poster-color:transparent;--progress-bar-color:var(--acc);touch-action:pan-y}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
+.bar{padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row span{font-size:13px;color:var(--mute);width:3em}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+button.v{height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+button.v[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{position:relative;flex:1;display:flex}
+</style>
+</head>
+<body>
+<header>
+  <h1>電動休旅 3D 模型</h1>
+  <p>單指拖曳旋轉・雙指縮放・雙指拖曳平移</p>
+</header>
+<div class="wrap">
+  <div id="load">模型載入中…</div>
+  <model-viewer id="mv" src="model_y.json" alt="白色電動跨界休旅車 3D 模型"
+    camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="18deg"
+    camera-orbit="-35deg 75deg 7.5m" min-camera-orbit="auto 10deg 4m" max-camera-orbit="auto 92deg 14m"
+    field-of-view="30deg" environment-image="neutral" exposure="1.05"
+    shadow-intensity="1" shadow-softness="0.8" interaction-prompt="none"></model-viewer>
+</div>
+<div class="bar">
+  <div class="row" id="colors"><span>車色</span></div>
+  <div class="row" id="views"><span>視角</span></div>
+</div>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script>
+{
+  const mv = document.getElementById('mv');
+  const colors = [
+    ['珍珠白', '#dcdfe1', [0.86, 0.87, 0.88]],
+    ['星空灰', '#4a4f55', [0.07, 0.08, 0.09]],
+    ['深海藍', '#1d3a6b', [0.015, 0.05, 0.16]],
+    ['烈焰紅', '#a3141a', [0.36, 0.005, 0.01]],
+    ['純黑', '#0b0b0c', [0.006, 0.006, 0.007]],
+  ];
+  const views = [
+    ['前斜角', '-35deg 75deg 7.5m'], ['側面', '-90deg 85deg 8m'],
+    ['後斜角', '145deg 72deg 7.5m'], ['俯視', '-30deg 20deg 9m'],
+  ];
+  const cbox = document.getElementById('colors'), vbox = document.getElementById('views');
+  cbox.insertAdjacentHTML('beforeend', colors.map((c, i) =>
+    `<button class="sw" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${i === 0}" style="background:${c[1]}" data-i="${i}"></button>`).join(''));
+  vbox.insertAdjacentHTML('beforeend', views.map((v, i) =>
+    `<button class="v" data-i="${i}" aria-pressed="false">${v[0]}</button>`).join('') +
+    `<button class="v" id="spin" aria-pressed="true">自動旋轉</button>`);
+
+  const paint = () => mv.model && mv.model.materials.find(m => m.name.startsWith('Paint'));
+  cbox.addEventListener('click', e => {
+    const b = e.target.closest('.sw'); if (!b) return;
+    const m = paint(); if (!m) return;
+    m.pbrMetallicRoughness.setBaseColorFactor([...colors[b.dataset.i][2], 1]);
+    cbox.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  vbox.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'spin') {
+      const on = !mv.autoRotate; mv.autoRotate = on; b.setAttribute('aria-pressed', on); return;
+    }
+    mv.cameraOrbit = views[b.dataset.i][1]; mv.cameraTarget = 'auto auto auto';
+    vbox.querySelectorAll('button[data-i]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  mv.addEventListener('progress', e => {
+    document.getElementById('load').textContent = `模型載入中… ${Math.round(e.detail.totalProgress * 100)}%`;
+  });
+  mv.addEventListener('load', () => document.getElementById('load').remove());
+  mv.addEventListener('error', () => document.getElementById('load').textContent = '模型載入失敗，請重新整理');
+}
+</script>
+</body>
+</html>
