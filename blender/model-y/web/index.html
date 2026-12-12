@@ -33,13 +33,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pane{flex:1;display:flex;flex-direction:column;min-height:0}
 .pane[hidden]{display:none}
 .exwrap{flex:1;min-height:220px;container-type:size;display:grid;place-items:center;overflow:hidden}
-.stage{position:relative;width:min(100cqw,156.25cqh);aspect-ratio:1000/640}
+.stage{position:relative;width:min(100cqw,155cqh);aspect-ratio:1000/645}
 .stage img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 #labels{position:absolute;inset:0;pointer-events:none;transition:opacity .25s}
-.lb{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
-.lb b{font:600 13px/1.2 system-ui,"PingFang TC",sans-serif;background:var(--chip);color:var(--ink);border:1px solid var(--line);padding:2px 6px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 3px #0003}
-.lb i{width:1px;height:10px;background:var(--ink);opacity:.6}
-.lb::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);border:1.5px solid #fff;margin-top:-1px}
+.lb{position:absolute;width:0;height:0;cursor:pointer}
+.lb b{position:absolute;left:0;top:0;font:600 13px/1.2 system-ui,"PingFang TC",sans-serif;background:var(--chip);color:var(--ink);border:1px solid var(--line);padding:2px 6px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 3px #0003}
+.lb i{position:absolute;left:-.5px;bottom:0;width:1px;background:var(--ink);opacity:.55}
+.lb::after{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-sizing:border-box}
+.lb::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px}
+#excap{min-height:22px;margin:0;font-size:15px;font-weight:600;text-align:center;color:var(--ink)}
 input[type=range]{flex:1;height:44px;accent-color:var(--acc)}
 @media (prefers-reduced-motion:reduce){#labels{transition:none}}
 </style>
@@ -70,6 +72,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--acc)}
     <img id="eximg" alt="電動休旅車拆解圖：車身鈑件、玻璃、電池組、馬達、車輪與內裝分開排列" draggable="false">
     <div id="labels"></div>
   </div></div>
+  <p id="excap" aria-live="polite"></p>
   <div class="bar">
     <div class="row"><span>拆解</span>
       <input type="range" id="exs" min="0" max="12" value="12" aria-label="拆解程度：0 為組裝完成，12 為完全拆開">
