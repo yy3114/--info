@@ -36,8 +36,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <p>單指拖曳旋轉・雙指縮放・雙指拖曳平移</p>
 </header>
 <div class="wrap">
-  <canvas id="c" aria-label="白色電動跨界休旅車 3D 模型"></canvas>
-  <img id="t" alt="白色電動跨界休旅車，可左右滑動旋轉" hidden draggable="false">
+  <canvas id="c" aria-label="深灰色電動跨界休旅車 3D 模型"></canvas>
+  <img id="t" alt="深灰色電動跨界休旅車，可左右滑動旋轉" hidden draggable="false">
   <div id="msg">模型載入中…</div>
 </div>
 <div class="bar">
@@ -55,7 +55,7 @@ const fail = t => { msg.textContent = t; msg.style.display = 'grid'; };
 window.addEventListener('error', e => { if (!String(e.message).includes('__turntable__')) fail('載入失敗：' + e.message); });
 
 const colors = [
-  ['珍珠白', '#dcdfe1'], ['星空灰', '#4a4f55'], ['深海藍', '#1d3a6b'], ['烈焰紅', '#a3141a'], ['純黑', '#0b0b0c'],
+  ['星空灰', '#4a4f55'], ['珍珠白', '#dcdfe1'], ['深海藍', '#1d3a6b'], ['烈焰紅', '#a3141a'], ['純黑', '#0b0b0c'],
 ];
 // [方位角°, 仰角°（自水平）, 距離 m]
 const views = [['前斜角', 215, 14, 7.5], ['側面', 270, 5, 8], ['後斜角', 325, 16, 7.5], ['俯視', 220, 65, 9]];

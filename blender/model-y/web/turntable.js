@@ -1,6 +1,6 @@
 // 沒有 WebGL 時的備援：Blender 預先算好的 36 個角度 × 5 色，左右滑動旋轉、雙指縮放
 export default function ({ colors, cbox, vbox, msg }) {
-  const N = 36, KEYS = ['white', 'grey', 'blue', 'red', 'black'];
+  const N = 36, KEYS = ['grey', 'white', 'blue', 'red', 'black'];
   const img = document.getElementById('t');
   const views = [['前斜角', 0], ['正前', 6], ['側面', 33], ['後斜角', 27], ['正後', 24]];
   let col = 0, f = 0, spin = true, zoom = 1;

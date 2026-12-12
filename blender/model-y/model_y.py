@@ -27,33 +27,35 @@ def mat(name, color, metal=0.0, rough=0.4, emit=None, coat=0.0, alpha=1.0):
         b.inputs["Emission Strength"].default_value = 6.0
     return m
 
-M_PAINT = mat("Paint_PearlWhite", (0.86, 0.87, 0.88), 0.0, 0.25, coat=1.0)
-M_GLASS = mat("Glass_Black", (0.01, 0.012, 0.015), 0.0, 0.25, coat=0.0)
+M_PAINT = mat("Paint_PearlWhite", (0.09, 0.095, 0.105), 0.4, 0.33, coat=1.0)  # 名稱保留供網頁換色；預設深灰金屬
+M_GLASS = mat("Glass_Black", (0.003, 0.003, 0.004), 0.0, 0.06, coat=0.0)
+M_GLASS.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.25
 M_TRIM  = mat("Trim_Black", (0.015, 0.015, 0.015), 0.0, 0.5)
 M_HEAD  = mat("Headlight", (0.9, 0.9, 0.95), 0.0, 0.1, emit=(1, 1, 1))
 M_TAIL  = mat("Taillight", (0.4, 0.0, 0.0), 0.0, 0.15, emit=(1, 0.02, 0.01))
 M_TIRE  = mat("Tire", (0.02, 0.02, 0.02), 0.0, 0.85)
-M_RIM   = mat("Rim_Graphite", (0.12, 0.12, 0.13), 1.0, 0.3)
+M_RIM   = mat("Rim_Graphite", (0.10, 0.10, 0.11), 0.8, 0.35)
+M_LENS  = mat("Lens_Dark", (0.01, 0.01, 0.012), 0.0, 0.05, coat=1.0)
 M_FLOOR = mat("Floor", (0.6, 0.6, 0.62), 0.0, 0.6)
 
 # ---------- 車身剖面關鍵站（x 由車頭往後, 單位 m）----------
 # x, 底高, 腰線高, 頂高, 車身半寬, 頂部半寬
 K = [
-    (0.00, 0.30, 0.52, 0.55, 0.62, 0.45),
-    (0.06, 0.22, 0.69, 0.73, 0.84, 0.62),
-    (0.25, 0.18, 0.80, 0.84, 0.93, 0.72),
-    (0.65, 0.17, 0.86, 0.90, 0.955, 0.78),
-    (1.05, 0.17, 0.93, 0.97, 0.960, 0.80),
-    (1.38, 0.17, 0.97, 1.01, 0.960, 0.80),
-    (1.85, 0.17, 0.99, 1.36, 0.960, 0.73),
-    (2.30, 0.17, 1.01, 1.585, 0.960, 0.69),
-    (2.70, 0.17, 1.03, 1.624, 0.960, 0.69),
-    (3.30, 0.17, 1.05, 1.585, 0.958, 0.69),
-    (3.90, 0.18, 1.07, 1.50, 0.950, 0.66),
-    (4.40, 0.22, 1.08, 1.35, 0.930, 0.60),
-    (4.62, 0.30, 1.06, 1.15, 0.880, 0.52),
-    (4.72, 0.40, 1.01, 1.05, 0.800, 0.50),
-    (4.751, 0.46, 0.95, 0.97, 0.680, 0.45),
+    (0.00, 0.32, 0.62, 0.66, 0.60, 0.45),
+    (0.06, 0.24, 0.76, 0.80, 0.84, 0.62),
+    (0.22, 0.19, 0.85, 0.89, 0.93, 0.72),
+    (0.60, 0.18, 0.93, 0.97, 0.955, 0.78),
+    (1.00, 0.18, 1.00, 1.04, 0.960, 0.80),
+    (1.25, 0.18, 1.03, 1.07, 0.960, 0.80),
+    (1.75, 0.18, 1.05, 1.42, 0.960, 0.74),
+    (2.20, 0.18, 1.07, 1.60, 0.960, 0.70),
+    (2.60, 0.18, 1.08, 1.624, 0.960, 0.70),
+    (3.30, 0.18, 1.10, 1.58, 0.958, 0.69),
+    (3.90, 0.19, 1.12, 1.48, 0.950, 0.66),
+    (4.40, 0.23, 1.13, 1.34, 0.930, 0.60),
+    (4.62, 0.31, 1.10, 1.17, 0.880, 0.52),
+    (4.72, 0.41, 1.04, 1.07, 0.800, 0.50),
+    (4.751, 0.47, 0.98, 1.00, 0.680, 0.45),
 ]
 
 def interp(x, idx):
@@ -103,7 +105,7 @@ for m in (M_PAINT, M_GLASS, M_TRIM):
 for fi in range(len(faces) - 2):
     st, seg = divmod(fi, R)
     xm = (xs[st] + xs[st + 1]) / 2
-    if 1.36 < xm < 4.63 and 5 <= seg <= 12:
+    if 1.23 < xm < 4.63 and 5 <= seg <= 12:
         me.polygons[fi].material_index = 1                      # 全黑玻璃艙（含玻璃車頂）
     elif 1.25 < xm < 4.10 and seg in (0, 1, 16, 17):
         me.polygons[fi].material_index = 2                      # 底部黑色飾條
@@ -124,8 +126,8 @@ for i, x in enumerate((FX, FX + WB)):
     bpy.ops.object.modifier_apply(modifier=bo.name)
     bpy.data.objects.remove(cut)
 
-for p in body.data.polygons:
-    p.use_smooth = True
+bpy.context.view_layer.objects.active = body; body.select_set(True)
+bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))   # 輪拱切口保持銳利，避免平滑瑕疵
 
 # ---------- 燈組 / 進氣口：細分平面 + Shrinkwrap 貼合車身 ----------
 def decal(name, m, loc, size, tilt=0.0, cuts=(3, 24), offset=0.004, axis="X"):
@@ -140,17 +142,19 @@ def decal(name, m, loc, size, tilt=0.0, cuts=(3, 24), offset=0.004, axis="X"):
     bpy.ops.object.shade_smooth()
     return o
 
-for sgn in (1, -1):                                              # 細長頭燈（外側上揚）
-    decal("Headlight", M_HEAD, (-0.3, sgn * 0.64, 0.64), (0.04, 0.36), tilt=sgn * 0.16)
+decal("LightBar", M_HEAD, (-0.4, 0, 0.785), (0.012, 1.62), cuts=(2, 80), offset=0.006)   # 貫穿式燈條
+for sgn in (1, -1):
+    decal("HeadlampLens", M_LENS, (-0.4, sgn * 0.70, 0.56), (0.075, 0.24), tilt=sgn * 0.05, cuts=(4, 16))
+    decal("HeadlampDRL", M_HEAD, (-0.4, sgn * 0.70, 0.60), (0.012, 0.22), tilt=sgn * 0.05, cuts=(2, 16), offset=0.007)
 decal("Taillight", M_TAIL, (5.2, 0, 1.0), (0.035, 1.66), cuts=(3, 60))
-decal("Intake", M_TRIM, (-0.3, 0, 0.36), (0.09, 0.80), cuts=(4, 30))
+decal("Intake", M_TRIM, (-0.4, 0, 0.34), (0.10, 1.10), cuts=(4, 40))
 
 # ---------- 後照鏡 ----------
 for sgn in (1, -1):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1,
-                                         location=(1.50, sgn * 1.00, 1.02))
+                                         location=(1.38, sgn * 1.00, 1.10))
     mir = bpy.context.object; mir.name = "Mirror"
-    mir.scale = (0.10, 0.11, 0.06); mir.data.materials.append(M_TRIM)
+    mir.scale = (0.10, 0.11, 0.065); mir.data.materials.append(M_PAINT)
     bpy.ops.object.shade_smooth()
 
 # ---------- 車輪 ----------
@@ -161,7 +165,7 @@ def wheel(x, y):
     t = bpy.context.object; t.name = "Tire"; t.data.materials.append(M_TIRE)
     bv = t.modifiers.new("Bevel", "BEVEL"); bv.width = 0.05; bv.segments = 5
     bpy.ops.object.shade_smooth()
-    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.245, depth=0.02,
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.262, depth=0.02,
                                         location=(x, y + side * 0.125, RT), rotation=(math.pi / 2, 0, 0))
     r = bpy.context.object; r.name = "Rim"; r.data.materials.append(M_RIM)
     parts = [t, r]
@@ -170,7 +174,7 @@ def wheel(x, y):
         bpy.ops.mesh.primitive_cube_add(size=1, location=(x + 0.12 * math.cos(a), y + side * 0.14,
                                                           RT + 0.12 * math.sin(a)),
                                         rotation=(0, -a, 0))
-        s = bpy.context.object; s.scale = (0.22, 0.02, 0.05); s.data.materials.append(M_RIM)
+        s = bpy.context.object; s.scale = (0.24, 0.025, 0.07); s.rotation_euler[1] -= 0.35; s.data.materials.append(M_TRIM)
         parts.append(s)
     bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.05, depth=0.03,
                                         location=(x, y + side * 0.15, RT), rotation=(math.pi / 2, 0, 0))
