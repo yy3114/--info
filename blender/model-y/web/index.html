@@ -15,6 +15,8 @@ header{padding:14px 18px 0}
 h1{font-size:clamp(22px,5vw,34px);line-height:1.1;margin:0}
 header p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .wrap{position:relative;flex:1;min-height:240px}
+#t{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:center;cursor:grab}
+#t[hidden]{display:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none;padding:20px;text-align:center}
 .bar{padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line)}
@@ -35,6 +37,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </header>
 <div class="wrap">
   <canvas id="c" aria-label="白色電動跨界休旅車 3D 模型"></canvas>
+  <img id="t" alt="白色電動跨界休旅車，可左右滑動旋轉" hidden draggable="false">
   <div id="msg">模型載入中…</div>
 </div>
 <div class="bar">
@@ -49,25 +52,38 @@ import { RoomEnvironment } from './lib/environments/RoomEnvironment.js';
 
 const msg = document.getElementById('msg');
 const fail = t => { msg.textContent = t; msg.style.display = 'grid'; };
-window.addEventListener('error', e => fail('載入失敗：' + e.message));
+window.addEventListener('error', e => { if (!String(e.message).includes('__turntable__')) fail('載入失敗：' + e.message); });
 
 const colors = [
   ['珍珠白', '#dcdfe1'], ['星空灰', '#4a4f55'], ['深海藍', '#1d3a6b'], ['烈焰紅', '#a3141a'], ['純黑', '#0b0b0c'],
 ];
 // [方位角°, 仰角°（自水平）, 距離 m]
 const views = [['前斜角', 215, 14, 7.5], ['側面', 270, 5, 8], ['後斜角', 325, 16, 7.5], ['俯視', 220, 65, 9]];
+function hasGLProbe() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
 const cbox = document.getElementById('colors'), vbox = document.getElementById('views');
 cbox.insertAdjacentHTML('beforeend', colors.map((c, i) =>
   `<button class="sw" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${i === 0}" style="background:${c[1]}" data-i="${i}"></button>`).join(''));
-vbox.insertAdjacentHTML('beforeend', views.map((v, i) =>
+if (hasGLProbe()) vbox.insertAdjacentHTML('beforeend', views.map((v, i) =>
   `<button class="v" data-i="${i}" aria-pressed="false">${v[0]}</button>`).join('') +
   `<button class="v" id="spin" aria-pressed="true">自動旋轉</button>`);
 
 const canvas = document.getElementById('c');
+const probe = document.createElement('canvas');
+let hasGL = false;
+try { hasGL = !!(probe.getContext('webgl2') || probe.getContext('webgl')); } catch (e) {}
+if (!hasGL) {
+  canvas.remove();
+  (await import('./turntable.js')).default({ colors, cbox, vbox, msg });
+  throw new Error('__turntable__');                      // 結束 3D 流程（訊息已被過濾）
+}
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-} catch (e) { fail('此瀏覽器無法使用 WebGL，無法顯示 3D 模型'); throw e; }
+} catch (e) {                                            // 能建 context 卻建不起渲染器：一樣改用轉台圖
+  vbox.querySelectorAll('button').forEach(b => b.remove()); canvas.remove();
+  (await import('./turntable.js')).default({ colors, cbox, vbox, msg });
+  throw new Error('__turntable__');
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
