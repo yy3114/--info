@@ -161,7 +161,10 @@ def house():
 
 import os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models2.py")).read())
-h = {"cocoa": cocoa, "cake": cake, "house": house, **MODELS2}[KIND]()
+MODELS3 = {}
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models3.py")):
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models3.py")).read())
+h = {"cocoa": cocoa, "cake": cake, "house": house, **MODELS2, **MODELS3}[KIND]()
 
 # ---------------------------------------------------------------- shadow catcher floor
 bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0)); fl = bpy.context.object
@@ -194,7 +197,7 @@ sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPL
 sc.cycles.use_denoising = False   # this Blender build has no OpenImageDenoise
 sc.cycles.use_adaptive_sampling = True
 sc.render.film_transparent = True
-sc.render.resolution_x = sc.render.resolution_y = 480
+sc.render.resolution_x = sc.render.resolution_y = int(os.environ.get("GRES", "480"))
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast"
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"

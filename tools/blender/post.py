@@ -8,7 +8,7 @@ r, g, b, a = im.split()
 lum = Image.merge("RGB", (r, g, b)).convert("L")
 glassy = ImageChops.multiply(lum.point(lambda v: 255 if v > 35 else 0), a.point(lambda v: 255 if v > 12 else 0))   # glass / highlights: not black shadow
 obj = ImageChops.lighter(a.point(lambda v: 255 if v > 245 else 0), glassy).filter(ImageFilter.MaxFilter(3))      # object pixels
-shadow = a.filter(ImageFilter.GaussianBlur(6))                                          # de-noise the shadow
+shadow = a.filter(ImageFilter.GaussianBlur(6 * W / 480))                                          # de-noise the shadow
 # radial falloff centred under the object
 cx = W / 2; bb = obj.getbbox() or (0, 0, W, H); cy = bb[3] - (bb[3] - bb[1]) * 0.15
 mask = Image.new("L", (W, H), 0); d = ImageDraw.Draw(mask)
@@ -25,6 +25,6 @@ rgb = Image.composite(Image.merge("RGB", (r, g, b)), black, obj)
 res = Image.merge("RGBA", (*rgb.split(), alpha))
 bbox = res.getbbox(); res = res.crop(bbox)
 # square canvas so it drops into the 118x118 prize box
-s = max(res.size); can = Image.new("RGBA", (s, s), (0, 0, 0, 0)); can.paste(res, ((s - res.width) // 2, s - res.height)); can = can.resize((300, 300), Image.LANCZOS)
+s = max(res.size); can = Image.new("RGBA", (s, s), (0, 0, 0, 0)); can.paste(res, ((s - res.width) // 2, s - res.height)); OS = int(sys.argv[3]) if len(sys.argv) > 3 else 300; can = can.resize((OS, OS), Image.LANCZOS)
 can.save(out, quality=90)
 print(out, bbox)
