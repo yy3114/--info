@@ -952,7 +952,7 @@ video{
   <div class="ostage" id="ostage"></div>
   <div class="oinfo"><p class="pname" id="prizeName"></p>
   <p class="pnote" id="prizeNote"></p>
-  <div class="obtns"><button class="btn" id="againGift">收下好禮</button><button class="btn ghost" id="giftMV" hidden>🎵 看 MV</button></div></div>
+  <div class="obtns"><button class="btn" id="againGift">收下好禮</button><button class="btn ghost" id="giftMV">🎵 看 MV</button></div></div>
   <div id="pzoom" aria-hidden="true"><img alt=""><b></b><small></small><i>點一下關閉</i></div>
 </dialog>
 
@@ -1485,7 +1485,7 @@ function unwrap(){
   const ks=pickPrizes(n),d=$("#openDialog"),st=$("#ostage");let left=n;
   st.style.setProperty("--n",n);st.innerHTML="";
   const cols=[...BOXC.keys()].sort(()=>Math.random()-.5);
-  $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;$("#giftMV").hidden=true;$("#pzoom").classList.remove("on");
+  $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;$("#pzoom").classList.remove("on");
   $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
     b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f bt"></i><i class="f in"></i><i class="h hb"></i><i class="h hf"></i><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
@@ -1499,7 +1499,7 @@ function unwrap(){
       setTimeout(()=>{b.classList.remove("shaking");b.classList.add("opened");b.setAttribute("aria-label",pz.n);confetti();
         $("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;
         if(--left===0){$("#openHint").textContent=(n>1?`恭喜！收到 ${n} 份好禮 🎉`:"恭喜！🎉")+" 點禮物可放大";
-          $("#againGift").textContent=bagGifts?`再拆一輪（還有 ${bagGifts} 個）`:"收下好禮";$("#againGift").hidden=false;$("#giftMV").hidden=false;}},750);   // 先搖一搖，再打開
+          $("#againGift").textContent=bagGifts?`再拆一輪（還有 ${bagGifts} 個）`:"收下好禮";$("#againGift").hidden=false;}},750);   // 先搖一搖，再打開
     };
     {const L=boxLook(cols[st.children.length]),o=b.querySelector(".obox");o.style.cssText=L.css;o.classList.toggle("bag",L.bag);}
     st.append(b);});
@@ -1508,12 +1508,13 @@ function unwrap(){
 }
 // 拆禮物音樂「最美的禮物就是你」：打開就播、重複播放；關閉拆禮物即停止，原本的音樂再接回來（同一時間只有一個聲音）
 $("#pzoom").onclick=e=>{e.stopPropagation();const z=$("#pzoom");z.classList.remove("on");z.setAttribute("aria-hidden","true");};   // 點一下關閉放大圖
+let mvOn=false;   // MV 播放中：拆禮物音樂暫停，不重疊
 const giftAu=new Audio("media/gift-music.mp3?v=1");giftAu.loop=true;giftAu.preload="none";
 function giftMusic(on){
   if(on){videoOpen=true;bgm.pause();window.songSuspend();giftAu.currentTime=0;giftAu.play().catch(()=>{});}
   else{giftAu.pause();videoOpen=false;if(!window.songRestore())resume();}}
 $("#openDialog").addEventListener("close",()=>giftMusic(false));
-document.addEventListener("visibilitychange",()=>{if(document.hidden)giftAu.pause();else if($("#openDialog").open)giftAu.play().catch(()=>{});});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)giftAu.pause();else if($("#openDialog").open&&!mvOn)giftAu.play().catch(()=>{});});
 {const B=[[41.9,23.1,0],[24.6,8.6,0],[35.4,20.6,0],[26.9,5.5,0],[30.3,25.8,0],[35.7,10.1,0],[19.3,18.0,1],[35.4,4.1,0],[31.4,21.9,0],[39.2,13.0,0],[21.8,14.8,1],[26.9,23.2,1],[31.0,9.7,1],[28.5,11.9,1],[31.4,12.2,1],[22.5,24.4,1],[29.2,8.4,1],[19.7,12.1,1],[27.1,10.9,1],[40.0,18.1,1],[39.6,7.6,1],[25.4,21.1,1],[25.1,23.3,1],[36.4,5.6,1],[32.1,20.9,1],[29.2,16.8,0],[39.6,5.5,0],[36.1,14.9,0],[29.0,22.9,1],[44.6,24.7,1],[38.1,26.9,1],[37.9,19.0,0]];   // 燈泡位置（照片的百分比座標），1＝紅燈
   $("#otw").innerHTML=B.map(([x,y,r])=>`<i class="${r?"r":""}" style="left:${x}%;top:${y}%;--d:${(1.4+Math.random()*2.2).toFixed(2)}s;--dl:${(-Math.random()*3).toFixed(2)}s"></i>`).join("");}
 // 點唱機的煙：開著時每隔 40～70 秒，從右側飄來一縷。許多極淡、會變大的霧粒，順著上升氣流左右擺動 → 看起來是一縷縷散開的煙，不是一團一團
@@ -2828,7 +2829,8 @@ document.querySelectorAll("[data-video]").forEach(button=>{
 });
 // 拆完禮物：播放 MV《最美的禮物就是你》（疊在拆禮物畫面上，關掉回到禮物）
 $("#giftMV").onclick=async()=>{
-  videoOpen=true;bgm.pause();window.songSuspend();
+  // 拆禮物畫面已暫停背景音樂與點唱機，這裡只要停掉拆禮物音樂；關閉 MV 再接回（一開一閉，不重疊）
+  mvOn=true;giftAu.pause();videoOpen=true;
   $("#videoTitle").textContent="🎁 最美的禮物就是你";$("#videoError").textContent="";
   player.poster="media/mv-gift.webp";player.src="media/mv-gift.mp4";
   $("#videoDialog").className="xcard-1";$("#vdeco").style.backgroundImage=CARD_ART[1].bg;$("#vdeco").innerHTML=CARD_ART[1].art;
@@ -2845,6 +2847,7 @@ $("#videoDialog").addEventListener("close",()=>{
   player.removeAttribute("src");
   player.removeAttribute("poster");
   player.load();
+  if(mvOn){mvOn=false;if($("#openDialog").open){giftAu.play().catch(()=>{});return;}}
   videoOpen=false;
   if(!window.songRestore())resume();
 });
@@ -3842,7 +3845,7 @@ function santaSays(force){
   S3.sayUntil=performance.now()+4500;
   // 聖誕老公公的聲音：使用提供的錄音檔，只在已開啟聲音（🔊）時播放；說話時背景音樂自動調小
   try{
-    if((force||(typeof enabled!=='undefined'&&enabled))&&window.santaVoice){
+    if((force||(typeof enabled!=='undefined'&&enabled))&&window.santaVoice&&!(typeof videoOpen!=='undefined'&&videoOpen)){   // 影片／MV／拆禮物音樂播放中不出聲，避免重疊
       const v=window.santaVoice;v.currentTime=0;v.muted=false;
       // 說話時背景音樂平滑降低；錄音本身已在結尾 1.5 秒淡出，結束後背景音樂再平滑升回
       const ramp=(to,ms)=>{if(typeof bgm==='undefined')return;const from=bgm.volume,t0=performance.now();clearInterval(S3.vt);
