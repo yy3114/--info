@@ -144,11 +144,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .song-btn span{translate:1px 0}
 .song-btn[aria-pressed="true"]{background:linear-gradient(#ffffff,#ffe3ee);color:#e0457a;border-color:#e0457a;animation:songPulse 1.6s ease-in-out infinite}
 .song-btn[aria-pressed="true"] span{translate:0 0}
-/* 〈聖誕祝福到你身旁〉圖示右上角的 MV 鍵 */
-.mv-btn{position:absolute;top:-6px;right:calc(50% - clamp(54px,9dvh,72px)/2 - 16px);height:24px;padding:0 7px;border-radius:12px;border:2px solid #fff;
-  background:linear-gradient(#ffd36b,#e0a21f);color:#5b1a14;font:900 11px/1 system-ui,sans-serif;letter-spacing:.03em;box-shadow:0 2px 6px #b07a0066;cursor:pointer;z-index:2;animation:mvPulse 2s ease-in-out infinite}
-@keyframes mvPulse{50%{box-shadow:0 0 0 6px #ffd36b44}}
-@media (prefers-reduced-motion:reduce){.mv-btn{animation:none}}
 @keyframes songPulse{50%{box-shadow:0 0 0 6px #ff7aa833}}
 .tile strong{font-size:14px;font-weight:900;line-height:1.25;white-space:nowrap}
 .tile small{color:var(--muted);font-size:11.5px;line-height:1.2;white-space:nowrap}
@@ -885,7 +880,7 @@ video{
     <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
       <div class="row">
         <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=9" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button><button class="mv-btn omv" data-mv="bless" aria-label="看 MV：聖誕祝福到你身旁">MV</button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=10" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button></span>
         <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button></span>
         <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
         <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
@@ -2644,6 +2639,7 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
   pill.onclick=e=>{animHeld=false;toggle(e);setTimeout(clock,50);};
   addEventListener("message",e=>{
     if(e.source!==fr.contentWindow||!e.data)return;const d=e.data,mine=cur==="bless";
+    if(d.xmasMV){window.openMV("bless");return;}                    // 動畫控制列的「▶ MV」
     if(d.xmasSongState==="ready"){frameOn=true;clearInterval(clk);clk=setInterval(clock,250);clock();return;}
     if(d.xmasSongToggle&&pill.dataset.song==="bless"){animHeld=false;const want=!(cliffOn&&mine);   // 動畫控制列上的「♪ 音樂」鍵
       if(want&&typeof d.at==="number"){load("bless");au.currentTime=d.at;}   // 歌接在動畫目前的秒數
@@ -2832,18 +2828,22 @@ document.querySelectorAll("[data-video]").forEach(button=>{
     }
   };
 });
-// MV：拆禮物畫面《最美的禮物就是你》（疊在拆禮物畫面上，關掉回到禮物）；動畫分頁「聖誕祝福」圖示上的《聖誕祝福到你身旁》
+// MV：拆禮物畫面《最美的禮物就是你》；《聖誕祝福到你身旁》在動畫控制列「♪ 音樂」旁的「▶ MV」（動畫頁傳 xmasMV 過來）
+// 都疊在原畫面上播放，關掉回到原畫面；同一時間只有一個聲音
 const MVS={gift:{t:"🎵 最美的禮物就是你",c:1},bless:{t:"🎵 聖誕祝福到你身旁",c:3}};
-document.querySelectorAll(".omv").forEach(btn=>btn.onclick=async e=>{e.stopPropagation();const k=btn.dataset.mv,m=MVS[k],inGift=$("#openDialog").open;
-  // 拆禮物畫面已暫停背景音樂與點唱機，這裡只要停掉拆禮物音樂；關閉 MV 再接回（一開一閉，不重疊）
-  if(inGift){mvOn=true;giftAu.pause();}else{bgm.pause();window.songSuspend();}   // 首頁：背景音樂／點唱機暫停，關閉後接回
+let mvAnim=false;   // MV 從動畫畫面打開：關閉後回到動畫，背景音樂不接回（動畫裡的歌由使用者再按播放）
+window.openMV=async k=>{const m=MVS[k];
+  if($("#openDialog").open){mvOn=true;giftAu.pause();}             // 拆禮物畫面：只停拆禮物音樂，關閉 MV 再接回
+  else if($("#animDialog").open){mvAnim=true;window.songSuspend();}  // 動畫畫面：動畫已暫停、歌停掉
+  else{bgm.pause();window.songSuspend();}
   videoOpen=true;
   $("#videoTitle").textContent=m.t;$("#videoError").textContent="";
   player.poster=`media/mv-${k}.webp`;player.src=`media/mv-${k}.mp4`;
   $("#videoDialog").className="xcard-"+m.c;$("#vdeco").style.backgroundImage=CARD_ART[m.c].bg;$("#vdeco").innerHTML=CARD_ART[m.c].art;
   $("#videoDialog").showModal();
   try{await player.play()}catch(e){if(e&&e.name==="NotAllowedError")$("#videoError").textContent="請按影片中的播放鍵開始。";}
-});
+};
+document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation();window.openMV(btn.dataset.mv);});
 player.onerror=()=>{
   if(!player.getAttribute("src"))return; // 關閉時清除來源，不算錯誤
   $("#videoError").textContent="影片載入失敗，請確認網路後重試。";
@@ -2855,6 +2855,7 @@ $("#videoDialog").addEventListener("close",()=>{
   player.removeAttribute("poster");
   player.load();
   if(mvOn){mvOn=false;if($("#openDialog").open){giftAu.play().catch(()=>{});return;}}
+  if(mvAnim){mvAnim=false;if($("#animDialog").open){window.songRestore();return;}}
   videoOpen=false;
   if(!window.songRestore())resume();
 });
