@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麻布台之丘半日遊</title>
+<meta name="claude:search" content="麻布台之丘（Azabudai Hills）兩人下午半日遊的互動行程頁。可逐站勾選行程、即時調整 teamLab 票價與匯率試算總預算，並瀏覽園區照片與地鐵站資訊。類似旅遊手帳或行程規劃表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#14161a);--card:light-dark(#fff,#1e2127);--ink:light-dark(#1b1d21,#eceae5);--mute:light-dark(#5d6168,#a6a9af);--line:light-dark(#e2ded6,#33373f);--deep:#22302a;--tower:#e5482b;--leaf:#4c7a5a;--soft:light-dark(#fbe7e1,#3a2420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800}
+h2{font-size:clamp(22px,4vw,28px);line-height:1.2;margin:0 0 14px;font-weight:800}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:auto}
+header{position:relative;min-height:min(62vh,520px);display:flex;align-items:flex-end;color:#fff;background:#22302a}
+header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,22,0) 30%,rgba(20,26,22,.85))}
+header .wrap{position:relative;z-index:1;width:100%}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 12px;border-radius:99px;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:15px}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.14);outline:none}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:16px;color:var(--mute);font-size:15px}
+.bar{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tower);width:0;transition:width .3s}
+ol{list-style:none;margin:0;padding:0;position:relative}
+ol::before{content:"";position:absolute;left:21px;top:10px;bottom:10px;width:3px;background:var(--line)}
+li{position:relative;padding-left:56px;margin-bottom:12px}
+.dot{position:absolute;left:8px;top:14px;width:30px;height:30px;border-radius:50%;border:3px solid var(--tower);background:var(--card);cursor:pointer;display:grid;place-items:center;padding:0}
+.dot:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+li.done .dot{background:var(--tower)}
+li.done .dot::after{content:"";width:9px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px}
+summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary b{color:var(--tower);font-size:15px;white-space:nowrap}
+summary strong{font-size:17px}
+summary em{font-style:normal;color:var(--mute);font-size:14px;margin-left:auto}
+li.done strong{text-decoration:line-through;color:var(--mute)}
+.body{padding:0 16px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.body img{border-radius:8px;aspect-ratio:16/9;object-fit:cover;width:100%}
+.body p{margin:0}
+@media(min-width:720px){.body.has{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tag{display:inline-block;background:var(--soft);color:light-dark(#9b2c17,#ffb4a3);padding:1px 8px;border-radius:6px;font-size:13px;margin-right:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:860px){.grid2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 5.5em;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row label{font-size:15px}
+.row small{display:block;color:var(--mute);font-size:13px}
+input[type=number]{font:inherit;font-size:16px;width:100%;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);text-align:right}
+input[type=range]{width:100%;accent-color:var(--tower);min-height:44px}
+input:focus-visible{outline:3px solid var(--leaf);outline-offset:1px}
+.nt{text-align:right;color:var(--mute);font-size:14px}
+.total{background:var(--deep);color:#fff;border-radius:14px;padding:20px}
+.total .big{font-size:clamp(34px,6vw,46px);font-weight:800;line-height:1.1}
+.total .bar{background:rgba(255,255,255,.2);height:12px;margin:14px 0 6px}
+.total.over .bar i{background:#ffb03a}
+.total .st{font-size:15px}
+.ctl{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ctl p{margin:0;font-size:14px;color:var(--mute)}
+button.reset{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-top:10px}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal figure{flex:0 0 min(82%,420px);scroll-snap-align:start;margin:0}
+.gal img{border-radius:10px;aspect-ratio:4/3;object-fit:cover;width:100%}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.gbtn{display:flex;gap:8px;margin-top:10px}
+.gbtn button{font:inherit;min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px}
+.st2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:640px){.st2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.stn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:center}
+.code{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px}
+.stn p{margin:0;font-size:15px;color:var(--mute)}
+.stn b{font-size:18px}
+ul.tips{margin:0;padding-left:20px}
+ul.tips li{padding:0;margin:0 0 8px}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+footer a{color:inherit}
+.alt{background:light-dark(#ece8e0,#1a1d22)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<img src="img/hero.jpg" alt="麻布台之丘 Garden Plaza 與 Mori JP 塔外觀">
+<div class="wrap">
+<h1>麻布台之丘<br>下午半日遊</h1>
+<div class="meta"><span>2 人</span><span>13:00–18:30</span><span>預算 NT$5,000</span><span>神谷町站直結</span></div>
+</div>
+</header>
+
+<nav aria-label="章節">
+<a href="#plan">行程</a><a href="#budget">預算試算</a><a href="#photos">照片</a><a href="#access">交通</a><a href="#tips">注意事項</a>
+</nav>
+
+<section class="band" id="plan">
+<div class="wrap">
+<h2>行程，邊走邊打勾</h2>
+<div class="prog"><span id="pc">0 / 7 完成</span><div class="bar"><i id="pb"></i></div></div>
+<ol id="steps"></ol>
+</div>
+</section>
+
+<section class="band alt" id="budget">
+<div class="wrap grid2">
+<div>
+<h2>預算試算</h2>
+<div id="rows"></div>
+<div class="ctl">
+<label for="tl">teamLab 每人票價：<b id="tlv"></b></label>
+<input type="range" id="tl" min="3400" max="6600" step="100">
+<p>浮動票價，平日較低、週末與聖誕檔期較高；以官網實際票價為準。</p>
+<button class="reset" id="rs" type="button">恢復預設值</button>
+</div>
+</div>
+<div>
+<div class="total" id="tot">
+<div class="st">兩人合計</div>
+<div class="big" id="sum"></div>
+<div id="jp"></div>
+<div class="bar"><i id="tb"></i></div>
+<div class="st" id="msg"></div>
+</div>
+<div class="ctl">
+<label for="fx">匯率（1 日圓 = ? 台幣）</label>
+<input type="number" id="fx" step="0.001" min="0.1" max="0.4">
+<p>預設為臺銀現金賣出 0.209（2026/12/7）。</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="photos">
+<div class="wrap">
+<h2>園區照片</h2>
+<div class="gal" id="gal" tabindex="0" aria-label="照片，可左右滑動"></div>
+<div class="gbtn"><button type="button" id="gp" aria-label="上一張">‹</button><button type="button" id="gn" aria-label="下一張">›</button></div>
+<p style="color:var(--mute);font-size:14px">teamLab 展場作品受著作權保護，沒有可授權的照片，請參考官網。</p>
+</div>
+</section>
+
+<section class="band alt" id="access">
+<div class="wrap">
+<h2>地鐵站點</h2>
+<div class="st2">
+<div class="stn"><div class="code" style="background:#9caeb7">H05</div><div><b>神谷町</b><p>日比谷線。5 號出口地下直結，最方便。銀座出發約 7 分、¥180。</p></div></div>
+<div class="stn"><div class="code" style="background:#00ac9b">N05</div><div><b>六本木一丁目</b><p>南北線。地下通道連接，步行約 4–5 分。</p></div></div>
+</div>
+<p style="color:var(--mute);font-size:14px;margin-top:12px">Suica / PASMO 直接刷卡。東京鐵塔步行約 10 分，可延伸晚餐。</p>
+</div>
+</section>
+
+<section class="band" id="tips">
+<div class="wrap">
+<h2>出發前確認</h2>
+<ul class="tips">
+<li><b>teamLab 先上網訂時段</b>，現場購票加 ¥200 且常售罄；入場後不能再入場，先上洗手間、寄放大件行李。</li>
+<li>穿平底鞋、褲裝：部分展區地板為鏡面。</li>
+<li>商店一般 11:00–20:00，Market 與餐廳營業較晚；店家常異動，出發前查官網店舖列表。</li>
+<li>伴手禮店（L'ABEILLE、shodai bio nature）依 2025 年照片列入，可能已更換。</li>
+<li>12 月聖誕市集與燈飾是往年活動，今年日期請看官網。</li>
+<li>12 月下旬人多，午餐可改 11:30 早午餐。</li>
+</ul>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+資料來源：<a href="https://www.teamlab.art/faq/tokyo/">teamLab 官方 FAQ</a>、<a href="https://www.azabudai-hills.com/en/azabudaihillsmarket/index.html">Azabudai Hills Market</a>、<a href="https://www.timeout.com/tokyo/things-to-do/30-best-things-to-do-at-azabudai-hills">Time Out Tokyo</a>、<a href="https://rate.bot.com.tw/xrt/quote/2026-12-07/JPY/spot">臺灣銀行牌告匯率</a>。價格為估算。<br>
+照片（Wikimedia Commons）：封面 William L. McGough, CC BY-SA 4.0；廣場 Supanut Arunoprayote, CC BY 4.0；Market、B1 Fotointheworld, CC BY 4.0；伴手禮 RuinDig/Yuki Uchida, CC BY 4.0。
+</div>
+</footer>
+
+<script>
+{
+const S=[
+ {t:"13:00",n:"抵達神谷町站 5 號出口",d:"10 分",p:"地下直上 Garden Plaza／Tower Plaza。改搭南北線就在六本木一丁目站下車。"},
+ {t:"13:00–14:00",n:"午餐｜麻布台之丘 Market（B1）",d:"60 分",img:"market",p:"約 30 間專門店組成的食品市場：壽司、Torishiki 系烤雞串、和食定食。",tag:"¥2,000／人"},
+ {t:"14:00–14:40",n:"中央廣場 Central Green 散步",d:"40 分",img:"green",p:"Heatherwick 設計的波浪屋頂建築群與都市綠地。12 月往年有聖誕市集。",tag:"免費"},
+ {t:"14:45–16:45",n:"teamLab Borderless",d:"2 小時",img:"b1",p:"位於 Garden Plaza B 的 B1。穿平底鞋、褲裝；入場後不可再入場。",tag:"須預約時段"},
+ {t:"16:45–17:30",n:"下午茶｜Azabudai Hills Café 或 Arabica",d:"45 分",p:"冬季約 16:30 日落，喝完正好接夜景。",tag:"¥1,200／人"},
+ {t:"17:30–18:00",n:"東京鐵塔夜景攝影",d:"30 分",p:"Central Green 與戶外坡道可拍到點燈的東京鐵塔，加上聖誕燈飾。",tag:"免費"},
+ {t:"18:00–18:30",n:"伴手禮｜Market ＋ Tower Plaza",d:"30 分",img:"honey",p:"L'ABEILLE 蜂蜜、shodai bio nature 有機洋菓子、Market 醬菜與和風調味料、園區限定托特包。",tag:"¥5,000"}
+];
+const B=[
+ {k:"tl",n:"teamLab Borderless ×2",s:"由下方滑桿調整",v:9600,lock:1},
+ {k:"lu",n:"午餐 ×2",v:4000},
+ {k:"tea",n:"下午茶 ×2",v:2400},
+ {k:"gift",n:"伴手禮",v:5000},
+ {k:"mt",n:"地鐵來回 ×2",v:800},
+ {k:"buf",n:"預備金",s:"排隊點心、匯率波動",v:2000}
+];
+const G=[["green","Garden Plaza 波浪屋頂與中央廣場"],["market","麻布台之丘 Market（B1）"],["b1","Garden Plaza B B1，teamLab 所在樓層"],["honey","L'ABEILLE 蜂蜜專賣"],["sweets","shodai bio nature 有機洋菓子"]];
+const KEY="azb-v1";
+let st={done:[],tl:4800,fx:0.209,v:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const yen=n=>"¥"+Math.round(n).toLocaleString("en-US");
+const ntd=n=>"NT$"+Math.round(n).toLocaleString("en-US");
+
+$("steps").innerHTML=S.map((s,i)=>`<li id="s${i}"><button class="dot" type="button" aria-label="標記完成：${s.n}" data-i="${i}"></button>
+<details${i==1?" open":""}><summary><b>${s.t}</b><strong>${s.n}</strong><em>${s.d}</em></summary>
+<div class="body${s.img?" has":""}">${s.img?`<img src="img/${s.img}.jpg" alt="${s.n}" loading="lazy">`:""}<p>${s.tag?`<span class="tag">${s.tag}</span><br>`:""}${s.p}</p></div></details></li>`).join("");
+const prog=()=>{S.forEach((s,i)=>{const on=st.done.includes(i);$("s"+i).classList.toggle("done",on);$("s"+i).querySelector(".dot").setAttribute("aria-pressed",on)});$("pc").textContent=`${st.done.length} / ${S.length} 完成`;$("pb").style.width=st.done.length/S.length*100+"%"};
+$("steps").addEventListener("click",e=>{const d=e.target.closest(".dot");if(!d)return;const i=+d.dataset.i;st.done=st.done.includes(i)?st.done.filter(x=>x!=i):[...st.done,i];save();prog()});
+
+$("rows").innerHTML=B.map(b=>`<div class="row"><label for="b-${b.k}">${b.n}${b.s?`<small>${b.s}</small>`:""}</label><input type="number" id="b-${b.k}" step="100" min="0"${b.lock?" readonly":""}><div class="nt" id="n-${b.k}"></div></div>`).join("");
+const calc=()=>{
+ st.v.tl=st.tl*2;
+ let sum=0;
+ B.forEach(b=>{const v=b.k=="tl"?st.v.tl:(st.v[b.k]??b.v);const el=$("b-"+b.k);if(document.activeElement!==el)el.value=v;$("n-"+b.k).textContent=ntd(v*st.fx);sum+=v});
+ const nt=sum*st.fx,lim=5000;
+ $("tlv").textContent=yen(st.tl);$("tl").value=st.tl;
+ if(document.activeElement!==$("fx"))$("fx").value=st.fx;
+ $("sum").textContent=ntd(nt);$("jp").textContent=yen(sum);
+ $("tb").style.width=Math.min(nt/lim*100,100)+"%";
+ const over=nt>lim;$("tot").classList.toggle("over",over);
+ $("msg").textContent=over?`超出 ${ntd(nt-lim)}，可從伴手禮或預備金調降`:`還剩 ${ntd(lim-nt)}（約 ${yen((lim-nt)/st.fx)}）`;
+};
+$("rows").addEventListener("input",e=>{const k=e.target.id.slice(2);if(k=="tl")return;const v=parseFloat(e.target.value);st.v[k]=isNaN(v)?0:v;save();calc()});
+$("tl").addEventListener("input",e=>{st.tl=+e.target.value;save();calc()});
+$("fx").addEventListener("input",e=>{const v=parseFloat(e.target.value);if(v>0.05&&v<1){st.fx=v;save();calc()}});
+$("rs").addEventListener("click",()=>{st.tl=4800;st.fx=0.209;st.v={};save();calc()});
+
+$("gal").innerHTML=G.map(g=>`<figure><img src="img/${g[0]}.jpg" alt="${g[1]}" loading="lazy"><figcaption>${g[1]}</figcaption></figure>`).join("");
+const step=d=>{const g=$("gal"),w=g.querySelector("figure").offsetWidth+12;g.scrollBy({left:d*w,behavior:"smooth"})};
+$("gp").addEventListener("click",()=>step(-1));$("gn").addEventListener("click",()=>step(1));
+$("gal").addEventListener("keydown",e=>{if(e.key=="ArrowRight")step(1);if(e.key=="ArrowLeft")step(-1)});
+
+prog();calc();
+}
+</script>
+</body>
+</html>
