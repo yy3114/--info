@@ -952,7 +952,7 @@ video{
   <div class="ostage" id="ostage"></div>
   <div class="oinfo"><p class="pname" id="prizeName"></p>
   <p class="pnote" id="prizeNote"></p>
-  <div class="obtns"><button class="btn" id="againGift">收下好禮</button><button class="btn ghost omv" data-mv="gift">🎵 看 MV</button><button class="btn ghost omv" data-mv="bless">✨ 看動畫</button></div></div>
+  <div class="obtns"><button class="btn" id="againGift">收下好禮</button><button class="btn ghost omv" data-mv="gift" aria-label="MV 1：最美的禮物就是你">🎵 MV 1</button><button class="btn ghost omv" data-mv="bless" aria-label="MV 2：聖誕祝福到你身旁">🎵 MV 2</button></div></div>
   <div id="pzoom" aria-hidden="true"><img alt=""><b></b><small></small><i>點一下關閉</i></div>
 </dialog>
 
@@ -2827,8 +2827,8 @@ document.querySelectorAll("[data-video]").forEach(button=>{
     }
   };
 });
-// 拆禮物畫面：MV《最美的禮物就是你》、動畫《聖誕祝福到你身旁》（疊在拆禮物畫面上，關掉回到禮物）
-const MVS={gift:{t:"🎁 最美的禮物就是你",c:1},bless:{t:"⭐ 聖誕祝福到你身旁",c:3}};
+// 拆禮物畫面：MV 1《最美的禮物就是你》、MV 2《聖誕祝福到你身旁》（疊在拆禮物畫面上，關掉回到禮物）
+const MVS={gift:{t:"🎵 最美的禮物就是你",c:1},bless:{t:"🎵 聖誕祝福到你身旁",c:3}};
 document.querySelectorAll("#openDialog .omv").forEach(btn=>btn.onclick=async()=>{const k=btn.dataset.mv,m=MVS[k];
   // 拆禮物畫面已暫停背景音樂與點唱機，這裡只要停掉拆禮物音樂；關閉 MV 再接回（一開一閉，不重疊）
   mvOn=true;giftAu.pause();videoOpen=true;
