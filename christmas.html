@@ -737,7 +737,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #openDialog .pname,#openDialog .pnote{min-height:1.3em}
 .pname{margin:6px 0 2px;font-size:20px;font-weight:900;color:var(--gold)}
 .pnote{margin:0 0 14px;font-size:13.5px;color:#e6f2ec}
-#openDialog .obtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#openDialog .btn.ghost{box-shadow:none;background:#0006;color:var(--gold);border:1.5px solid var(--gold)}
+#openDialog .obtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#openDialog .obtns .btn{padding:9px 12px;font-size:13px;white-space:nowrap}#openDialog .btn.ghost{box-shadow:none;background:#0006;color:var(--gold);border:1.5px solid var(--gold)}
 #openDialog .btn{background:var(--gold);color:#5b1a14}
 .hero-actions .cnt.zero{opacity:.55}
 /* 收禮物：飛向按鈕、按鈕彈跳、提示文字 */
@@ -952,7 +952,7 @@ video{
   <div class="ostage" id="ostage"></div>
   <div class="oinfo"><p class="pname" id="prizeName"></p>
   <p class="pnote" id="prizeNote"></p>
-  <div class="obtns"><button class="btn" id="againGift">收下好禮</button><button class="btn ghost" id="giftMV">🎵 看 MV</button></div></div>
+  <div class="obtns"><button class="btn" id="againGift">收下好禮</button><button class="btn ghost omv" data-mv="gift">🎵 看 MV</button><button class="btn ghost omv" data-mv="bless">✨ 看動畫</button></div></div>
   <div id="pzoom" aria-hidden="true"><img alt=""><b></b><small></small><i>點一下關閉</i></div>
 </dialog>
 
@@ -2827,16 +2827,17 @@ document.querySelectorAll("[data-video]").forEach(button=>{
     }
   };
 });
-// 拆完禮物：播放 MV《最美的禮物就是你》（疊在拆禮物畫面上，關掉回到禮物）
-$("#giftMV").onclick=async()=>{
+// 拆禮物畫面：MV《最美的禮物就是你》、動畫《聖誕祝福到你身旁》（疊在拆禮物畫面上，關掉回到禮物）
+const MVS={gift:{t:"🎁 最美的禮物就是你",c:1},bless:{t:"⭐ 聖誕祝福到你身旁",c:3}};
+document.querySelectorAll("#openDialog .omv").forEach(btn=>btn.onclick=async()=>{const k=btn.dataset.mv,m=MVS[k];
   // 拆禮物畫面已暫停背景音樂與點唱機，這裡只要停掉拆禮物音樂；關閉 MV 再接回（一開一閉，不重疊）
   mvOn=true;giftAu.pause();videoOpen=true;
-  $("#videoTitle").textContent="🎁 最美的禮物就是你";$("#videoError").textContent="";
-  player.poster="media/mv-gift.webp";player.src="media/mv-gift.mp4";
-  $("#videoDialog").className="xcard-1";$("#vdeco").style.backgroundImage=CARD_ART[1].bg;$("#vdeco").innerHTML=CARD_ART[1].art;
+  $("#videoTitle").textContent=m.t;$("#videoError").textContent="";
+  player.poster=`media/mv-${k}.webp`;player.src=`media/mv-${k}.mp4`;
+  $("#videoDialog").className="xcard-"+m.c;$("#vdeco").style.backgroundImage=CARD_ART[m.c].bg;$("#vdeco").innerHTML=CARD_ART[m.c].art;
   $("#videoDialog").showModal();
   try{await player.play()}catch(e){if(e&&e.name==="NotAllowedError")$("#videoError").textContent="請按影片中的播放鍵開始。";}
-};
+});
 player.onerror=()=>{
   if(!player.getAttribute("src"))return; // 關閉時清除來源，不算錯誤
   $("#videoError").textContent="影片載入失敗，請確認網路後重試。";
