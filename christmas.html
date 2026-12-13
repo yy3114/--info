@@ -737,6 +737,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 #openDialog .pname,#openDialog .pnote{min-height:1.3em}
 .pname{margin:6px 0 2px;font-size:20px;font-weight:900;color:var(--gold)}
 .pnote{margin:0 0 14px;font-size:13.5px;color:#e6f2ec}
+#openDialog .obtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#openDialog .btn.ghost{box-shadow:none;background:#0006;color:var(--gold);border:1.5px solid var(--gold)}
 #openDialog .btn{background:var(--gold);color:#5b1a14}
 .hero-actions .cnt.zero{opacity:.55}
 /* 收禮物：飛向按鈕、按鈕彈跳、提示文字 */
@@ -951,7 +952,7 @@ video{
   <div class="ostage" id="ostage"></div>
   <div class="oinfo"><p class="pname" id="prizeName"></p>
   <p class="pnote" id="prizeNote"></p>
-  <button class="btn" id="againGift">收下好禮</button></div>
+  <div class="obtns"><button class="btn" id="againGift">收下好禮</button><button class="btn ghost" id="giftMV" hidden>🎵 看 MV</button></div></div>
   <div id="pzoom" aria-hidden="true"><img alt=""><b></b><small></small><i>點一下關閉</i></div>
 </dialog>
 
@@ -1484,7 +1485,7 @@ function unwrap(){
   const ks=pickPrizes(n),d=$("#openDialog"),st=$("#ostage");let left=n;
   st.style.setProperty("--n",n);st.innerHTML="";
   const cols=[...BOXC.keys()].sort(()=>Math.random()-.5);
-  $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;$("#pzoom").classList.remove("on");
+  $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;$("#giftMV").hidden=true;$("#pzoom").classList.remove("on");
   $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
     b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f bt"></i><i class="f in"></i><i class="h hb"></i><i class="h hf"></i><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
@@ -1498,7 +1499,7 @@ function unwrap(){
       setTimeout(()=>{b.classList.remove("shaking");b.classList.add("opened");b.setAttribute("aria-label",pz.n);confetti();
         $("#prizeName").textContent=pz.n;$("#prizeNote").textContent=pz.d;
         if(--left===0){$("#openHint").textContent=(n>1?`恭喜！收到 ${n} 份好禮 🎉`:"恭喜！🎉")+" 點禮物可放大";
-          $("#againGift").textContent=bagGifts?`再拆一輪（還有 ${bagGifts} 個）`:"收下好禮";$("#againGift").hidden=false;}},750);   // 先搖一搖，再打開
+          $("#againGift").textContent=bagGifts?`再拆一輪（還有 ${bagGifts} 個）`:"收下好禮";$("#againGift").hidden=false;$("#giftMV").hidden=false;}},750);   // 先搖一搖，再打開
     };
     {const L=boxLook(cols[st.children.length]),o=b.querySelector(".obox");o.style.cssText=L.css;o.classList.toggle("bag",L.bag);}
     st.append(b);});
@@ -2825,6 +2826,15 @@ document.querySelectorAll("[data-video]").forEach(button=>{
     }
   };
 });
+// 拆完禮物：播放 MV《最美的禮物就是你》（疊在拆禮物畫面上，關掉回到禮物）
+$("#giftMV").onclick=async()=>{
+  videoOpen=true;bgm.pause();window.songSuspend();
+  $("#videoTitle").textContent="🎁 最美的禮物就是你";$("#videoError").textContent="";
+  player.poster="media/mv-gift.webp";player.src="media/mv-gift.mp4";
+  $("#videoDialog").className="xcard-1";$("#vdeco").style.backgroundImage=CARD_ART[1].bg;$("#vdeco").innerHTML=CARD_ART[1].art;
+  $("#videoDialog").showModal();
+  try{await player.play()}catch(e){if(e&&e.name==="NotAllowedError")$("#videoError").textContent="請按影片中的播放鍵開始。";}
+};
 player.onerror=()=>{
   if(!player.getAttribute("src"))return; // 關閉時清除來源，不算錯誤
   $("#videoError").textContent="影片載入失敗，請確認網路後重試。";
@@ -2833,6 +2843,7 @@ $("#closeVideo").onclick=()=>$("#videoDialog").close();
 $("#videoDialog").addEventListener("close",()=>{
   player.pause();
   player.removeAttribute("src");
+  player.removeAttribute("poster");
   player.load();
   videoOpen=false;
   if(!window.songRestore())resume();
