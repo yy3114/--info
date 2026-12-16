@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高雄85大樓分層剖面圖</title>
+<meta name="claude:search" content="A schematic cutaway cross-section of a supertall skyscraper shaped like the character 高, showing each floor band from basement to spire. Tap a colored zone or list item to see its original use and current status. Looks like an architectural section diagram or building directory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--mute:light-dark(#4a5268,#9aa3bd);--zone:light-dark(#eef2ff,#141a2e);--blue:#1240e0;--line:light-dark(#c9d2ee,#2a3352)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:18px 16px}
+header div,main,footer{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;opacity:.9;font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;padding:20px 16px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;background:var(--zone);border-radius:6px;padding:12px}
+svg{width:100%;height:auto;display:block;max-height:88vh}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.z{cursor:pointer;stroke:var(--bg);stroke-width:.6;transition:opacity .15s}
+.dim .z:not(.on){opacity:.28}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;width:100%;padding:10px 12px;border-radius:6px;cursor:pointer;min-height:44px;border:1px solid var(--line)}
+li button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+li button.on{border-color:var(--blue);background:var(--zone)}
+.sw{width:14px;height:14px;border-radius:3px;margin-top:5px}
+.fl{font-weight:600}.fl small{font-weight:400;color:var(--mute);margin-left:6px}
+.d{font-size:14px;color:var(--mute);display:none;margin-top:4px}
+li button.on .d{display:block}
+.st{display:inline-block;font-size:13px;padding:0 6px;border-radius:3px;background:var(--line);color:var(--ink);margin-top:4px}
+section h2{font-size:20px;margin:0 0 10px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.facts div{background:var(--zone);padding:8px 10px;border-radius:6px}
+.facts b{display:block;font-size:22px;line-height:1.1;color:var(--blue)}
+:root[data-theme=dark] .facts b{color:#7d9bff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .facts b{color:#7d9bff}}
+.facts span{font-size:13px;color:var(--mute)}
+footer{padding:4px 16px 28px;font-size:14px;color:var(--mute)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><div><h1>高雄85大樓 分層剖面</h1><p>「高」字造型：兩翼為腳、中央主塔為頂。點色塊或右側清單看各層用途。</p></div></header>
+<main>
+<figure>
+<svg id="t" viewBox="0 0 400 880" role="img" aria-label="85大樓剖面示意：地下5層、1至11樓裙樓、12至35樓兩翼、36樓以上中央主塔與尖塔">
+<g id="g"></g>
+<g fill="currentColor" font-size="11" id="lab"></g>
+</svg>
+<figcaption>示意圖，比例約略；中空開口高度依外觀照片估計，非施工圖。</figcaption>
+</figure>
+<section>
+<div class="facts">
+<div><b>85</b><span>地上樓層</span></div>
+<div><b>5</b><span>地下樓層</span></div>
+<div><b>347.5m</b><span>屋頂</span></div>
+<div><b>378m</b><span>含天線</span></div>
+</div>
+<h2>由上而下（原始規劃 → 現況）</h2>
+<ol id="list"></ol>
+</section>
+</main>
+<footer>
+<p>完工 1997（東帝士集團，建築師李祖原事務所）。各來源對飯店（37或38–70F）與觀景台樓層說法不一，此處取多數版本。<br>
+來源：<a href="https://en.wikipedia.org/wiki/85_Sky_Tower">Wikipedia: 85 Sky Tower</a>、<a href="https://www.skyscrapercenter.com/building/85-sky-tower/338">CTBUH Skyscraper Center</a>、<a href="https://city.gvm.com.tw/article/134680">遠見</a>、<a href="https://www.housefeel.com.tw/article/%E9%AB%98%E9%9B%8485%E5%A4%A7%E6%A8%93-%E8%89%BE%E7%BE%8E%E9%85%92%E5%BA%97-%E6%B5%B7%E9%9C%B8%E7%8E%8B-%E6%99%B6%E8%8F%AF%E9%85%92%E5%BA%97-%E4%BA%9E%E6%B4%B2%E6%96%B0%E7%81%A3%E5%8D%80/">好房網</a></p>
+</footer>
+<script>
+{
+const G=760,H=7.2,y=f=>G-f*H,B=n=>G+n*16;
+const r=(x1,f0,x2,f1)=>[x1,y(f1),x2-x1,y(f0)-y(f1)];
+const Z=[
+{n:'尖塔／天線',f:'頂點 378m',c:'#8a93a8',rs:[[198,40,4,64]],poly:'160,148 200,100 240,148',d:'屋頂 347.5m 以上的造型尖塔與天線。',s:'—'},
+{n:'高層餐飲／機電',f:'76–85F',c:'#5b6bd6',rs:[r(160,75,240,85)],d:'原規劃頂層餐廳、俱樂部與機電設備（各來源細節不一）。',s:'停用'},
+{n:'觀景台',f:'74–75F',c:'#e8251a',rs:[r(145,73,255,75)],d:'高速電梯直達 74F 觀景台，可眺望高雄港。',s:'已停止營運'},
+{n:'飯店（客房層）',f:'37/38–73F',c:'#1240e0',rs:[r(145,36,255,73)],d:'先後為晶華、金典、君鴻等經營，2019 年歇業。海霸王集團接手後計畫引進萬豪旗下艾美酒店，開幕時程以業主公告為準。71–73F 用途各來源未載明。',s:'歇業→改建中'},
+{n:'轉換／連接層',f:'約34–36F',c:'#0b1f6b',rs:[r(90,33,310,36)],d:'兩翼於此合攏，承接上方中央主塔載重（屬結構推論，未見公開施工圖核實）。34–35F 曾租予 Look 酒店集團。',s:'部分使用'},
+{n:'辦公＋住宅套房（兩翼）',f:'13–33F',c:'#6f8cff',rs:[r(90,12,175,33),r(225,12,310,33)],d:'左右兩翼：辦公室與小坪數住宅；中山大學財金學院曾進駐。部分套房被非法日租，影響大樓聲譽。',s:'仍有住戶／辦公'},
+{n:'空中大廳',f:'12F',c:'#f2a33a',rs:[r(90,11,310,12)],d:'原 Nikko Plaza 空中大廳，辦公／住宅的轉乘樓層。',s:'—'},
+{n:'室內遊樂園',f:'8–11F',c:'#2bb3a3',rs:[r(60,7,340,11)],d:'原規劃高科技娛樂中心。',s:'已停'},
+{n:'百貨公司',f:'B1, 1–7F',c:'#9fb3ff',rs:[r(60,0,340,7),[60,G,280,16]],d:'原建台大丸百貨，後撤出。',s:'已撤'},
+{n:'地下停車／機電',f:'B2–B5',c:'#c0c6d6',rs:[[60,B(1),280,64]],d:'地下共 5 層，停車及設備空間。',s:'—'}
+];
+const g=document.getElementById('g'),lab=document.getElementById('lab'),svg=document.getElementById('t'),L=document.getElementById('list');
+let h='<rect x="0" y="'+G+'" width="400" height="120" fill="currentColor" opacity=".06"/><line x1="20" x2="380" y1="'+G+'" y2="'+G+'" stroke="currentColor" stroke-width="1.5"/>';
+Z.forEach((z,i)=>{
+ z.rs.forEach(a=>h+='<rect class="z" data-i="'+i+'" x="'+a[0]+'" y="'+a[1]+'" width="'+a[2]+'" height="'+a[3]+'" fill="'+z.c+'"/>');
+ if(z.poly)h+='<polygon class="z" data-i="'+i+'" points="'+z.poly+'" fill="'+z.c+'"/>';
+});
+for(let f=1;f<85;f++){
+ const yy=y(f);let xs=f<11?[60,340]:f<33?[[90,175],[225,310]]:f<36?[90,310]:f<75?[145,255]:[160,240];
+ (Array.isArray(xs[0])?xs:[xs]).forEach(([a,b])=>h+='<line x1="'+a+'" x2="'+b+'" y1="'+yy+'" y2="'+yy+'" stroke="#fff" stroke-opacity=".18" stroke-width=".4" pointer-events="none"/>');
+}
+h+='<text x="200" y="'+(y(22)+4)+'" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">中空</text>';
+g.innerHTML=h;
+const tk=[[0,'1F'],[7,'7F'],[11,'11F'],[12,'12F'],[33,'33F'],[36,'36F'],[73,'73F'],[75,'75F'],[85,'85F · 347.5m']];
+lab.innerHTML=tk.map(([f,t])=>'<text x="'+(f>=36?262:f>=12?316:346)+'" y="'+(y(f)+4)+'">'+t+'</text>').join('')+
+ '<text x="206" y="48">378m</text><text x="20" y="'+(B(5)-4)+'">B5</text><text x="20" y="'+(G+14)+'">B1</text><text x="20" y="'+(G-4)+'">地面</text>';
+L.innerHTML=Z.map((z,i)=>'<li><button id="z'+i+'" data-i="'+i+'"><span class="sw" style="background:'+z.c+'"></span><span><span class="fl">'+z.n+'<small>'+z.f+'</small></span><span class="d">'+z.d+'<br><span class="st">現況：'+z.s+'</span></span></span></button></li>').join('');
+let cur=-1;
+const sel=i=>{cur=cur===i?-1:i;svg.classList.toggle('dim',cur>=0);
+ svg.querySelectorAll('.z').forEach(e=>e.classList.toggle('on',+e.dataset.i===cur));
+ L.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===cur));};
+svg.addEventListener('click',e=>{const t=e.target.closest('.z');if(t){sel(+t.dataset.i);const b=document.getElementById('z'+t.dataset.i);if(innerWidth<760)b.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+L.addEventListener('click',e=>{const b=e.target.closest('button');if(b)sel(+b.dataset.i)});
+sel(3);
+}
+</script>
+</body>
+</html>
