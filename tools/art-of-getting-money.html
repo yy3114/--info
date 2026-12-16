@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Art of Getting Money · 資產審視</title>
+<meta name="claude:search" content="A personal net-worth review app built around P. T. Barnum's 1880 book The Art of Getting Money. You list assets and liabilities, enter monthly income and spending, and periodically save a review that scores yourself against Barnum's maxims. It shows a net-worth trend line, allocation bar, savings rate, emergency-fund months, debt and speculation indicators, and a review history, like a minimalist personal finance tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);
+--card:light-dark(#f3fafc,#0b3040);--mute:light-dark(#43606b,#9cc0cc);
+--line:light-dark(#b9d9e3,#1d4a5b);--hot:#ff2e7e;--hotbg:light-dark(#ffe1ec,#4a1630);
+--ok:light-dark(#06222e,#dff1f7);
+--f-h:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;--f-b:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-b);overflow-x:clip}
+h1,h2,h3{font-family:var(--f-h);font-weight:700;line-height:1.1;margin:0}
+h2{font-size:clamp(22px,3.4vw,30px);margin-bottom:6px}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+button.pri{background:var(--hot);border-color:var(--hot);color:#fff}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,select,textarea{font-size:16px;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+/* hero */
+header{padding:22px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-family:var(--f-h);font-size:15px;font-weight:500}
+.brand b{font-weight:700}
+#store{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:18px 0 0}
+.big{font-family:var(--f-h);font-size:clamp(44px,9vw,84px);line-height:1;letter-spacing:-.02em}
+.big small{font-size:.38em;font-weight:500;margin-left:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--card);font-size:14px;font-weight:600}
+.chip.hot{background:var(--hot);color:#fff}
+#chart{display:block;width:100%;height:clamp(190px,32vh,300px);margin-top:8px}
+.demo{background:var(--hotbg);border-radius:12px;padding:12px 14px;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+/* sections */
+section{padding:34px 0 4px}
+.lead{color:var(--mute);max-width:70ch;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.ind{background:var(--card);border-radius:14px;padding:14px 16px;border-left:6px solid var(--line)}
+.ind.good{border-left-color:var(--ink)}.ind.warn{border-left-color:#ff9ac0}.ind.bad{border-left-color:var(--hot)}
+.ind h3{font-size:16px;font-family:var(--f-b)}
+.ind .v{font-family:var(--f-h);font-size:30px;margin:4px 0}
+.ind .q{font-size:13px;color:var(--mute);font-style:italic}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bg)}
+.bad .tag{background:var(--hot);color:#fff}
+/* alloc bar */
+.bar{display:flex;height:44px;border-radius:10px;overflow:hidden;background:var(--card)}
+.bar div{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+/* accounts */
+.acc{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.acc.h{font-size:13px;color:var(--mute);border:0}
+.acc .x{min-height:44px;padding:0;border:0;font-size:22px;color:var(--mute)}
+.tot{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0;font-weight:600}
+@media(max-width:600px){.acc{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.acc .n{grid-column:1/-1}.acc.h{display:none}}
+.flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+label{font-size:14px;font-weight:600;display:block}
+label span{display:block;margin-bottom:4px}
+/* review */
+#review{background:var(--ink);color:var(--bg);margin-top:34px;padding:30px 0 34px}
+#review .lead{color:inherit;opacity:.8}
+#review input,#review textarea{background:var(--ink);color:var(--bg);border-color:var(--mute)}
+.mx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(127,160,170,.35)}
+.mx p{font-size:14px;opacity:.8}
+.seg{display:flex;border:1.5px solid currentColor;border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;padding:0 10px;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--hot);color:#fff}
+@media(max-width:600px){.mx{grid-template-columns:minmax(0,1fr)}}
+#review button{border-color:currentColor}
+#review button.pri{border-color:var(--hot)}
+/* history */
+.hist details{background:var(--card);border-radius:12px;margin-bottom:8px}
+.hist summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;min-height:44px;list-style:none}
+.hist summary::-webkit-details-marker{display:none}
+.hist .body{padding:0 14px 14px;font-size:14px}
+.hist .d{font-family:var(--f-h);font-weight:700}
+.up{color:var(--ink);font-weight:700}.dn{color:var(--hot);font-weight:700}
+footer{padding:40px 0 60px;font-size:14px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast button{border-color:var(--bg);min-height:36px}
+.hide{display:none!important}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <div class="brand"><b>The Art of Getting Money</b> · 資產審視</div>
+    <span id="store">連線中…</span>
+  </div>
+  <div class="hero">
+    <p class="muted">目前淨資產</p>
+    <div class="big" id="net">—</div>
+    <div class="row" id="heroChips"></div>
+    <div class="row" style="margin-top:6px">
+      <button class="pri" id="startReview">開始本期審視</button>
+      <a href="#accounts" class="muted small">更新資產數字 ↓</a>
+    </div>
+  </div>
+  <div id="demo" class="demo hide">
+    <span><b>示範資料（未儲存）</b>：直接修改任一數字即以此為底開始（示範的歷史紀錄會清除），或清空從頭記錄。</span>
+    <span class="row"><button class="sm" id="clearDemo">清空，從頭開始</button></span>
+  </div>
+  <svg id="chart" role="img" aria-label="淨資產趨勢"></svg>
+</header>
+
+<main>
+<section class="wrap" id="indicators">
+  <h2>Barnum 的六面鏡子</h2>
+  <p class="lead">把 1880 年的格言轉成可量化的指標。門檻是經驗法則，可在下方「設定」調整。</p>
+  <div class="grid" id="inds"></div>
+</section>
+
+<section class="wrap">
+  <h2>資產配置</h2>
+  <p class="lead" id="allocLead">總資產組成（不含負債）。</p>
+  <div class="bar" id="bar"></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="wrap" id="accounts">
+  <h2>資產與負債</h2>
+  <p class="lead">負債請填正數，類別選負債即可。數字改完會自動儲存；按「開始本期審視」才會留下一筆時間點紀錄。</p>
+  <div class="acc h"><span>名稱</span><span>類別</span><span>金額</span><span></span></div>
+  <div id="accList"></div>
+  <div class="row" style="margin-top:12px"><button id="addAcc">＋ 新增一筆</button></div>
+  <div class="tot" id="tot"></div>
+  <h3 style="margin:22px 0 10px;font-size:18px">每月現金流與保證</h3>
+  <div class="flow">
+    <label><span>每月稅後收入</span><input id="inc" inputmode="decimal"></label>
+    <label><span>每月支出</span><input id="exp" inputmode="decimal"></label>
+    <label><span>為他人作保件數</span><input id="guar" inputmode="numeric"></label>
+  </div>
+</section>
+
+<section id="review" class="hide">
+  <div class="wrap">
+    <h2>本期審視</h2>
+    <p class="lead">逐條對照 Barnum 的格言誠實打分。存檔後會記下此刻的資產、負債與你的筆記，並排定下次審視日。</p>
+    <div id="mxList"></div>
+    <label style="margin-top:16px"><span>本期筆記：做對了什麼、下期要改什麼</span><textarea id="note" placeholder="例：信用卡分期已清償；下期把投機部位降到 10% 以下"></textarea></label>
+    <div class="row" style="margin-top:14px"><button class="pri" id="saveReview">完成審視並存檔</button><button id="cancelReview">稍後再說</button></div>
+  </div>
+</section>
+
+<section class="wrap hist">
+  <h2>審視紀錄</h2>
+  <p class="lead" id="histLead">每次存檔的快照。</p>
+  <div id="hist"></div>
+</section>
+
+<section class="wrap" id="settings">
+  <h2>設定與備份</h2>
+  <div class="flow" style="margin-top:10px">
+    <label><span>審視頻率</span><select id="cad"><option value="1">每月</option><option value="3">每季</option><option value="6">每半年</option><option value="12">每年</option></select></label>
+    <label><span>貨幣符號</span><input id="cur"></label>
+    <label><span>儲蓄率目標 %</span><input id="t_sr" inputmode="decimal"></label>
+    <label><span>緊急預備金（月）</span><input id="t_ef" inputmode="decimal"></label>
+    <label><span>投機部位上限 %</span><input id="t_sp" inputmode="decimal"></label>
+    <label><span>單一持有上限 %</span><input id="t_cc" inputmode="decimal"></label>
+  </div>
+  <h3 style="margin:22px 0 10px;font-size:18px">備份</h3>
+  <div class="row"><button id="copyJson">複製備份 JSON</button></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">從備份還原</summary>
+    <textarea id="imp" placeholder="貼上先前複製的備份 JSON"></textarea>
+    <div class="row" style="margin-top:8px"><button id="doImp">還原（會覆蓋目前資料）</button><span id="impMsg" class="small"></span></div>
+  </details>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>格言出自 P. T. Barnum《The Art of Getting Money》（1880，公有領域），中文為意譯。指標門檻為一般理財經驗法則，非個人化財務建議。</p>
+  <p style="margin-top:6px">資料只存在你的帳號私人空間（或此瀏覽器），擁有者與其他人皆讀不到。</p>
+</footer>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" class="sm">復原</button></div>
+
+<script>
+{
+const CATS={
+ cash:{n:'現金/存款',t:'a',c:'#2a8fb0'},stock:{n:'股票/基金/ETF',t:'a',c:'#06222e'},bond:{n:'債券/定存',t:'a',c:'#5fb3c9'},
+ prop:{n:'不動產',t:'a',c:'#3f6b7a'},retire:{n:'退休金/儲蓄險',t:'a',c:'#7d9aa4'},spec:{n:'投機/高風險',t:'a',c:'#ff2e7e'},
+ oth:{n:'其他資產',t:'a',c:'#a9c4cc'},
+ mort:{n:'負債·房貸',t:'l'},loan:{n:'負債·信貸/車貸',t:'l'},card:{n:'負債·卡債/分期',t:'l'},lother:{n:'負債·其他',t:'l'}};
+const MAX=[
+ ['econ','量入為出','收入超過支出，財富才會累積；節儉不是吝嗇。'],
+ ['debt','避免負債','債務是讓人夜不能寐的主人，尤其是為消費而借。'],
+ ['syst','凡事系統化','定期記帳、定期審視，知道錢在哪裡。'],
+ ['outs','提防「外部投機」','不懂的、聽來的、保證暴利的投資，敬而遠之。'],
+ ['indo','不作無擔保之保','替人作保可能一夕賠掉多年積蓄。'],
+ ['pers','堅持到底','計畫不因短期波動而動搖。'],
+ ['learn','學習有用之事','本期是否提升了本業或理財的能力？'],
+ ['tool','使用最好的工具','保險、帳戶、費用率是否合適？'],
+ ['char','樂於施予','是否依能力回饋他人？'],
+ ['integ','保持誠信','財務決定經得起攤在陽光下嗎？']];
+const DEF_T={sr:20,ef:6,sp:10,cc:25};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/[,\s]/g,''));return isFinite(n)?n:0};
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+const blank=()=>({v:1,items:[],inc:0,exp:0,guar:0,cad:1,cur:'NT$',t:{...DEF_T}});
+const demoState=()=>({v:1,items:[
+ {id:'d1',n:'活存與數位帳戶',c:'cash',v:1200000},{id:'d2',n:'台股 ETF',c:'stock',v:2800000},
+ {id:'d3',n:'美股全市場 ETF',c:'stock',v:1500000},{id:'d4',n:'公債 ETF',c:'bond',v:600000},
+ {id:'d5',n:'自住宅（估值）',c:'prop',v:18000000},{id:'d6',n:'勞退個人專戶',c:'retire',v:900000},
+ {id:'d7',n:'加密貨幣',c:'spec',v:350000},{id:'d8',n:'房貸',c:'mort',v:9500000},{id:'d9',n:'車貸',c:'loan',v:400000}],
+ inc:280000,exp:160000,guar:0,cad:1,cur:'NT$',t:{...DEF_T}});
+const demoSnaps=()=>[['2026-06-15',14.2],['2026-07-15',14.5],['2026-08-15',14.35],['2026-09-15',14.8],['2026-10-15',15.0],['2026-11-15',15.2]]
+ .map(([d,n],i)=>({id:'demo'+i,d,n:n*1e6,a:n*1e6+10.1e6,l:10.1e6,inc:280000,exp:160000,marks:{},note:i==5?'示範：車貸提前還了一部分。':'',cats:{}}));
+
+let st=blank(),snaps=[],demo=false,ready=false,store=null,undo=null;
+
+/* ---------- storage ---------- */
+const LK='tagm.v1';
+const local={
+ name:'僅存於此瀏覽器',
+ read(){try{const j=JSON.parse(localStorage.getItem(LK)||'null');return j}catch(e){return null}},
+ write(){try{localStorage.setItem(LK,JSON.stringify({state:st,snaps}))}catch(e){toast('此瀏覽器無法儲存，請用「複製備份」保存')}},
+ async load(){const j=this.read();return j?{state:j.state,snaps:j.snaps||[]}:null},
+ saveState(){this.write()},saveSnap(){this.write()},delSnap(){this.write()},replaceAll(){this.write()}};
+function cloud(db,id){
+ const base='data/users/'+id;let q=Promise.resolve();
+ const run=f=>{q=q.then(f).catch(e=>{console.error(e);toast('雲端儲存失敗，請稍後再試')});return q};
+ return{name:'已同步到你的私人空間',
+  async load(){
+   const [s,c]=await Promise.all([db.doc(base+'/state').get(),db.collection(base+'/lists/snaps').get()]);
+   if(!s.exists&&s.metadata&&s.metadata.fromCache)throw new Error('cache');
+   const list=(c.docs||[]).map(d=>d.data());
+   if(!s.exists&&!list.length)return null;
+   return{state:s.exists?s.data():blank(),snaps:list}},
+  saveState(){const copy=JSON.parse(JSON.stringify(st));return run(()=>db.doc(base+'/state').set(copy))},
+  saveSnap(s){return run(()=>db.doc(base+'/lists/snaps/'+s.id).set(s))},
+  delSnap(id){return run(()=>db.doc(base+'/lists/snaps/'+id).delete())},
+  async replaceAll(old){await run(async()=>{for(const s of old)await db.doc(base+'/lists/snaps/'+s.id).delete();for(const s of snaps)await db.doc(base+'/lists/snaps/'+s.id).set(s);await db.doc(base+'/state').set(JSON.parse(JSON.stringify(st)))})}};
+}
+let saveT;
+function saveState(){if(!ready)return;if(demo)adoptDemo();clearTimeout(saveT);saveT=setTimeout(()=>store.saveState(),700)}
+function adoptDemo(){demo=false;snaps=[];$('demo').classList.add('hide');renderHist();drawChart();store.saveState()}
+
+/* ---------- math ---------- */
+function calc(){
+ let a=0,l=0;const cat={};
+ for(const it of st.items){const v=num(it.v);const k=CATS[it.c]||CATS.oth;cat[it.c]=(cat[it.c]||0)+v;if(k.t==='l')l+=v;else a+=v}
+ const cons=(cat.loan||0)+(cat.card||0);
+ const top=st.items.filter(i=>CATS[i.c]&&CATS[i.c].t==='a'&&!['cash','prop'].includes(i.c)).reduce((m,i)=>num(i.v)>num(m.v)?i:m,{v:0,n:''});
+ return{a,l,n:a-l,cat,cons,top};
+}
+const M=n=>{const s=n<0?'-':'',x=Math.abs(n);return x>=1e8?s+(x/1e8).toFixed(2)+' 億':x>=1e4?s+(x/1e4).toLocaleString('zh-TW',{maximumFractionDigits:1})+' 萬':s+x.toLocaleString('zh-TW')};
+const F=n=>esc(st.cur)+' '+Math.round(n).toLocaleString('zh-TW');
+const addMonths=(s,m)=>{const d=pd(s);d.setMonth(d.getMonth()+m);return d};
+const last=()=>snaps.length?snaps[snaps.length-1]:null;
+
+/* ---------- render ---------- */
+function renderTop(){
+ const c=calc();
+ $('net').innerHTML=esc(M(c.n))+'<small>'+esc(st.cur)+'</small>';
+ const L=last(),chips=[];
+ if(L){const d=c.n-L.n;chips.push(`<span class="chip">較 ${esc(L.d)} ${d>=0?'＋':'−'}${esc(M(Math.abs(d)))}</span>`);
+  const due=addMonths(L.d,num(st.cad)||1),days=Math.round((due-pd(today()))/864e5);
+  chips.push(days<0?`<span class="chip hot">審視已逾期 ${-days} 天</span>`:days===0?`<span class="chip hot">今天該審視了</span>`:`<span class="chip">距下次審視 ${days} 天</span>`);
+ }else chips.push('<span class="chip hot">尚未做過審視</span>');
+ chips.push(`<span class="chip">資產 ${esc(M(c.a))}｜負債 ${esc(M(c.l))}</span>`);
+ $('heroChips').innerHTML=chips.join('');
+}
+function renderInds(){
+ const c=calc(),t=st.t,inc=num(st.inc),exp=num(st.exp);
+ const sr=inc>0?(inc-exp)/inc*100:null,ef=exp>0?(c.cat.cash||0)/exp:null,sp=c.a>0?(c.cat.spec||0)/c.a*100:0,
+  cc=c.a>0?num(c.top.v)/c.a*100:0,dr=c.a>0?c.l/c.a*100:0,g=num(st.guar);
+ const I=[
+  ['量入為出','儲蓄率',sr==null?'—':sr.toFixed(0)+'%',sr==null?'warn':sr>=t.sr?'good':sr>0?'warn':'bad',`目標 ≥ ${t.sr}%；每月結餘 ${F(inc-exp)}`,'“Spend less than you earn.”'],
+  ['避免負債','消費性負債',M(c.cons),c.cat.card>0?'bad':c.cons>0?'warn':'good',`負債/資產 ${dr.toFixed(0)}%；卡債/分期 ${M(c.cat.card||0)}`,'“Avoid debt.”'],
+  ['凡事系統化','緊急預備金',ef==null?'—':ef.toFixed(1)+' 個月',ef==null?'warn':ef>=t.ef?'good':ef>=3?'warn':'bad',`現金/存款 ÷ 月支出；目標 ≥ ${t.ef} 個月`,'“Be systematic.”'],
+  ['提防外部投機','投機部位',sp.toFixed(1)+'%',sp<=t.sp?'good':sp<=t.sp*2?'warn':'bad',`占總資產；上限 ${t.sp}%`,'“Beware of outside operations.”'],
+  ['不作無擔保之保','作保件數',String(g),g>0?'bad':'good','為他人背書、連帶保證','“Don’t indorse without security.”'],
+  ['分散，而非集中','最大單一持有',cc.toFixed(0)+'%',cc<=t.cc?'good':cc<=t.cc*1.6?'warn':'bad',`${c.top.n?esc(c.top.n):'—'}（不含現金與自住）；上限 ${t.cc}%`,'Barnum 說“Do not scatter your powers”指本業專注；投資組合則相反，宜分散。']];
+ const lab={good:'達標',warn:'留意',bad:'未達'};
+ $('inds').innerHTML=I.map(([h,k,v,s,d,q])=>`<div class="ind ${s}"><div class="row" style="justify-content:space-between"><h3>${h}</h3><span class="tag">${lab[s]}</span></div><div class="small muted">${k}</div><div class="v">${esc(v)}</div><div class="small">${d}</div><p class="q" style="margin-top:6px">${q}</p></div>`).join('');
+}
+function renderAlloc(){
+ const c=calc(),ks=Object.keys(CATS).filter(k=>CATS[k].t==='a'&&c.cat[k]>0);
+ if(!c.a){$('bar').innerHTML='';$('legend').innerHTML='<span class="muted">尚無資產資料</span>';return}
+ $('bar').innerHTML=ks.map(k=>{const p=c.cat[k]/c.a*100;return`<div style="width:${p}%;background:${CATS[k].c}" title="${CATS[k].n}">${p>=9?Math.round(p)+'%':''}</div>`}).join('');
+ $('legend').innerHTML=ks.map(k=>`<span><i style="background:${CATS[k].c}"></i>${CATS[k].n} ${(c.cat[k]/c.a*100).toFixed(1)}%</span>`).join('');
+ $('allocLead').textContent='總資產組成（不含負債）'+((c.cat.prop||0)/c.a>.5?'。自住宅占一半以上：流動性與分散度都要另外看。':'。');
+}
+const opts=sel=>Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v.n}</option>`).join('');
+function renderAcc(){
+ $('accList').innerHTML=st.items.map(it=>`<div class="acc" data-id="${esc(it.id)}"><input class="n" data-f="n" value="${esc(it.n)}" placeholder="名稱，如：活存" aria-label="名稱"><select data-f="c" aria-label="類別">${opts(it.c)}</select><input data-f="v" inputmode="decimal" value="${it.v?Number(it.v).toLocaleString('zh-TW'):''}" placeholder="0" aria-label="金額"><button class="x" data-del="${esc(it.id)}" aria-label="刪除">×</button></div>`).join('')||'<p class="muted" style="padding:10px 0">還沒有項目，按「新增一筆」。</p>';
+ renderTot();
+}
+function renderTot(){const c=calc();$('tot').innerHTML=`<span>總資產 ${F(c.a)}</span><span>總負債 ${F(c.l)}</span><span>淨資產 ${F(c.n)}</span>`}
+function renderInputs(){
+ $('inc').value=st.inc?Number(st.inc).toLocaleString('zh-TW'):'';$('exp').value=st.exp?Number(st.exp).toLocaleString('zh-TW'):'';$('guar').value=st.guar||0;
+ $('cad').value=String(st.cad||1);$('cur').value=st.cur;for(const k of ['sr','ef','sp','cc'])$('t_'+k).value=st.t[k];
+}
+function renderHist(){
+ $('histLead').textContent=snaps.length?`共 ${snaps.length} 次審視，由新到舊。`:'還沒有紀錄。完成第一次審視後，這裡與上方趨勢線就會出現。';
+ const rev=[...snaps].reverse();
+ $('hist').innerHTML=rev.map((s,i)=>{const p=rev[i+1],d=p?s.n-p.n:null;
+  const sc=Object.values(s.marks||{}),got=sc.reduce((x,v)=>x+(v===2?1:v===1?.5:0),0);
+  const cats=Object.entries(s.cats||{}).filter(([,v])=>v).map(([k,v])=>`${esc((CATS[k]||{n:k}).n)} ${esc(M(v))}`).join('、');
+  const mk=MAX.filter(m=>s.marks&&s.marks[m[0]]!=null).map(m=>`${m[1]}：${['未做到','部分','做到'][s.marks[m[0]]]}`).join('；');
+  return`<details><summary><span class="d">${esc(s.d)}</span><span>${esc(M(s.n))} ${d==null?'':`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${esc(M(Math.abs(d)))}</span>`}</span><span class="small muted">${sc.length?got+'/'+sc.length:''}</span></summary><div class="body">
+  <p>資產 ${esc(M(s.a))}｜負債 ${esc(M(s.l))}｜月收 ${esc(M(s.inc||0))}／月支 ${esc(M(s.exp||0))}</p>
+  ${cats?`<p class="muted" style="margin-top:4px">${cats}</p>`:''}${mk?`<p style="margin-top:6px">${mk}</p>`:''}
+  ${s.note?`<p style="margin-top:6px;white-space:pre-wrap">${esc(s.note)}</p>`:''}
+  ${demo?'':`<div class="row" style="margin-top:10px"><button class="sm" data-dels="${esc(s.id)}">刪除這筆紀錄</button></div>`}</div></details>`}).join('');
+}
+function drawChart(){
+ const svg=$('chart'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const c=calc(),pts=snaps.map(s=>({t:pd(s.d).getTime(),n:s.n,l:s.d}));
+ const L=last();if(!L||L.d!==today()||Math.abs(L.n-c.n)>.5)pts.push({t:pd(today()).getTime(),n:c.n,l:'現在',now:1});
+ if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">完成兩次以上審視後，這裡會畫出淨資產趨勢</text>`;svg.style.color='var(--ink)';return}
+ const t0=pts[0].t,t1=pts[pts.length-1].t||t0+1,ns=pts.map(p=>p.n);let lo=Math.min(...ns),hi=Math.max(...ns);const pd2=(hi-lo)*.15||Math.abs(hi)*.05||1;lo-=pd2;hi+=pd2;
+ const padL=0,padR=64,padT=26,padB=26;
+ const X=t=>padL+(t1===t0?W/2:(t-t0)/(t1-t0)*(W-padL-padR)),Y=n=>padT+(1-(n-lo)/(hi-lo))*(H-padT-padB);
+ const line=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.n).toFixed(1)).join('');
+ const area=line+`L${X(t1).toFixed(1)} ${H-padB}L${X(t0).toFixed(1)} ${H-padB}Z`;
+ const e=pts[pts.length-1],mx=pts.reduce((m,p)=>p.n>m.n?p:m);
+ svg.innerHTML=`<path d="${area}" fill="var(--ink)" opacity=".08"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+ ${pts.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.n)}" r="${p.now?6:3.5}" fill="${p.now?'var(--hot)':'var(--ink)'}"/>`).join('')}
+ <text x="${X(e.t)+10}" y="${Y(e.n)+5}" fill="var(--hot)" font-size="14" font-weight="700" font-family="Space Grotesk">${esc(e.l)}</text>
+ ${mx!==e?`<text x="${X(mx.t)}" y="${Y(mx.n)-10}" text-anchor="middle" fill="var(--ink)" font-size="12" opacity=".75">${esc(M(mx.n))}</text>`:''}
+ <text x="2" y="${H-6}" fill="var(--ink)" font-size="12" opacity=".7">${esc(pts[0].l)}</text>
+ <text x="${W-padR}" y="${H-6}" text-anchor="end" fill="var(--ink)" font-size="12" opacity=".7">${e.now?today():esc(e.l)}</text>`;
+}
+function renderMx(){
+ const prev=last()&&last().marks||{};
+ $('mxList').innerHTML=MAX.map(([k,h,d])=>`<div class="mx"><div><b>${h}</b><p>${d}</p></div><div class="seg" role="group" aria-label="${h}" data-k="${k}">${['未做到','部分','做到'].map((l,i)=>`<button type="button" data-v="${i}" aria-pressed="false">${l}</button>`).join('')}</div></div>`).join('')
+ +`<p class="small" style="margin-top:10px;opacity:.75">上期自評：${MAX.filter(m=>prev[m[0]]!=null).map(m=>m[1]+' '+['✗','△','✓'][prev[m[0]]]).join('、')||'無'}</p>`;
+}
+function all(){renderTop();renderInds();renderAlloc();renderTot();drawChart()}
+
+/* ---------- events ---------- */
+$('accList').addEventListener('input',e=>{
+ const row=e.target.closest('.acc'),f=e.target.dataset.f;if(!row||!f)return;
+ const it=st.items.find(i=>i.id===row.dataset.id);if(!it)return;
+ it[f]=f==='v'?num(e.target.value):e.target.value;all();saveState()});
+$('accList').addEventListener('change',e=>{if(e.target.dataset.f==='c'){const it=st.items.find(i=>i.id===e.target.closest('.acc').dataset.id);it.c=e.target.value;all();saveState()}
+ if(e.target.dataset.f==='v'&&num(e.target.value))e.target.value=num(e.target.value).toLocaleString('zh-TW')});
+$('accList').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
+ const i=st.items.findIndex(x=>x.id===id),it=st.items[i];st.items.splice(i,1);renderAcc();all();saveState();
+ toast('已刪除「'+(it.n||'未命名')+'」',()=>{st.items.splice(i,0,it);renderAcc();all();saveState()})});
+$('addAcc').onclick=()=>{st.items.push({id:uid(),n:'',c:'cash',v:0});renderAcc();all();saveState();const r=$('accList').lastElementChild;r&&r.querySelector('input').focus()};
+for(const k of ['inc','exp','guar'])$(k).addEventListener('input',e=>{st[k]=num(e.target.value);all();saveState()});
+$('cad').onchange=e=>{st.cad=num(e.target.value);all();saveState()};
+$('cur').oninput=e=>{st.cur=e.target.value.slice(0,6)||'NT$';all();renderTot();saveState()};
+for(const k of ['sr','ef','sp','cc'])$('t_'+k).addEventListener('input',e=>{st.t[k]=num(e.target.value)||DEF_T[k];renderInds();saveState()});
+$('clearDemo').onclick=()=>{st=blank();snaps=[];demo=false;$('demo').classList.add('hide');renderAcc();renderInputs();renderHist();all();store.saveState()};
+$('startReview').onclick=()=>{if(!ready)return;renderMx();$('review').classList.remove('hide');$('review').scrollIntoView()};
+$('cancelReview').onclick=()=>$('review').classList.add('hide');
+$('mxList').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',String(x===b))});
+$('saveReview').onclick=()=>{
+ if(demo)adoptDemo();
+ const c=calc(),marks={};
+ for(const g of $('mxList').querySelectorAll('.seg')){const p=g.querySelector('[aria-pressed=true]');if(p)marks[g.dataset.k]=num(p.dataset.v)}
+ const s={id:'s'+Date.now(),d:today(),ts:Date.now(),a:c.a,l:c.l,n:c.n,inc:num(st.inc),exp:num(st.exp),cats:c.cat,marks,note:$('note').value.trim()};
+ snaps.push(s);snaps.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:(x.ts||0)-(y.ts||0));store.saveSnap(s);
+ $('note').value='';$('review').classList.add('hide');renderHist();all();toast('已存檔：'+s.d+' 淨資產 '+M(s.n));scrollTo({top:0})};
+$('hist').addEventListener('click',e=>{const id=e.target.dataset.dels;if(!id)return;
+ if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='再按一次確認刪除';return}
+ const i=snaps.findIndex(s=>s.id===id),s=snaps[i];snaps.splice(i,1);store.delSnap(id);renderHist();all();
+ toast('已刪除 '+s.d+' 的紀錄',()=>{snaps.splice(i,0,s);store.saveSnap(s);renderHist();all()})});
+const backup=()=>JSON.stringify({app:'art-of-getting-money',v:1,exported:today(),state:st,snaps},null,1);
+$('copyJson').onclick=async()=>{try{await navigator.clipboard.writeText(backup());toast('已複製，請貼到安全的地方保存')}catch(e){$('imp').value=backup();$('imp').closest('details').open=true;toast('無法自動複製，已放入下方文字框，請手動複製')}};
+$('doImp').onclick=async()=>{
+ try{const j=JSON.parse($('imp').value);if(!j.state||!Array.isArray(j.state.items))throw 0;
+  const old=snaps;st={...blank(),...j.state,t:{...DEF_T,...(j.state.t||{})}};snaps=(j.snaps||[]).filter(s=>s&&s.id&&s.d);demo=false;$('demo').classList.add('hide');
+  await store.replaceAll(old);renderAcc();renderInputs();renderHist();all();$('impMsg').textContent='已還原';$('imp').value=''}
+ catch(e){$('impMsg').textContent='格式不正確，未變更任何資料'}};
+let toastT,toastUndo;
+function toast(m,u){$('toastMsg').textContent=m;toastUndo=u;$('toastBtn').classList.toggle('hide',!u);$('toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.display='none',u?6000:3000)}
+$('toastBtn').onclick=()=>{toastUndo&&toastUndo();toastUndo=null;$('toast').style.display='none'};
+const ro=new ResizeObserver(drawChart);ro.observe($('chart'));
+
+/* ---------- boot ---------- */
+function apply(d){
+ if(d){st={...blank(),...d.state,t:{...DEF_T,...((d.state||{}).t||{})}};snaps=(d.snaps||[]).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:(x.ts||0)-(y.ts||0));demo=false;$('demo').classList.add('hide')}
+ else{st=demoState();snaps=demoSnaps();demo=true;$('demo').classList.remove('hide')}
+ ready=true;$('store').textContent=store.name;renderAcc();renderInputs();renderHist();all();
+}
+async function boot(){
+ renderAcc();renderInputs();renderHist();all();
+ const C=window.claude;
+ if(C&&C.use){
+  const timer=new Promise(r=>setTimeout(()=>r(null),12000));
+  try{
+   const db=await Promise.race([C.use('db'),timer]);const user=db&&await Promise.race([C.use('user'),timer]);
+   const id=user&&await user.id();
+   if(db&&id){store=cloud(db,id);
+    let d;try{d=await store.load()}catch(e){await new Promise(r=>setTimeout(r,2500));d=await store.load()}
+    // migrate anything saved in this browser before cloud was available
+    if(!d){const l=local.read();if(l&&l.state){d=l;st=l.state;snaps=l.snaps||[];await store.replaceAll([]);}}
+    return apply(d)}
+  }catch(e){console.error(e);if(store){$('store').textContent='雲端讀取失敗，請重新整理';toast('讀取失敗，為避免覆蓋資料暫不儲存');return}}
+ }
+ store=local;apply(await local.load());
+}
+boot();
+}
+</script>
+</body>
+</html>
