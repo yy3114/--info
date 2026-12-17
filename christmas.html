@@ -136,7 +136,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   transition:transform .15s;
 }
 .tile:active .ic{transform:scale(.93)}
-.tile .ic3d img{width:84%;height:84%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0002)}.tile .ic3d img[src*="ptree"],.tile .ic3d img[src*="drone"],.tile .ic3d img[src*="hearts"]{transform:scale(1.16)}   /* 動畫分頁：Blender 立體圖示 */
+.tile .ic3d img{width:84%;height:84%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0002)}.tile .ic3d img[src*="ptree"],.tile .ic3d img[src*="drone"],.tile .ic3d img[src*="hearts"]{transform:scale(1.16)}.tile .ic3d img[src*="vtree"],.tile .ic3d img[src*="santa"],.tile .ic3d img[src*="dino"],.tile .ic3d img[src*="fireworks"]{transform:scale(1.3)}   /* 動畫分頁：Blender 立體圖示 */
 /* 〈靈魂伴侶〉旁的歌曲播放鍵：〈懸崖上的花〉 */
 .tile-wrap{position:relative;flex:0 1 25%;min-width:0;display:flex;justify-content:center}
 .tile-wrap>.tile{flex:1 1 auto}
@@ -870,11 +870,11 @@ video{
 
     <section class="panel" id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden>
       <div class="row">
-        <button class="tile" data-video="1"><span class="ic" style="--bgc:#e8f4ec">🎄</span><strong>祝福 01</strong><small>▶ 播放</small></button>
-        <button class="tile" data-video="2"><span class="ic" style="--bgc:#ffeceb">🎅</span><strong>祝福 02</strong><small>▶ 播放</small></button>
-        <button class="tile" data-video="3"><span class="ic" style="--bgc:#fff3dc">✨</span><strong>祝福 03</strong><small>▶ 播放</small></button>
-        <button class="tile" data-video="4" data-src="media/christmas-4.mp4"><span class="ic" style="--bgc:#e6f3fb">🦖</span><strong>祝福 04</strong><small>▶ 播放</small></button>
-        <button class="tile" data-video="5" data-src="media/christmas-5.mp4"><span class="ic" style="--bgc:#f0ecfb">🎆</span><strong>祝福 05</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="1"><span class="ic ic3d" style="--bgc:#e8f4ec"><img src="media/ic3d-vtree.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>祝福 01</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="2"><span class="ic ic3d" style="--bgc:#ffeceb"><img src="media/ic3d-santa.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>祝福 02</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="3"><span class="ic ic3d" style="--bgc:#fff3dc"><img src="media/ic3d-sparks.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>祝福 03</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="4" data-src="media/christmas-4.mp4"><span class="ic ic3d" style="--bgc:#e6f3fb"><img src="media/ic3d-dino.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>祝福 04</strong><small>▶ 播放</small></button>
+        <button class="tile" data-video="5" data-src="media/christmas-5.mp4"><span class="ic ic3d" style="--bgc:#f0ecfb"><img src="media/ic3d-fireworks.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>祝福 05</strong><small>▶ 播放</small></button>
       </div>
     </section>
 
