@@ -136,6 +136,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   transition:transform .15s;
 }
 .tile:active .ic{transform:scale(.93)}
+.tile .ic3d img{width:84%;height:84%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0002)}.tile .ic3d img[src*="ptree"],.tile .ic3d img[src*="drone"],.tile .ic3d img[src*="hearts"]{transform:scale(1.16)}   /* 動畫分頁：Blender 立體圖示 */
 /* 〈靈魂伴侶〉旁的歌曲播放鍵：〈懸崖上的花〉 */
 .tile-wrap{position:relative;flex:0 1 25%;min-width:0;display:flex;justify-content:center}
 .tile-wrap>.tile{flex:1 1 auto}
@@ -879,11 +880,11 @@ video{
 
     <section class="panel" id="panel-anim" role="tabpanel" aria-labelledby="tab-anim" hidden>
       <div class="row">
-        <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic" style="--bgc:#e6f3fb">🏝️</span><strong>泌尿群島</strong><small>3D 巡島</small></button>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=11" data-title="聖誕祝福到你身旁"><span class="ic" style="--bgc:#fff3dc">⛪</span><strong>聖誕祝福</strong><small>到你身旁</small></button></span>
-        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic" style="--bgc:#ffeaf4">💞</span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button></span>
-        <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic" style="--bgc:#e8eefc">🚁</span><strong>無人機秀</strong><small>馬雅各</small></button>
-        <button class="tile" id="replayTree"><span class="ic" style="--bgc:#f0ecfb">🌟</span><strong>粒子聖誕樹</strong><small>重播</small></button>
+        <button class="tile" data-anim="https://yy3114.github.io/--info/?v=2" data-title="泌尿群島"><span class="ic ic3d" style="--bgc:#e6f3fb"><img src="media/ic3d-island.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>泌尿群島</strong><small>3D 巡島</small></button>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/ChristianXmasGreetings/?v=11" data-title="聖誕祝福到你身旁"><span class="ic ic3d" style="--bgc:#fff3dc"><img src="media/ic3d-chapel.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>聖誕祝福</strong><small>到你身旁</small></button></span>
+        <span class="tile-wrap"><button class="tile" data-anim="https://yy3114.github.io/Soulmate-info/" data-title="靈魂伴侶・聖誕賀卡"><span class="ic ic3d" style="--bgc:#ffeaf4"><img src="media/ic3d-hearts.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>靈魂伴侶</strong><small>聖誕賀卡</small></button></span>
+        <button class="tile" data-anim="drone-show.html" data-title="馬雅各無人機秀"><span class="ic ic3d" style="--bgc:#e8eefc"><img src="media/ic3d-drone.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>無人機秀</strong><small>馬雅各</small></button>
+        <button class="tile" id="replayTree"><span class="ic ic3d" style="--bgc:#f0ecfb"><img src="media/ic3d-ptree.webp?v=1" alt="" width="200" height="200" decoding="async"></span><strong>粒子聖誕樹</strong><small>重播</small></button>
       </div>
     </section>
     <p class="fine">節慶趣味新解・非醫療診斷<span class="prop">　·　<a href="proposal/" target="_blank" rel="noopener">本站建置提案書</a></span></p>

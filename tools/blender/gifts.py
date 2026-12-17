@@ -164,7 +164,10 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models2.py")
 MODELS3 = {}
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models3.py")):
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models3.py")).read())
-h = {"cocoa": cocoa, "cake": cake, "house": house, **MODELS2, **MODELS3}[KIND]()
+MODELS_ICONS = {}
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons.py")):
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons.py")).read())
+h = {"cocoa": cocoa, "cake": cake, "house": house, **MODELS2, **MODELS3, **MODELS_ICONS}[KIND]()
 
 # ---------------------------------------------------------------- shadow catcher floor
 bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0)); fl = bpy.context.object
@@ -198,8 +201,11 @@ sc.cycles.use_denoising = False   # this Blender build has no OpenImageDenoise
 sc.cycles.use_adaptive_sampling = True
 sc.render.film_transparent = True
 sc.render.resolution_x = sc.render.resolution_y = int(os.environ.get("GRES", "480"))
-sc.view_settings.view_transform = "AgX"
-sc.view_settings.look = "AgX - Medium High Contrast"
+if os.environ.get("VT") == "std":   # icons: Standard view for punchier colours
+    sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "Medium High Contrast"
+else:
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = "AgX - Medium High Contrast"
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
