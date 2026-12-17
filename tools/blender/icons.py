@@ -241,3 +241,187 @@ def ptree():
     bpy.ops.mesh.primitive_torus_add(major_radius=R * 0.9, minor_radius=0.012, location=(0, 0, 0.06)); put(bpy.context.object, cols[0])
     return 1.5
 MODELS_ICONS["ic-ptree"] = ptree
+
+# ================================================================ 影片分頁圖示
+def pillow_shape(outline, thick, m, R=10, sub=2):
+    """Puffy solid from a closed 2D outline in the XZ plane (thickness along Y)."""
+    N = len(outline); cx = sum(p[0] for p in outline) / N; cz = sum(p[1] for p in outline) / N
+    verts, faces = [], []
+    for side in (1, -1):
+        base = len(verts)
+        for k in range(R):
+            s = 1 - k / R; dy = side * thick * math.sqrt(max(0.0, 1 - s * s)) ** 0.8
+            for (x, z) in outline: verts.append((cx + (x - cx) * s, dy, cz + (z - cz) * s))
+        verts.append((cx, side * thick, cz))
+        for k in range(R - 1):
+            for i in range(N):
+                a = base + k * N + i; b = base + k * N + (i + 1) % N
+                q = (a, b, b + N, a + N); faces.append(q if side > 0 else q[::-1])
+        c = base + R * N
+        for i in range(N):
+            a = base + (R - 1) * N + i; b = base + (R - 1) * N + (i + 1) % N
+            faces.append((a, b, c) if side > 0 else (b, a, c))
+    o = mesh_obj("pillow", verts, faces, m)
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles(threshold=1e-5); bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if sub: subsurf(o, sub)
+    return o
+
+def sparkle_outline(r, inner=0.3, n=4, steps=16):
+    """Classic ✨ sparkle: astroid (concave 4-point star) blended with a little circle for a fuller centre."""
+    pts = []
+    for i in range(64):
+        t = 2 * math.pi * i / 64; c, sn = math.cos(t), math.sin(t)
+        ax = math.copysign(abs(c) ** 3, c); az = math.copysign(abs(sn) ** 3, sn)
+        pts.append((r * (0.78 * ax + 0.22 * c), r * (0.78 * az + 0.22 * sn)))
+    return pts
+
+# ---------------------------------------------------------------- 🎄 聖誕樹
+def vtree():
+    random.seed(11)
+    fir = add_bump(mat("fir", srgb("#1b7a43"), 0.45, coat=0.2), 30, 0.6, "noise", 0.02, 4.0)
+    add_colvar(fir, srgb("#136437"), srgb("#2a9a55"), 10.0)
+    snow = mat("snow", srgb("#f3f7fc"), 0.5, sss=0.2)
+    trunk = mat("trunk", srgb("#7a4a24"), 0.7)
+    gold = mat("gold", srgb("#f3c45a"), 0.18, metal=1.0, emit=srgb("#ffcf55"), strength=1.2)
+    balls = [mat("b1", srgb("#d6102a"), 0.1, coat=1.0), mat("b2", srgb("#f3c45a"), 0.15, metal=1.0), mat("b3", srgb("#2a6fdb"), 0.1, coat=1.0), mat("b4", srgb("#e8e8f0"), 0.1, metal=1.0)]
+    bulb = glow("bulb", srgb("#ffd76a"), 6)
+    t = cyl(0.12, 0.25, (0, 0, 0.13), 24); put(t, trunk)
+    tiers = [(0.62, 0.22, 0.55), (0.5, 0.5, 0.5), (0.38, 0.78, 0.45), (0.25, 1.03, 0.4)]
+    for (r, z, h) in tiers:
+        bpy.ops.mesh.primitive_cone_add(vertices=56, radius1=r, radius2=0.02, depth=h, location=(0, 0, z + h / 2))
+        c = bpy.context.object
+        for v in c.data.vertices:
+            if v.co.z < 0: v.co.z += 0.04 * math.sin(math.atan2(v.co.y, v.co.x) * 9)   # scalloped hem
+        put(c, fir)
+        bpy.ops.mesh.primitive_torus_add(major_radius=r * 0.9, minor_radius=0.028, location=(0, 0, z + 0.04)); put(bpy.context.object, snow)
+    # ornaments + lights
+    for i in range(22):
+        k = random.random(); z = 0.25 + k * 1.0; rr = 0.62 * (1 - k * 0.78) + 0.02; a = random.uniform(-1.4, 2.2)
+        o = sph(0.045 if i % 3 else 0.06, (rr * math.cos(a), rr * math.sin(a), z)); put(o, balls[i % 4] if i % 3 else bulb)
+    # star
+    st = pillow_shape([(0.16 * (1 if i % 2 == 0 else 0.45) * math.cos(math.pi / 2 + i * math.pi / 5), 0.16 * (1 if i % 2 == 0 else 0.45) * math.sin(math.pi / 2 + i * math.pi / 5)) for i in range(10)], 0.05, gold, R=4, sub=0)
+    st.location = (0, 0, 1.52)
+    # gifts
+    for (x, y, s, c1, c2) in ((0.45, 0.35, 0.2, "#d62839", "#f3c45a"), (-0.4, 0.4, 0.17, "#2a6fdb", "#ffffff"), (0.1, 0.55, 0.13, "#f3c45a", "#d62839")):
+        m1 = mat("g" + c1, srgb(c1), 0.3, coat=0.5); m2 = mat("r" + c2, srgb(c2), 0.3)
+        b = cube((s, s, s * 0.85), (x, y, s * 0.43), (0, 0, 0.4)); put(b, m1, False); bevel(b, 0.01, 2)
+        for sz in ((s + 0.005, s * 0.2, s * 0.86), (s * 0.2, s + 0.005, s * 0.86)):
+            r = cube(sz, (x, y, s * 0.43), (0, 0, 0.4)); put(r, m2, False)
+    return 1.6
+MODELS_ICONS["ic-vtree"] = vtree
+
+# ---------------------------------------------------------------- 🎅 聖誕老公公頭像
+def santa():
+    skin = mat("skin", srgb("#f6c7a1"), 0.45, sss=0.3)
+    cheek = mat("cheek", srgb("#f08a8a"), 0.5, sss=0.3)
+    beard = add_bump(mat("beard", srgb("#f7f7f7"), 0.7, sss=0.3), 14, 0.9, "noise", 0.05, 6.0)
+    red = add_bump(mat("hat", srgb("#cf1b2b"), 0.55), 60, 0.2)
+    fur = add_bump(mat("fur", srgb("#ffffff"), 0.8, sss=0.3), 40, 1.0, "noise", 0.04, 8.0)
+    eye = mat("eye", srgb("#1c1410"), 0.1, coat=1.0); glint = glow("glint", srgb("#ffffff"), 3)
+    gold = mat("gold", srgb("#f3c45a"), 0.2, metal=1.0)
+    hd = sph(0.42, (0, 0, 0.72)); hd.scale = (1, 0.92, 1); put(hd, skin)
+    # beard: big fluffy volume under the face
+    bd = sph(0.5, (0, 0.08, 0.5)); bd.scale = (1.0, 0.75, 0.95); put(bd, beard)
+    cut = cube((1.4, 1.4, 0.7), (0, 0.2, 1.0)); boolean(bd, cut)
+    for x in (-0.18, 0.18):   # moustache
+        mo = sph(0.13, (x, 0.38, 0.62)); mo.scale = (1.3, 0.7, 0.6); mo.rotation_euler = (0, x * 1.6, 0); put(mo, beard)
+    ns = sph(0.085, (0, 0.42, 0.7)); put(ns, cheek)
+    for x in (-0.24, 0.24):
+        ck = sph(0.08, (x, 0.34, 0.69)); ck.scale = (1, 0.5, 0.8); put(ck, cheek)
+        e = sph(0.045, (x * 0.6, 0.37, 0.83)); e.scale = (0.9, 0.6, 1.2); put(e, eye)
+        g = sph(0.014, (x * 0.6 + 0.012, 0.395, 0.85)); put(g, glint)
+        br = sph(0.07, (x * 0.62, 0.34, 0.95)); br.scale = (1.5, 0.6, 0.5); put(br, fur)
+    # hat: cone flopping to the side + fur brim + pompom
+    pts = [(0, 0, 0.95), (0.02, 0, 1.25), (0.18, 0, 1.45), (0.42, 0.02, 1.42), (0.55, 0.05, 1.22)]
+    cu = bpy.data.curves.new("hat", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 1.0; cu.bevel_resolution = 8; cu.use_fill_caps = True
+    sp = cu.splines.new("NURBS"); sp.points.add(len(pts) - 1)
+    rad = [0.4, 0.3, 0.2, 0.11, 0.05]
+    for p, co, r in zip(sp.points, pts, rad): p.co = (*co, 1); p.radius = r
+    sp.use_endpoint_u = True; sp.order_u = 3; sp.resolution_u = 24
+    h = bpy.data.objects.new("hat", cu); sc.collection.objects.link(h); h.data.materials.append(red)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.4, minor_radius=0.085, location=(0, 0, 1.0), rotation=(0.08, 0, 0)); br = bpy.context.object; br.scale = (1, 0.95, 1); put(br, fur)
+    pp = sph(0.11, (0.57, 0.06, 1.17)); put(pp, fur)
+    return 1.35
+MODELS_ICONS["ic-santa"] = santa
+
+# ---------------------------------------------------------------- ✨ 閃亮星光
+def sparks():
+    gold = mat("sg", srgb("#f5a300"), 0.12, metal=0.8, coat=1.0, emit=srgb("#ff9d00"), strength=0.25)
+    gold2 = mat("sg2", srgb("#ffc21a"), 0.12, metal=0.7, coat=1.0, emit=srgb("#ffb800"), strength=0.25)
+    for (x, z, r, m, rot) in ((-0.12, 0.7, 0.55, gold, 0.0), (0.5, 1.15, 0.28, gold2, 0.2), (0.45, 0.28, 0.2, gold2, -0.15)):
+        o = pillow_shape(sparkle_outline(r), r * 0.3, m); o.location = (x, 0, z); o.rotation_euler = (0, rot, -0.49)
+    return 1.3
+MODELS_ICONS["ic-sparks"] = sparks
+
+# ---------------------------------------------------------------- 🦖 戴聖誕帽的小恐龍
+def dino():
+    skin = add_bump(mat("dskin", srgb("#43b55a"), 0.4, coat=0.4, sss=0.05), 50, 0.25, "dots", 0.01)
+    belly = mat("belly", srgb("#d9f2a6"), 0.5)
+    spike = mat("spike", srgb("#f6a623"), 0.35, coat=0.5)
+    eye = mat("eye", srgb("#1c1410"), 0.05, coat=1.0); white = mat("white", srgb("#ffffff"), 0.3); glint = glow("glint", srgb("#ffffff"), 3)
+    red = mat("hat", srgb("#cf1b2b"), 0.55); fur = add_bump(mat("fur", srgb("#ffffff"), 0.8, sss=0.3), 40, 1.0, "noise", 0.04, 8.0)
+    cheek = mat("cheek", srgb("#ff8fa3"), 0.6)
+    # body (leaning forward a little), belly
+    b = sph(0.42, (0, 0, 0.58)); b.scale = (0.95, 0.85, 1.1); b.rotation_euler = (0.15, 0, 0); put(b, skin)
+    bl = sph(0.33, (0, 0.17, 0.55)); bl.scale = (0.8, 0.6, 1.05); put(bl, belly)
+    # head with snout
+    hd = sph(0.33, (0, 0.18, 1.12)); hd.scale = (1, 1.05, 0.95); put(hd, skin)
+    sn = sph(0.24, (0, 0.42, 1.05)); sn.scale = (1.05, 0.95, 0.75); put(sn, skin)
+    for x in (-0.07, 0.07):
+        n = sph(0.02, (x, 0.64, 1.1)); put(n, eye)
+    # smile
+    sm = tube([(-0.15, 0.58, 0.98), (0, 0.65, 0.95), (0.15, 0.58, 0.98)], 0.012, eye)
+    for x in (-0.16, 0.16):
+        w = sph(0.085, (x, 0.38, 1.24)); put(w, white)
+        e = sph(0.055, (x * 1.02, 0.45, 1.24)); put(e, eye)
+        g = sph(0.018, (x * 1.02 + 0.02, 0.5, 1.27)); put(g, glint)
+        c = sph(0.05, (x * 1.45, 0.45, 1.06)); c.scale = (1, 0.4, 0.7); put(c, cheek)
+    # tail
+    tl = tube([(0, -0.25, 0.45), (0, -0.55, 0.3), (0.12, -0.8, 0.2), (0.25, -0.95, 0.2)], 1.0, skin)
+    for p, r in zip(tl.data.splines[0].points, (0.24, 0.16, 0.09, 0.03)): p.radius = r
+    tl.data.bevel_depth = 1.0
+    # legs + feet, tiny arms
+    for x in (-0.24, 0.24):
+        lg = sph(0.17, (x, 0.02, 0.25)); lg.scale = (0.9, 1, 1.1); put(lg, skin)
+        ft = sph(0.13, (x, 0.12, 0.07)); ft.scale = (1, 1.35, 0.55); put(ft, skin)
+        ar = sph(0.07, (x * 1.15, 0.33, 0.72)); ar.scale = (0.7, 1.4, 0.7); ar.rotation_euler = (0.6, 0, 0); put(ar, skin)
+    # back spikes
+    for k in range(6):
+        t = k / 5; y = 0.1 - t * 0.85; z = 1.3 - t * 0.95
+        bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.08 - 0.03 * t, radius2=0.005, depth=0.15 - 0.05 * t, location=(0, y - 0.18, z), rotation=(-0.9 - t * 0.5, 0, 0))
+        put(bpy.context.object, spike); subsurf(bpy.context.object, 1)
+    # Santa hat
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.24, radius2=0.03, depth=0.42, location=(0.06, 0.12, 1.55), rotation=(-0.25, 0.35, 0))
+    put(bpy.context.object, red); subsurf(bpy.context.object, 1)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.24, minor_radius=0.06, location=(0.0, 0.16, 1.37), rotation=(-0.25, 0.35, 0)); put(bpy.context.object, fur)
+    pp = sph(0.07, (0.15, 0.06, 1.75)); put(pp, fur)
+    return 1.5
+MODELS_ICONS["ic-dino"] = dino
+
+# ---------------------------------------------------------------- 🎆 煙火
+def fireworks():
+    random.seed(5)
+    bursts = [((0.0, 0.0, 1.05), 0.55, "#ffb800", 26), ((-0.55, -0.2, 0.62), 0.34, "#ff2a55", 18), ((0.55, -0.15, 0.55), 0.32, "#28d9ff", 18)]
+    for (c, R, col, n) in bursts:
+        g = glow("fw" + col, srgb(col), 2.2); tip = glow("ft" + col, srgb(col), 3.5)
+        cv = Vector(c)
+        for i in range(n):
+            # roughly even directions on a sphere, flattened a bit toward the viewer
+            zz = 1 - 2 * (i + 0.5) / n; rr = math.sqrt(1 - zz * zz); a = i * 2.39996
+            d = Vector((rr * math.cos(a), rr * math.sin(a) * 0.6, zz))
+            L = R * random.uniform(0.85, 1.05)
+            p0 = cv + d * L * 0.25; p1 = cv + d * L * 0.7 + Vector((0, 0, -0.04)); p2 = cv + d * L + Vector((0, 0, -0.08))
+            t = tube([tuple(p0), tuple(p1), tuple(p2)], 1.0, g)
+            for p, r in zip(t.data.splines[0].points, (0.006, 0.022, 0.03)): p.radius = r
+            t.data.bevel_depth = 1.0
+            s = ico(0.045, tuple(p2), 2); put(s, tip)
+        core = ico(0.07, tuple(cv), 2); put(core, glow("core", srgb("#fff2c0"), 4))
+    # rising trail
+    tr = glow("trail", srgb("#ffb800"), 2.5)
+    t = tube([(0.05, 0.0, 0.0), (0.03, 0.0, 0.3), (0.0, 0.0, 0.6)], 1.0, tr)
+    for p, r in zip(t.data.splines[0].points, (0.002, 0.008, 0.012)): p.radius = r
+    t.data.bevel_depth = 1.0
+    return 1.5
+MODELS_ICONS["ic-fireworks"] = fireworks
