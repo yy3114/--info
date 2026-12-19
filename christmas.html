@@ -583,8 +583,8 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .mural .shade{position:absolute;inset:0;background:linear-gradient(180deg,#170824f2 0%,#170824cc 16%,#17082480 34%,#17082473 100%)}
 .mural .fig{position:absolute;background-repeat:no-repeat;
   -webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent 100%);mask-image:radial-gradient(closest-side,#000 74%,transparent 100%)}
-.mural .glow{position:absolute;border-radius:50%;mix-blend-mode:screen}
-.mural .wave{position:absolute;background:repeating-linear-gradient(100deg,transparent 0 18px,#ffffff2e 22px,transparent 30px);background-size:200% 100%;mix-blend-mode:screen;
+.mural .glow{position:absolute;border-radius:50%}
+.mural .wave{position:absolute;background:repeating-linear-gradient(100deg,transparent 0 18px,#ffffff2e 22px,transparent 30px);background-size:200% 100%;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
 @keyframes mLeanR{0%,100%{transform:rotate(0) translateX(0)}50%{transform:rotate(1.6deg) translateX(1.2%)}}
 @keyframes mLeanL{0%,100%{transform:rotate(0) translateX(0)}50%{transform:rotate(-1.6deg) translateX(-1.2%)}}
@@ -611,11 +611,13 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 @keyframes mFall{to{background-position:0 200%}}
 @keyframes mStar{0%,100%{opacity:.1;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(45deg)}}
 @keyframes mRipple{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
-.mural .fall{position:absolute;mix-blend-mode:screen;background:repeating-linear-gradient(180deg,transparent 0 6px,#ffffff66 8px,transparent 12px);background-size:100% 50%;
+.mural .fall{position:absolute;background:repeating-linear-gradient(180deg,transparent 0 6px,#ffffff66 8px,transparent 12px);background-size:100% 50%;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
 .mural .star{position:absolute;display:grid;place-items:center;color:#fff8d6;font-size:4.2cqw;line-height:1;text-shadow:0 0 6px #fff,0 0 12px #ffe08a}
 .mural .ripple{position:absolute;border:1.5px solid #ffffffaa;border-radius:50%}
 .mural .pnl{container-type:inline-size;overflow:hidden}   /* 會動的圖層不超出畫框 */
+.mural .pnl:not(.act) *{animation:none!important}   /* 畫面外的壁畫不跑動畫：減少 iPhone 同時合成的圖層，避免閃爍 */
+.mural .fig,.mural .spear{backface-visibility:hidden}
 .mural .wave{opacity:.95}
 /* 底片：左右兩條齒孔片邊，跟著畫面一起往上滑；每幅畫之間有黑色片格間隔 */
 .mural .stack{background:#141210;padding:0 22px}
@@ -2091,7 +2093,10 @@ function syncMural(dt){
   const range=Math.max(1,sc.scrollHeight-sc.clientHeight),p=Math.min(1,Math.max(0,(sc.scrollTop-sub)/range));
   const tgt=-(st.offsetHeight-m.clientHeight)*p;
   if(muralY==null||typeof dt!=="number")muralY=tgt;else muralY+=(tgt-muralY)*(1-Math.exp(-dt*5));   // 阻尼追隨，消除殘留頓點
-  st.style.transform=`translate(0,${muralY.toFixed(1)}px)`;
+  const dpr=devicePixelRatio||1,y=Math.round(muralY*dpr)/dpr;
+  if(y!==st._y){st._y=y;st.style.transform=`translate(0,${y}px)`;}   // 對齊實體像素、沒變就不重設：細線不會因次像素位移而閃爍
+  const top=-y,bot=top+m.clientHeight;                                     // 只讓看得到的那幅（含進出場中的）動起來
+  st.querySelectorAll(".pnl").forEach(pn=>{const a=pn.offsetTop<bot+40&&pn.offsetTop+pn.offsetHeight>top-40;if(a!==pn._a){pn._a=a;pn.classList.toggle("act",a);}});
 }
 // 只留歌詞本文（不顯示 [段落／提示詞]）；段落與小節之間都空一行
 function plainLyrics(text){
