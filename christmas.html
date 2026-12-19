@@ -92,11 +92,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   filter:drop-shadow(0 10px 24px #000a);transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
 #hostStage.out{opacity:0;transition:opacity .7s .2s}
 #hostStage.out #hostCv{transform:translateY(6%) scale(.92);opacity:0}
-#hostTip{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));translate:-50% 0;margin:0;pointer-events:none;white-space:nowrap;
+#hostTip{position:absolute;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));margin:0;pointer-events:none;white-space:nowrap;
   padding:7px 14px;border-radius:999px;font:800 13px/1 system-ui,sans-serif;color:#fff;background:#000b;animation:tipBlink 1.6s ease-in-out infinite}
 #hostTip[hidden]{display:none}
 @keyframes tipBlink{50%{opacity:.55}}
-#hostSkip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;pointer-events:auto;border:0;border-radius:999px;padding:7px 12px;
+#hostSkip{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;pointer-events:auto;border:0;border-radius:999px;padding:7px 12px;
   font:800 13px/1 system-ui,sans-serif;color:#fff;background:#000a}
 #hostSrc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 /* 精簡版按鈕：置中、較矮較窄，把空間留給聖誕樹 */
