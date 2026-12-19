@@ -85,6 +85,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .greet span{display:block;margin-top:3px;font-size:11px;letter-spacing:.5em;padding-left:.5em;color:#f4efe2cc}
 .tap-hint{position:absolute;right:10px;top:8px;font-size:10.5px;color:#8e98ba;pointer-events:none}
 .tap-hint.left{right:auto;left:10px}
+/* 首頁：主持人祝福小圓窗（靜音循環預覽，點了才帶聲音完整播放） */
+.host-bub{position:absolute;left:10px;bottom:10px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;cursor:pointer}
+.host-bub .hb-v{display:block;width:clamp(58px,9dvh,74px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2.5px solid #f3c45a;box-shadow:0 0 0 3px #f3c45a33,0 4px 12px #0008;animation:hbGlow 2.4s ease-in-out infinite}
+.host-bub video{display:block;width:100%;height:100%;object-fit:cover;max-height:none;border-radius:0;box-shadow:none}
+.host-bub .hb-t{font-size:10.5px;font-weight:800;color:#ffe7a3;background:#0009;padding:2px 7px;border-radius:9px;white-space:nowrap}
+.host-bub:active .hb-v{transform:scale(.94)}
+@keyframes hbGlow{50%{box-shadow:0 0 0 6px #f3c45a22,0 4px 12px #0008}}
+@media (prefers-reduced-motion:reduce){.host-bub .hb-v{animation:none}}
 /* 精簡版按鈕：置中、較矮較窄，把空間留給聖誕樹 */
 .hero-actions{flex:none;display:flex;justify-content:center;gap:8px;padding:8px 12px 10px}
 .hero-actions button{
@@ -826,6 +834,7 @@ video{
     <div class="stage" id="stage">
       <canvas id="tree" aria-label="粒子從四面八方盤旋聚合成聖誕樹、燈泡、禮盒與拐杖糖的動畫；點一下可打散再聚合"></canvas>
       <div class="greet" id="greet"><b>Merry Christmas</b><span>聖誕快樂</span></div>
+      <button type="button" class="host-bub omv" data-mv="host" aria-label="播放主持人聖誕祝福影片"><span class="hb-v"><video src="media/host-bubble.mp4?v=1" poster="media/host-bubble.webp?v=1" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video></span><span class="hb-t">▶ 主持人祝福</span></button>
       <span class="tap-hint left">點樹打散</span><span class="tap-hint">點聖誕老公公灑禮物・點禮物收下</span>
     </div>
     <div class="hero-actions">
@@ -2831,7 +2840,7 @@ document.querySelectorAll("[data-video]").forEach(button=>{
 });
 // MV：拆禮物畫面《最美的禮物就是你》；《聖誕祝福到你身旁》在動畫控制列「♪ 音樂」旁的「▶ MV」（動畫頁傳 xmasMV 過來）
 // 都疊在原畫面上播放，關掉回到原畫面；同一時間只有一個聲音
-const MVS={gift:{t:"🎵 最美的禮物就是你",c:1},bless:{t:"🎵 聖誕祝福到你身旁",c:3}};
+const MVS={host:{t:"🎄 主持人聖誕祝福",c:2},gift:{t:"🎵 最美的禮物就是你",c:1},bless:{t:"🎵 聖誕祝福到你身旁",c:3}};
 let mvAnim=false;   // MV 從動畫畫面打開：關閉後回到動畫，背景音樂不接回（動畫裡的歌由使用者再按播放）
 window.openMV=async k=>{const m=MVS[k];
   if($("#openDialog").open){mvOn=true;giftAu.pause();}             // 拆禮物畫面：只停拆禮物音樂，關閉 MV 再接回
@@ -2845,6 +2854,7 @@ window.openMV=async k=>{const m=MVS[k];
   try{await player.play()}catch(e){if(e&&e.name==="NotAllowedError")$("#videoError").textContent="請按影片中的播放鍵開始。";}
 };
 document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation();window.openMV(btn.dataset.mv);});
+{const hv=$(".host-bub video");if(hv&&reduceMotion()){hv.removeAttribute("autoplay");hv.pause();}}   // 減少動態：主持人小圓窗只顯示靜態圖
 player.onerror=()=>{
   if(!player.getAttribute("src"))return; // 關閉時清除來源，不算錯誤
   $("#videoError").textContent="影片載入失敗，請確認網路後重試。";
