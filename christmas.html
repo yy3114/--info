@@ -92,6 +92,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   filter:drop-shadow(0 10px 24px #000a);transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
 #hostStage.out{opacity:0;transition:opacity .7s .2s}
 #hostStage.out #hostCv{transform:translateY(6%) scale(.92);opacity:0}
+#hostTip{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));translate:-50% 0;margin:0;pointer-events:none;white-space:nowrap;
+  padding:7px 14px;border-radius:999px;font:800 13px/1 system-ui,sans-serif;color:#fff;background:#000b;animation:tipBlink 1.6s ease-in-out infinite}
+#hostTip[hidden]{display:none}
+@keyframes tipBlink{50%{opacity:.55}}
 #hostSkip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;pointer-events:auto;border:0;border-radius:999px;padding:7px 12px;
   font:800 13px/1 system-ui,sans-serif;color:#fff;background:#000a}
 #hostSrc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
@@ -966,6 +970,7 @@ setTimeout(()=>document.documentElement.classList.remove("hostwait"),5000);   /*
 <div id="hostStage" hidden role="region" aria-label="主持人聖誕祝福">
   <canvas id="hostCv" aria-label="主持人，點一下聽祝福"></canvas>
   <button type="button" id="hostSkip" aria-label="略過主持人">✕ 略過</button>
+  <p id="hostTip" hidden>🔇 輕觸畫面，聽主持人說話</p>
   <video id="hostSrc" muted playsinline preload="auto" aria-hidden="true"></video>
 </div>
 
@@ -2898,16 +2903,21 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
     st.classList.add("out");v.pause();
     setTimeout(()=>{st.hidden=true;cancelAnimationFrame(raf);v.removeAttribute("src");v.load();},950);
     if(sound){videoOpen=false;if(!window.songRestore())resume();}};
-  const takeOver=()=>{sound=true;videoOpen=true;bgm.pause();window.songSuspend();};   // 主持人說話時，背景音樂／點唱機先停
-  const listen=()=>{if(done||sound)return;clearTimeout(idle);takeOver();v.muted=false;v.currentTime=0;v.play().catch(()=>{});};
+  const tip=$("#hostTip");
+  const takeOver=()=>{sound=true;videoOpen=true;bgm.pause();window.songSuspend();tip.hidden=true;};   // 主持人說話時，背景音樂／點唱機先停
+  // 帶聲音從頭說；手機若仍不允許（這一下不算數），退回靜音並繼續等下一次點擊
+  const listen=()=>{if(done||sound)return;v.muted=false;v.currentTime=0;
+    v.play().then(()=>{clearTimeout(idle);takeOver();disarm();})
+     .catch(()=>{v.muted=true;v.play().catch(()=>{});arm();});};
   $("#hostSkip").onclick=e=>{e.stopPropagation();end();};
   // 瀏覽器（尤其手機）不允許網頁一打開就自動出聲：被擋時先靜音播，使用者第一次點畫面任何地方，就帶聲音從頭說
   // 第一下若是點別的按鈕（音樂、拆禮物、影片…），代表要做別的事：主持人直接退場，避免兩個聲音重疊
   const gesture=e=>{if(done||sound){disarm();return;}
     if(e.target.closest&&e.target.closest("#hostSkip"))return;
     const other=e.target.closest&&!e.target.closest("#hostStage")&&e.target.closest("button,a,input,select,textarea,[role=tab],.tile");
-    disarm();if(other)end();else listen();};
-  const EV=["pointerup","touchend","click","keydown"];
+    if(other){disarm();end();}else{disarm();listen();}};
+  // 只用手機認可「可以出聲」的事件（touchend／click／鍵盤）；pointerup 在 iPhone 不算，會讓開聲音失敗
+  const EV=["touchend","click","keydown"];
   const arm=()=>EV.forEach(t=>document.addEventListener(t,gesture,{capture:true}));
   const disarm=()=>EV.forEach(t=>document.removeEventListener(t,gesture,{capture:true}));
   // 主持人說話中，若別的聲音開始（背景音樂、影片…），主持人讓位退場
@@ -2921,7 +2931,7 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   let shown=false;const wait=setTimeout(()=>{if(!shown){shown=true;done=true;st.hidden=true;v.pause();root.classList.remove("hostwait");}},4000);   // 4 秒內影片沒好：首頁照常出現，不等主持人
   v.muted=false;
   v.play().then(()=>{takeOver();show();})                                    // 允許自動出聲（例如常來的電腦瀏覽器）
-   .catch(()=>{v.muted=true;v.play().then(()=>{show();arm();}).catch(()=>{st.hidden=true;root.classList.remove("hostwait");});});
+   .catch(()=>{v.muted=true;v.play().then(()=>{show();tip.hidden=false;arm();}).catch(()=>{st.hidden=true;root.classList.remove("hostwait");});});
 })();
 player.onerror=()=>{
   if(!player.getAttribute("src"))return; // 關閉時清除來源，不算錯誤
