@@ -85,19 +85,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .greet span{display:block;margin-top:3px;font-size:11px;letter-spacing:.5em;padding-left:.5em;color:#f4efe2cc}
 .tap-hint{position:absolute;right:10px;top:8px;font-size:10.5px;color:#8e98ba;pointer-events:none}
 .tap-hint.left{right:auto;left:10px}
-/* 首頁：主持人祝福小圓窗（靜音循環預覽，點了才帶聲音完整播放） */
-.host-bub{position:absolute;left:10px;bottom:10px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;cursor:pointer}
-.host-bub .hb-v{display:block;width:clamp(58px,9dvh,74px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2.5px solid #f3c45a;box-shadow:0 0 0 3px #f3c45a33,0 4px 12px #0008;animation:hbGlow 2.4s ease-in-out infinite}
-.host-bub video{display:block;width:100%;height:100%;object-fit:cover;max-height:none;border-radius:0;box-shadow:none}
-.host-bub .hb-t{font-size:10.5px;font-weight:800;color:#ffe7a3;background:#0009;padding:2px 7px;border-radius:9px;white-space:nowrap}
-.host-bub:active .hb-v{transform:scale(.94)}
 #hostStage{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;justify-content:center;align-items:flex-end;
   background:linear-gradient(#0000 35%,#0b0604a0);opacity:0;transition:opacity .6s}
 #hostStage.on{opacity:1}#hostStage[hidden]{display:none}
 #hostCv{height:min(78dvh,760px);width:auto;max-width:100vw;aspect-ratio:9/16;pointer-events:auto;cursor:pointer;
-  filter:drop-shadow(0 10px 24px #000a);transform-origin:12% 62%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
+  filter:drop-shadow(0 10px 24px #000a);transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
 #hostStage.out{opacity:0;transition:opacity .7s .2s}
-#hostStage.out #hostCv{transform:scale(.12);opacity:0}
+#hostStage.out #hostCv{transform:translateY(6%) scale(.92);opacity:0}
 #hostSound{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));translate:-50% 0;pointer-events:auto;border:2px solid #fff;border-radius:999px;
   padding:10px 20px;font:900 15px/1 system-ui,sans-serif;color:#5b1a14;background:linear-gradient(#ffd36b,#e0a21f);box-shadow:0 6px 18px #0008;animation:hsPulse 1.6s ease-in-out infinite}
 #hostSound[hidden]{display:none}
@@ -106,8 +100,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #hostSrc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 @keyframes hsPulse{50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#hostSound{animation:none}}
-@keyframes hbGlow{50%{box-shadow:0 0 0 6px #f3c45a22,0 4px 12px #0008}}
-@media (prefers-reduced-motion:reduce){.host-bub .hb-v{animation:none}}
 /* 精簡版按鈕：置中、較矮較窄，把空間留給聖誕樹 */
 .hero-actions{flex:none;display:flex;justify-content:center;gap:8px;padding:8px 12px 10px}
 .hero-actions button{
@@ -849,7 +841,6 @@ video{
     <div class="stage" id="stage">
       <canvas id="tree" aria-label="粒子從四面八方盤旋聚合成聖誕樹、燈泡、禮盒與拐杖糖的動畫；點一下可打散再聚合"></canvas>
       <div class="greet" id="greet"><b>Merry Christmas</b><span>聖誕快樂</span></div>
-      <button type="button" class="host-bub omv" data-mv="host" aria-label="播放主持人聖誕祝福影片"><span class="hb-v"><video src="media/host-bubble.mp4?v=1" poster="media/host-bubble.webp?v=1" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video></span><span class="hb-t">▶ 主持人祝福</span></button>
       <span class="tap-hint left">點樹打散</span><span class="tap-hint">點聖誕老公公灑禮物・點禮物收下</span>
     </div>
     <div class="hero-actions">
@@ -2863,7 +2854,7 @@ document.querySelectorAll("[data-video]").forEach(button=>{
 });
 // MV：拆禮物畫面《最美的禮物就是你》；《聖誕祝福到你身旁》在動畫控制列「♪ 音樂」旁的「▶ MV」（動畫頁傳 xmasMV 過來）
 // 都疊在原畫面上播放，關掉回到原畫面；同一時間只有一個聲音
-const MVS={host:{t:"🎄 主持人聖誕祝福",c:2},gift:{t:"🎵 最美的禮物就是你",c:1},bless:{t:"🎵 聖誕祝福到你身旁",c:3}};
+const MVS={gift:{t:"🎵 最美的禮物就是你",c:1},bless:{t:"🎵 聖誕祝福到你身旁",c:3}};
 let mvAnim=false;   // MV 從動畫畫面打開：關閉後回到動畫，背景音樂不接回（動畫裡的歌由使用者再按播放）
 window.openMV=async k=>{const m=MVS[k];
   if($("#openDialog").open){mvOn=true;giftAu.pause();}             // 拆禮物畫面：只停拆禮物音樂，關閉 MV 再接回
@@ -2877,10 +2868,9 @@ window.openMV=async k=>{const m=MVS[k];
   try{await player.play()}catch(e){if(e&&e.name==="NotAllowedError")$("#videoError").textContent="請按影片中的播放鍵開始。";}
 };
 document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation();window.openMV(btn.dataset.mv);});
-{const hv=$(".host-bub video");if(hv&&reduceMotion()){hv.removeAttribute("autoplay");hv.pause();}}   // 減少動態：主持人小圓窗只顯示靜態圖
 /* ===== 開場主持人：網站一打開就站在螢幕前 =====
    原始影片是藍幕；用 WebGL 每格即時去背（iPhone 不支援透明影片，所以不預先做透明檔）。
-   先靜音播（瀏覽器規定），點主持人／「點我聽祝福」才帶聲音從頭播；播完縮回左下角的小圓窗。每次開啟分頁只出現一次。 */
+   先靜音播（瀏覽器規定），點主持人／「點我聽祝福」才帶聲音從頭播；播完淡出退場。每次開啟分頁只出現一次。 */
 (()=>{
   const st=$("#hostStage"),cv=$("#hostCv"),v=$("#hostSrc"),sb=$("#hostSound");
   let seen=null;try{seen=sessionStorage.getItem("hostSeen");}catch(e){}
@@ -2897,7 +2887,7 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,x])=>gl.texParameteri(gl.TEXTURE_2D,k,x));
   let raf=0,sound=false,done=false,idle=0;
   const draw=()=>{if(v.readyState>=2){if(cv.width!==v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;gl.viewport(0,0,cv.width,cv.height);}
-      try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}catch(e){done=true;st.hidden=true;v.pause();return;}   // 無法讀取影像：直接不顯示（左下角小圓窗仍可看）
+      try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}catch(e){done=true;st.hidden=true;v.pause();return;}   // 無法讀取影像：直接不顯示
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
     raf=requestAnimationFrame(draw);};
   const end=()=>{if(done)return;done=true;clearTimeout(idle);try{sessionStorage.setItem("hostSeen","1");}catch(e){}
@@ -2907,7 +2897,7 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   const listen=e=>{e&&e.stopPropagation();if(done)return;clearTimeout(idle);sound=true;videoOpen=true;bgm.pause();window.songSuspend();
     v.muted=false;v.currentTime=0;v.play().catch(()=>{});sb.hidden=true;};
   cv.onclick=listen;sb.onclick=listen;$("#hostSkip").onclick=e=>{e.stopPropagation();end();};
-  // 靜音播完：停在最後一格等使用者決定；10 秒沒動作就自動縮回小圓窗。帶聲音播完：直接縮回
+  // 靜音播完：停在最後一格等使用者決定；10 秒沒動作就自動退場。帶聲音播完：直接退場
   v.onended=()=>{if(sound)end();else idle=setTimeout(end,10000);};
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&!done&&sound)v.pause();});
   v.src="media/host-blue.mp4?v=1";st.hidden=false;
