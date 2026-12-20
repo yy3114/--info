@@ -88,7 +88,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #hostStage{position:fixed;top:0;bottom:0;left:0;right:0;width:min(100%,480px);margin:0 auto;overflow:hidden;z-index:60;pointer-events:none;display:flex;justify-content:center;align-items:flex-end;
   background:linear-gradient(#0000 35%,#0b0604a0);opacity:0}
 #hostStage.on{opacity:1}#hostStage[hidden]{display:none}
-#hostCv{height:min(78dvh,760px);width:auto;max-width:100vw;aspect-ratio:9/16;pointer-events:auto;cursor:pointer;
+#hostCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:auto;cursor:pointer;
   transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
 #hostStage.out{opacity:0;transition:opacity .7s .2s}
 #hostStage.out #hostCv{transform:translateY(6%) scale(.92);opacity:0}
