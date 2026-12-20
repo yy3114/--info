@@ -96,7 +96,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     #000000d6;
   }
 #hostStage.lit::before{opacity:0}
-/* 接點（女生點頭）那一下：兩人背後的燈突然閃亮（逆光），轉移視線 */
+/* 第二、三段接點那一下：兩人背後的燈突然閃亮（逆光），轉移視線 */
 #hostStage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s ease-out;
   background:
     radial-gradient(ellipse 48% 30% at 30% 24%,#fff4d2f2,#ffe2a088 45%,#0000 75%),radial-gradient(ellipse 48% 30% at 70% 22%,#fff4d2f2,#ffe2a088 45%,#0000 75%),
@@ -2917,7 +2917,7 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   const draw=()=>{if(v.readyState>=2){if(cv.width!==v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;gl.viewport(0,0,cv.width,cv.height);}
       try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}catch(e){done=true;window.hostBusy=false;st.hidden=true;v.pause();return;}   // 無法讀取影像：直接不顯示
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-      const t=v.currentTime,fl=t>9.42&&t<9.86;if(fl!==st._fl){st._fl=fl;st.classList.toggle("flash",fl);}}   // 9.4–9.9 秒點頭接點：燈光閃一下
+      const t=v.currentTime,fl=t>18.95&&t<19.5;if(fl!==st._fl){st._fl=fl;st.classList.toggle("flash",fl);}}   // 19.0–19.5 秒第二、三段接點（女生頭會動一下）：背後燈光閃一下
     raf=vfc?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw);};   // 有新影格才重畫，省電不卡
   const end=()=>{if(done)return;done=true;window.hostBusy=false;clearTimeout(idle);disarm();try{sessionStorage.setItem("hostSeen","1");}catch(e){}
     st.classList.add("out");v.pause();
@@ -2951,7 +2951,7 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   const WALK=30.7;v.addEventListener("timeupdate",()=>st.classList.toggle("lit",v.currentTime>=WALK));
   v.onended=()=>{if(sound)end();else idle=setTimeout(()=>{disarm();end();},10000);};
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&!done&&sound)v.pause();});
-  v.src="media/host-blue.mp4?v=8";st.hidden=false;
+  v.src="media/host-blue.mp4?v=9";st.hidden=false;
   const root=document.documentElement;
   const show=()=>{if(shown)return;shown=true;window.hostBusy=true;clearTimeout(wait);draw();st.classList.add("on");root.classList.remove("hostwait");};   // 同一格：主持人＋首頁一起出現
   let shown=false;const wait=setTimeout(()=>{if(!shown){shown=true;done=true;st.hidden=true;v.pause();root.classList.remove("hostwait");}},4000);   // 4 秒內影片沒好：首頁照常出現，不等主持人
