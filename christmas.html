@@ -124,6 +124,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #hostBtns{position:absolute;z-index:3;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;display:flex;gap:8px}
 #hostBtns button{pointer-events:auto;border:0;border-radius:999px;padding:8px 13px;font:800 13px/1 system-ui,sans-serif;color:#fff;background:#000a}
 #hostReplay{box-shadow:inset 0 0 0 1.5px var(--gold,#f5c84c)}
+/* 主持人離開後：畫面只留「重播」鍵 30 秒 */
+#hostStage.gone{opacity:1;transition:opacity .4s}
+#hostStage.gone::before,#hostStage.gone .beam,#hostStage.gone .spot,#hostStage.gone #hostCv,#hostStage.gone #hostSkip,#hostStage.gone #hostTip{display:none}
 #hostSrc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 /* 精簡版按鈕：置中、較矮較窄，把空間留給聖誕樹 */
 .hero-actions{flex:none;display:flex;justify-content:center;gap:8px;padding:8px 12px 10px}
@@ -2923,7 +2926,7 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   const lp=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
   const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
   [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,x])=>gl.texParameteri(gl.TEXTURE_2D,k,x));
-  let raf=0,sound=false,done=false,idle=0;const vfc="requestVideoFrameCallback" in v;
+  let raf=0,sound=false,done=false,idle=0,linger=0;const vfc="requestVideoFrameCallback" in v;
   const draw=()=>{if(v.readyState>=2){if(cv.width!==v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;gl.viewport(0,0,cv.width,cv.height);}
       try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}catch(e){done=true;window.hostBusy=false;st.hidden=true;v.pause();return;}   // 無法讀取影像：直接不顯示
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
@@ -2931,7 +2934,9 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
     raf=vfc?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw);};   // 有新影格才重畫，省電不卡
   const end=()=>{if(done)return;done=true;window.hostBusy=false;clearTimeout(idle);disarm();try{sessionStorage.setItem("hostSeen","1");}catch(e){}
     st.classList.add("out");v.pause();mus.pause();
-    setTimeout(()=>{st.hidden=true;vfc?v.cancelVideoFrameCallback(raf):cancelAnimationFrame(raf);v.removeAttribute("src");v.load();},950);
+    setTimeout(()=>{if(!done)return;vfc?v.cancelVideoFrameCallback(raf):cancelAnimationFrame(raf);v.removeAttribute("src");v.load();
+      st.classList.remove("out","lit","sweep");st._sw=false;st.classList.add("gone");   // 只留「重播」鍵
+      linger=setTimeout(()=>{st.hidden=true;st.classList.remove("gone");},30000);},950);
     if(sound){videoOpen=false;if(!window.songRestore())resume();}};
   const tip=$("#hostTip");
   // 主持人說話時墊一層輕輕的聖誕音樂（音量、淡入淡出已做在檔案裡，iPhone 不能用程式調音量）；與影片同步，主持人轉身離場即停
@@ -2945,7 +2950,11 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
      .catch(()=>{mus.pause();v.muted=true;v.play().catch(()=>{});arm();});};
   $("#hostSkip").onclick=e=>{e.stopPropagation();end();};
   // 重播：從頭、帶聲音再說一次（播完停在最後一格時也可按）
-  $("#hostReplay").onclick=e=>{e.stopPropagation();if(done)return;clearTimeout(idle);
+  // 主持人已離開（只剩重播鍵）：整段帶聲音從頭再來一次
+  const again=()=>{clearTimeout(linger);done=false;sound=false;st.classList.remove("gone");window.hostBusy=true;
+    v.src="media/host-blue.mp4?v=9";v.muted=false;mus.currentTime=0;mus.play().catch(()=>{});draw();
+    v.play().then(()=>takeOver()).catch(()=>{mus.pause();v.muted=true;v.play().then(()=>{tip.hidden=false;arm();}).catch(()=>end());});};
+  $("#hostReplay").onclick=e=>{e.stopPropagation();if(done){if(st.classList.contains("gone"))again();return;}clearTimeout(idle);
     if(!sound){disarm();listen();return;}
     v.currentTime=0;mus.currentTime=0;mus.play().catch(()=>{});v.play().catch(()=>{});};
   // 瀏覽器（尤其手機）不允許網頁一打開就自動出聲：被擋時先靜音播，使用者第一次點畫面任何地方，就帶聲音從頭說
