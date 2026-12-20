@@ -2931,11 +2931,11 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   // 主持人說話中，若別的聲音開始（背景音樂、影片…），主持人讓位退場
   bgm.addEventListener("play",()=>{if(sound&&!done)end();});
   // 播完（主持人已走出畫面）：有聲音 → 直接退場；只是靜音播 → 10 秒內點畫面或「重播」仍可帶聲音從頭看，之後自動退場
-  // 主持人轉身離場（約 32 秒起）→ 首頁亮回來；重播回到前面 → 再調暗
-  const WALK=31.6;v.addEventListener("timeupdate",()=>st.classList.toggle("lit",v.currentTime>=WALK));
+  // 主持人轉身離場（約 31 秒起）→ 首頁亮回來；重播回到前面 → 再調暗
+  const WALK=30.6;v.addEventListener("timeupdate",()=>st.classList.toggle("lit",v.currentTime>=WALK));
   v.onended=()=>{if(sound)end();else idle=setTimeout(()=>{disarm();end();},10000);};
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&!done&&sound)v.pause();});
-  v.src="media/host-blue.mp4?v=5";st.hidden=false;
+  v.src="media/host-blue.mp4?v=6";st.hidden=false;
   const root=document.documentElement;
   const show=()=>{if(shown)return;shown=true;window.hostBusy=true;clearTimeout(wait);draw();st.classList.add("on");root.classList.remove("hostwait");};   // 同一格：主持人＋首頁一起出現
   let shown=false;const wait=setTimeout(()=>{if(!shown){shown=true;done=true;st.hidden=true;v.pause();root.classList.remove("hostwait");}},4000);   // 4 秒內影片沒好：首頁照常出現，不等主持人
