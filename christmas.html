@@ -1508,6 +1508,7 @@ const PRIZES=(()=>{
 })();
 let bagGifts=0;                                           // 已收下、還沒拆的禮物
 function showBag(){$("#bagCnt").textContent=bagGifts;$("#bagCnt").classList.toggle("zero",!bagGifts);}
+window.__bagCount=()=>bagGifts;
 let lastPrize=-1;
 // 加權抽獎：w 是相對機率（未寫＝1）；科學麵、元氣纖果為 .5，機率減半；同一輪 3 個不重複
 let realGot=false;   // 實物（照片：3 種零食）在 3 個禮物裡最多 1 樣，分幾輪拆也一樣
@@ -1611,7 +1612,7 @@ $("#closeOpen").onclick=()=>$("#openDialog").close();
 $("#drawWish").onclick=drawWish;
 $("#closeWish").onclick=()=>$("#wishDialog").close();
 $("#wishDialog").addEventListener("close",()=>{       // 看完卡片，重新開始收集
-  if(giftsGot>=NEED){giftsGot=0;showGiftCount();if(bagGifts)toast(`你有 ${bagGifts} 個禮物還沒拆，按「🎁 拆禮物」打開看看！`,3200);}
+  if(giftsGot>=NEED){giftsGot=0;showGiftCount();window.__resetCatch&&window.__resetCatch();if(bagGifts)toast(`你有 ${bagGifts} 個禮物還沒拆，按「🎁 拆禮物」打開看看！`,3200);}
 });
 $("#copyWish").onclick=async()=>{
   try{
@@ -3372,11 +3373,13 @@ window.__callSanta=()=>{if(!santa)santaNext=Math.min(santaNext,Math.max(santaClo
 // 點到聖誕老公公或麋鹿：揮手、灑禮物、Ho Ho Ho! Merry Christmas!（1.8 秒內不重複觸發）
 // 規則：每一趟只灑一次；一堆禮物只能接到 1 個；全部最多收 3 個
 let caughtTotal=0;const MAXGIFT=3;
+window.__resetCatch=()=>{caughtTotal=0;};   // 看完聖誕卡、開始新一輪時歸零（之前沒歸零：一直說已收滿 3 個）
 window.__tapSanta=()=>{
   if(!santa||!santa.pos||!S3.ready)return;
   if(santa.tapT!==undefined&&santa.t-santa.tapT<1.8)return;
   santa.tapT=santa.t;santaSays(true);
-  if(caughtTotal>=MAXGIFT){toast(`你已經收滿 ${MAXGIFT} 個禮物囉！按「拆禮物」打開看看 🎁`,3000);return;}
+  if(caughtTotal>=MAXGIFT){const n=window.__bagCount?window.__bagCount():0;
+    toast(n?`你已經收滿 ${MAXGIFT} 個禮物囉！按「拆禮物」打開看看 🎁`:`這一輪 ${MAXGIFT} 個禮物都收過了，看完聖誕卡就能再接新的一輪 🎄`,3000);return;}
   if(santa.dropped){toast("這一趟的禮物已經灑過了，等聖誕老公公下一趟再來 🛷",2800);return;}
   santa.dropped=true;
   dropGifts(S3.team.position.clone(),santa.vel||new S3.T.Vector3());
