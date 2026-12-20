@@ -593,6 +593,7 @@ dialog h2{margin:4px 0 10px;font-size:20px}
 .mural .fig{position:absolute;background-repeat:no-repeat;
   -webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent 100%);mask-image:radial-gradient(closest-side,#000 74%,transparent 100%)}
 .mural .glow{position:absolute;border-radius:50%}
+.mural .im{position:absolute;inset:0;overflow:hidden;display:block}.mural .im img{position:absolute;max-width:none;display:block;pointer-events:none}
 .mural .wave{position:absolute;background:repeating-linear-gradient(100deg,transparent 0 18px,#ffffff2e 22px,transparent 30px);background-size:200% 100%;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
 @keyframes mLeanR{0%,100%{transform:rotate(0) translateX(0)}50%{transform:rotate(1.6deg) translateX(1.2%)}}
@@ -2087,13 +2088,13 @@ let muralBuilt=false;
 function buildMural(){
   if(muralBuilt)return;muralBuilt=true;
   $("#muralStack").innerHTML=MURALS.map(m=>{
-    const crop=(l,t,w,h)=>`background-image:url(${m.src});background-size:${100/w*100}% ${100/h*100}%;background-position:${w>=100?0:l/(100-w)*100}% ${h>=100?0:t/(100-h)*100}%`;
+    const im=(l,t,w,h)=>`<i class="im"><img src="${m.src}" alt="" decoding="sync" style="width:${100/w*100}%;height:${100/h*100}%;left:${-l/w*100}%;top:${-t/h*100}%"></i>`;
     const figs=m.figs.map(([l,t,w,h,an,sec,org,opt={}],i)=>{
       // 長矛：放在戰士圖層裡（跟著身體晃），自己再以握矛處為支點擺動
-      const sp=opt.spear?(([sl,st,sw,sh,oy,san,ssec])=>`<div class="spear" style="left:${(sl-l)/w*100}%;top:${(st-t)/h*100}%;width:${sw/w*100}%;height:${sh/h*100}%;${crop(sl,st,sw,sh)};transform-origin:50% ${oy}%;animation:${san} ${ssec}s ease-in-out ${-i*.9}s infinite"></div>`)(opt.spear):"";
-      return `<div class="fig${opt.rect?" rect":""}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;${crop(l,t,w,h)};transform-origin:${org};animation:${an} ${sec}s ease-in-out ${-i*.7}s infinite">${sp}</div>`;}).join("");
+      const sp=opt.spear?(([sl,st,sw,sh,oy,san,ssec])=>`<div class="spear" style="left:${(sl-l)/w*100}%;top:${(st-t)/h*100}%;width:${sw/w*100}%;height:${sh/h*100}%;transform-origin:50% ${oy}%;animation:${san} ${ssec}s ease-in-out ${-i*.9}s infinite">${im(sl,st,sw,sh)}</div>`)(opt.spear):"";
+      return `<div class="fig${opt.rect?" rect":""}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;transform-origin:${org};animation:${an} ${sec}s ease-in-out ${-i*.7}s infinite">${im(l,t,w,h)}${sp}</div>`;}).join("");
     const fx=m.fx.map(([kind,l,t,w,h,bg,an])=>`<div class="${kind==="mist"?"glow":kind}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;${bg?`background:${bg};`:""}animation:${an}">${kind==="star"?"✦":""}</div>`).join("");
-    return `<div class="pnl" style="background-image:url(${m.src})">${figs}${fx}<div class="shade"></div></div>`;
+    return `<div class="pnl">${im(0,0,100,100)}${figs}${fx}<div class="shade"></div></div>`;
   }).join("");
   $("#bonusDialog").onFrame=syncMural;                     // 每一格畫面同步，不靠 scroll 事件
   addEventListener("resize",syncMural);
