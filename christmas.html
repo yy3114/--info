@@ -88,22 +88,22 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #hostStage{position:fixed;top:0;bottom:0;left:0;right:0;width:min(100%,480px);margin:0 auto;overflow:hidden;z-index:60;pointer-events:none;display:flex;justify-content:center;align-items:flex-end;
   opacity:0}
 /* 主持人說話時首頁調暗；兩人轉身走出畫面時慢慢亮回來 */
-#hostStage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity 3s ease-in-out;
-  /* 兩盞舞台燈在主持人「後面」：左燈斜照女生、右燈斜照男生，不交叉；其餘調暗 */
-  background:
-    conic-gradient(from 161deg at 4% -14%,#0000 0deg,#ffe2a030 2.5deg,#fff0cc66 6.5deg,#ffe2a030 10.5deg,#0000 13deg,#0000 360deg),
-    conic-gradient(from 186deg at 96% -14%,#0000 0deg,#ffe2a030 2.5deg,#fff0cc66 6.5deg,#ffe2a030 10.5deg,#0000 13deg,#0000 360deg),
-    #000000d6;
-  }
-#hostStage.lit::before{opacity:0}
-/* 第二、三段接點那一下：兩人背後的燈突然閃亮（逆光），轉移視線 */
-#hostStage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s ease-out;
-  background:
-    radial-gradient(ellipse 48% 30% at 30% 24%,#fff4d2f2,#ffe2a088 45%,#0000 75%),radial-gradient(ellipse 48% 30% at 70% 22%,#fff4d2f2,#ffe2a088 45%,#0000 75%),
-    radial-gradient(ellipse 90% 45% at 50% 40%,#ffe7b855,#0000 70%),
-    conic-gradient(from 157deg at 4% -14%,#0000 0deg,#ffe7b899 4deg,#fffaeef2 10deg,#ffe7b899 16deg,#0000 21deg,#0000 360deg),
-    conic-gradient(from 182deg at 96% -14%,#0000 0deg,#ffe7b899 4deg,#fffaeef2 10deg,#ffe7b899 16deg,#0000 21deg,#0000 360deg)}
-#hostStage.flash::after{opacity:1;transition:opacity .12s ease-in}
+#hostStage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity 3s ease-in-out;background:#000000d6}
+#hostStage.lit::before,#hostStage.lit .beam{opacity:0}
+/* 兩盞舞台燈在主持人「後面」：左燈斜照女生、右燈斜照男生，不交叉 */
+#hostStage .beam{position:absolute;z-index:1;top:-14%;width:100%;height:135%;pointer-events:none;transform-origin:50% 0;transition:opacity 3s ease-in-out;
+  background:conic-gradient(from 173.5deg at 50% 0,#0000 0deg,#ffe2a030 2.5deg,#fff0cc66 6.5deg,#ffe2a030 10.5deg,#0000 13deg,#0000 360deg)}
+#hostStage .beam::after{content:"";position:absolute;inset:0;opacity:0;
+  background:conic-gradient(from 172deg at 50% 0,#0000 0deg,#ffe7b888 3deg,#fffaeedd 8deg,#ffe7b888 13deg,#0000 16deg,#0000 360deg)}
+#hostStage .beam.l{left:-46%;transform:rotate(-12.5deg)}
+#hostStage .beam.r{left:46%;transform:rotate(12.5deg)}
+/* 第二、三段接點那一下：兩道光束變亮、在地上來回掃一趟，轉移視線 */
+#hostStage.sweep .beam.l{animation:sweepL 1.8s ease-in-out}
+#hostStage.sweep .beam.r{animation:sweepR 1.8s ease-in-out}
+#hostStage.sweep .beam::after{animation:sweepB 1.8s ease-in-out}
+@keyframes sweepL{0%{transform:rotate(-12.5deg)}32%{transform:rotate(-34deg)}70%{transform:rotate(6deg)}100%{transform:rotate(-12.5deg)}}
+@keyframes sweepR{0%{transform:rotate(12.5deg)}32%{transform:rotate(34deg)}70%{transform:rotate(-6deg)}100%{transform:rotate(12.5deg)}}
+@keyframes sweepB{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
 #hostStage.on{opacity:1}#hostStage[hidden]{display:none}
 #hostCv{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:auto;cursor:pointer;
   transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
@@ -987,6 +987,7 @@ setTimeout(()=>document.documentElement.classList.remove("hostwait"),5000);   /*
 
 <!-- 開場：主持人站在螢幕前（藍幕影片在瀏覽器裡即時去背）；點主持人或「點我聽祝福」才帶聲音從頭播 -->
 <div id="hostStage" hidden role="region" aria-label="主持人聖誕祝福">
+  <i class="beam l" aria-hidden="true"></i><i class="beam r" aria-hidden="true"></i>
   <canvas id="hostCv" aria-label="主持人，點一下聽祝福"></canvas>
   <div id="hostBtns"><button type="button" id="hostReplay" aria-label="主持人從頭重播">↻ 重播</button><button type="button" id="hostSkip" aria-label="略過主持人">✕ 略過</button></div>
   <p id="hostTip" hidden>🔇 輕觸畫面，聽主持人說話</p>
@@ -2918,7 +2919,7 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   const draw=()=>{if(v.readyState>=2){if(cv.width!==v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;gl.viewport(0,0,cv.width,cv.height);}
       try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}catch(e){done=true;window.hostBusy=false;st.hidden=true;v.pause();return;}   // 無法讀取影像：直接不顯示
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-      const t=v.currentTime,fl=t>18.95&&t<19.5;if(fl!==st._fl){st._fl=fl;st.classList.toggle("flash",fl);}}   // 19.0–19.5 秒第二、三段接點（女生頭會動一下）：背後燈光閃一下
+      const t=v.currentTime,sw=t>18.5&&t<20.5;if(sw!==st._sw){st._sw=sw;st.classList.toggle("sweep",sw);}}   // 19.0–19.5 秒第二、三段接點（女生頭會動一下）：光束在地上掃一趟
     raf=vfc?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw);};   // 有新影格才重畫，省電不卡
   const end=()=>{if(done)return;done=true;window.hostBusy=false;clearTimeout(idle);disarm();try{sessionStorage.setItem("hostSeen","1");}catch(e){}
     st.classList.add("out");v.pause();mus.pause();
