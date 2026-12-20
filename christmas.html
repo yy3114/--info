@@ -88,8 +88,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #hostStage{position:fixed;top:0;bottom:0;left:0;right:0;width:min(100%,480px);margin:0 auto;overflow:hidden;z-index:60;pointer-events:none;display:flex;justify-content:center;align-items:flex-end;
   opacity:0}
 /* 主持人說話時首頁調暗；兩人轉身走出畫面時慢慢亮回來 */
-#hostStage::before{content:"";position:absolute;inset:0;background:#000;opacity:.75;transition:opacity 3s ease-in-out;pointer-events:none}
-#hostStage.lit::before{opacity:0}
+#hostStage::before{content:"";position:absolute;inset:0;background:#000;opacity:.82;transition:opacity 3s ease-in-out;pointer-events:none}
+/* 兩盞舞台燈：從左上、右上斜照向主持人（照在人身上用 screen 混合，像打光） */
+#hostStage::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;transition:opacity 3s ease-in-out;
+  background:
+    conic-gradient(from 141deg at -4% -2%,#0000 0deg,#ffe7b026 5deg,#fff2d455 12deg,#ffe7b026 19deg,#0000 25deg,#0000 360deg),
+    conic-gradient(from 194deg at 104% -2%,#0000 0deg,#ffe7b026 6deg,#fff2d455 12deg,#ffe7b026 19deg,#0000 25deg,#0000 360deg);
+  -webkit-mask-image:linear-gradient(#000 0%,#000a 60%,#0003 100%);mask-image:linear-gradient(#000 0%,#000a 60%,#0003 100%);
+  filter:blur(5px);animation:beamSway 7s ease-in-out infinite alternate}
+@keyframes beamSway{to{transform:translateX(1.5%)}}
+#hostStage.lit::before,#hostStage.lit::after{opacity:0}
 #hostStage.on{opacity:1}#hostStage[hidden]{display:none}
 #hostCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:auto;cursor:pointer;
   transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
@@ -2932,10 +2940,10 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   bgm.addEventListener("play",()=>{if(sound&&!done)end();});
   // 播完（主持人已走出畫面）：有聲音 → 直接退場；只是靜音播 → 10 秒內點畫面或「重播」仍可帶聲音從頭看，之後自動退場
   // 主持人轉身離場（約 31 秒起）→ 首頁亮回來；重播回到前面 → 再調暗
-  const WALK=30.6;v.addEventListener("timeupdate",()=>st.classList.toggle("lit",v.currentTime>=WALK));
+  const WALK=30.8;v.addEventListener("timeupdate",()=>st.classList.toggle("lit",v.currentTime>=WALK));
   v.onended=()=>{if(sound)end();else idle=setTimeout(()=>{disarm();end();},10000);};
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&!done&&sound)v.pause();});
-  v.src="media/host-blue.mp4?v=6";st.hidden=false;
+  v.src="media/host-blue.mp4?v=7";st.hidden=false;
   const root=document.documentElement;
   const show=()=>{if(shown)return;shown=true;window.hostBusy=true;clearTimeout(wait);draw();st.classList.add("on");root.classList.remove("hostwait");};   // 同一格：主持人＋首頁一起出現
   let shown=false;const wait=setTimeout(()=>{if(!shown){shown=true;done=true;st.hidden=true;v.pause();root.classList.remove("hostwait");}},4000);   // 4 秒內影片沒好：首頁照常出現，不等主持人
