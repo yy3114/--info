@@ -2897,10 +2897,10 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,x])=>gl.texParameteri(gl.TEXTURE_2D,k,x));
   let raf=0,sound=false,done=false,idle=0;const vfc="requestVideoFrameCallback" in v;
   const draw=()=>{if(v.readyState>=2){if(cv.width!==v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;gl.viewport(0,0,cv.width,cv.height);}
-      try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}catch(e){done=true;st.hidden=true;v.pause();return;}   // 無法讀取影像：直接不顯示
+      try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}catch(e){done=true;window.hostBusy=false;st.hidden=true;v.pause();return;}   // 無法讀取影像：直接不顯示
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
     raf=vfc?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw);};   // 有新影格才重畫，省電不卡
-  const end=()=>{if(done)return;done=true;clearTimeout(idle);disarm();try{sessionStorage.setItem("hostSeen","1");}catch(e){}
+  const end=()=>{if(done)return;done=true;window.hostBusy=false;clearTimeout(idle);disarm();try{sessionStorage.setItem("hostSeen","1");}catch(e){}
     st.classList.add("out");v.pause();
     setTimeout(()=>{st.hidden=true;vfc?v.cancelVideoFrameCallback(raf):cancelAnimationFrame(raf);v.removeAttribute("src");v.load();},950);
     if(sound){videoOpen=false;if(!window.songRestore())resume();}};
@@ -2930,9 +2930,9 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   // 播完（主持人已走出畫面）：有聲音 → 直接退場；只是靜音播 → 10 秒內點畫面或「重播」仍可帶聲音從頭看，之後自動退場
   v.onended=()=>{if(sound)end();else idle=setTimeout(()=>{disarm();end();},10000);};
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&!done&&sound)v.pause();});
-  v.src="media/host-blue.mp4?v=4";st.hidden=false;
+  v.src="media/host-blue.mp4?v=5";st.hidden=false;
   const root=document.documentElement;
-  const show=()=>{if(shown)return;shown=true;clearTimeout(wait);draw();st.classList.add("on");root.classList.remove("hostwait");};   // 同一格：主持人＋首頁一起出現
+  const show=()=>{if(shown)return;shown=true;window.hostBusy=true;clearTimeout(wait);draw();st.classList.add("on");root.classList.remove("hostwait");};   // 同一格：主持人＋首頁一起出現
   let shown=false;const wait=setTimeout(()=>{if(!shown){shown=true;done=true;st.hidden=true;v.pause();root.classList.remove("hostwait");}},4000);   // 4 秒內影片沒好：首頁照常出現，不等主持人
   v.muted=false;
   v.play().then(()=>{takeOver();show();})                                    // 允許自動出聲（例如常來的電腦瀏覽器）
@@ -4036,6 +4036,7 @@ document.addEventListener('visibilitychange',()=>{
 function frame(now){
   raf=0;
   if(!visible||document.hidden)return;
+  if(window.hostBusy&&now-last<66){raf=requestAnimationFrame(frame);return;}   // 主持人在說話：樹降到約 15 fps，把手機效能讓給影片
   const dt=Math.min(.05,(now-last)/1000||.016);last=now;
   if(!reduce)T+=dt;
   const f=dt*60,t=T;
