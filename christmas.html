@@ -92,9 +92,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #hostStage.lit::before,#hostStage.lit .beam{opacity:0}
 /* 兩盞舞台燈在主持人「後面」：左燈斜照女生、右燈斜照男生，不交叉 */
 #hostStage .beam{position:absolute;z-index:1;top:-14%;width:100%;height:135%;pointer-events:none;transform-origin:50% 0;transition:opacity 3s ease-in-out;
-  background:conic-gradient(from 173.5deg at 50% 0,#0000 0deg,#ffe2a030 2.5deg,#fff0cc66 6.5deg,#ffe2a030 10.5deg,#0000 13deg,#0000 360deg)}
+  background:conic-gradient(from 175.5deg at 50% 0,#0000 0deg,#ffe2a030 1.8deg,#fff0cc66 4.5deg,#ffe2a030 7.2deg,#0000 9deg,#0000 360deg)}
 #hostStage .beam::after{content:"";position:absolute;inset:0;opacity:0;
-  background:conic-gradient(from 172deg at 50% 0,#0000 0deg,#ffe7b888 3deg,#fffaeedd 8deg,#ffe7b888 13deg,#0000 16deg,#0000 360deg)}
+  background:conic-gradient(from 174.5deg at 50% 0,#0000 0deg,#ffe7b888 2deg,#fffaeedd 5.5deg,#ffe7b888 9deg,#0000 11deg,#0000 360deg)}
 #hostStage .beam.l{left:-46%;transform:rotate(-12.5deg)}
 #hostStage .beam.r{left:46%;transform:rotate(12.5deg)}
 /* 第二、三段接點那一下：兩道光束變亮、在地上來回掃一趟，轉移視線 */
@@ -103,6 +103,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #hostStage.sweep .beam::after{animation:sweepB 1.8s ease-in-out}
 @keyframes sweepL{0%{transform:rotate(-12.5deg)}32%{transform:rotate(-34deg)}70%{transform:rotate(6deg)}100%{transform:rotate(-12.5deg)}}
 @keyframes sweepR{0%{transform:rotate(12.5deg)}32%{transform:rotate(34deg)}70%{transform:rotate(-6deg)}100%{transform:rotate(12.5deg)}}
+/* 地上的光圈跟著光束移動（手機畫面窄，光束落點常在畫面外，光圈路徑改在可見的地面範圍內） */
+#hostStage .spot{position:absolute;z-index:3;bottom:2%;width:210px;height:60px;margin-left:-105px;pointer-events:none;opacity:0;border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,#fff3d6c0,#ffe2a066 50%,#ffe2a000)}   /* 在主持人前面、用濾色疊加：掃過腳邊時像燈光照到人 */
+#hostStage .spot.l{left:28%}#hostStage .spot.r{left:72%}
+#hostStage.sweep .spot.l{animation:spotL 1.8s ease-in-out,sweepB 1.8s ease-in-out}
+#hostStage.sweep .spot.r{animation:spotR 1.8s ease-in-out,sweepB 1.8s ease-in-out}
+@keyframes spotL{0%{left:28%}32%{left:84%}70%{left:6%}100%{left:28%}}
+@keyframes spotR{0%{left:72%}32%{left:16%}70%{left:94%}100%{left:72%}}
 @keyframes sweepB{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
 #hostStage.on{opacity:1}#hostStage[hidden]{display:none}
 #hostCv{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:auto;cursor:pointer;
@@ -987,7 +995,7 @@ setTimeout(()=>document.documentElement.classList.remove("hostwait"),5000);   /*
 
 <!-- 開場：主持人站在螢幕前（藍幕影片在瀏覽器裡即時去背）；點主持人或「點我聽祝福」才帶聲音從頭播 -->
 <div id="hostStage" hidden role="region" aria-label="主持人聖誕祝福">
-  <i class="beam l" aria-hidden="true"></i><i class="beam r" aria-hidden="true"></i>
+  <i class="beam l" aria-hidden="true"></i><i class="beam r" aria-hidden="true"></i><i class="spot l" aria-hidden="true"></i><i class="spot r" aria-hidden="true"></i>
   <canvas id="hostCv" aria-label="主持人，點一下聽祝福"></canvas>
   <div id="hostBtns"><button type="button" id="hostReplay" aria-label="主持人從頭重播">↻ 重播</button><button type="button" id="hostSkip" aria-label="略過主持人">✕ 略過</button></div>
   <p id="hostTip" hidden>🔇 輕觸畫面，聽主持人說話</p>
