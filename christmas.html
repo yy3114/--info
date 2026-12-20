@@ -2927,10 +2927,10 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   const disarm=()=>EV.forEach(t=>document.removeEventListener(t,gesture,{capture:true}));
   // 主持人說話中，若別的聲音開始（背景音樂、影片…），主持人讓位退場
   bgm.addEventListener("play",()=>{if(sound&&!done)end();});
-  // 播完：停在最後一格 10 秒，期間可按「重播」（靜音時點畫面也會帶聲音重播），之後自動退場
-  v.onended=()=>{idle=setTimeout(()=>{disarm();end();},10000);};
+  // 播完（主持人已走出畫面）：有聲音 → 直接退場；只是靜音播 → 10 秒內點畫面或「重播」仍可帶聲音從頭看，之後自動退場
+  v.onended=()=>{if(sound)end();else idle=setTimeout(()=>{disarm();end();},10000);};
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&!done&&sound)v.pause();});
-  v.src="media/host-blue.mp4?v=3";st.hidden=false;
+  v.src="media/host-blue.mp4?v=4";st.hidden=false;
   const root=document.documentElement;
   const show=()=>{if(shown)return;shown=true;clearTimeout(wait);draw();st.classList.add("on");root.classList.remove("hostwait");};   // 同一格：主持人＋首頁一起出現
   let shown=false;const wait=setTimeout(()=>{if(!shown){shown=true;done=true;st.hidden=true;v.pause();root.classList.remove("hostwait");}},4000);   // 4 秒內影片沒好：首頁照常出現，不等主持人
