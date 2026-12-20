@@ -96,6 +96,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     #000000d6;
   }
 #hostStage.lit::before{opacity:0}
+/* 接點（女生點頭）那一下：兩盞燈突然閃亮，照在人身上，轉移視線 */
+#hostStage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:screen;opacity:0;transition:opacity .6s ease-out;
+  background:
+    radial-gradient(ellipse 34% 22% at 30% 30%,#fff3d0b0,#0000 70%),radial-gradient(ellipse 34% 22% at 70% 28%,#fff3d0b0,#0000 70%),
+    conic-gradient(from 159deg at 4% -14%,#0000 0deg,#ffe7b866 4deg,#fff6e0cc 8.5deg,#ffe7b866 13deg,#0000 17deg,#0000 360deg),
+    conic-gradient(from 184deg at 96% -14%,#0000 0deg,#ffe7b866 4deg,#fff6e0cc 8.5deg,#ffe7b866 13deg,#0000 17deg,#0000 360deg)}
+#hostStage.flash::after{opacity:.9;transition:opacity .12s ease-in}
 #hostStage.on{opacity:1}#hostStage[hidden]{display:none}
 #hostCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:auto;cursor:pointer;
   transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
@@ -2908,7 +2915,8 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   let raf=0,sound=false,done=false,idle=0;const vfc="requestVideoFrameCallback" in v;
   const draw=()=>{if(v.readyState>=2){if(cv.width!==v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;gl.viewport(0,0,cv.width,cv.height);}
       try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}catch(e){done=true;window.hostBusy=false;st.hidden=true;v.pause();return;}   // 無法讀取影像：直接不顯示
-      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      const t=v.currentTime,fl=t>9.42&&t<9.86;if(fl!==st._fl){st._fl=fl;st.classList.toggle("flash",fl);}}   // 9.4–9.9 秒點頭接點：燈光閃一下
     raf=vfc?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw);};   // 有新影格才重畫，省電不卡
   const end=()=>{if(done)return;done=true;window.hostBusy=false;clearTimeout(idle);disarm();try{sessionStorage.setItem("hostSeen","1");}catch(e){}
     st.classList.add("out");v.pause();
