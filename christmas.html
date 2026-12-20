@@ -88,16 +88,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #hostStage{position:fixed;top:0;bottom:0;left:0;right:0;width:min(100%,480px);margin:0 auto;overflow:hidden;z-index:60;pointer-events:none;display:flex;justify-content:center;align-items:flex-end;
   opacity:0}
 /* 主持人說話時首頁調暗；兩人轉身走出畫面時慢慢亮回來 */
-#hostStage::before{content:"";position:absolute;inset:0;background:#000;opacity:.82;transition:opacity 3s ease-in-out;pointer-events:none}
-/* 兩盞舞台燈：從左上、右上斜照向主持人（照在人身上用 screen 混合，像打光） */
-#hostStage::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;transition:opacity 3s ease-in-out;
+#hostStage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity 3s ease-in-out;
+  /* 兩盞舞台燈在主持人「後面」：左燈斜照女生、右燈斜照男生，不交叉；其餘調暗 */
   background:
-    conic-gradient(from 141deg at -4% -2%,#0000 0deg,#ffe7b026 5deg,#fff2d455 12deg,#ffe7b026 19deg,#0000 25deg,#0000 360deg),
-    conic-gradient(from 194deg at 104% -2%,#0000 0deg,#ffe7b026 6deg,#fff2d455 12deg,#ffe7b026 19deg,#0000 25deg,#0000 360deg);
-  -webkit-mask-image:linear-gradient(#000 0%,#000a 60%,#0003 100%);mask-image:linear-gradient(#000 0%,#000a 60%,#0003 100%);
-  filter:blur(5px);animation:beamSway 7s ease-in-out infinite alternate}
-@keyframes beamSway{to{transform:translateX(1.5%)}}
-#hostStage.lit::before,#hostStage.lit::after{opacity:0}
+    conic-gradient(from 161deg at 4% -14%,#0000 0deg,#ffe2a030 2.5deg,#fff0cc66 6.5deg,#ffe2a030 10.5deg,#0000 13deg,#0000 360deg),
+    conic-gradient(from 186deg at 96% -14%,#0000 0deg,#ffe2a030 2.5deg,#fff0cc66 6.5deg,#ffe2a030 10.5deg,#0000 13deg,#0000 360deg),
+    #000000d6;
+  }
+#hostStage.lit::before{opacity:0}
 #hostStage.on{opacity:1}#hostStage[hidden]{display:none}
 #hostCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:auto;cursor:pointer;
   transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
