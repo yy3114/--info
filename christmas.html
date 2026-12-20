@@ -85,11 +85,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .greet span{display:block;margin-top:3px;font-size:11px;letter-spacing:.5em;padding-left:.5em;color:#f4efe2cc}
 .tap-hint{position:absolute;right:10px;top:8px;font-size:10.5px;color:#8e98ba;pointer-events:none}
 .tap-hint.left{right:auto;left:10px}
-#hostStage{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;justify-content:center;align-items:flex-end;
+#hostStage{position:fixed;top:0;bottom:0;left:0;right:0;width:min(100%,480px);margin:0 auto;overflow:hidden;z-index:60;pointer-events:none;display:flex;justify-content:center;align-items:flex-end;
   background:linear-gradient(#0000 35%,#0b0604a0);opacity:0}
 #hostStage.on{opacity:1}#hostStage[hidden]{display:none}
 #hostCv{height:min(78dvh,760px);width:auto;max-width:100vw;aspect-ratio:9/16;pointer-events:auto;cursor:pointer;
-  filter:drop-shadow(0 10px 24px #000a);transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
+  transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
 #hostStage.out{opacity:0;transition:opacity .7s .2s}
 #hostStage.out #hostCv{transform:translateY(6%) scale(.92);opacity:0}
 #hostTip{position:absolute;left:12px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0;pointer-events:none;white-space:nowrap;
@@ -2895,14 +2895,14 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
   const lp=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
   const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
   [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,x])=>gl.texParameteri(gl.TEXTURE_2D,k,x));
-  let raf=0,sound=false,done=false,idle=0;
+  let raf=0,sound=false,done=false,idle=0;const vfc="requestVideoFrameCallback" in v;
   const draw=()=>{if(v.readyState>=2){if(cv.width!==v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;gl.viewport(0,0,cv.width,cv.height);}
       try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);}catch(e){done=true;st.hidden=true;v.pause();return;}   // 無法讀取影像：直接不顯示
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
-    raf=requestAnimationFrame(draw);};
+    raf=vfc?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw);};   // 有新影格才重畫，省電不卡
   const end=()=>{if(done)return;done=true;clearTimeout(idle);disarm();try{sessionStorage.setItem("hostSeen","1");}catch(e){}
     st.classList.add("out");v.pause();
-    setTimeout(()=>{st.hidden=true;cancelAnimationFrame(raf);v.removeAttribute("src");v.load();},950);
+    setTimeout(()=>{st.hidden=true;vfc?v.cancelVideoFrameCallback(raf):cancelAnimationFrame(raf);v.removeAttribute("src");v.load();},950);
     if(sound){videoOpen=false;if(!window.songRestore())resume();}};
   const tip=$("#hostTip");
   const takeOver=()=>{sound=true;videoOpen=true;bgm.pause();window.songSuspend();tip.hidden=true;};   // 主持人說話時，背景音樂／點唱機先停
