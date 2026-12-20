@@ -96,23 +96,24 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     #000000d6;
   }
 #hostStage.lit::before{opacity:0}
-/* 接點（女生點頭）那一下：兩盞燈突然閃亮，照在人身上，轉移視線 */
-#hostStage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:screen;opacity:0;transition:opacity .6s ease-out;
+/* 接點（女生點頭）那一下：兩人背後的燈突然閃亮（逆光），轉移視線 */
+#hostStage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s ease-out;
   background:
-    radial-gradient(ellipse 34% 22% at 30% 30%,#fff3d0b0,#0000 70%),radial-gradient(ellipse 34% 22% at 70% 28%,#fff3d0b0,#0000 70%),
-    conic-gradient(from 159deg at 4% -14%,#0000 0deg,#ffe7b866 4deg,#fff6e0cc 8.5deg,#ffe7b866 13deg,#0000 17deg,#0000 360deg),
-    conic-gradient(from 184deg at 96% -14%,#0000 0deg,#ffe7b866 4deg,#fff6e0cc 8.5deg,#ffe7b866 13deg,#0000 17deg,#0000 360deg)}
-#hostStage.flash::after{opacity:.9;transition:opacity .12s ease-in}
+    radial-gradient(ellipse 48% 30% at 30% 24%,#fff4d2f2,#ffe2a088 45%,#0000 75%),radial-gradient(ellipse 48% 30% at 70% 22%,#fff4d2f2,#ffe2a088 45%,#0000 75%),
+    radial-gradient(ellipse 90% 45% at 50% 40%,#ffe7b855,#0000 70%),
+    conic-gradient(from 157deg at 4% -14%,#0000 0deg,#ffe7b899 4deg,#fffaeef2 10deg,#ffe7b899 16deg,#0000 21deg,#0000 360deg),
+    conic-gradient(from 182deg at 96% -14%,#0000 0deg,#ffe7b899 4deg,#fffaeef2 10deg,#ffe7b899 16deg,#0000 21deg,#0000 360deg)}
+#hostStage.flash::after{opacity:1;transition:opacity .12s ease-in}
 #hostStage.on{opacity:1}#hostStage[hidden]{display:none}
-#hostCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:auto;cursor:pointer;
+#hostCv{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:auto;cursor:pointer;
   transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,0,.7,.4),opacity .7s}
 #hostStage.out{opacity:0;transition:opacity .7s .2s}
 #hostStage.out #hostCv{transform:translateY(6%) scale(.92);opacity:0}
-#hostTip{position:absolute;left:12px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0;pointer-events:none;white-space:nowrap;
+#hostTip{position:absolute;z-index:3;left:12px;bottom:calc(56px + env(safe-area-inset-bottom,0px));margin:0;pointer-events:none;white-space:nowrap;
   padding:7px 14px;border-radius:999px;font:800 13px/1 system-ui,sans-serif;color:#fff;background:#000b;animation:tipBlink 1.6s ease-in-out infinite}
 #hostTip[hidden]{display:none}
 @keyframes tipBlink{50%{opacity:.55}}
-#hostBtns{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;display:flex;gap:8px}
+#hostBtns{position:absolute;z-index:3;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;display:flex;gap:8px}
 #hostBtns button{pointer-events:auto;border:0;border-radius:999px;padding:8px 13px;font:800 13px/1 system-ui,sans-serif;color:#fff;background:#000a}
 #hostReplay{box-shadow:inset 0 0 0 1.5px var(--gold,#f5c84c)}
 #hostSrc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
