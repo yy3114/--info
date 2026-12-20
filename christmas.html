@@ -2925,7 +2925,7 @@ document.querySelectorAll(".omv").forEach(btn=>btn.onclick=e=>{e.stopPropagation
     if(sound){videoOpen=false;if(!window.songRestore())resume();}};
   const tip=$("#hostTip");
   // 主持人說話時墊一層輕輕的聖誕音樂（音量、淡入淡出已做在檔案裡，iPhone 不能用程式調音量）；與影片同步，主持人轉身離場即停
-  const WALK=30.7,mus=new Audio("media/host-bgm.mp3?v=2");mus.preload="auto";
+  const WALK=30.7,mus=new Audio("media/host-bgm.mp3?v=3");mus.preload="auto";
   const musGo=()=>{if(done||!sound||v.paused||v.currentTime>=WALK)return;try{mus.currentTime=v.currentTime;}catch(e){}mus.play().catch(()=>{});};
   const takeOver=()=>{sound=true;videoOpen=true;bgm.pause();window.songSuspend();tip.hidden=true;musGo();};   // 主持人說話時，背景音樂／點唱機先停
   // 帶聲音從頭說；手機若仍不允許（這一下不算數），退回靜音並繼續等下一次點擊
