@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>泌尿科聖誕特輯｜活動已結束</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#082a21;color:#f6efe2;font:17px/1.7 system-ui,"Noto Sans TC",sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+h1{font-size:26px;margin:0 0 12px;color:#f5c84c}p{margin:0 0 8px}small{color:#a9c2b6}.tree{font-size:54px}
+</style>
+</head>
+<body>
+<main><div class="tree" aria-hidden="true">🎄</div><h1>聖誕活動已結束</h1><p>本網站開放至 2026 年 12 月 31 日，<br>感謝您的參與！</p><p>麻豆新樓醫院泌尿科 敬祝 新年快樂</p><small>Merry Christmas &amp; Happy New Year</small></main>
+<script>
+/* 站主專屬連結：christmas.html?k=… → 比對雜湊，符合就記住這台裝置，之後不受期限限制 */
+(async()=>{const k=new URLSearchParams(location.search).get("k");if(!k||!crypto.subtle)return;
+  const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(h!=="ba5541f433c8732e1afc056bd30b481b7f9b213614cc0da9249b512659b13763")return;
+  try{localStorage.setItem("xmasOwner","1");}catch(e){return;}
+  location.replace("christmas.html");})();
+</script>
+</body>
+</html>
