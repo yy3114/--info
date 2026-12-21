@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每日小幫手</title>
+<meta name="theme-color" content="#e9d9b8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3e7cf; --card:#fbf3e1; --line:#8b6a43; --text:#3b2a1a; --muted:#7a6248;
+    --accent:#b5452b; --good:#4f7a3a; --gold:#c8963e; --ink:#2b1d12;
+  }
+  *{box-sizing:border-box}
+  html{background:#e9d9b8}
+  body{margin:0;color:var(--text);
+    font-family:"Noto Serif TC","Songti TC",serif;
+    padding:18px 14px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin-inline:auto;
+    background:
+      radial-gradient(circle at 20% 10%,rgba(255,255,255,.35),transparent 40%),
+      repeating-linear-gradient(0deg,rgba(120,90,50,.035) 0 2px,transparent 2px 4px),
+      var(--paper);
+    min-height:100vh;box-shadow:0 0 60px rgba(90,60,20,.25) inset}
+  .masthead{text-align:center;border-top:3px double var(--ink);border-bottom:3px double var(--ink);
+    padding:6px 0;margin-bottom:14px;font-family:"LXGW WenKai TC",serif}
+  .masthead b{font-size:26px;letter-spacing:.4em;font-weight:700;color:var(--ink)}
+  .masthead div{font-size:12px;color:var(--muted);letter-spacing:.2em}
+  h2{font-size:16px;color:var(--accent);font-weight:700;margin:0 0 10px;letter-spacing:.15em;
+    font-family:"LXGW WenKai TC",serif;border-bottom:1px dashed var(--line);padding-bottom:6px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:4px;padding:16px;margin-bottom:14px;
+    box-shadow:3px 3px 0 var(--line),inset 0 0 0 4px var(--card),inset 0 0 0 5px rgba(139,106,67,.4)}
+  .clock{display:flex;justify-content:center;align-items:flex-end;gap:6px;
+    font-family:"Courier New",monospace;font-size:58px;font-weight:700;line-height:1}
+  .clock .flip{background:linear-gradient(#3a2a1c 0 49%,#1f150c 51%);color:#f6e7c4;border-radius:6px;
+    padding:8px 10px;box-shadow:0 3px 0 #000a,inset 0 1px 0 #ffffff22;font-variant-numeric:tabular-nums;position:relative}
+  .clock .flip::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0008}
+  .clock .colon{color:var(--ink);font-size:44px;padding-bottom:12px}
+  .clock small{font-size:20px;padding:5px 6px}
+  .date{margin-top:12px;font-size:19px;text-align:center;font-family:"LXGW WenKai TC",serif;color:var(--ink)}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  #lunar{text-align:center}
+  .row{display:flex;align-items:center;gap:12px}
+  .between{justify-content:space-between}
+  .wx-now{font-size:46px;font-weight:900;color:var(--ink)}
+  .wx-icon{font-size:48px;line-height:1;filter:sepia(.55) saturate(1.2)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .pill{border:1px solid var(--line);border-radius:3px;padding:7px;text-align:center;font-size:13px;color:var(--muted);background:#f5e9cf}
+  .pill b{display:block;color:var(--ink);font-size:16px;margin-top:2px}
+  .days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+  .day{border:1px dashed var(--line);border-radius:3px;padding:8px 4px;text-align:center;font-size:13px;background:#f8eed8}
+  .day .i{font-size:22px;filter:sepia(.55)}
+  button,input,select{font:inherit;color:var(--text)}
+  button{background:#efe0bf;border:1.5px solid var(--line);border-radius:3px;padding:8px 12px;cursor:pointer;
+    box-shadow:2px 2px 0 var(--line);font-family:"LXGW WenKai TC",serif}
+  button.primary{background:var(--accent);color:#fbf3e1;border-color:#7a2c1a;box-shadow:2px 2px 0 #7a2c1a;font-weight:700}
+  button:active{transform:translate(2px,2px);box-shadow:none}
+  button:disabled{opacity:.7;cursor:default}
+  input,select{background:#fffaf0;border:1.5px solid var(--line);border-radius:3px;padding:7px 9px;width:100%}
+  input[type=time],input[type=number]{width:auto;font-family:"Courier New",monospace;font-weight:700}
+  .bar{height:16px;border:1.5px solid var(--line);background:#f5e9cf;border-radius:2px;overflow:hidden;margin:8px 0}
+  .bar>i{display:block;height:100%;width:0;transition:width .4s;
+    background:repeating-linear-gradient(45deg,var(--good) 0 8px,#6a9450 8px 16px)}
+  .banner{border-radius:3px;padding:12px;margin-bottom:14px;font-weight:700;display:none;
+    font-family:"LXGW WenKai TC",serif;border:2px solid;box-shadow:3px 3px 0 currentColor}
+  .banner.show{display:block;animation:wob .6s ease}
+  .banner.sleep{background:#e3dcef;color:#3d2f63}
+  .banner.move{background:#e1ecd2;color:#36552a}
+  @keyframes wob{0%{transform:rotate(-1deg) scale(.97)}60%{transform:rotate(.6deg)}100%{transform:none}}
+  .settings label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+  .note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px;border-top:1px dotted var(--line);padding-top:8px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  #cityResults button{display:block;width:100%;text-align:left;margin-top:6px}
+  .big{font-family:"Courier New",monospace;font-size:28px;color:var(--ink)}
+  .stamp{display:inline-block;border:2px solid var(--accent);color:var(--accent);padding:1px 8px;transform:rotate(-4deg);
+    font-family:"LXGW WenKai TC",serif;font-size:13px;letter-spacing:.1em;border-radius:3px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<header class="masthead"><b>每日小報</b><div id="mastDate">— 天氣 · 時辰 · 養生 —</div></header>
+
+<div id="bannerSleep" class="banner sleep"></div>
+<div id="bannerMove" class="banner move"></div>
+
+<!-- 時間 / 日期 -->
+<section class="card">
+  <div class="clock"><span class="flip" id="hh">--</span><span class="colon">:</span><span class="flip" id="mm">--</span><small class="flip" id="sec">--</small></div>
+  <div class="date" id="date"></div>
+  <div class="sub" id="lunar"></div>
+</section>
+
+<!-- 地點 / 天氣 -->
+<section class="card">
+  <div class="row between">
+    <h2 style="margin:0">📍 <span id="place">定位中…</span></h2>
+    <button id="btnCity" style="padding:4px 10px;font-size:13px;white-space:nowrap">換地點</button>
+  </div>
+  <div id="cityBox" class="hidden" style="margin-top:10px">
+    <div class="row">
+      <input id="cityInput" placeholder="輸入城市，例如：台中、Tokyo">
+      <button id="cityGo">搜尋</button>
+    </div>
+    <button id="useGps" style="margin-top:6px;width:100%">📡 使用目前位置</button>
+    <div id="cityResults"></div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <div class="wx-icon" id="wxIcon">⏳</div>
+    <div>
+      <div class="wx-now" id="wxTemp">--°</div>
+      <div class="sub" id="wxDesc">載入天氣中…</div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="pill">體感<b id="wxFeel">--</b></div>
+    <div class="pill">濕度<b id="wxHum">--</b></div>
+    <div class="pill">降雨機率<b id="wxRain">--</b></div>
+    <div class="pill">風速<b id="wxWind">--</b></div>
+    <div class="pill">紫外線<b id="wxUv">--</b></div>
+    <div class="pill">日落<b id="wxSun">--</b></div>
+  </div>
+  <div class="days" id="wxDays"></div>
+  <div class="note" id="wxTip"></div>
+</section>
+
+<!-- 運動 -->
+<section class="card">
+  <h2>🏃 本週運動（目標 <span id="goalTxt">150</span> 分鐘）</h2>
+  <div class="row between"><b id="weekMin" class="big">0 分</b><span class="sub" id="weekLeft"></span></div>
+  <div class="bar"><i id="weekBar"></i></div>
+  <div class="chips">
+    <button data-add="10">+10 分</button>
+    <button data-add="20">+20 分</button>
+    <button data-add="30">+30 分</button>
+    <button data-add="60">+60 分</button>
+    <button id="undo">↩︎ 復原</button>
+  </div>
+  <div class="sub" id="todayMin" style="margin-top:8px"></div>
+  <div class="sub" id="sitTimer" style="margin-top:4px"></div>
+  <button id="stood" style="margin-top:8px;width:100%">✅ 我剛起身活動了（重設久坐計時）</button>
+</section>
+
+<!-- 睡眠 -->
+<section class="card">
+  <h2>🌙 早睡</h2>
+  <div class="row between">
+    <div>
+      <div class="sub">目標就寢</div>
+      <b id="bedTxt" class="big">23:00</b>
+    </div>
+    <div style="text-align:right">
+      <div class="sub">距離就寢</div>
+      <b id="bedLeft" class="big">--</b>
+    </div>
+  </div>
+  <div class="sub" id="sleepHrs" style="margin-top:6px"></div>
+</section>
+
+<!-- 設定 -->
+<section class="card settings">
+  <h2>⚙️ 設定</h2>
+  <label>就寢時間 <input type="time" id="setBed" value="23:00"></label>
+  <label>起床時間 <input type="time" id="setWake" value="06:30"></label>
+  <label>睡前提醒（分鐘前） <input type="number" id="setLead" min="5" max="120" step="5" value="30"></label>
+  <label>久坐提醒間隔（分鐘） <input type="number" id="setSit" min="15" max="180" step="5" value="50"></label>
+  <label>每週運動目標（分鐘） <input type="number" id="setGoal" min="30" max="600" step="10" value="150"></label>
+  <button class="primary" id="btnNotify" style="width:100%;margin-top:6px">🔔 開啟系統通知</button>
+  <div class="note">
+    依據：WHO 2020 身體活動指引——成人每週中強度 150–300 分鐘（或高強度 75–150 分鐘），並減少久坐；AASM/SRS 共識——成人每晚睡眠 ≥7 小時。<br>
+    提醒只在此頁面開著時運作（瀏覽器限制）；手機建議「加入主畫面」並保持開啟，或另設系統鬧鐘作備援。資料只存在本機瀏覽器。
+  </div>
+</section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const LS = {
+    get:(k,d)=>{try{const v=localStorage.getItem('daily:'+k);return v==null?d:JSON.parse(v)}catch{return d}},
+    set:(k,v)=>localStorage.setItem('daily:'+k,JSON.stringify(v))
+  };
+  const pad = n => String(n).padStart(2,'0');
+  const W = ['日','一','二','三','四','五','六'];
+
+  /* ---------- 設定 ---------- */
+  const cfg = Object.assign({bed:'23:00',wake:'06:30',lead:30,sit:50,goal:150}, LS.get('cfg',{}));
+  const bind = (id,key,num) => {
+    const el=$(id); el.value=cfg[key];
+    el.addEventListener('change',()=>{cfg[key]=num?Math.max(1,+el.value||cfg[key]):el.value;LS.set('cfg',cfg);renderAll();});
+  };
+  bind('setBed','bed');bind('setWake','wake');bind('setLead','lead',1);bind('setSit','sit',1);bind('setGoal','goal',1);
+
+  /* ---------- 通知 ---------- */
+  const canNotify = 'Notification' in window;
+  const updNotifyBtn = () => {
+    const b=$('btnNotify');
+    if(!canNotify){b.textContent='此瀏覽器不支援系統通知（仍會顯示頁面橫幅）';b.disabled=true;return;}
+    if(Notification.permission==='granted'){b.textContent='🔔 系統通知已開啟';b.disabled=true;}
+    else if(Notification.permission==='denied'){b.textContent='通知被封鎖，請到瀏覽器設定開啟';b.disabled=true;}
+  };
+  $('btnNotify').onclick = async()=>{ if(canNotify){await Notification.requestPermission();updNotifyBtn();} };
+  updNotifyBtn();
+  const notify = (title,body,tag) => {
+    if(canNotify && Notification.permission==='granted'){
+      try{ new Notification(title,{body,tag}); }catch(e){}
+    }
+    if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  };
+
+  /* ---------- 時鐘 ---------- */
+  const tick = () => {
+    const d=new Date();
+    $('hh').textContent=pad(d.getHours());$('mm').textContent=pad(d.getMinutes());
+    $('sec').textContent=pad(d.getSeconds());
+    $('date').textContent=`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日　星期${W[d.getDay()]}`;
+    try{
+      const lunar=new Intl.DateTimeFormat('zh-TW-u-ca-chinese',{month:'long',day:'numeric'}).format(d);
+      const roc=d.getFullYear()-1911;
+      $('lunar').textContent=`民國 ${roc} 年 · 農曆 ${lunar} · ${Intl.DateTimeFormat().resolvedOptions().timeZone}`;
+    }catch{ $('lunar').textContent=`民國 ${d.getFullYear()-1911} 年`; }
+  };
+
+  /* ---------- 天氣（Open-Meteo，免金鑰） ---------- */
+  const WMO = {0:['☀️','晴'],1:['🌤️','大致晴'],2:['⛅','多雲'],3:['☁️','陰'],45:['🌫️','霧'],48:['🌫️','霧淞'],
+    51:['🌦️','毛毛雨'],53:['🌦️','毛毛雨'],55:['🌧️','濃毛毛雨'],56:['🌧️','凍毛毛雨'],57:['🌧️','凍毛毛雨'],
+    61:['🌧️','小雨'],63:['🌧️','中雨'],65:['🌧️','大雨'],66:['🌧️','凍雨'],67:['🌧️','凍雨'],
+    71:['🌨️','小雪'],73:['🌨️','中雪'],75:['❄️','大雪'],77:['🌨️','雪粒'],
+    80:['🌦️','陣雨'],81:['🌧️','強陣雨'],82:['⛈️','豪大陣雨'],85:['🌨️','陣雪'],86:['❄️','強陣雪'],
+    95:['⛈️','雷雨'],96:['⛈️','雷雨夾冰雹'],99:['⛈️','強雷雨夾冰雹']};
+  const wmo = c => WMO[c] || ['🌡️','—'];
+  let loc = LS.get('loc', null);
+  let lastWx = 0;
+
+  async function loadWeather(){
+    if(!loc) return;
+    $('place').textContent = loc.name;
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}`+
+      `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day`+
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunset`+
+      `&timezone=auto&forecast_days=4`;
+    try{
+      const r = await fetch(u); if(!r.ok) throw 0;
+      const j = await r.json(), c=j.current, dl=j.daily;
+      const [ic,ds]=wmo(c.weather_code);
+      $('wxIcon').textContent = (c.is_day===0 && c.weather_code<=1)?'🌙':ic;
+      $('wxTemp').textContent = Math.round(c.temperature_2m)+'°';
+      $('wxDesc').textContent = `${ds} · ${Math.round(dl.temperature_2m_min[0])}° / ${Math.round(dl.temperature_2m_max[0])}°`;
+      $('wxFeel').textContent = Math.round(c.apparent_temperature)+'°';
+      $('wxHum').textContent = c.relative_humidity_2m+'%';
+      $('wxRain').textContent = (dl.precipitation_probability_max[0]??'--')+'%';
+      $('wxWind').textContent = Math.round(c.wind_speed_10m)+' km/h';
+      $('wxUv').textContent = dl.uv_index_max[0]!=null?dl.uv_index_max[0].toFixed(0):'--';
+      $('wxSun').textContent = dl.sunset[0]?dl.sunset[0].slice(11,16):'--';
+      $('wxDays').innerHTML = dl.time.map((t,i)=>{
+        const dd=new Date(t+'T00:00'); const lab=i===0?'今天':'週'+W[dd.getDay()];
+        return `<div class="day">${lab}<div class="i">${wmo(dl.weather_code[i])[0]}</div>${Math.round(dl.temperature_2m_min[i])}–${Math.round(dl.temperature_2m_max[i])}°<br><span class="sub">☔${dl.precipitation_probability_max[i]??'-'}%</span></div>`;
+      }).join('');
+      // 運動建議
+      const rain=dl.precipitation_probability_max[0]||0, t=c.apparent_temperature, uv=dl.uv_index_max[0]||0;
+      let tip = rain>=60 ? '今天降雨機率高，適合室內運動（快走樓梯、阻力訓練、飛輪）。'
+        : t>=32 ? '體感偏熱，戶外運動選清晨或傍晚，注意補水。'
+        : t<=12 ? '天氣偏冷，充分暖身再運動；心血管疾病者避免清晨驟冷時段劇烈運動。'
+        : '天氣適合戶外運動。';
+      if(uv>=8) tip += ' 紫外線很強，中午避免曝曬。';
+      $('wxTip').textContent = '💡 '+tip;
+      lastWx = Date.now();
+    }catch(e){
+      $('wxDesc').textContent='天氣載入失敗，稍後自動重試';
+    }
+  }
+
+  async function reverseName(lat,lon){
+    try{
+      const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=zh-Hant`);
+      const j=await r.json();
+      return [j.principalSubdivision,j.city||j.locality].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' ')||'目前位置';
+    }catch{ return `目前位置 (${lat.toFixed(2)}, ${lon.toFixed(2)})`; }
+  }
+  function useGps(){
+    if(!navigator.geolocation){ fallback(); return; }
+    $('place').textContent='定位中…';
+    navigator.geolocation.getCurrentPosition(async p=>{
+      const {latitude:lat,longitude:lon}=p.coords;
+      loc={lat,lon,name:await reverseName(lat,lon),gps:true}; LS.set('loc',loc);
+      $('cityBox').classList.add('hidden'); loadWeather();
+    }, fallback, {timeout:10000,maximumAge:30*60*1000});
+  }
+  function fallback(){
+    if(!loc){ loc={lat:25.033,lon:121.565,name:'台北市（預設）'}; }
+    loadWeather();
+  }
+  $('btnCity').onclick=()=>$('cityBox').classList.toggle('hidden');
+  $('useGps').onclick=useGps;
+  const searchCity = async()=>{
+    const q=$('cityInput').value.trim(); if(!q) return;
+    $('cityResults').innerHTML='<div class="sub" style="margin-top:6px">搜尋中…</div>';
+    try{
+      const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=zh`);
+      const j=await r.json();
+      if(!j.results){ $('cityResults').innerHTML='<div class="sub" style="margin-top:6px">找不到，試試英文名</div>'; return; }
+      $('cityResults').innerHTML='';
+      j.results.forEach(x=>{
+        const b=document.createElement('button');
+        b.textContent=[x.name,x.admin1,x.country].filter(Boolean).join('，');
+        b.onclick=()=>{loc={lat:x.latitude,lon:x.longitude,name:x.name+(x.admin1&&x.admin1!==x.name?'（'+x.admin1+'）':'')};
+          LS.set('loc',loc);$('cityBox').classList.add('hidden');$('cityResults').innerHTML='';loadWeather();};
+        $('cityResults').appendChild(b);
+      });
+    }catch{ $('cityResults').innerHTML='<div class="sub">搜尋失敗</div>'; }
+  };
+  $('cityGo').onclick=searchCity;
+  $('cityInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchCity();});
+
+  /* ---------- 運動紀錄 ---------- */
+  const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const weekStart = d => { const x=new Date(d); const w=(x.getDay()+6)%7; x.setDate(x.getDate()-w); x.setHours(0,0,0,0); return x; }; // 週一起算
+  let log = LS.get('log',{}); // {YYYY-MM-DD: minutes}
+  let hist = [];
+  const weekTotal = () => { const s=weekStart(new Date()); let t=0;
+    for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);t+=log[dayKey(d)]||0;} return t; };
+  function renderExercise(){
+    const t=weekTotal(), g=cfg.goal, today=log[dayKey(new Date())]||0;
+    $('goalTxt').textContent=g;
+    $('weekMin').textContent=t+' 分';
+    $('weekBar').style.width=Math.min(100,t/g*100)+'%';
+    $('weekBar').style.filter=t>=g?'none':'sepia(.6) hue-rotate(-30deg)';
+    const left=g-t, daysLeft=7-((new Date().getDay()+6)%7);
+    $('weekLeft').innerHTML = left<=0?'<span class="stamp">本週達標</span>':`還差 ${left} 分 · 約每天 ${Math.ceil(left/daysLeft)} 分`;
+    $('todayMin').textContent=`今天已運動 ${today} 分鐘`;
+  }
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+    const k=dayKey(new Date()), n=+b.dataset.add; log[k]=(log[k]||0)+n; hist.push([k,n]);
+    // 清掉 60 天前的資料
+    const cut=new Date(); cut.setDate(cut.getDate()-60); for(const key in log){ if(key<dayKey(cut)) delete log[key]; }
+    LS.set('log',log); resetSit(); renderExercise();
+  });
+  $('undo').onclick=()=>{ const h=hist.pop(); if(!h) return; log[h[0]]=Math.max(0,(log[h[0]]||0)-h[1]); LS.set('log',log); renderExercise(); };
+
+  /* ---------- 久坐提醒 ---------- */
+  let sitStart = LS.get('sitStart', Date.now());
+  function resetSit(){ sitStart=Date.now(); LS.set('sitStart',sitStart); $('bannerMove').classList.remove('show'); }
+  $('stood').onclick=resetSit;
+  const toMin = s => { const [h,m]=s.split(':').map(Number); return h*60+m; };
+  const nowMin = () => { const d=new Date(); return d.getHours()*60+d.getMinutes(); };
+  // 是否在睡眠時段（就寢～起床）
+  const inSleep = () => { const n=nowMin(), b=toMin(cfg.bed), w=toMin(cfg.wake);
+    return b<w ? (n>=b&&n<w) : (n>=b||n<w); };
+  let sitNotified=false;
+  function checkSit(){
+    if(inSleep()){ $('sitTimer').textContent='睡眠時段，久坐提醒暫停'; return; }
+    // 頁面被關閉過太久（>3 小時）就重新起算
+    if(Date.now()-sitStart>3*3600e3){ resetSit(); }
+    const mins=Math.floor((Date.now()-sitStart)/60000), rest=cfg.sit-mins;
+    $('sitTimer').textContent = rest>0 ? `⏱️ 已坐 ${mins} 分，${rest} 分後提醒起身` : `⏱️ 已坐 ${mins} 分`;
+    if(rest<=0){
+      const b=$('bannerMove'); b.innerHTML='🚶 坐超過 '+cfg.sit+' 分鐘了！起來走 2–3 分鐘、伸展或喝水吧。';
+      b.classList.add('show');
+      if(!sitNotified){ notify('該起身活動了','已連續坐 '+mins+' 分鐘，起來動 2–3 分鐘。','move'); sitNotified=true; }
+    } else sitNotified=false;
+  }
+
+  /* ---------- 早睡提醒 ---------- */
+  function checkSleep(){
+    const n=nowMin(), b=toMin(cfg.bed), w=toMin(cfg.wake);
+    $('bedTxt').textContent=cfg.bed;
+    let diff=(b-n+1440)%1440; // 距就寢分鐘
+    const sleepLen=((w-b+1440)%1440)/60;
+    $('sleepHrs').textContent = `預計睡眠 ${sleepLen.toFixed(1)} 小時` + (sleepLen<7?' ⚠️ 少於建議的 7 小時，考慮提早就寢':' ✓');
+    const banner=$('bannerSleep'), today=dayKey(new Date());
+    if(inSleep()){
+      $('bedLeft').textContent='該睡了';
+      banner.innerHTML='😴 已過就寢時間（'+cfg.bed+'）。放下手機，關燈睡覺吧。';
+      banner.classList.add('show');
+      if(LS.get('sleepNotified')!==today+'b'){ notify('就寢時間到了','現在 '+pad(Math.floor(n/60))+':'+pad(n%60)+'，該上床睡覺了。','sleep'); LS.set('sleepNotified',today+'b'); }
+    } else {
+      $('bedLeft').textContent = diff>=60 ? `${Math.floor(diff/60)} 時 ${diff%60} 分` : `${diff} 分`;
+      if(diff<=cfg.lead){
+        banner.innerHTML=`🌙 還有 ${diff} 分鐘就寢：調暗燈光、停止咖啡因與螢幕、準備睡前梳洗。`;
+        banner.classList.add('show');
+        if(LS.get('sleepNotified')!==today+'a'){ notify('準備睡覺','距離就寢 '+diff+' 分鐘，開始放鬆、遠離螢幕。','sleep'); LS.set('sleepNotified',today+'a'); }
+      } else banner.classList.remove('show');
+    }
+  }
+
+  function renderAll(){ renderExercise(); checkSit(); checkSleep(); }
+
+  /* ---------- 啟動 ---------- */
+  tick(); renderAll();
+  setInterval(tick,1000);
+  setInterval(renderAll,30000);
+  setInterval(()=>{ if(Date.now()-lastWx>20*60e3) loadWeather(); },60000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ tick(); renderAll(); if(Date.now()-lastWx>20*60e3) loadWeather(); }});
+  if(loc){ loadWeather(); if(loc.gps) useGps(); } else useGps();
+})();
+</script>
+</body>
+</html>
