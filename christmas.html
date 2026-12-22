@@ -2690,7 +2690,7 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
 // 動畫圖示旁、以及打開動畫後上方的歌曲播放鍵：靈魂伴侶＝〈懸崖上的花〉、聖誕祝福＝〈聖誕祝福到你身旁〉
 // 一次只放一首；播放時背景音樂暫停，其他影音開始就自動停
 {
-  const SONGS={cliff:{src:"media/cliff-flower.mp3?v=2",re:/Soulmate/},bless:{src:"media/blessing.mp3?v=1",re:/ChristianXmas/}};
+  const SONGS={cliff:{src:"media/cliff-flower.mp3?v=3",re:/Soulmate/},bless:{src:"media/blessing.mp3?v=1",re:/ChristianXmas/}};
   const au=new Audio();au.preload="auto";au.loop=false;const pill=$("#animSong");let cur=null,want=null;
   const btnsOf=k=>[...document.querySelectorAll(`.song-btn[data-song="${k}"]`),...(pill.dataset.song===k?[pill]:[])];
   const paint=()=>{document.querySelectorAll(".song-btn,#animSong").forEach(b=>{const on=cliffOn&&b.dataset.song===cur;
