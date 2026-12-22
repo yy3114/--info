@@ -858,6 +858,7 @@ video{
   background:transparent;color:#5a4a42;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;cursor:pointer}   /* 小、透明，放在動畫畫面最下面 */
 #animDialog .song-pill b{font-size:10px}
 #animDialog .song-pill[hidden]{display:none}
+#animDialog .song-row{flex:none;align-self:center;display:flex;gap:8px}
 #animDialog .song-pill[aria-pressed="true"]{border-color:#e0457a;color:#e0457a}
 .song-btn.loading,#animDialog .song-pill.loading{animation:none}
 .song-btn.loading span,#animDialog .song-pill.loading b{display:block;width:10px;height:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;font-size:0;translate:0 0;animation:spin .8s linear infinite}
@@ -1073,7 +1074,8 @@ setTimeout(()=>document.documentElement.classList.remove("hostwait"),5000);   /*
   </div>
   <div class="astage"><iframe id="animFrame" title="聖誕動畫" allow="autoplay; fullscreen"></iframe>
   </div>
-  <button type="button" class="song-pill" id="animSong" hidden aria-pressed="false" aria-label="播放音樂"><b>▶</b>音樂</button>   <!-- 靈魂伴侶、聖誕祝福：最下面的音樂鍵 -->
+  <div class="song-row"><button type="button" class="song-pill" id="animSong" hidden aria-pressed="false" aria-label="播放音樂"><b>▶</b>音樂</button>   <!-- 靈魂伴侶、聖誕祝福：最下面的音樂鍵 -->
+  <button type="button" class="song-pill omv" id="animMV" data-mv="cliff" hidden aria-label="播放〈懸崖上的花〉MV"><b>▶</b>MV</button></div>   <!-- 靈魂伴侶：〈懸崖上的花〉MV -->
 </dialog>
 
 <script>
@@ -2742,7 +2744,7 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
     load(w.k);au.currentTime=w.t;cliffOn=true;bgm.pause();paint();
     au.play().catch(()=>{cliffOn=false;paint();resume();});return true;};
 
-  window.songPill=anim=>{const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k||k==="bless";/* 聖誕祝福用動畫自己控制列上的 ♪ 音樂鍵（與播放鍵同列） */if(k){pill.dataset.song=k;window.songPreload(k);}paint();};
+  window.songPill=anim=>{const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k||k==="bless";/* 聖誕祝福用動畫自己控制列上的 ♪ 音樂鍵（與播放鍵同列） */if(k){pill.dataset.song=k;window.songPreload(k);}$("#animMV").hidden=k!=="cliff";paint();};
   $("#tab-anim").addEventListener("click",()=>window.songPreload("cliff"));
   au.addEventListener("playing",()=>busy(false));
   au.addEventListener("waiting",()=>{if(cliffOn)busy(true);});
@@ -2905,7 +2907,7 @@ document.querySelectorAll("[data-video]").forEach(button=>{
 });
 // MV：拆禮物畫面《最美的禮物就是你》；《聖誕祝福到你身旁》在動畫控制列「♪ 音樂」旁的「▶ MV」（動畫頁傳 xmasMV 過來）
 // 都疊在原畫面上播放，關掉回到原畫面；同一時間只有一個聲音
-const MVS={gift:{t:"🎵 最美的禮物就是你",c:1},bless:{t:"🎵 聖誕祝福到你身旁",c:3}};
+const MVS={gift:{t:"🎵 最美的禮物就是你",c:1},bless:{t:"🎵 聖誕祝福到你身旁",c:3},cliff:{t:"🎵 懸崖上的花",c:5}};
 let mvAnim=false;   // MV 從動畫畫面打開：關閉後回到動畫，背景音樂不接回（動畫裡的歌由使用者再按播放）
 window.openMV=async k=>{const m=MVS[k];
   if($("#openDialog").open){mvOn=true;giftAu.pause();}             // 拆禮物畫面：只停拆禮物音樂，關閉 MV 再接回
