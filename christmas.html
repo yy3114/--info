@@ -2968,7 +2968,7 @@ document.querySelectorAll("[data-video]").forEach(button=>{
 });
 // MV：拆禮物畫面《最美的禮物就是你》；《聖誕祝福到你身旁》在動畫控制列「♪ 音樂」旁的「▶ MV」（動畫頁傳 xmasMV 過來）
 // 都疊在原畫面上播放，關掉回到原畫面；同一時間只有一個聲音
-const MVS={gift:{t:"🎵 最美的禮物就是你",c:6},bless:{t:"🎵 聖誕祝福到你身旁",c:7},cliff:{t:"🎵 懸崖上的花",c:8}};   // 三支 MV 各有專屬外框（6–8），不與影片分頁 1–5 重複
+const MVS={gift:{t:"🎵 最美的禮物就是你",c:6},bless:{t:"🎵 聖誕祝福到你身旁",c:7},cliff:{t:"🎵 懸崖上的花",c:8,v:2}};   // 三支 MV 各有專屬外框（6–8），不與影片分頁 1–5 重複
 let mvAnim=false;   // MV 從動畫畫面打開：關閉後回到動畫，背景音樂不接回（動畫裡的歌由使用者再按播放）
 window.openMV=async k=>{const m=MVS[k];
   if($("#openDialog").open){mvOn=true;giftAu.pause();}             // 拆禮物畫面：只停拆禮物音樂，關閉 MV 再接回
@@ -2976,7 +2976,7 @@ window.openMV=async k=>{const m=MVS[k];
   else{bgm.pause();window.songSuspend();}
   videoOpen=true;
   $("#videoTitle").textContent=m.t;$("#videoError").textContent="";
-  player.poster=`media/mv-${k}.webp`;player.src=`media/mv-${k}.mp4`;
+  const q=m.v?"?v="+m.v:"";player.poster=`media/mv-${k}.webp${q}`;player.src=`media/mv-${k}.mp4${q}`;
   $("#videoDialog").className="xcard-"+m.c;$("#vdeco").style.backgroundImage=CARD_ART[m.c].bg;$("#vdeco").innerHTML=CARD_ART[m.c].art;
   $("#videoDialog").showModal();
   try{await player.play()}catch(e){if(e&&e.name==="NotAllowedError")$("#videoError").textContent="請按影片中的播放鍵開始。";}
