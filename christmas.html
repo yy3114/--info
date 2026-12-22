@@ -2744,8 +2744,7 @@ $("#bonusDialog").addEventListener("close",()=>{const a=$("#bonusAudio");a.pause
     load(w.k);au.currentTime=w.t;cliffOn=true;bgm.pause();paint();
     au.play().catch(()=>{cliffOn=false;paint();resume();});return true;};
 
-  window.songPill=anim=>{const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k||k==="bless";/* 聖誕祝福用動畫自己控制列上的 ♪ 音樂鍵（與播放鍵同列） */if(k){pill.dataset.song=k;window.songPreload(k);}$("#animMV").hidden=k!=="cliff";paint();};
-  $("#tab-anim").addEventListener("click",()=>window.songPreload("cliff"));
+  window.songPill=anim=>{const k=Object.keys(SONGS).find(k=>SONGS[k].re.test(anim));pill.hidden=!k||k==="bless"||k==="cliff";/* 靈魂伴侶只留 ▶ MV *//* 聖誕祝福用動畫自己控制列上的 ♪ 音樂鍵（與播放鍵同列） */if(k){pill.dataset.song=k;if(k!=="cliff")window.songPreload(k);}$("#animMV").hidden=k!=="cliff";paint();};
   au.addEventListener("playing",()=>busy(false));
   au.addEventListener("waiting",()=>{if(cliffOn)busy(true);});
   au.addEventListener("error",()=>{busy(false);if(cliffOn){cliffOn=false;paint();}});
