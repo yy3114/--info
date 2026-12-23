@@ -1644,8 +1644,9 @@ const cnNum=n=>{const d="零一二三四五六七八九";if(n<10)return d[n];if(
 const nameOf=(pz,no)=>pz.solid||!no?pz.n:`${pz.n}（第${cnNum(no)}${pz.u}）`;
 const noteOf=(pz,no)=>pz.d;
 let unwrapBusy=false;
+// 本輪只要有抽到實體就一直保留提示（不被後面打開的虛擬獎品蓋掉）；showClaim(null) 才清除
 function showClaim(pz){let ch=$("#claimHint");if(!ch){ch=document.createElement("p");ch.id="claimHint";ch.style.cssText="color:#c62b34;font-weight:700;margin:8px 0 0;font-size:14px";$("#prizeNote").after(ch);}
-  ch.textContent=pz.solid?"":"📸 請截圖此畫面，向葉醫師領取獎品";}
+  if(!pz)ch.textContent="";else if(!pz.solid)ch.textContent="📸 請截圖此畫面，向葉醫師領取獎品";}
 async function unwrap(){
   if(unwrapBusy){toast("禮物準備中，請稍等一下 🎁",1500);return;}
   if(!bagGifts){if(giftsGot>=NEED){toast("3 個禮物都拆完囉！聖誕快樂 🎄",3000);return;}
@@ -1658,7 +1659,7 @@ async function unwrap(){
   const d=$("#openDialog"),st=$("#ostage");let left=n;
   st.style.setProperty("--n",n);st.innerHTML="";
   const cols=[...BOXC.keys()].sort(()=>Math.random()-.5);
-  $("#prizeName").textContent="";$("#prizeNote").textContent="";showClaim({solid:1});$("#againGift").hidden=true;$("#pzoom").classList.remove("on");
+  $("#prizeName").textContent="";$("#prizeNote").textContent="";showClaim(null);$("#againGift").hidden=true;$("#pzoom").classList.remove("on");
   $("#openHint").textContent=physSoldOut?"實體獎品已全部抽完！接下來只會出虛擬獎品 🎁":n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],no=ROUND_NO[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
     b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f bt"></i><i class="f in"></i><i class="h hb"></i><i class="h hf"></i><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
