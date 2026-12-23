@@ -1654,6 +1654,7 @@ async function unwrap(){
   const n=Math.min(3,bagGifts);bagGifts-=n;showBag();
   // 點下去立刻打開禮盒畫面，後台回應前顯示「準備中」，不讓人以為沒反應
   {const d0=$("#openDialog");$("#ostage").innerHTML="";$("#openHint").textContent="禮物準備中…";
+    $("#prizeName").textContent="";$("#prizeNote").textContent="";showClaim(null);$("#againGift").hidden=true;$("#pzoom").classList.remove("on");   // 清掉上一輪的獎品，避免準備中還顯示舊結果
     if(!d0.open){d0.showModal();giftMusic(true);}}
   unwrapBusy=true;let ks;try{ks=await pickPrizesAsync(n);}finally{unwrapBusy=false;}
   const d=$("#openDialog"),st=$("#ostage");let left=n;
