@@ -1596,6 +1596,7 @@ function apiCall(params){return new Promise((res,rej)=>{
 const wpick=pool=>{const tot=pool.reduce((a,i)=>a+(PRIZES[i].w??1),0);let r=Math.random()*tot,k=pool[pool.length-1];
   for(const i of pool){r-=PRIZES[i].w??1;if(r<0){k=i;break;}}return k;};
 // 與 pickPrizes 相同規則；實體由後台決定：後台連不上或冷卻中，這一輪只出虛擬獎品
+let physSoldOut=false;
 async function pickPrizesAsync(n){
   if(!PRIZE_API)return pickPrizes(n);
   let rd=null;try{rd=await apiCall({action:"round",device:devId()});}catch(e){rd=null;}
@@ -1616,6 +1617,7 @@ async function pickPrizesAsync(n){
     }
     out.push(k);
   }
+  if(stock)physSoldOut=PRIZES.every(p=>p.solid||(stock[p.key]??0)<=0);
   lastPrize=out[out.length-1];return out;}
 // 禮盒外觀隨機：顏色、尺寸、花紋、緞帶樣式（同一輪不重複顏色）
 const BOXC=[["#d42a36","#e8434f","#f6cf63"],["#1f8a50","#35ad6c","#f6cf63"],["#2e58b8","#4a7ae0","#f2f4f7"],["#7b3fb0","#9659cc","#f6cf63"],
@@ -1655,7 +1657,7 @@ async function unwrap(){
   st.style.setProperty("--n",n);st.innerHTML="";
   const cols=[...BOXC.keys()].sort(()=>Math.random()-.5);
   $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;$("#pzoom").classList.remove("on");
-  $("#openHint").textContent=n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
+  $("#openHint").textContent=physSoldOut?"實體獎品已全部抽完！接下來只會出虛擬獎品 🎁":n>1?`點禮盒，一個一個打開！（共 ${n} 個）`:"點禮盒打開！";
   ks.forEach(k=>{const pz=PRIZES[k],no=ROUND_NO[k],b=document.createElement("button");b.type="button";b.className="oslot";b.setAttribute("aria-label","打開禮盒");
     b.innerHTML=`<div class="prize${pz.solid?' solid':''}"><div class="p3d">${(pz.solid?[0]:[0,1,2,3,4,5,6,7]).map(z=>`<div class="ly" style="transform:translateZ(${-z*1.1}px)"${z?' aria-hidden="true"':''}>${pz.svg}</div>`).join("")}</div></div><div class="obox" aria-hidden="true"><div class="cube"><i class="f bt"></i><i class="f in"></i><i class="h hb"></i><i class="h hf"></i><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><div class="lid"><i class="f fr"></i><i class="f bk"></i><i class="f rt"></i><i class="f lf"></i><i class="f tp"></i></div></div><b class="bow"></b></div><p class="sname">${pz.n}</p>`;
     b.onclick=()=>{
