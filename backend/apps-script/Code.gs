@@ -13,7 +13,7 @@
 
 var SHEET_STOCK = "庫存";
 var SHEET_DEV = "裝置";
-var COOL_ROUNDS = 15;   // 中一樣實體後，之後連續 15 輪不再出實體
+var COOL_ROUNDS = 10;   // 中一樣實體後，之後連續 10 輪不再出實體
 
 // 第一次使用時手動執行一次：建立分頁、填入獎品數量（之後要改數量直接改試算表即可）
 function setup() {
