@@ -1580,6 +1580,43 @@ function pickPrizes(n){const out=[];ROUND_NO={};
     }}
   if(out.some(i=>!PRIZES[i].solid))realGot=true;
   lastPrize=out[out.length-1];return out;}
+// ===== 實體獎品後台（Apps Script，見 backend/apps-script/README.md）=====
+// 留空＝沿用本機記數；填入部署後的 /exec 網址即改用全站共用的庫存與冷卻
+const PRIZE_API="";
+const devId=()=>{try{let d=localStorage.getItem("xmasDev");if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("xmasDev",d);}return d;}catch(e){return "anon"+Math.random().toString(36).slice(2);}};
+// JSONP：用 script 標籤呼叫後台，不需要跨網域設定；8 秒沒回應就視為連不上
+function apiCall(params){return new Promise((res,rej)=>{
+  const cb="xmasCb"+Math.random().toString(36).slice(2),s=document.createElement("script");
+  const q=new URLSearchParams({...params,callback:cb});
+  const t=setTimeout(()=>{done();rej(new Error("timeout"));},8000);
+  const done=()=>{clearTimeout(t);delete window[cb];s.remove();};
+  window[cb]=d=>{done();res(d);};
+  s.onerror=()=>{done();rej(new Error("network"));};
+  s.src=PRIZE_API+"?"+q;document.head.appendChild(s);});}
+const wpick=pool=>{const tot=pool.reduce((a,i)=>a+(PRIZES[i].w??1),0);let r=Math.random()*tot,k=pool[pool.length-1];
+  for(const i of pool){r-=PRIZES[i].w??1;if(r<0){k=i;break;}}return k;};
+// 與 pickPrizes 相同規則；實體由後台決定：後台連不上或冷卻中，這一輪只出虛擬獎品
+async function pickPrizesAsync(n){
+  if(!PRIZE_API)return pickPrizes(n);
+  let rd=null;try{rd=await apiCall({action:"round",device:devId()});}catch(e){rd=null;}
+  const stock=rd&&rd.ok?{...rd.stock}:null;let noPhys=!stock||rd.blocked;
+  const out=[];ROUND_NO={};let guard=0;
+  for(let m=0;m<n&&guard++<20;m++){
+    const realOut=realGot||out.some(i=>!PRIZES[i].solid);
+    const pool=PRIZES.map((p,i)=>i).filter(i=>{const p=PRIZES[i];
+      if(out.includes(i))return false;
+      if(!p.solid){if(noPhys||realOut||(stock[p.key]??0)<=0)return false;}
+      return m||i!==lastPrize||PRIZES.length<=n;});
+    if(!pool.length)break;
+    const k=wpick(pool),p=PRIZES[k];
+    if(!p.solid){
+      let c={ok:false};try{c=await apiCall({action:"claim",device:devId(),key:p.key});}catch(e){}
+      if(!c.ok){if(c.reason==="cooldown")noPhys=true;else stock[p.key]=0;m--;continue;}   // 搶不到：這一樣本輪不再出，重抽
+      ROUND_NO[k]=c.no;realGot=true;
+    }
+    out.push(k);
+  }
+  lastPrize=out[out.length-1];return out;}
 // 禮盒外觀隨機：顏色、尺寸、花紋、緞帶樣式（同一輪不重複顏色）
 const BOXC=[["#d42a36","#e8434f","#f6cf63"],["#1f8a50","#35ad6c","#f6cf63"],["#2e58b8","#4a7ae0","#f2f4f7"],["#7b3fb0","#9659cc","#f6cf63"],
   ["#e46a9a","#f28cb4","#ffffff"],["#16908e","#2bb3ad","#f2f4f7"],["#e0a81e","#f0c03e","#c62b34"],["#f1ede4","#fffdf8","#c62b34"],
@@ -1604,11 +1641,14 @@ function boxLook(ci){const[c,c2,rb]=BOXC[ci],R=(a,b)=>a+Math.round(Math.random()
 const cnNum=n=>{const d="零一二三四五六七八九";if(n<10)return d[n];if(n<20)return "十"+(n%10?d[n%10]:"");return d[Math.floor(n/10)]+"十"+(n%10?d[n%10]:"");};
 const nameOf=(pz,no)=>pz.solid||!no?pz.n:`${pz.n}（第${cnNum(no)}${pz.u}）`;
 const noteOf=(pz,no)=>pz.d;
-function unwrap(){
+let unwrapBusy=false;
+async function unwrap(){
+  if(unwrapBusy)return;
   if(!bagGifts){if(giftsGot>=NEED){toast("3 個禮物都拆完囉！聖誕快樂 🎄",3000);return;}
     toast("還沒有禮物可以拆喔！先點聖誕老公公，接住他灑下的禮物 🎅",3200);if(window.__callSanta)window.__callSanta();return;}
   const n=Math.min(3,bagGifts);bagGifts-=n;showBag();
-  const ks=pickPrizes(n),d=$("#openDialog"),st=$("#ostage");let left=n;
+  unwrapBusy=true;let ks;try{ks=await pickPrizesAsync(n);}finally{unwrapBusy=false;}
+  const d=$("#openDialog"),st=$("#ostage");let left=n;
   st.style.setProperty("--n",n);st.innerHTML="";
   const cols=[...BOXC.keys()].sort(()=>Math.random()-.5);
   $("#prizeName").textContent="";$("#prizeNote").textContent="";$("#againGift").hidden=true;$("#pzoom").classList.remove("on");
