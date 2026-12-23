@@ -1582,7 +1582,7 @@ function pickPrizes(n){const out=[];ROUND_NO={};
   lastPrize=out[out.length-1];return out;}
 // ===== 實體獎品後台（Apps Script，見 backend/apps-script/README.md）=====
 // 留空＝沿用本機記數；填入部署後的 /exec 網址即改用全站共用的庫存與冷卻
-const PRIZE_API="";
+const PRIZE_API="https://script.google.com/macros/s/AKfycbxrstnBcZU40DXfT3-JSFxtY1JHZU0E1UxLIM7OdOcyW-IB1Fo5U7wZhW4k7CVxR3Ls/exec";
 const devId=()=>{try{let d=localStorage.getItem("xmasDev");if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("xmasDev",d);}return d;}catch(e){return "anon"+Math.random().toString(36).slice(2);}};
 // JSONP：用 script 標籤呼叫後台，不需要跨網域設定；8 秒沒回應就視為連不上
 function apiCall(params){return new Promise((res,rej)=>{
