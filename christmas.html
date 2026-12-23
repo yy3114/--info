@@ -1558,10 +1558,10 @@ window.__bagCount=()=>bagGifts;
 let lastPrize=-1;
 // 加權抽獎：w 是相對機率（未寫＝1）；同一輪 3 個不重複
 // 實體獎品（沒有 solid 的）：每樣有總數，依編號發出；同一次打開網頁最多 1 樣（realGot）
-// 實體冷卻：中了任一實體後，之後連續 10 輪（每次拆 3 個禮盒算一輪）只出虛擬獎品
+// 實體冷卻：中了任一實體後，之後連續 8 輪（每次拆 3 個禮盒算一輪）只出虛擬獎品
 // 記數存在這台裝置的瀏覽器（localStorage），不是全站共用，換裝置或清除資料會重算
 let realGot=false;   // 實物在 3 個禮物裡最多 1 樣，分幾輪拆也一樣
-const PHYS_COOL=10;
+const PHYS_COOL=8;
 const pstore={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let ROUND_NO={};     // 本輪實體獎品的編號：{獎品索引: 編號}
