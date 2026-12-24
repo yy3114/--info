@@ -23,7 +23,7 @@ function setup() {
   st.appendRow(["key", "名稱", "單位", "總數", "已發出"]);
   [
     ["kexuemian", "科學麵", "包", 20, 0],
-    ["coffee", "全家特濃經典拿鐵", "杯", 10, 0],
+    ["coffee", "全家特濃經典拿鐵", "杯", 20, 0],
     ["77bar", "七七乳加巧克力", "條", 6, 0],
     ["guaiguai", "乖乖", "包", 5, 0]
   ].forEach(function (r) { st.appendRow(r); });
