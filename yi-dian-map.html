@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台江藏寶圖</title>
+<meta name="claude:search" content="台南台江的藏寶圖解謎遊戲。玩家讀謎語、在手繪羊皮紙地圖上選點開挖，用距離提示和羅盤推理位置，挖到的地方會從墨線稿變成彩色立體地圖。找到六件寶物後，依方位與步數找出隨機埋藏的大寶箱。寶物對應四草、安平、七股等真實景點，附參觀資訊與收藏圖鑑。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3b2113;--dim:#6f4d31;--paper:#ecd6a6;--red:#a82318;--oak:#2c1a10}
+*{box-sizing:border-box;min-width:0}a{color:var(--red)}a.btn{color:var(--ink)}
+body{margin:0;min-height:100vh;background:var(--oak) repeating-linear-gradient(91deg,#0000 0 118px,#170c06 118px 121px,#4a2d1b33 121px 160px);color:var(--ink);font:17px/1.6 "LXGW WenKai TC","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:26px;line-height:1.1}h2{font-size:22px;line-height:1.25;text-wrap:balance}
+button,.btn{font-family:inherit;font-weight:700;font-size:18px;line-height:1.2;min-height:46px;border:0;border-radius:6px;padding:9px 20px;background:var(--red);color:#fff3da;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.q,.btn.q{background:#3b211318;color:var(--ink);box-shadow:inset 0 0 0 1.5px #3b211366}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #f2b63d;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,auto) minmax(300px,400px);gap:14px 28px;justify-content:center;padding:14px;max-width:1240px;margin:auto}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px 20px;color:#f5e3bb;flex-wrap:wrap}
+header h1{margin-right:auto}
+header button{background:none;color:inherit;min-width:44px;padding:4px 10px;font-weight:400;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+#map{position:relative;aspect-ratio:4/5;height:min(calc(100vh - 90px),1000px);min-height:560px;box-shadow:0 14px 40px #000a;cursor:crosshair;touch-action:manipulation;animation:roll 1.3s cubic-bezier(.3,.8,.3,1)}
+@keyframes roll{from{clip-path:inset(0 47%)}to{clip-path:inset(0)}}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mark{position:absolute;width:54px;height:54px;margin:-27px;pointer-events:none;transition:left .3s,top .3s}
+#mark svg{width:100%;height:100%;overflow:visible;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.14)}}
+#card{background:var(--paper) radial-gradient(120% 90% at 20% 0,#fff4d2aa,#0000 60%);box-shadow:0 10px 28px #0008,inset 0 0 50px #a6743a55;padding:20px;align-self:start;display:grid;gap:14px;border-radius:3px}
+#clue{font-size:21px;line-height:1.55}
+#msg{min-height:3.2em;color:var(--dim)}#msg.hot{color:var(--red);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 auto}
+.tools{display:flex;gap:8px 22px;font-size:16px;flex-wrap:wrap}.tools b{font-size:21px;color:var(--red);font-variant-numeric:tabular-nums}
+.find{display:grid;grid-template-columns:112px 1fr;gap:6px 14px;align-items:center}
+.rel{width:100%;aspect-ratio:1;background:url(media/tmap/relic.webp) 0 0/400% auto no-repeat}
+.find .rel{animation:pop .7s cubic-bezier(.2,1.7,.4,1)}@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+.dim{color:var(--dim);font-size:15px}
+#album{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#album .rel:not(.got){filter:brightness(0);opacity:.2}
+#chest{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;background:radial-gradient(circle,#ffe39bcc,#3b2113b0 70%);pointer-events:none}
+#chest i{width:min(300px,62vw);aspect-ratio:1;background:url(media/tmap/chest.webp) 0 0/400% 400% no-repeat;filter:drop-shadow(0 18px 18px #0008)}
+[hidden]{display:none!important}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:8px 10px 20px;gap:8px}#map{width:100%;height:auto;min-height:0}#card{padding:14px 16px;gap:10px}#clue{font-size:19px}h1{font-size:23px}#msg{min-height:1.6em}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <header><h1>台江藏寶圖</h1><button id="snd" type="button" aria-pressed="true">音效開</button><button id="new" type="button">重新開局</button></header>
+ <div id="map" tabindex="0" role="application" aria-label="藏寶圖。點選位置，或用方向鍵移動標記、Enter 開挖">
+  <canvas id="cv" width="1280" height="1600"></canvas>
+  <div id="mark" hidden><svg viewBox="-27 -27 54 54"><circle r="21" fill="none" stroke="#fff3da" stroke-width="6"/><circle r="21" fill="none" stroke="#a82318" stroke-width="3" stroke-dasharray="9 5"/><path id="ndl" d="M0-46l8 15H-8z" fill="#a82318" stroke="#fff3da" stroke-width="2" visibility="hidden"/><path d="M-7-7L7 7M7-7L-7 7" stroke="#fff3da" stroke-width="8"/><path d="M-7-7L7 7M7-7L-7 7" stroke="#a82318" stroke-width="4"/></svg></div>
+  <div id="chest" hidden><i></i></div>
+ </div>
+ <section id="card" aria-live="polite"></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),D='media/tmap/',STEP=500,AS=1.25; // 地圖寬 = 500 步
+if(window.EMBED){const s=document.createElement('style');s.textContent=`.rel{background-image:url(${EMBED['relic.webp']})}#chest i{background-image:url(${EMBED['chest.webp']})}`;document.head.append(s)}
+// [寶物, 地點, u, v, 半徑, 謎語, 說明]
+const P=[
+['星辰碎片','星空泳池',.405,.497,.05,'最高的屋頂上，有一池水接住天空。名字裡有星星，傍晚卻先打烊。','度假村主樓頂樓。設施頁寫 18:00 關、17:30 最後入場，常見問題卻寫 21:00，想夜泳先問清楚。'],
+['迷你魚簍','水下美術館',.45,.622,.05,'漁人用它請魚入甕，這裡用它請你入水。水面下掛的不是網，是畫。','從竹編魚簍搭電梯下到 B1 展廳。房客免費，外客 200 元，週一休館。'],
+['紅樹林幼苗','四草綠色隧道',.79,.453,.075,'沒有磚、沒有燈的隧道，牆會發芽，屋頂會落葉。只能坐著過，不能走著過。','大眾廟後方的水道，兩側是樹齡逾 50 年的原生紅樹林。08:00–16:00，離度假村約 2.2 公里。'],
+['鹽彩瓶','安順鹽場',.29,.292,.08,'田裡不種稻，鋪的是破瓦片。太陽一曬，收成是白的。','日治時期的瓦盤製鹽區，遺址保留完好。08:00–16:00，離度假村約 1.8 公里。'],
+['廟前燈籠','鹿耳門聖母廟',.77,.25,.085,'屋頂像紫禁城，裡頭住的卻是討海人最信任的女神。','主祀天上聖母，全台規模最大的媽祖廟之一。05:00–21:00，車程約 10 分鐘。'],
+['小帆船','府城天險',.105,.352,.085,'一六六一年，一支船隊從這道窄水門闖進來。如今人們在這裡，等太陽下海。','鹿耳門溪出海口，鄭成功登陸處，也是夕陽名所。戶外全天開放，建議 17:00 後到。'],
+['熱蘭遮紅磚','安平古堡',.62,.84,.085,'荷蘭人蓋的紅磚要塞，換過好幾任主人。最早的名字，叫熱蘭遮。','台灣最早的要塞建築，見證荷治、明鄭、清領與日治。08:30–17:30，車程約 15 分鐘。'],
+['鹽晶','七股鹽山',.315,.12,.09,'終年不融的雪山，爬得上去。舔一口，是鹹的。','全台最大的鹽堆，雪白如高山。09:00–18:00，離度假村約 17 公里，是這張圖上最遠的一站。'],
+['夜市令旗','花園夜市',.85,.685,.09,'白天是空地，入夜長出一片旗海。跟著旗子走，先填飽肚子再尋寶。','南台灣規模最大的流動夜市，以高聳的商家旗海聞名。官網寫週四至週日 17:00–00:00。'],
+['月牙貝','漁光島',.2,.855,.08,'月亮掉在海邊，砸出一道彎彎的沙灣。樹林替它擋風，傘替它擋太陽。','月牙灣沙灘和防風林，看夕陽的好地方。全天開放，車程約 20 分鐘。'],
+['高腳屋模型','台江遊客中心',.72,.088,.075,'有間屋子踮著腳站在水邊，怕弄濕了裙襬。想認識這片濕地，先敲它的門。','全台首座高腳屋構造的遊客中心，展示台江生態與歷史。09:00–17:00，離度假村約 4.7 公里。']];
+const N=6,DIG=14,DIRS=['北','東北','東','東南','南','西南','西','西北'];
+let S,got={},snd=true,busy=false,anim=[],raf=0,ac;
+try{got=JSON.parse(localStorage.getItem('yidian-relics'))||{}}catch{}
+const keep=()=>{try{localStorage.setItem('yidian-relics',JSON.stringify(got));localStorage.setItem('yidian-hunt',JSON.stringify(S))}catch{}};
+const pick=(a,n)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+const dist=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*AS)*STEP;
+const fresh=()=>({v:1,mode:'intro',order:pick(P.keys(),N),k:0,digs:DIG,comp:3,holes:[],m:[.5,.42],fin:null,msg:'',hot:false});
+function target(){if(S.k<N){const p=P[S.order[S.k]];return{at:[p[2],p[3]],r:p[4]*STEP}}return{at:S.fin.at,r:28}}
+function makeFinal(){ // 隨機兩段路，終點須在圖內，且不在已知地點上
+ for(let i=0;i<4000;i++){const s=pick(S.order,1)[0],d=Math.random()*8|0,n=(6+(Math.random()*13|0))*10,e=pick([0,2,4,6].filter(x=>x!=d&&x!=(d+4)%8),1)[0],w=(4+(Math.random()*9|0))*10;
+  const mv=(p,d,n)=>[p[0]+Math.sin(d*Math.PI/4)*n/STEP,p[1]-Math.cos(d*Math.PI/4)*n/STEP/AS],a=mv([P[s][2],P[s][3]],d,n),t=mv(a,e,w),ok=p=>p[0]>.07&&p[0]<.93&&p[1]>.06&&p[1]<.92;
+  if(ok(a)&&ok(t)&&P.every(q=>dist([q[2],q[3]],t)>55))return{s,d,n,e,w,at:t}}
+}
+/* 音效 */
+function tone(l){if(!snd)return;try{ac=ac||new AudioContext;ac.resume();for(const[f,t,d,ty,g]of l){const o=ac.createOscillator(),v=ac.createGain(),c=ac.currentTime+t;o.type=ty||'triangle';o.frequency.setValueAtTime(f,c);if(ty=='sine')o.frequency.exponentialRampToValueAtTime(f*.4,c+d);v.gain.setValueAtTime(g||.16,c);v.gain.exponentialRampToValueAtTime(.001,c+d);o.connect(v).connect(ac.destination);o.start(c);o.stop(c+d)}}catch{}}
+const FX={dig:()=>tone([[150,0,.16,'sine',.5],[120,.2,.16,'sine',.5]]),miss:()=>tone([[196,0,.25],[165,.16,.35]]),hit:()=>tone([523,659,784,1047].map((f,i)=>[f,i*.1,.4])),win:()=>tone([523,659,784,1047,784,1047,1319].map((f,i)=>[f,i*.14,.6])),comp:()=>tone([[880,0,.12],[1175,.1,.2]])};
+/* 畫面 */
+const cv=$('cv'),c=cv.getContext('2d'),W=1280,H=1600,img={},lay=document.createElement('canvas');lay.width=W;lay.height=H;const lc=lay.getContext('2d');
+for(const n of['ink','map']){const i=new Image;i.onload=()=>{img[n]=i;draw()};i.src=window.EMBED?.[n+'.webp']||D+n+'.webp'}
+document.fonts?.ready.then(()=>draw());
+const ease=t=>1-(1-t)**3;
+function draw(){
+ const now=performance.now();c.clearRect(0,0,W,H);c.fillStyle='#d9bd86';c.fillRect(0,0,W,H);if(img.ink)c.drawImage(img.ink,0,0,W,H);
+ anim=anim.filter(a=>now<a.t+a.d);
+ const rad=h=>{const a=anim.find(a=>a.h==h);return h.r*(a?ease(Math.max(0,(now-a.t)/a.d)):1)};
+ if(img.map&&(S.holes.length||S.mode=='win')){
+  lc.globalCompositeOperation='source-over';lc.clearRect(0,0,W,H);
+  const all=S.mode=='win'?[{u:S.fin.at[0],v:S.fin.at[1],r:1.7,w:1}]:S.holes;
+  for(const h of all){const a=h.w&&anim.find(a=>a.w),r=(h.w?1.7*(a?ease(Math.max(0,(now-a.t)/a.d)):1):rad(h))*W;if(r<1)continue;const x=h.u*W,y=h.v*H,g=lc.createRadialGradient(x,y,r*.62,x,y,r);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');lc.fillStyle=g;lc.beginPath();lc.arc(x,y,r,0,7);lc.fill()}
+  lc.globalCompositeOperation='source-in';lc.drawImage(img.map,0,0,W,H);
+  c.drawImage(lay,0,0,W,H);
+ }
+ // 羅盤與比例尺
+ c.save();c.translate(128,1246);c.strokeStyle=c.fillStyle='#4e301c';c.lineWidth=2.5;c.beginPath();c.arc(0,0,60,0,7);c.stroke();c.beginPath();c.arc(0,0,52,0,7);c.stroke();
+ for(let i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);const l=i%2?46:74;c.beginPath();c.moveTo(0,-l);c.lineTo(9,-13);c.lineTo(0,0);c.fillStyle='#4e301c';c.fill();c.beginPath();c.moveTo(0,-l);c.lineTo(-9,-13);c.lineTo(0,0);c.fillStyle=i?'#e7cf9d':'#a82318';c.fill();c.stroke();c.restore()}
+ txt('北',0,-86,30,'#a82318');c.restore();
+ c.fillStyle='#4e301c';for(let i=0;i<4;i++){c.fillStyle=i%2?'#e7cf9d':'#4e301c';c.fillRect(44+i*64,1536,64,11)}c.strokeStyle='#4e301c';c.lineWidth=2.5;c.strokeRect(44,1536,256,11);txt('0',44,1520,25);txt('50',172,1520,25);txt('100 步',300,1520,25);
+ // 足跡與挖過的洞
+ c.setLineDash([15,13]);c.lineCap='round';for(const[w,s]of[[10,'#fff0cfcc'],[5,'#a82318']]){c.lineWidth=w;c.strokeStyle=s;c.beginPath();S.holes.forEach((h,i)=>{i?c.lineTo(h.u*W,h.v*H):c.moveTo(h.u*W,h.v*H)});c.stroke()}c.setLineDash([]);
+ for(const h of S.holes){const x=h.u*W,y=h.v*H;if(h.p!=null){txt(P[h.p][1],P[h.p][2]*W,P[h.p][3]*H+80,34,'#fff3da','#3b2113')}else if(h.d){for(const[w,s]of[[13,'#fff0cf'],[7,'#3b2113']]){c.lineWidth=w;c.strokeStyle=s;c.beginPath();c.moveTo(x-12,y-12);c.lineTo(x+12,y+12);c.moveTo(x+12,y-12);c.lineTo(x-12,y+12);c.stroke()}txt(h.d+' 步',x,y+50,30,'#3b2113','#f3dfb2')}}
+ if(S.mode=='lost'){const t=target().at;for(const[w,s]of[[20,'#fff0cf'],[11,'#a82318']]){c.lineWidth=w;c.strokeStyle=s;const x=t[0]*W,y=t[1]*H;c.beginPath();c.moveTo(x-24,y-24);c.lineTo(x+24,y+24);c.moveTo(x+24,y-24);c.lineTo(x-24,y+24);c.stroke()}}
+ // 金幣
+ for(const a of anim)if(a.coins)for(const q of a.coins){const t=(now-a.t)/1000-q.w;if(t<0)continue;const x=q.x+q.vx*t,y=q.y+q.vy*t+900*t*t;c.save();c.translate(x,y);c.scale(Math.cos(t*q.s),1);c.fillStyle='#f0bd3f';c.strokeStyle='#8a5a12';c.lineWidth=4;c.beginPath();c.arc(0,0,q.r,0,7);c.fill();c.stroke();c.restore()}
+ if(anim.length&&!raf)raf=requestAnimationFrame(()=>{raf=0;draw()});
+}
+function txt(s,x,y,z,f='#4e301c',o='#ecd6a6'){if(cv.clientWidth<560)z*=1.4;c.font=`700 ${z}px "LXGW WenKai TC","PingFang TC",sans-serif`;c.textAlign='center';c.textBaseline='middle';const w=c.measureText(s).width/2+6;x=Math.max(w,Math.min(W-w,x));c.lineWidth=z*.26;c.lineJoin='round';c.strokeStyle=o;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y)}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const play=o=>{if(!calm)anim.push({t:performance.now(),...o})};
+const relic=(i,cls='')=>`<div class="rel ${cls}" role="img" aria-label="${P[i][0]}${cls=='no'?'（未發現）':''}" style="background-position:${i%4/3*100}% ${(i>>2)/2*100}%"></div>`;
+const album=()=>{const n=Object.keys(got).length;return`<div><p class="dim">圖鑑 ${n}／${P.length}${n<P.length?'，每局隨機出現 6 件':'，全部集滿'}</p><div id="album">${P.map((_,i)=>relic(i,got[i]?'got':'no')).join('')}</div></div>`};
+function ui(){
+ const k=$('card'),tools=`<div class="tools"><span>鏟子 <b>${S.digs}</b></span><span>羅盤 <b>${S.comp}</b></span><span>寶物 <b>${Math.min(S.k,N)}</b>／${N}</span></div>`;
+ $('mark').hidden=S.mode!='hunt';$('chest').hidden=S.mode!='win';place();
+ if(S.mode=='intro')k.innerHTML=`<h2>六件寶物，一只寶箱，都埋在台江</h2><p>讀謎語，猜出地點，在地圖上點一下，再按「開挖」。</p><p>沒挖中會告訴你還差幾步，多挖兩處就能推出位置。你有 ${DIG} 把鏟子和 3 次羅盤。</p><p class="dim">地圖方位與距離為示意，不能拿來導航。景點時間整理自逸點亦旅官網，非官方製作。</p><button id="go">攤開地圖出發</button>${album()}${window.EMBED?"":`<a class="btn q" href="yi-dian.html">看逸點亦旅入住攻略</a>`}`;
+ else if(S.mode=='hunt'){
+  const f=S.fin,cl=S.k<N?P[S.order[S.k]][5]:`從「${P[f.s][1]}」出發，往${DIRS[f.d]}走 ${f.n} 步，再往${DIRS[f.e]}走 ${f.w} 步。寶箱就在腳下。`;
+  k.innerHTML=`<h2>${S.k<N?`第 ${S.k+1} 張線索`:'最後一張線索'}</h2><p id="clue">${cl}</p>${tools}<div class="row"><button id="dig">在標記處開挖</button><button id="cmp" class="q" ${S.comp?'':'disabled'}>用羅盤</button></div><p id="msg" class="${S.hot?'hot':''}">${S.msg||(S.k<N?'點地圖移動標記。':'地圖左下有方位和比例尺，圖寬 500 步。')}</p>`}
+ else if(S.mode=='found'){const i=S.order[S.k-1],p=P[i];k.innerHTML=`<div class="find">${relic(i)}<div><p class="dim">在${p[1]}找到</p><h2>${p[0]}</h2></div></div><p>${p[6]}</p>${tools}<button id="nx">${S.k<N?'看下一張線索':'拼出最後的線索'}</button>`}
+ else if(S.mode=='win'){const r=S.digs>=6?'台江船長':S.digs>=3?'尋寶高手':'見習水手';k.innerHTML=`<h2>寶箱打開了，你是${r}</h2><p>剩 ${S.digs} 把鏟子、${S.comp} 次羅盤。${S.digs<6?'剩 6 把以上可以升為台江船長。':''}</p><div class="row"><button id="again">再玩一局</button><button id="cp" class="q">複製戰績</button></div>${album()}${window.EMBED?"":`<p>這些地點都真的去得成。<a href="yi-dian.html">排一趟兩天一夜</a></p>`}`}
+ else{const o=S.k<N?`答案是${P[S.order[S.k]][1]}，`:'寶箱';k.innerHTML=`<h2>鏟子用完了</h2><p>${o}埋在紅色記號處。${S.k?`你找到 ${S.k} 件寶物，都已收進圖鑑。`:'這局沒找到寶物，再試一次。'}</p><button id="again">再玩一局</button>${album()}`}
+}
+const place=()=>{const m=$('mark');m.style.left=S.m[0]*100+'%';m.style.top=S.m[1]*100+'%'};
+const needle=a=>{const n=$('ndl');n.setAttribute('visibility',a==null?'hidden':'visible');if(a!=null)n.setAttribute('transform',`rotate(${a})`)};
+function move(u,v){if(S.mode!='hunt'||busy)return;S.m=[Math.max(.01,Math.min(.99,u)),Math.max(.01,Math.min(.99,v))];needle(null);place()}
+function dig(){
+ if(S.mode!='hunt'||busy)return;const t=target(),d=dist(S.m,t.at),hit=d<=t.r;
+ if(!hit&&S.holes.some(h=>h.d&&h.k==S.k&&dist([h.u,h.v],S.m)<8)){S.msg='這裡剛挖過了，換個地方。';S.hot=false;return ui()}
+ busy=true;S.digs--;needle(null);FX.dig();const h={u:S.m[0],v:S.m[1],r:hit?.2:.085,k:S.k};
+ setTimeout(()=>{busy=false;S.holes.push(h);play({h,d:hit?1100:600});
+  if(hit){if(S.k<N){h.p=S.order[S.k];got[h.p]=1;S.k++;S.mode='found';FX.hit();if(S.k==N)S.fin=makeFinal();if(!S.digs)S.digs=1}else win()}
+  else{h.d=Math.max(10,Math.round((d)/10)*10);S.hot=d<t.r+45;S.msg=`挖到一堆泥。寶物離這裡約 ${h.d} 步，${d<t.r+45?'非常近了！':d<130?'方向對了。':d<230?'還有一段路。':'差得遠呢。'}`;FX.miss();if(!S.digs)S.mode='lost'}
+  keep();ui();draw()},calm?0:380);
+}
+function win(){S.mode='win';FX.win();play({w:1,d:2200});openChest();const x=S.fin.at[0]*W,y=S.fin.at[1]*H;play({d:4200,coins:Array.from({length:70},()=>({x:W/2,y:H*.5,vx:(Math.random()-.5)*1100,vy:-500-Math.random()*900,r:11+Math.random()*10,s:4+Math.random()*8,w:.7+Math.random()*.7}))})}
+function openChest(){const e=$('chest').firstElementChild;let i=calm?15:0;const f=()=>{e.style.backgroundPosition=`${i%4/3*100}% ${(i>>2)/3*100}%`;if(i++<15)setTimeout(f,i==1?500:75)};f()}
+function compass(){if(!S.comp||busy)return;S.comp--;const t=target().at,a=Math.atan2(t[0]-S.m[0],-(t[1]-S.m[1])*AS)*180/Math.PI,d=dist(S.m,t);FX.comp();S.hot=false;S.msg=d<=target().r?'指針打轉，就在腳下！':`指針偏向${DIRS[(Math.round(a/45)+8)%8]}方。`;keep();ui();if(d>target().r)needle(a)}
+const reset=()=>{S=fresh();S.mode='hunt';anim=[];needle(null);keep();ui();draw()};
+$('map').onclick=e=>{const r=$('map').getBoundingClientRect();move((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+$('map').onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],s=e.shiftKey?.05:.016;if(d){e.preventDefault();move(S.m[0]+d[0]*s,S.m[1]+d[1]*s/AS)}else if(e.key=='Enter'){e.preventDefault();dig()}};
+$('card').onclick=e=>{switch(e.target.id){case'go':reset();$('map').style.animation='none';requestAnimationFrame(()=>$('map').style.animation='');break;case'dig':dig();break;case'cmp':compass();break;case'nx':S.mode='hunt';S.msg='';S.hot=false;keep();ui();break;case'again':reset();break;
+ case'cp':navigator.clipboard.writeText(`台江藏寶圖：找到 6 件寶物和大寶箱，剩 ${S.digs} 把鏟子。圖鑑 ${Object.keys(got).length}／${P.length}`).then(()=>e.target.textContent='已複製',()=>e.target.textContent='無法複製')}};
+let sure=0;$('new').onclick=e=>{const b=e.currentTarget;if(S.mode!='hunt'&&S.mode!='found')return reset();if(!sure){sure=setTimeout(()=>{sure=0;b.textContent='重新開局'},3000);b.textContent='確定重來？';return}clearTimeout(sure);sure=0;b.textContent='重新開局';reset()};
+$('snd').onclick=e=>{snd=!snd;e.currentTarget.textContent=snd?'音效開':'音效關';e.currentTarget.setAttribute('aria-pressed',snd)};
+const start=s=>{let o=s;if(!o?.v)try{o=JSON.parse(localStorage.getItem('yidian-hunt'))}catch{}S=o?.v==1&&(o.mode=='hunt'||o.mode=='found'||s?.v)?o:fresh();ui();if(S.mode=='win')openChest();draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);start();hot?.ready?.(s=>s?.v&&start(s));
+if(location.hash=='#test')window.__t=()=>({S,P,target,dist});
+}
+</script>
+</body>
+</html>
