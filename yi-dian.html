@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>逸點亦旅入住攻略</title>
-<meta name="claude:search" content="台南四草度假村「逸點亦旅」的非官方互動攻略。選入住日期、拉動時間軸，水道村落插畫會隨日落變色，並列出此刻開放的設施與附近景點；另有兩天一夜行程、房價與退訂試算、房型比較、接駁時刻、官網資訊矛盾與可複製的提問清單。">
+<meta name="claude:search" content="台南四草度假村「逸點亦旅」的非官方互動攻略。選入住日期、拉動時間軸，Blender 製作的 3D 水道村落會隨日落變換光影，並列出此刻開放的設施與附近景點；另有兩天一夜行程、房價與退訂試算、房型比較、接駁時刻、官網資訊矛盾與可複製的提問清單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -30,9 +30,16 @@ header{background:var(--teal);color:#eef8f3;padding-block:22px 18px}
 header small{color:#b5d8d0}
 .top{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between}
 .top label{flex:0 1 230px}
-#scene{display:block;width:100%;height:clamp(270px,42vw,500px)}
-#scene text{font:700 21px "Noto Sans TC",sans-serif;fill:#fff;paint-order:stroke;stroke:#0a3236;stroke-width:5px;stroke-linejoin:round}
-#scene .shut{opacity:.6}
+#scene{position:relative;overflow:hidden;width:100%;height:clamp(290px,45vw,600px);background:#5b4a5c;touch-action:pan-y}
+#scene>img,#scene>canvas,#scene>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#scene>img,#scene>video{transform:scale(1.03)}
+#scene>canvas{opacity:0;transition:opacity .6s}#scene.live>canvas{opacity:1}
+#scene>video{opacity:0;transition:opacity .7s;pointer-events:none}#scene.fly>video{opacity:1}
+#tags{transition:opacity .5s}.fly #tags{opacity:0}
+#tags span{position:absolute;left:0;top:0;font-size:14px;font-weight:700;line-height:1;color:#fff;background:#08272bb8;padding:6px 9px;border-radius:6px;white-space:nowrap;will-change:transform}
+#tags span.on{background:#c8401b}
+#tags span::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;background:inherit}
+#flyb{position:absolute;right:max(16px,calc((100vw - 1160px)/2));bottom:12px;background:#08272bb8;color:#fff}
 .dock{background:var(--teal);color:#eef8f3;padding-block:14px 20px}
 .dock .row{display:flex;gap:16px;align-items:center}
 #clock{font:700 40px/1 "LXGW WenKai TC",serif;font-variant-numeric:tabular-nums;flex:none;width:112px}
@@ -77,37 +84,13 @@ footer{background:var(--teal);color:#eef8f3}footer small{color:#b5d8d0}footer li
   <label for="date"><small>入住日期</small><input type="date" id="date" min="2027-01-15" max="2027-12-31" value="2027-01-16"></label>
  </div>
 </header>
-<svg id="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="水道環繞的度假村插畫，天色隨時間軸變化">
- <defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1"/><stop offset="1" id="s2"/></linearGradient>
-  <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop id="w1"/><stop offset="1" id="w2"/></linearGradient>
- </defs>
- <rect width="1200" height="520" fill="url(#sky)"/>
- <g id="stars" fill="#fff"></g>
- <circle id="moon" cx="760" cy="80" r="20" fill="#f6f1d8"/>
- <circle id="sun" r="34" fill="#ffe9a8"/>
- <path d="M0 330q60-26 130-14t150-10 170 8 190-10 180 8 190-8 190 10V390H0z" fill="#5c9a86"/>
- <path d="M0 350q70-22 150-8t180-6 200 6 220-8 210 6 240-4V400H0z" fill="#33735f"/>
- <g id="main">
-  <path d="M330 176h300v204H330z" fill="#f2ede0"/><path d="M560 176h70v204h-70z" fill="#cfc8b6"/>
-  <path d="M322 166h316v14H322z" fill="#6d5a47"/>
-  <path d="M345 154h150v12H345z" fill="#5cc7cf"/><path d="M345 150h150v5H345z" fill="#bdf0ee"/>
-  <path d="M540 130h84v36h-84z" fill="#8a6b4e"/><path d="M530 122h104v9H530z" fill="#4a3a2d"/>
-  <g id="win"></g>
-  <path d="M330 340h300v40H330z" fill="#8a6b4e"/>
- </g>
- <g id="trap" transform="translate(690 262)"><path d="M22 0h36q-4 34 22 66 14 28 2 54H-2q-12-26 2-54Q26 34 22 0z" fill="#d9a55c"/><path d="M58 0q-4 34 22 66 14 28 2 54H52q14-60 0-120z" fill="#b37d3c"/><path d="M24 20h32M20 40h42M8 60h66M-2 82h86M-4 102h88M30 0Q32 50 18 120M50 0q-2 50 12 120" stroke="#7a5122" stroke-width="3" fill="none"/></g>
- <g id="villas"></g>
- <rect y="392" width="1200" height="128" fill="url(#wat)"/>
- <path d="M0 384h1200v14H0z" fill="#8f8468"/><path d="M0 396h1200v5H0z" fill="#5d5542"/>
- <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".3"><path d="M60 430h90M250 462h130M480 422h70M640 480h120M820 440h100M1010 470h120M380 500h70M930 505h60"/></g>
- <g id="bridge" fill="none"><path d="M800 398q80-66 160 0" stroke="#7a4a32" stroke-width="13"/><path d="M800 374q80-66 160 0M830 356v28M880 341v26M930 356v28" stroke="#a5694a" stroke-width="5"/></g>
- <g id="boat"><path d="M0 0h150l-18 26H20z" fill="#7a4a32"/><path d="M0 0h150l-4 7H5z" fill="#c98a5a"/><path d="M34-46h78l10 10H24z" fill="#e8dcc0"/><path d="M36-36V0M108-36V0" stroke="#5a3725" stroke-width="4"/><circle cx="58" cy="-14" r="8" fill="#f1c9a5"/><path d="M48 0q10-14 20 0z" fill="#e0562f"/><circle cx="88" cy="-14" r="8" fill="#f1c9a5"/><path d="M78 0q10-14 20 0z" fill="#2d8c86"/><circle id="lamp" cx="130" cy="-8" r="6" fill="#ffd97a"/></g>
- <g transform="translate(300 408)"><path d="M22 40V84M34 40V84" stroke="#222" stroke-width="4"/><ellipse cx="28" cy="28" rx="28" ry="17" fill="#fff"/><path d="M6 22q20 22 48 8-10 18-32 14z" fill="#d5e2df"/><path d="M46 22Q66 10 58-8" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="57" cy="-10" r="9" fill="#fff"/><path d="M62-14q8 2 10 26 2 10 7 14 -10 6-14-4-3-20-8-28z" fill="#1d2325"/></g>
- <rect id="night" width="1200" height="520" fill="#0a1c3a" pointer-events="none"/>
- <g id="glow"></g><circle id="gl" r="0" fill="#ffd97a"/>
- <g id="labels" text-anchor="middle"></g>
-</svg>
+<div id="scene" role="img" aria-label="水道環繞的度假村 3D 場景，光線隨時間軸從清晨變到深夜">
+ <img src="media/yidian/bg10.webp" alt="">
+ <canvas id="gl"></canvas>
+ <video id="fly" muted playsinline preload="none" src="media/yidian/fly.mp4"></video>
+ <div id="tags"></div>
+ <button id="flyb" type="button">空拍進場</button>
+</div>
 <div class="dock" style="padding-inline:max(16px,calc((100vw - 1160px)/2))">
  <div class="row"><output id="clock" for="time">17:20</output><input type="range" id="time" min="420" max="1430" step="10" value="1040" aria-label="時間"><button id="play" type="button">播放</button></div>
  <p id="say" aria-live="off"></p>
@@ -183,7 +166,7 @@ footer{background:var(--teal);color:#eef8f3}footer small{color:#b5d8d0}footer li
 
 <footer>
  <h2>資料來源</h2>
- <p>整理日期 2026 年 12 月 25 日，試營運期間異動頻繁，以官方公告為準。插畫為示意，不是實景或園區配置圖。</p>
+ <p>整理日期 2026 年 12 月 25 日，試營運期間異動頻繁，以官方公告為準。3D 場景以 Blender 製作，參考官網照片的建築風格，配置與比例為示意，不是實景。</p>
  <ul>
   <li><a href="https://www.yi-dianresort.com/">逸點亦旅官網</a>：房型、<a href="https://www.yi-dianresort.com/news/soft-opening">試營運專案</a>、<a href="https://www.yi-dianresort.com/relax/category/facilities-hours">設施時間</a>、<a href="https://www.yi-dianresort.com/news/shuttle-bus-service">接駁</a>、<a href="https://www.yi-dianresort.com/journey/category/faq">常見問題</a></li>
   <li><a href="https://www.instagram.com/reel/DhODouxyvSw/">理由堡的實地開箱影片</a>（Instagram，2026 年 12 月 21 日）</li>
@@ -241,35 +224,105 @@ const stat=(sp,t)=>{if(!sp.length)return'今天不開';const o=isOn(sp,t);if(o)r
 const pc=x=>Math.max(0,Math.min(100,(x-420)/10.2));
 const row=(n,sp,t,note)=>`<li class="${isOn(sp,t)?'on':''}"><div class="t"><b>${n}</b><span class="st">${stat(sp,t)}</span></div><div class="track">${sp.map(([a,b])=>`<i style="left:${pc(m(a))}%;width:${pc(m(b))-pc(m(a))}%"></i>`).join('')}<u style="left:${pc(t)}%"></u></div>${note?`<small>${note}</small>`:''}</li>`;
 
-/* 插畫 */
-let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
-$('stars').innerHTML=Array.from({length:60},()=>`<circle cx="${rnd()*1200|0}" cy="${rnd()*250|0}" r="${(1+rnd()*1.4).toFixed(1)}"/>`).join('');
-const wins=[];for(let y=0;y<4;y++)for(let x=0;x<7;x++)wins.push([344+x*41,192+y*37]);
-$('win').innerHTML=wins.map(([x,y])=>`<path d="M${x} ${y}h30v22h-30z" fill="#5f8f97"/><path d="M${x-3} ${y+22}h36v5h-36z" fill="#a08a6c"/>`).join('');
-const V=[[-10,290,1.1],[120,304,1],[225,316,.85],[985,296,1.05],[1100,286,1.15]];
-$('villas').innerHTML=V.map(([x,y,s])=>`<g transform="translate(${x} ${386-96*s}) scale(${s})"><path d="M8 40h94v58H8z" fill="#f7f1e3"/><path d="M70 40h32v58H70z" fill="#d6ccb6"/><path d="M-4 44L28 4h62l24 40z" fill="#7d4a35"/><path d="M90 4l24 40H80L62 4z" fill="#5f3526"/><path d="M20 56h36v42H20z" fill="#5f8f97"/></g>`).join('');
-$('glow').innerHTML=wins.filter((_,i)=>i%3).map(([x,y])=>`<path d="M${x} ${y}h30v22h-30z"/>`).join('')+V.map(([x,,s])=>`<path d="M${x+20*s} ${386-40*s}h${36*s}v${42*s}h${-36*s}z"/>`).join('')+'<path d="M548 138h68v22h-68zM345 344h270v30H345z"/>';
-$('glow').setAttribute('fill','#ffd384');
-const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
-function paint(t,d,sr,ss){
- const K=[[-60,'#0b1c3d','#24406b','#123a52','#0a2438',.55],[sr-35,'#1d3764','#c98a86','#2f5a6c','#16394a',.4],[sr+15,'#6fb0cf','#ffd9b0','#7fb9b5','#2f7a80',.08],[sr+90,'#5bb4d8','#d6f0ee','#6cc0b8','#23787c',0],[ss-100,'#5bb4d8','#e4efdc','#6cc0b8','#23787c',0],[ss-15,'#4f86b4','#ffb274','#e39a72','#2e6f78',.1],[ss+15,'#3c4f8e','#f27f5c','#b8706c','#254f66',.32],[ss+50,'#14254d','#4d4a7c','#22405f','#0e2840',.52],[1500,'#0b1c3d','#24406b','#123a52','#0a2438',.55]];
- let i=1;while(t>K[i][0])i++;const a=K[i-1],b=K[i],k=(t-a[0])/(b[0]-a[0]);
- ['s1','s2','w1','w2'].forEach((n,j)=>$(n).setAttribute('stop-color',mix(a[j+1],b[j+1],k)));
- const dark=a[5]+(b[5]-a[5])*k;$('night').setAttribute('opacity',dark*.9);
- $('stars').setAttribute('opacity',Math.max(0,(dark-.35)*4.5));$('moon').setAttribute('opacity',Math.max(0,(dark-.35)*5));
- $('glow').setAttribute('opacity',Math.min(1,Math.max(0,(dark-.08)*3)));
- const p=(t-sr)/(ss-sr);$('sun').setAttribute('cx',200+p*610);$('sun').setAttribute('cy',352-Math.sin(Math.PI*p)*290);$('sun').setAttribute('fill',mix('#ffb35c','#fff3c4',Math.max(0,Math.sin(Math.PI*p))));
- $('sun').setAttribute('opacity',p<-.03||p>1.03?0:1);
- const f=n=>FAC.find(x=>x[0]==n)[1](d),bo=isOn(f('遊船'),t),bx=bo?400+(t-m(bo[0]))/30*330:620;
- $('boat').setAttribute('transform',`translate(${bx} 446)`);
- $('gl').setAttribute('cx',bx+130);$('gl').setAttribute('cy',438);$('gl').setAttribute('r',dark>.3?9:0);
- $('labels').innerHTML=[['星空泳池',415,136],['星空酒吧',590,108],['水下美術館',735,250],['遊船',bx+75,494]].map(([n,x,y])=>{const o=isOn(f(n),t);return`<text x="${x}" y="${y}" class="${o?'':'shut'}">${n}${o?'':'（休）'}</text>`}).join('');
-}
+/* 3D 場景：Blender 渲染 16 個光影 + 深度圖，WebGL 混合並加上水波、視差、太陽、船與鳥 */
+const view=(()=>{
+ const box=$('scene'),cv=$('gl'),D='media/yidian/',IW=1600,IH=720,DOCK=.45,WY=.8708; // WY：船的水線在畫面的高度
+ const PH=[[.04,0],[.14,0],[.27,0],[.4,0],[.52,0],[.64,0],[.76,0],[.86,0],[.925,0],[.96,0],[.978,0],[.992,0],[1,8],[1,20],[1,35],[1,60]];
+ const still=matchMedia('(prefers-reduced-motion:reduce)');
+ let ph=10,goal=10,sunP=[0,0,0],dark=0,on={},bx=DOCK,cruise=0,px=0,py=0,tx=0,ty=0,seen=true,last=0,raf=0,ready=0,lost=0;
+ const TAG=[['星空泳池',780,196,.12],['星空酒吧',1022,146,.12],['水下美術館',1010,392,.21],['遊船',0,0,.33]];
+ $('tags').innerHTML=TAG.map(t=>`<span>${t[0]}</span>`).join('');const el=[...$('tags').children];
+ const gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
+ const VS='attribute vec2 a;uniform vec4 R;uniform vec4 C;varying vec2 q;varying vec2 p;void main(){q=a;p=R.xy+a*R.zw;vec2 s=(p-C.xy)*C.zw;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}';
+ const HEAD='precision highp float;varying vec2 q;varying vec2 p;uniform float T,K;uniform vec2 V;';
+ const FS=HEAD+`uniform sampler2D A,B,M;uniform vec3 S;uniform vec3 SC;uniform float N,BX;
+ float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
+ float dep(vec2 u){vec3 m=texture2D(M,u).rgb;return m.g>.5?0.:m.b;}
+ void main(){
+  vec2 u=p-V*dep(p);u=p-V*dep(u);u=clamp(u,.001,.999);
+  vec3 m=texture2D(M,u).rgb;float w=m.r*step(m.g,.5),yy=(u.y-.5)*.45,G=11.5/max((yy*.99884+.04818)/(.99884-yy*.04818),.004),d=mix(m.b,18./G,w);vec2 g=vec2((u.x-.5)*G,G);
+  float a=sin(g.x*.9+g.y*1.7+T*1.3)+sin(g.x*-1.6+g.y*2.3+T*1.7)+.7*sin(g.x*2.7+g.y*4.1-T*2.3)+.5*sin(g.x*5.1-g.y*6.7+T*3.1);
+  float b=sin(g.x*1.3-g.y*1.1+T*1.1)+.6*sin(g.x*3.3+g.y*2.9-T*1.9);
+  float near=smoothstep(.06,.3,d);vec2 o=vec2(b*.0011,a*.0021)*near*w;
+  float bk=BX-.075-u.x,dy=abs(u.y-${WY}-.004),wk=bk>0.?exp(-pow((dy-bk*.13)*150.,2.))*exp(-bk*7.)+.6*exp(-dy*160.)*exp(-bk*14.):0.;wk*=w;
+  o.y+=wk*.006;vec2 z=u+o;z=mix(u,z,step(.5,texture2D(M,z).r));
+  vec3 c=mix(texture2D(A,z).rgb,texture2D(B,z).rgb,K);
+  float l=dot(c,vec3(.3,.6,.1));c*=1.+a*.028*near*w;c+=wk*.16*(l+.08);
+  float sky=smoothstep(.4,.6,m.g);vec2 e=(u-S.xy)*vec2(${(IW/IH).toFixed(4)},1.);float r=length(e);
+  c+=S.z*sky*SC*(smoothstep(.037,.03,r)*.9+.42*exp(-r*r*90.)+.16*exp(-r*5.));
+  c+=S.z*(1.-sky)*(1.-w)*SC*.13*exp(-r*7.);
+  float gx=exp(-pow((u.x-S.x)*(9.+5.*(1.-d*2.)),2.));c+=S.z*w*SC*gx*smoothstep(1.1,2.3,a)*.36*(.35+near);
+  if(N>0.){vec2 k=u*vec2(230.,104.),i=floor(k);float s=h(i);vec2 f=fract(k)-.5-.3*vec2(h(i+3.)-.5,h(i+9.)-.5);
+   c+=N*sky*step(.977,s)*smoothstep(.17,.0,length(f))*(.55+.45*sin(T*(1.+s*2.)+s*900.))*smoothstep(.42,.1,u.y)*(.4+h(i+5.));}
+  gl_FragColor=vec4(c,1.);}`;
+ const SP=HEAD+`uniform sampler2D A,B;uniform vec4 U;uniform vec4 G;
+ void main(){vec2 u=q;float al=G.w;if(G.x>.5){float f=q.y;u.y=1.-f;u.x+=sin(f*34.-T*2.6)*.012*(f+.2)+sin(f*71.+T*3.7)*.005;al*=.5*(1.-f*.85);if(u.x<0.||u.x>1.)discard;}
+  vec2 t=U.xy+u*U.zw;vec4 c=mix(texture2D(A,t),texture2D(B,t),K);c.rgb*=G.x>.5?.7:1.;c.rgb*=G.y;gl_FragColor=c*al;}`;
+ let P1,P2,buf,mask,bird;const bg=[],bt=[],META=/*META*/{"boat": {"w": 0.16607, "h": 0.15377, "wl": 0.8631, "ax": 0.5134}};
+ const prog=(v,f)=>{const o=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(x));gl.attachShader(o,x)}
+  gl.bindAttribLocation(o,0,'a');gl.linkProgram(o);const u={};for(const n of['R','C','T','K','V','A','B','M','S','SC','N','BX','U','G'])u[n]=gl.getUniformLocation(o,n);return{o,u}};
+ const load=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{if(lost)return no();const t=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
+  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);ok(t);kick()};i.onerror=no;i.src=D+n});
+ const nn=i=>String(i).padStart(2,'0');
+ async function boot(){
+  P1=prog(VS,FS);P2=prog(VS,SP);buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const a=Math.floor(goal),b=Math.min(15,a+1);
+  const get=async i=>{bg[i]=bg[i]||await load(`bg${nn(i)}.webp`)};
+  [mask]=await Promise.all([load('mask.webp'),get(a).catch(()=>{}),get(b).catch(()=>{})]);if(!bg[a]&&!bg[b])await get(10);ph=goal;ready=1;box.classList.add('live');kick();
+  load('boats.webp').then(t=>bt[0]=t,()=>{});load('birds.webp').then(t=>bird=t,()=>{});
+  const rest=PH.map((_,i)=>i).filter(i=>!bg[i]).sort((x,y)=>Math.abs(x-goal)-Math.abs(y-goal));for(const i of rest)await get(i).catch(()=>{});
+ }
+ // 離目標最近、已載入的兩張
+ function pair(x){let a=Math.floor(x),b=Math.ceil(x);while(a>=0&&!bg[a])a--;while(b<16&&!bg[b])b++;if(a<0)a=b;if(b>15)b=a;return[a,b,a==b?0:Math.max(0,Math.min(1,(x-a)/(b-a)))]}
+ const layout=()=>{const w=box.clientWidth,h=box.clientHeight,k=Math.max(w/IW,h/IH)*1.03,fx=.5;return{w,h,k,x:fx-w/(2*IW*k),y:.5-h/(2*IH*k)}};
+ function frame(now){
+  raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;const T=still.matches?3:now/1000%4000,L=layout();
+  ph+=(goal-ph)*(still.matches?1:Math.min(1,dt*7));if(Math.abs(goal-ph)<.002)ph=goal;
+  px+=(tx-px)*Math.min(1,dt*4);py+=(ty-py)*Math.min(1,dt*4);
+  const sway=still.matches?0:Math.sin(now/5200)*.45,V=[(px+sway)*.042,py*.02];
+  if(still.matches)bx=DOCK;else{const gap=((DOCK-bx)%1.5+1.5)%1.5,want=cruise||gap>.004?1:0;if(want)bx+=dt*.03*(cruise?1:Math.min(1,gap*7+.12));if(bx>1.25)bx-=1.5}
+  if(ready&&!lost){
+   const r=Math.min(devicePixelRatio||1,2,1900/L.w),W=Math.round(L.w*r),H=Math.round(L.h*r);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+   gl.viewport(0,0,W,H);const C=[L.x,L.y,IW*L.k/L.w,IH*L.k/L.h];
+   const use=(p,A,B,K,R)=>{gl.useProgram(p.o);const u=p.u;[[u.A,A,0],[u.B,B,1]].forEach(([l,t,i])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(l,i)});gl.uniform1f(u.K,K);gl.uniform1f(u.T,T);gl.uniform4f(u.R,...R);gl.uniform4f(u.C,...C);return u};
+   const[a,b,k]=pair(ph);gl.disable(gl.BLEND);let u=use(P1,bg[a],bg[b],k,[0,0,1,1]);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,mask);gl.uniform1i(u.M,2);
+   const warm=Math.max(0,Math.min(1,(ph-6)/5));gl.uniform2f(u.V,...V);gl.uniform3f(u.S,sunP[0],sunP[1],sunP[2]);gl.uniform3f(u.SC,1,.93-.25*warm,.75-.4*warm);gl.uniform1f(u.N,Math.max(0,(ph-13)/2));gl.uniform1f(u.BX,cruise||bx!=DOCK?bx+V[0]*.33:9);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+   if(bt[0]&&META.boat){const m=META.boat,bob=Math.sin(T*1.5)*.0012,X=bx+V[0]*.33-m.ax*m.w,Y=WY+V[1]*.33+bob;
+    // 船圖集 4×4，每格一個光影
+    const lo=Math.floor(ph),f=ph-lo,cell=i=>[(i%4)/4,(i>>2)/4,.25,.25],top=Y-m.wl*m.h;
+    const spr=(i,al,rf)=>{const u=use(P2,bt[0],bt[0],0,rf?[X,Y-.006,m.w,m.wl*m.h*.8]:[X,top,m.w,m.wl*m.h]);const c=cell(i);gl.uniform4f(u.U,c[0],c[1],c[2],c[3]*m.wl);gl.uniform4f(u.G,rf?1:0,1,0,al);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+    for(const rf of[1,0]){spr(lo,1,rf);if(f>.01&&lo<15)spr(lo+1,f,rf)}}
+   if(bird&&ph<13.2&&!still.matches){const c=T/26%1*1.7-.35,li=ph<9?1:Math.max(.12,1-(ph-9)*.24),n=[[0,0,1],[-.05,.022,.92],[-.055,-.026,.9],[-.1,.045,.84],[-.108,-.045,.82],[-.155,.066,.78]];
+    n.forEach(([x,y,z],i)=>{const w=.036*z,fr=Math.floor(T*13+i*4.3)%12,u=use(P2,bird,bird,0,[c+x,.13+y+Math.sin(T*.7+i)*.006-c*.05,w,w*.7*IW/IH]);gl.uniform4f(u.U,fr/12,0,1/12,1);gl.uniform4f(u.G,0,li,0,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)})}
+  }
+  TAG.forEach(([n,x,y,d],i)=>{const X=n=='遊船'?bx:x/IW,Y=n=='遊船'?WY-.155:y/IH,e=el[i],hw=e.offsetWidth/2,sx=(X+V[0]*d-L.x)*IW*L.k;let c=sx;if(n!='遊船')c=Math.max(hw+8,Math.min(L.w-hw-8,sx));e.style.transform=`translate(${(c-hw).toFixed(1)}px,${((Y+V[1]*d-L.y)*IH*L.k-34).toFixed(1)}px)`});
+  if(!still.matches&&seen&&!document.hidden)kick();
+ }
+ const kick=()=>{raf=raf||requestAnimationFrame(frame)};
+ if(gl){boot().catch(e=>console.warn('3D 場景改用靜態圖',e));
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=1;ready=0;box.classList.remove('live')});cv.addEventListener('webglcontextrestored',()=>{lost=0;bg.length=bt.length=0;bird=0;boot().catch(()=>{})})}
+ const seeIO=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()});seeIO.observe(box);
+ const sizeRO=new ResizeObserver(kick);sizeRO.observe(box);document.addEventListener('visibilitychange',kick);
+ box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();tx=-((e.clientX-r.left)/r.width*2-1);ty=-((e.clientY-r.top)/r.height*2-1);kick()});box.addEventListener('pointerleave',()=>{tx=ty=0});
+ // 空拍影片
+ const vid=$('fly'),land=()=>{box.classList.remove('fly');$('flyb').textContent='空拍進場'};
+ vid.onended=land;vid.onerror=land;
+ const flyIn=()=>{if(box.classList.contains('fly')){vid.pause();return land()}vid.currentTime=0;vid.play().then(()=>{box.classList.add('fly');$('flyb').textContent='略過'},land)};
+ return{flyIn,set(t,d,sr,ss){
+  const at=PH.map(([f,m])=>m?ss+m:sr+f*(ss-sr));let i=0;while(i<15&&at[i+1]<t)i++;goal=t<=at[0]?0:i==15?15:i+(t-at[i])/(at[i+1]-at[i]);
+  const f=(t-sr)/(ss-sr),mi=Math.max(0,t-ss),q=Math.min(1,Math.max(0,f)),a=Math.PI*q,x=-(.25+.62*Math.sin(a)),y=-Math.cos(Math.PI*q**1.7),z=.86*Math.sin(a)+.035-mi*.007;
+  const c=Math.cos(.0482),s=Math.sin(.0482),fw=y*c-z*s,up=y*s+z*c; // 鏡頭俯角
+  sunP=fw>.05?[.5+x/fw,.5-up/fw*IW/IH,Math.max(0,1-mi/11)]:[9,9,0];
+  for(const[n]of TAG)on[n]=!!isOn(FAC.find(v=>v[0]==n)[1](d),t);cruise=on['遊船'];
+  TAG.forEach(([n],j)=>{el[j].textContent=n+(on[n]?'':'（休）');el[j].className=on[n]?'on':''});kick();
+ }};
+})();
 const cur=()=>day(S.date,off);
 function live(){
  const d=cur(),t=+S.time,[sr,ss]=sun(d),n=FAC.filter(f=>isOn(f[1](d),t)).length;
  $('time').value=t;$('time').setAttribute('aria-valuetext',hm(t));$('clock').textContent=hm(t);
- paint(t,d,sr,ss);
+ view.set(t,d,sr,ss);
  const late=ss>1080?`日落 ${hm(ss)}，這天在泳池等不到日落（18:00 關）。`:ss>1050?`日落 ${hm(ss)}，要在泳池看夕陽，17:30 前得入場。`:`日落 ${hm(ss)}，在泳池看得到夕陽。`;
  $('say').textContent=`${lab(d)}${off?'退房日':'入住日'}，${n} 項開放中。${late}`;
  $('fh').textContent=`${lab(d)}園區時間表`;$('nh').textContent=`${hm(t)} 出門，附近哪裡還開著`;
@@ -309,6 +362,7 @@ let done={};try{done=JSON.parse(localStorage.getItem('yidian-pack'))||{}}catch{}
 $('pack').innerHTML=[0,1].map(h=>'<div>'+PK.slice(h*5,h*5+5).map((x,i)=>`<label for="p${h*5+i}"><input type="checkbox" id="p${h*5+i}" ${done[h*5+i]?'checked':''}><span>${x}</span></label>`).join('')+'</div>').join('');
 $('pack').onchange=e=>{done[e.target.id.slice(1)]=e.target.checked;try{localStorage.setItem('yidian-pack',JSON.stringify(done))}catch{}};
 $('copy').onclick=()=>navigator.clipboard.writeText('您好，想詢問逸點亦旅入住問題：\n'+ASK.map((x,i)=>`${i+1}. ${x[0]}`).join('\n')).then(()=>$('cp').textContent='已複製',()=>$('cp').textContent='無法複製，請手動選取');
+$('flyb').onclick=()=>{stop();const[sr,ss]=sun(cur());S.time=Math.round((sr+.9765*(ss-sr))/10)*10;live();view.flyIn()};
 const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='播放'};
 $('play').onclick=()=>{if(timer)return stop();if(S.time>=1430)S.time=420;$('play').textContent='暫停';timer=setInterval(()=>{S.time=Math.min(1430,+S.time+10);live();if(S.time>=1430)stop()},130)};
 $('time').oninput=e=>{stop();S.time=+e.target.value;live()};
