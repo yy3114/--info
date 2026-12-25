@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逸點亦旅入住攻略</title>
+<meta name="claude:search" content="台南四草度假村「逸點亦旅」的非官方互動攻略。選入住日期、拉動時間軸，Blender 製作的 3D 水道村落會隨日落變換光影，並列出此刻開放的設施與附近景點；另有兩天一夜行程、房價與退訂試算、房型比較、接駁時刻、官網資訊矛盾與可複製的提問清單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfdfa,#08272b);--ink:light-dark(#12363a,#e6f2ec);--dim:light-dark(#48686a,#a5c4c0);--teal:light-dark(#0c4d53,#051c20);--soft:light-dark(#dcefe8,#0f3a3f);--line:light-dark(#b9d6ce,#2a5a5e);--hot:light-dark(#c8401b,#ff8d68);--bar:light-dark(#2d8c86,#4fb5aa);--off:light-dark(#a9c7c1,#33666a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1160px)/2))}
+h1,h2{font-family:"LXGW WenKai TC","Noto Serif TC",serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:18px;margin:0 0 6px}
+p{margin:8px 0;max-width:62ch}ul{margin:0;padding:0;list-style:none}
+a{color:inherit;text-underline-offset:3px}
+small,.dim{font-size:14px;color:var(--dim)}
+button,input,select{font:inherit;color:inherit;min-height:44px}
+input[type=date],select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:100%}
+button{cursor:pointer;border:0;border-radius:8px;padding:8px 18px;background:var(--hot);color:light-dark(#fff,#2a0d04);font-weight:700}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--hot);margin:0;display:block}
+b.n{font-variant-numeric:tabular-nums}
+header{background:var(--teal);color:#eef8f3;padding-block:22px 18px}
+header small{color:#b5d8d0}
+.top{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between}
+.top label{flex:0 1 230px}
+#scene{position:relative;overflow:hidden;width:100%;height:clamp(290px,45vw,600px);background:#5b4a5c;touch-action:pan-y}
+#scene>img,#scene>canvas,#scene>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#scene>img,#scene>video{transform:scale(1.03)}
+#scene>canvas{opacity:0;transition:opacity .6s}#scene.live>canvas{opacity:1}
+#scene>video{opacity:0;transition:opacity .7s;pointer-events:none}#scene.fly>video{opacity:1}
+#tags{transition:opacity .5s}.fly #tags{opacity:0}
+#tags span{position:absolute;left:0;top:0;font-size:14px;font-weight:700;line-height:1;color:#fff;background:#08272bb8;padding:6px 9px;border-radius:6px;white-space:nowrap;will-change:transform}
+#tags span.on{background:#c8401b}
+#tags span::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;background:inherit}
+#flyb{position:absolute;right:max(16px,calc((100vw - 1160px)/2));bottom:12px;background:#08272bb8;color:#fff}
+.dock{background:var(--teal);color:#eef8f3;padding-block:14px 20px}
+.dock .row{display:flex;gap:16px;align-items:center}
+#clock{font:700 40px/1 "LXGW WenKai TC",serif;font-variant-numeric:tabular-nums;flex:none;width:112px}
+#play{flex:none;white-space:nowrap}
+#say{margin:8px 0 0;max-width:none;min-height:3.2em}
+.fac li{display:grid;grid-template-columns:210px 1fr;gap:4px 16px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.fac .t{display:flex;justify-content:space-between;gap:8px}
+.track{position:relative;height:20px;background:var(--soft);border-radius:4px}
+.track i{position:absolute;inset-block:0;background:var(--off);border-radius:4px;min-width:4px}
+.on .track i{background:var(--bar)}
+.track u{position:absolute;inset-block:-5px;width:2px;background:var(--hot)}
+.st{font-size:14px;white-space:nowrap;color:var(--dim)}.on .st{color:var(--hot);font-weight:700}
+.fac small{grid-column:2}
+.ax{position:relative;height:22px;margin-left:226px;font-size:13px;color:var(--dim)}
+.ax span{position:absolute;transform:translateX(-50%)}.ax span:first-child{transform:none}.ax span:last-child{transform:translateX(-100%)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:20px}
+.soft{background:var(--soft)}
+#plan button{display:grid;grid-template-columns:62px 1fr;gap:12px;width:100%;text-align:left;background:none;color:var(--ink);font-weight:400;padding:10px 0;border-radius:0;border-bottom:1px solid var(--line)}
+#plan button:hover b.n{text-decoration:underline}
+#plan b.n{color:var(--hot);font-size:18px}
+#plan small{display:block}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.f label{font-size:14px;color:var(--dim)}.f .w{grid-column:1/-1}
+.big{font:700 clamp(36px,6vw,54px)/1.1 "LXGW WenKai TC",serif;color:var(--hot);font-variant-numeric:tabular-nums}
+.kv li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line)}.kv span:last-child{text-align:right}
+.room li{display:grid;grid-template-columns:120px 1fr;gap:2px 16px;padding:10px 0;align-items:center}
+.room .track{height:30px;background:none}.room .track i{background:var(--bar);color:light-dark(#fff,#05262a);font-style:normal;font-weight:700;padding:2px 10px}
+.room small{grid-column:2}
+.ask li{padding:14px 0;border-bottom:1px solid var(--line)}
+.ask p{margin:0}
+.pack label{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);padding:6px 0}
+.pack input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--bar)}
+.pack :checked+span{opacity:.55;text-decoration:line-through}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{text-align:left;padding:8px 6px 8px 0;border-bottom:1px solid var(--line)}
+footer{background:var(--teal);color:#eef8f3}footer small{color:#b5d8d0}footer li{margin:4px 0}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.fac li{grid-template-columns:minmax(0,1fr)}.fac small{grid-column:1}.ax{margin-left:0}.room li{grid-template-columns:90px 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1>逸點亦旅入住攻略</h1><small>台南四草，130 間客房與 58 棟 Villa 的水道度假村。旅客自製，非官方網站。</small></div>
+  <label for="date"><small>入住日期</small><input type="date" id="date" min="2027-01-15" max="2027-12-31" value="2027-01-16"></label>
+ </div>
+</header>
+<div id="scene" role="img" aria-label="水道環繞的度假村 3D 場景，光線隨時間軸從清晨變到深夜">
+ <img src="media/yidian/bg10.webp" alt="">
+ <canvas id="gl"></canvas>
+ <video id="fly" muted playsinline preload="none" src="media/yidian/fly.mp4"></video>
+ <div id="tags"></div>
+ <button id="flyb" type="button">空拍進場</button>
+</div>
+<div class="dock" style="padding-inline:max(16px,calc((100vw - 1160px)/2))">
+ <div class="row"><output id="clock" for="time">17:20</output><input type="range" id="time" min="420" max="1430" step="10" value="1040" aria-label="時間"><button id="play" type="button">播放</button></div>
+ <p id="say" aria-live="off"></p>
+</div>
+
+<section>
+ <h2 id="fh"></h2>
+ <p class="dim">紅線是上方時間軸的位置。時段以官網設施頁與各體驗頁為準。</p>
+ <div class="ax"><span style="left:0">07</span><span style="left:23.5%">11</span><span style="left:47.1%">15</span><span style="left:70.6%">19</span><span style="left:100%">24</span></div>
+ <ul class="fac" id="fac"></ul>
+</section>
+
+<section class="soft">
+ <h2>兩天一夜這樣排</h2>
+ <p>入住要等 16:00，但當天 13:00 起就能用設施。點任一項，時間軸會跳過去。</p>
+ <div class="two" id="plan"></div>
+</section>
+
+<section>
+ <h2>住一次大約多少</h2>
+ <div class="two">
+  <div>
+   <p>用官網專案的「起」價計算，日期跟著頁首走。實際價格依平假日與房況浮動，只會更高。</p>
+   <div class="f">
+    <label class="w" for="room">房型<select id="room"><option value="0">暮光客房（主樓，17 坪）</option><option value="1">雅緻別墅（Villa，24 坪）</option></select></label>
+    <label for="ad">成人（含 12 歲）<select id="ad"><option>2</option><option>3</option><option>4</option></select></label>
+    <label for="nt">晚數<select id="nt"><option>1</option><option>2</option><option>3</option></select></label>
+    <label for="k1">6–11 歲兒童<select id="k1"><option>0</option><option>1</option><option>2</option></select></label>
+    <label for="k2">未滿 6 歲<select id="k2"><option>0</option><option>1</option><option>2</option></select></label>
+   </div>
+  </div>
+  <div><div class="big" id="sum"></div><ul class="kv" id="det"></ul><p class="dim" id="pn"></p></div>
+ </div>
+ <div class="two">
+  <div><h3>臨時取消，訂金退多少</h3><label for="cd" class="dim">入住前 <b class="n" id="cdv"></b> 天通知</label><input type="range" id="cd" min="0" max="20" value="8"></div>
+  <div><div class="big" id="ref"></div><p id="refp"></p></div>
+ </div>
+</section>
+
+<section class="soft">
+ <h2>房型差在坪數和陽台朝向</h2>
+ <ul class="room" id="rooms"></ul>
+ <p class="dim">標示坪數為官網數字，都以 2 人為基準，可付費加 2 張約 6 公分厚的臥榻軟墊，不是一般床墊。另有泳池別墅、雙層別墅與總裁套房，官網未列完整規格。</p>
+</section>
+
+<section>
+ <h2 id="nh"></h2>
+ <p class="dim">車程與開放時間取自度假村的景點頁，狀態跟著上方的日期和時間更新。</p>
+ <ul class="fac" id="near"></ul>
+</section>
+
+<section class="soft">
+ <h2>怎麼去</h2>
+ <div class="two">
+  <div><h3>高鐵台南站接駁（每日）</h3><table><thead><tr><th>度假村發車</th><th>高鐵 2 號出口發車</th></tr></thead><tbody><tr><td>11:30</td><td>12:45</td></tr><tr><td>14:00</td><td>15:15</td></tr><tr><td>17:00</td><td>18:15</td></tr></tbody></table>
+  <p>房客免費，最晚搭車前 3 天預約，沒人預約就取消該班。直接搭計程車約 40–50 分鐘。</p></div>
+  <div><h3>週末景點接駁（六人座）</h3><table><thead><tr><th>度假村</th><th>四草隧道</th><th>下一站</th></tr></thead><tbody id="loop"></tbody></table></div>
+  <div><h3>開車</h3><p>導航設「四草大道 1066 號」。地下停車場限高 2.2 公尺，每房免費停一輛，時段是入住日 14:00 到隔天 14:00。B2 有 17 座充電樁，另外收費。</p></div>
+  <div><h3>聯絡</h3><p>總機 <a href="tel:+88662841066">06-2841066</a>；訂房轉 7714；設施轉 8021。</p><p>超商最近的是 7-11 科工門市，車程約 5 分鐘。</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>官網自己說法不一，訂房前先問</h2>
+ <ul class="ask" id="ask"></ul>
+ <p><button id="copy" type="button">複製提問清單</button> <span id="cp" role="status"></span></p>
+</section>
+
+<section class="soft">
+ <h2>行前勾一勾</h2>
+ <div class="pack two" id="pack"></div>
+</section>
+
+<footer>
+ <h2>資料來源</h2>
+ <p>整理日期 2026 年 12 月 25 日，試營運期間異動頻繁，以官方公告為準。3D 場景以 Blender 製作，參考官網照片的建築風格，配置與比例為示意，不是實景。</p>
+ <ul>
+  <li><a href="https://www.yi-dianresort.com/">逸點亦旅官網</a>：房型、<a href="https://www.yi-dianresort.com/news/soft-opening">試營運專案</a>、<a href="https://www.yi-dianresort.com/relax/category/facilities-hours">設施時間</a>、<a href="https://www.yi-dianresort.com/news/shuttle-bus-service">接駁</a>、<a href="https://www.yi-dianresort.com/journey/category/faq">常見問題</a></li>
+  <li><a href="https://www.instagram.com/reel/DhODouxyvSw/">理由堡的實地開箱影片</a>（Instagram，2026 年 12 月 21 日）</li>
+  <li><small>日落時間以四草座標計算，誤差約數分鐘。</small></li>
+ </ul>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),W='日一二三四五六';
+const m=s=>{const[a,b]=s.split(':');return a*60+ +b},hm=x=>String(x/60|0).padStart(2,'0')+':'+String(Math.round(x)%60).padStart(2,'0');
+const nt=x=>'NT$'+Math.round(x).toLocaleString('en-US');
+const day=(s,n=0)=>{const[y,a,b]=s.split('-').map(Number);return new Date(y,a-1,b+n)};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const lab=d=>`${d.getMonth()+1}/${d.getDate()}（${W[d.getDay()]}）`;
+const S={date:'2027-01-16',time:1040,room:'0',ad:'2',nt:'1',k1:'0',k2:'0',cd:'8'};
+let off=0,timer=0; // off=1：正在看退房日
+function sun(d){
+ const n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(n-.5),{sin,cos,tan,acos,PI}=Math;
+ const e=229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g));
+ const k=.006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g);
+ const la=23.02*PI/180,h=acos(cos(90.833*PI/180)/(cos(la)*cos(k))-tan(la)*tan(k))*180/PI;
+ return[1200-4*(120.13+h)-e,1200-4*(120.13-h)-e];
+}
+const always=s=>()=>s,sess=(l,n)=>l.map(t=>[t,hm(m(t)+n)]);
+const FAC=[
+ ['星空泳池',always([['07:30','12:00'],['13:00','18:00']]),'主樓頂樓。最後入場 11:30、17:30，須戴泳帽'],
+ ['三溫暖',always([['14:00','22:00']]),'休閒中心 B1。限 16 歲且 120 公分以上，21:30 最後入場'],
+ ['健身房',always([['07:30','21:30']]),'休閒中心 1F。限 16 歲以上，須穿運動服與運動鞋'],
+ ['水下美術館',d=>d.getDay()==1?[]:[['10:00','18:00']],'房客免費，外客 200 元，週一休館'],
+ ['遊船',always(sess(['15:30','16:10','19:00','19:40','20:20','21:00'],30)),'房客免費，每班 16 人，入住日起可預約'],
+ ['園區導覽',always([['17:00','18:00']]),'實際步行約 30 分鐘，限 15 人，開始前 10 分鐘現場報名'],
+ ['手作 DIY',always([['08:00','09:00']]),d=>(d.getDay()%2||!d.getDay()?'本日做鹽彩瓶':'本日做蚵殼擴香石')+'，限 10 人，須預約'],
+ ['尋找阿亦',always([['14:00','15:00']]),'吉祥物在園區快閃，免預約'],
+ ['牛蹤尋寶',always([['10:00','17:30']]),'每房每日 2 張集章卡，17:30 前兌獎'],
+ ['荷蘭服／漢服',always([['11:00','15:00']]),'精品店租借，數量有限'],
+ ['童遊世界',always([['09:00','21:00']]),'主樓 B1，要穿襪子。電動車限 25 公斤以下'],
+ ['早餐',always([['07:00','13:00']]),'臺江／江草廳，分三段入座，入住時選時段'],
+ ['晚餐',always([['17:30','21:00']]),'臺江／江草廳，最後點餐 20:30'],
+ ['逸旅食藝',d=>d.getDay()==1?[]:[['17:30','21:00']],'頂樓套餐，最晚 18:10 入座，限 12 歲以上，不供素食，週一休'],
+ ['星空酒吧',d=>[['17:00',d.getDay()==6?'24:00':'23:00']],d=>'主樓頂樓，最後點餐 '+(d.getDay()==6?'21:30':'20:30')],
+ ['逸泊廳',always([['12:00','19:30']]),'大廳咖啡與甜點，最後點餐 19:00'],
+ ['咖啡書坊',d=>d.getDay()==6?[]:[['09:30','17:00']],d=>d.getDay()==6?'官網只列週日至週五，週六請先電洽':'早午餐與麵包，最後點餐 16:00']];
+const all=['00:00','24:00'];
+const NEAR=[
+ ['安順鹽場',1.8,5,always([['08:00','16:00']])],['四草綠色隧道',2.2,5,always([['08:00','16:00']]),'船票現場買，度假村不代售'],
+ ['台江國家公園遊客中心',4.7,10,always([['09:00','17:00']])],['鹿耳門聖母廟',5.5,10,always([['05:00','21:00']])],
+ ['府城天險',5.6,10,always([all]),'看夕陽，建議 17:00 後到'],['安平古堡',7.8,15,always([['08:30','17:30']]),'安平樹屋同距離、同時段'],
+ ['安平出張所',8.1,13,d=>[['10:00',d.getDay()%6?'18:00':'19:00']],'366 色生日彩鹽'],
+ ['武聖夜市',9,15,d=>[3,5,6].includes(d.getDay())?[['17:00','24:00']]:[],'週三、五、六'],
+ ['花園夜市',9.4,15,d=>[0,4,5,6].includes(d.getDay())?[['17:00','24:00']]:[],'週四至週日'],
+ ['林百貨',11,20,always([['11:00','21:00']])],['漁光島',11.1,20,always([all]),'月牙灣沙灘，也適合看夕陽'],['七股鹽山',17.1,25,always([['09:00','18:00']])]];
+const isOn=(sp,t)=>sp.find(([a,b])=>t>=m(a)&&t<m(b));
+const stat=(sp,t)=>{if(!sp.length)return'今天不開';const o=isOn(sp,t);if(o)return o[1]=='24:00'&&o[0]=='00:00'?'全天':'開到 '+o[1];const n=sp.find(([a])=>m(a)>t);return n?n[0]+' 開始':'已結束'};
+const pc=x=>Math.max(0,Math.min(100,(x-420)/10.2));
+const row=(n,sp,t,note)=>`<li class="${isOn(sp,t)?'on':''}"><div class="t"><b>${n}</b><span class="st">${stat(sp,t)}</span></div><div class="track">${sp.map(([a,b])=>`<i style="left:${pc(m(a))}%;width:${pc(m(b))-pc(m(a))}%"></i>`).join('')}<u style="left:${pc(t)}%"></u></div>${note?`<small>${note}</small>`:''}</li>`;
+
+/* 3D 場景：Blender 渲染 16 個光影 + 深度圖，WebGL 混合並加上水波、視差、太陽、船與鳥 */
+const view=(()=>{
+ const box=$('scene'),cv=$('gl'),D='media/yidian/',IW=1600,IH=720,DOCK=.45,WY=.8708; // WY：船的水線在畫面的高度
+ const PH=[[.04,0],[.14,0],[.27,0],[.4,0],[.52,0],[.64,0],[.76,0],[.86,0],[.925,0],[.96,0],[.978,0],[.992,0],[1,8],[1,20],[1,35],[1,60]];
+ const still=matchMedia('(prefers-reduced-motion:reduce)');
+ let ph=10,goal=10,sunP=[0,0,0],dark=0,on={},bx=DOCK,cruise=0,px=0,py=0,tx=0,ty=0,seen=true,last=0,raf=0,ready=0,lost=0;
+ const TAG=[['星空泳池',780,196,.12],['星空酒吧',1022,146,.12],['水下美術館',1010,392,.21],['遊船',0,0,.33]];
+ $('tags').innerHTML=TAG.map(t=>`<span>${t[0]}</span>`).join('');const el=[...$('tags').children];
+ const gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
+ const VS='attribute vec2 a;uniform vec4 R;uniform vec4 C;varying vec2 q;varying vec2 p;void main(){q=a;p=R.xy+a*R.zw;vec2 s=(p-C.xy)*C.zw;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}';
+ const HEAD='precision highp float;varying vec2 q;varying vec2 p;uniform float T,K;uniform vec2 V;';
+ const FS=HEAD+`uniform sampler2D A,B,M;uniform vec3 S;uniform vec3 SC;uniform float N,BX;
+ float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
+ float dep(vec2 u){vec3 m=texture2D(M,u).rgb;return m.g>.5?0.:m.b;}
+ void main(){
+  vec2 u=p-V*dep(p);u=p-V*dep(u);u=clamp(u,.001,.999);
+  vec3 m=texture2D(M,u).rgb;float w=m.r*step(m.g,.5),yy=(u.y-.5)*.45,G=11.5/max((yy*.99884+.04818)/(.99884-yy*.04818),.004),d=mix(m.b,18./G,w);vec2 g=vec2((u.x-.5)*G,G);
+  float a=sin(g.x*.9+g.y*1.7+T*1.3)+sin(g.x*-1.6+g.y*2.3+T*1.7)+.7*sin(g.x*2.7+g.y*4.1-T*2.3)+.5*sin(g.x*5.1-g.y*6.7+T*3.1);
+  float b=sin(g.x*1.3-g.y*1.1+T*1.1)+.6*sin(g.x*3.3+g.y*2.9-T*1.9);
+  float near=smoothstep(.06,.3,d);vec2 o=vec2(b*.0011,a*.0021)*near*w;
+  float bk=BX-.075-u.x,dy=abs(u.y-${WY}-.004),wk=bk>0.?exp(-pow((dy-bk*.13)*150.,2.))*exp(-bk*7.)+.6*exp(-dy*160.)*exp(-bk*14.):0.;wk*=w;
+  o.y+=wk*.006;vec2 z=u+o;z=mix(u,z,step(.5,texture2D(M,z).r));
+  vec3 c=mix(texture2D(A,z).rgb,texture2D(B,z).rgb,K);
+  float l=dot(c,vec3(.3,.6,.1));c*=1.+a*.028*near*w;c+=wk*.16*(l+.08);
+  float sky=smoothstep(.4,.6,m.g);vec2 e=(u-S.xy)*vec2(${(IW/IH).toFixed(4)},1.);float r=length(e);
+  c+=S.z*sky*SC*(smoothstep(.037,.03,r)*.9+.42*exp(-r*r*90.)+.16*exp(-r*5.));
+  c+=S.z*(1.-sky)*(1.-w)*SC*.13*exp(-r*7.);
+  float gx=exp(-pow((u.x-S.x)*(9.+5.*(1.-d*2.)),2.));c+=S.z*w*SC*gx*smoothstep(1.1,2.3,a)*.36*(.35+near);
+  if(N>0.){vec2 k=u*vec2(230.,104.),i=floor(k);float s=h(i);vec2 f=fract(k)-.5-.3*vec2(h(i+3.)-.5,h(i+9.)-.5);
+   c+=N*sky*step(.977,s)*smoothstep(.17,.0,length(f))*(.55+.45*sin(T*(1.+s*2.)+s*900.))*smoothstep(.42,.1,u.y)*(.4+h(i+5.));}
+  gl_FragColor=vec4(c,1.);}`;
+ const SP=HEAD+`uniform sampler2D A,B;uniform vec4 U;uniform vec4 G;
+ void main(){vec2 u=q;float al=G.w;if(G.x>.5){float f=q.y;u.y=1.-f;u.x+=sin(f*34.-T*2.6)*.012*(f+.2)+sin(f*71.+T*3.7)*.005;al*=.5*(1.-f*.85);if(u.x<0.||u.x>1.)discard;}
+  vec2 t=U.xy+u*U.zw;vec4 c=mix(texture2D(A,t),texture2D(B,t),K);c.rgb*=G.x>.5?.7:1.;c.rgb*=G.y;gl_FragColor=c*al;}`;
+ let P1,P2,buf,mask,bird;const bg=[],bt=[],META=/*META*/{"boat": {"w": 0.16607, "h": 0.15278, "wl": 0.8655, "ax": 0.5134}};
+ const prog=(v,f)=>{const o=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(x));gl.attachShader(o,x)}
+  gl.bindAttribLocation(o,0,'a');gl.linkProgram(o);const u={};for(const n of['R','C','T','K','V','A','B','M','S','SC','N','BX','U','G'])u[n]=gl.getUniformLocation(o,n);return{o,u}};
+ const load=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{if(lost)return no();const t=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
+  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);ok(t);kick()};i.onerror=no;i.src=window.EMBED?.[n]||D+n});
+ const nn=i=>String(i).padStart(2,'0');
+ async function boot(){
+  P1=prog(VS,FS);P2=prog(VS,SP);buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const a=Math.floor(goal),b=Math.min(15,a+1);
+  const get=async i=>{bg[i]=bg[i]||await load(`bg${nn(i)}.webp`)};
+  [mask]=await Promise.all([load('mask.webp'),get(a).catch(()=>{}),get(b).catch(()=>{})]);if(!bg[a]&&!bg[b])await get(10);ph=goal;ready=1;box.classList.add('live');kick();
+  load('boats.webp').then(t=>bt[0]=t,()=>{});load('birds.webp').then(t=>bird=t,()=>{});
+  const rest=PH.map((_,i)=>i).filter(i=>!bg[i]).sort((x,y)=>Math.abs(x-goal)-Math.abs(y-goal));for(const i of rest)await get(i).catch(()=>{});
+ }
+ // 離目標最近、已載入的兩張
+ function pair(x){let a=Math.floor(x),b=Math.ceil(x);while(a>=0&&!bg[a])a--;while(b<16&&!bg[b])b++;if(a<0)a=b;if(b>15)b=a;return[a,b,a==b?0:Math.max(0,Math.min(1,(x-a)/(b-a)))]}
+ const layout=()=>{const w=box.clientWidth,h=box.clientHeight,k=Math.max(w/IW,h/IH)*1.03,sp=w/(IW*k),fx=Math.max(sp/2+.012,Math.min(.5,.455+Math.max(0,sp-.66)*.2));return{w,h,k,x:fx-w/(2*IW*k),y:.5-h/(2*IH*k)}};
+ function frame(now){
+  raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;const T=still.matches?3:now/1000%4000,L=layout();
+  ph+=(goal-ph)*(still.matches?1:Math.min(1,dt*7));if(Math.abs(goal-ph)<.002)ph=goal;
+  px+=(tx-px)*Math.min(1,dt*4);py+=(ty-py)*Math.min(1,dt*4);
+  const sway=still.matches?0:Math.sin(now/5200)*.45,V=[(px+sway)*.042,py*.02];
+  if(still.matches)bx=DOCK;else{const gap=((DOCK-bx)%1.5+1.5)%1.5,want=cruise||gap>.004?1:0;if(want)bx+=dt*.03*(cruise?1:Math.min(1,gap*7+.12));if(bx>1.25)bx-=1.5}
+  if(ready&&!lost){
+   const r=Math.min(devicePixelRatio||1,2,1900/L.w),W=Math.round(L.w*r),H=Math.round(L.h*r);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+   gl.viewport(0,0,W,H);const C=[L.x,L.y,IW*L.k/L.w,IH*L.k/L.h];
+   const use=(p,A,B,K,R)=>{gl.useProgram(p.o);const u=p.u;[[u.A,A,0],[u.B,B,1]].forEach(([l,t,i])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(l,i)});gl.uniform1f(u.K,K);gl.uniform1f(u.T,T);gl.uniform4f(u.R,...R);gl.uniform4f(u.C,...C);return u};
+   const[a,b,k]=pair(ph);gl.disable(gl.BLEND);let u=use(P1,bg[a],bg[b],k,[0,0,1,1]);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,mask);gl.uniform1i(u.M,2);
+   const warm=Math.max(0,Math.min(1,(ph-6)/5));gl.uniform2f(u.V,...V);gl.uniform3f(u.S,sunP[0],sunP[1],sunP[2]);gl.uniform3f(u.SC,1,.93-.25*warm,.75-.4*warm);gl.uniform1f(u.N,Math.max(0,(ph-13)/2));gl.uniform1f(u.BX,cruise||bx!=DOCK?bx+V[0]*.33:9);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+   if(bt[0]&&META.boat){const m=META.boat,bob=Math.sin(T*1.5)*.0012,X=bx+V[0]*.33-m.ax*m.w,Y=WY+V[1]*.33+bob;
+    // 船圖集 4×4，每格一個光影
+    const lo=Math.floor(ph),f=ph-lo,cell=i=>[(i%4)/4,(i>>2)/4,.25,.25],top=Y-m.wl*m.h;
+    const spr=(i,al,rf)=>{const u=use(P2,bt[0],bt[0],0,rf?[X,Y-.006,m.w,m.wl*m.h*.8]:[X,top,m.w,m.wl*m.h]);const c=cell(i);gl.uniform4f(u.U,c[0],c[1],c[2],c[3]*m.wl);gl.uniform4f(u.G,rf?1:0,1,0,al);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+    for(const rf of[1,0]){spr(lo,1,rf);if(f>.01&&lo<15)spr(lo+1,f,rf)}}
+   if(bird&&ph<13.2&&!still.matches){const c=T/26%1*1.7-.35,li=ph<9?1:Math.max(.12,1-(ph-9)*.24),n=[[0,0,1],[-.05,.022,.92],[-.055,-.026,.9],[-.1,.045,.84],[-.108,-.045,.82],[-.155,.066,.78]];
+    n.forEach(([x,y,z],i)=>{const w=.036*z,fr=Math.floor(T*13+i*4.3)%12,u=use(P2,bird,bird,0,[c+x,.13+y+Math.sin(T*.7+i)*.006-c*.05,w,w*.7*IW/IH]);gl.uniform4f(u.U,fr/12,0,1/12,1);gl.uniform4f(u.G,0,li,0,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)})}
+  }
+  TAG.forEach(([n,x,y,d],i)=>{const X=n=='遊船'?bx:x/IW,Y=n=='遊船'?WY-.155:y/IH,e=el[i],hw=e.offsetWidth/2,sx=(X+V[0]*d-L.x)*IW*L.k;let c=sx;if(n!='遊船')c=Math.max(hw+8,Math.min(L.w-hw-8,sx));e.style.transform=`translate(${(c-hw).toFixed(1)}px,${((Y+V[1]*d-L.y)*IH*L.k-34).toFixed(1)}px)`});
+  if(!still.matches&&seen&&!document.hidden)kick();
+ }
+ const kick=()=>{raf=raf||requestAnimationFrame(frame)};
+ if(gl){boot().catch(e=>console.warn('3D 場景改用靜態圖',e));
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=1;ready=0;box.classList.remove('live')});cv.addEventListener('webglcontextrestored',()=>{lost=0;bg.length=bt.length=0;bird=0;boot().catch(()=>{})})}
+ const seeIO=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()});seeIO.observe(box);
+ const sizeRO=new ResizeObserver(()=>{const L=layout(),o=1-L.w/(IW*L.k);for(const e of box.querySelectorAll('img,video'))e.style.objectPosition=`${o>0?L.x/o*100:50}% 50%`;kick()});sizeRO.observe(box);document.addEventListener('visibilitychange',kick);
+ box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();tx=-((e.clientX-r.left)/r.width*2-1);ty=-((e.clientY-r.top)/r.height*2-1);kick()});box.addEventListener('pointerleave',()=>{tx=ty=0});
+ // 空拍影片
+ const vid=$('fly'),land=()=>{box.classList.remove('fly');$('flyb').textContent='空拍進場'};
+ vid.onended=land;vid.onerror=land;
+ const flyIn=()=>{if(box.classList.contains('fly')){vid.pause();return land()}vid.currentTime=0;vid.play().then(()=>{box.classList.add('fly');$('flyb').textContent='略過'},land)};
+ return{flyIn,set(t,d,sr,ss){
+  const at=PH.map(([f,m])=>m?ss+m:sr+f*(ss-sr));let i=0;while(i<15&&at[i+1]<t)i++;goal=t<=at[0]?0:i==15?15:i+(t-at[i])/(at[i+1]-at[i]);
+  const f=(t-sr)/(ss-sr),mi=Math.max(0,t-ss),q=Math.min(1,Math.max(0,f)),a=Math.PI*q,x=-(.25+.62*Math.sin(a)),y=-Math.cos(Math.PI*q**1.7),z=.86*Math.sin(a)+.035-mi*.007;
+  const c=Math.cos(.0482),s=Math.sin(.0482),fw=y*c-z*s,up=y*s+z*c; // 鏡頭俯角
+  sunP=fw>.05?[.5+x/fw,.5-up/fw*IW/IH,Math.max(0,1-mi/11)]:[9,9,0];
+  for(const[n]of TAG)on[n]=!!isOn(FAC.find(v=>v[0]==n)[1](d),t);cruise=on['遊船'];
+  TAG.forEach(([n],j)=>{el[j].textContent=n+(on[n]?'':'（休）');el[j].className=on[n]?'on':''});kick();
+ }};
+})();
+const cur=()=>day(S.date,off);
+function live(){
+ const d=cur(),t=+S.time,[sr,ss]=sun(d),n=FAC.filter(f=>isOn(f[1](d),t)).length;
+ $('time').value=t;$('time').setAttribute('aria-valuetext',hm(t));$('clock').textContent=hm(t);
+ view.set(t,d,sr,ss);
+ const late=ss>1080?`日落 ${hm(ss)}，這天在泳池等不到日落（18:00 關）。`:ss>1050?`日落 ${hm(ss)}，要在泳池看夕陽，17:30 前得入場。`:`日落 ${hm(ss)}，在泳池看得到夕陽。`;
+ $('say').textContent=`${lab(d)}${off?'退房日':'入住日'}，${n} 項開放中。${late}`;
+ $('fh').textContent=`${lab(d)}園區時間表`;$('nh').textContent=`${hm(t)} 出門，附近哪裡還開著`;
+ $('fac').innerHTML=FAC.map(f=>row(f[0],f[1](d),t,typeof f[2]=='function'?f[2](d):f[2])).join('');
+ $('near').innerHTML=NEAR.map(f=>row(f[0],f[3](d),t,`${f[1]} 公里，車程約 ${f[2]} 分鐘${f[4]?'。'+f[4]:''}`)).join('');
+}
+function plan(){
+ const a=day(S.date),b=day(S.date,1),[,ss]=sun(a),mon=b.getDay()==1;
+ const P=[[a,0,[['13:00','到館，寄行李','入住日 13:00 起可用設施，汽車 14:00 起免費停'],['14:00','園區找阿亦','14:00–15:00 快閃，遇到有小禮物'],
+  ['16:00','辦入住，順手約遊船和明早手作','兩者都是入住日起才能約'],
+  ss<=1080?['17:00','上頂樓泳池等日落',`當天日落 ${hm(ss)}，泳池 17:30 停止入場`]:['17:20','到府城天險看日落',`當天日落 ${hm(ss)}，泳池 18:00 就關。車程約 10 分鐘`],
+  ss<=1080?['18:10','晚餐','臺江／江草廳，專案套餐要前一天訂']:['19:10','晚餐','臺江／江草廳，專案套餐要前一天訂'],['20:20','夜間遊船','19:00 後還有四班，房間燈光映在水道上'],['21:00',a.getDay()==6?'頂樓星空酒吧':'三溫暖收尾',a.getDay()==6?'週六最後點餐 21:30':'21:30 最後入場，22:00 關']]],
+ [b,1,[['08:00',b.getDay()%2||!b.getDay()?'做鹽彩瓶':'做蚵殼擴香石','一小時，限 10 人'],['09:00','早餐','第二段 09:00–11:00，最後點餐 10:30'],
+  mon?['10:30','園區尋寶','水下美術館週一休館，想看展請排在入住日下午']:['10:30','水下美術館定時導覽','30 分鐘，免預約'],
+  ['12:00','退房','設施也用到 12:00'],['12:20','四草綠色隧道','車程約 5 分鐘，16:00 關。入住日 16:00 才報到的話，這裡只能排今天'],['15:00','安平古堡與樹屋','都開到 17:30']]]];
+ $('plan').innerHTML=P.map(([d,o,l])=>`<div><h3>${lab(d)}${o?'退房日':'入住日'}</h3>${l.map(x=>`<button type="button" data-o="${o}" data-t="${m(x[0])}"><b class="n">${x[0]}</b><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}</div>`).join('');
+}
+const rateOf=k=>k>='2027-02-04'&&k<='2027-02-10'?['春節專案（含早餐）',[11880,14400]]:k=='2027-02-20'?null:k<='2027-03-31'?['試營運一泊二食（含早晚餐）',[9888,13588]]:['2027 住房專案（含早餐）',[9900,13582]];
+function price(){
+ const N=+S.nt,A=+S.ad-2,k1=+S.k1,k2=+S.k2,L=[];let sum=0,miss='',dinner=0;
+ for(let i=0;i<N;i++){const d=day(S.date,i),q=rateOf(key(d));if(!q||key(d)>'2027-12-31'){miss=lab(d);continue}const v=q[1][S.room]*1.1;sum+=v;if(q[0][0]=='試')dinner=1;L.push([`${lab(d)} ${q[0]}`,nt(v)])}
+ if(A){sum+=A*2200*N;L.push([`加 ${A} 位成人 × ${N} 晚（2,200／人）`,nt(A*2200*N)])}
+ if(k1){sum+=k1*429*N;L.push([`6–11 歲早餐 ${k1} 位 × ${N}`,nt(k1*429*N)])}
+ if(k2){sum+=k2*165*N;L.push([`3–5 歲早餐 ${k2} 位 × ${N}`,nt(k2*165*N)])}
+ const bad=k1+k2>2;
+ $('sum').textContent=bad?'兒童超過 2 位':miss?'官網沒有這晚的專案價':nt(sum)+' 起';
+ $('det').innerHTML=bad?'':L.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('');
+ $('pn').textContent=bad?'每房最多 2 位未滿 12 歲兒童免費不佔床，請改訂兩間或電洽。':(miss?`${miss} 需直接向訂房中心詢價（06-2841066 轉 7714），上列不含這晚。`:'房價與早餐已含 10% 服務費。')+(A?'加人費用取自常見問題頁，只含早餐，是否另加服務費沒寫'+(dinner?'；試營運專案含晚餐，加人實際可能更貴。':'。'):'')+(k2?'未滿 3 歲的早餐費官網沒列，這裡以 3–5 歲計。':'');
+}
+function refund(){const c=+S.cd,q=c>=14?100:c>=10?70:c>=7?50:c>=4?40:c>=2?30:c==1?20:0;$('cdv').textContent=c;$('ref').textContent=`退 ${q}%`;$('refp').textContent=`訂金是房價三成。以總價 10,000 元為例，付 3,000 元，退回 ${(30*q).toLocaleString('en-US')} 元。${c<14?'14 天內改期也視同取消重訂。':''}經訂房平台預訂者依平台規定。`}
+$('rooms').innerHTML=[['暮光客房',17,'主樓，陽台朝園區與四草大道，有浴缸。最便宜的房型'],['漁光客房',17,'主樓，陽台朝濕地與魚塭水景，有浴缸'],['廣角客房',20,'主樓邊間，L 型大陽台，270 度視野'],['雅緻別墅',24,'單層 Villa，獨立庭園與浴缸'],['轉角套房',28,'主樓，一大床 180 公分，比其他房型的 210 公分窄']].map(([n,p,s])=>`<li><b>${n}</b><div class="track"><i style="width:${p/28*100}%">${p} 坪</i></div><small>${s}</small></li>`).join('');
+$('loop').innerHTML=[['09:15','09:25','鹿耳門天后宮 09:45'],['10:20','10:30','鹿耳門天后宮 10:50'],['12:00','12:10','安平王城里 12:30'],['13:00','13:10','安平王城里 13:30'],['14:00','14:10','安平王城里 14:30'],['15:00','15:10','安平王城里 15:30']].map(x=>'<tr>'+x.map(y=>`<td>${y}</td>`).join('')+'</tr>').join('');
+const ASK=[['星空泳池到底幾點關？','設施頁寫 18:00，常見問題寫 21:00。冬天想夜泳，這題影響最大。官網也沒寫是不是溫水。'],['星空酒吧的營業時間？','餐廳頁寫 17:00–23:00（週六到 24:00），常見問題寫 15:00–21:00（週六到 22:00）。'],['服裝體驗房客要不要付費？','活動時間表寫房客免費，租借頁寫 350 元／2 小時、房客免押金。'],['接駁車現在有開嗎？在哪上車？','接駁頁已有高鐵與景點時刻，交通頁卻寫市區接駁點「預計規劃」中。'],['加一位成人多少錢，含不含晚餐？','常見問題寫 2,200 元含早餐，試營運專案則說加人會含早晚餐，沒寫價格。'],['入住那天美術館看得到哪些展？','A 展廳 2027/1/11–1/15 布展關閉，1/16 起是楊順發個展；B 展廳吳日勤個展 1/9–4/11。']];
+$('ask').innerHTML=ASK.map(([a,b])=>`<li><h3>${a}</h3><p>${b}</p></li>`).join('');
+const PK=['牙刷、牙膏、梳子、刮鬍刀（館內不免費提供）','泳衣和泳帽（海灘褲不能下水）','運動鞋（健身房要求）','孩子的襪子（童遊世界要求）','防蚊液和薄外套（濕地傍晚）','望遠鏡（冬季可找黑面琵鷺，保持距離）','所有入住者的身分證件','接駁車：搭車前 3 天預約','晚餐：前一天訂位','寵物已安排好（全館不能帶）'];
+let done={};try{done=JSON.parse(localStorage.getItem('yidian-pack'))||{}}catch{}
+$('pack').innerHTML=[0,1].map(h=>'<div>'+PK.slice(h*5,h*5+5).map((x,i)=>`<label for="p${h*5+i}"><input type="checkbox" id="p${h*5+i}" ${done[h*5+i]?'checked':''}><span>${x}</span></label>`).join('')+'</div>').join('');
+$('pack').onchange=e=>{done[e.target.id.slice(1)]=e.target.checked;try{localStorage.setItem('yidian-pack',JSON.stringify(done))}catch{}};
+$('copy').onclick=()=>navigator.clipboard.writeText('您好，想詢問逸點亦旅入住問題：\n'+ASK.map((x,i)=>`${i+1}. ${x[0]}`).join('\n')).then(()=>$('cp').textContent='已複製',()=>$('cp').textContent='無法複製，請手動選取');
+$('flyb').onclick=()=>{stop();const[sr,ss]=sun(cur());S.time=Math.round((sr+.9765*(ss-sr))/10)*10;live();view.flyIn()};
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='播放'};
+$('play').onclick=()=>{if(timer)return stop();if(S.time>=1430)S.time=420;$('play').textContent='暫停';timer=setInterval(()=>{S.time=Math.min(1430,+S.time+10);live();if(S.time>=1430)stop()},130)};
+$('time').oninput=e=>{stop();S.time=+e.target.value;live()};
+$('date').onchange=e=>{const v=e.target.value;if(!v||v<e.target.min||v>e.target.max){e.target.value=S.date;return}S.date=v;off=0;live();plan();price()};
+$('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();off=+b.dataset.o;S.time=+b.dataset.t;live();$('scene').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+for(const i of['room','ad','nt','k1','k2'])$(i).onchange=e=>{S[i]=e.target.value;price()};
+$('cd').oninput=e=>{S.cd=e.target.value;refund()};
+const start=s=>{Object.assign(S,s||{});for(const i of['date','room','ad','nt','k1','k2','cd'])$(i).value=S[i];live();plan();price();refund()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);start();hot?.ready?.(s=>s&&s.date&&start(s));
+}
+</script>
+</body>
+</html>
