@@ -258,11 +258,11 @@ const view=(()=>{
  const SP=HEAD+`uniform sampler2D A,B;uniform vec4 U;uniform vec4 G;
  void main(){vec2 u=q;float al=G.w;if(G.x>.5){float f=q.y;u.y=1.-f;u.x+=sin(f*34.-T*2.6)*.012*(f+.2)+sin(f*71.+T*3.7)*.005;al*=.5*(1.-f*.85);if(u.x<0.||u.x>1.)discard;}
   vec2 t=U.xy+u*U.zw;vec4 c=mix(texture2D(A,t),texture2D(B,t),K);c.rgb*=G.x>.5?.7:1.;c.rgb*=G.y;gl_FragColor=c*al;}`;
- let P1,P2,buf,mask,bird;const bg=[],bt=[],META=/*META*/{"boat": {"w": 0.16607, "h": 0.15377, "wl": 0.8631, "ax": 0.5134}};
+ let P1,P2,buf,mask,bird;const bg=[],bt=[],META=/*META*/{"boat": {"w": 0.16607, "h": 0.15278, "wl": 0.8655, "ax": 0.5134}};
  const prog=(v,f)=>{const o=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(x));gl.attachShader(o,x)}
   gl.bindAttribLocation(o,0,'a');gl.linkProgram(o);const u={};for(const n of['R','C','T','K','V','A','B','M','S','SC','N','BX','U','G'])u[n]=gl.getUniformLocation(o,n);return{o,u}};
  const load=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{if(lost)return no();const t=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);
-  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);ok(t);kick()};i.onerror=no;i.src=D+n});
+  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);ok(t);kick()};i.onerror=no;i.src=window.EMBED?.[n]||D+n});
  const nn=i=>String(i).padStart(2,'0');
  async function boot(){
   P1=prog(VS,FS);P2=prog(VS,SP);buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -274,7 +274,7 @@ const view=(()=>{
  }
  // 離目標最近、已載入的兩張
  function pair(x){let a=Math.floor(x),b=Math.ceil(x);while(a>=0&&!bg[a])a--;while(b<16&&!bg[b])b++;if(a<0)a=b;if(b>15)b=a;return[a,b,a==b?0:Math.max(0,Math.min(1,(x-a)/(b-a)))]}
- const layout=()=>{const w=box.clientWidth,h=box.clientHeight,k=Math.max(w/IW,h/IH)*1.03,fx=.5;return{w,h,k,x:fx-w/(2*IW*k),y:.5-h/(2*IH*k)}};
+ const layout=()=>{const w=box.clientWidth,h=box.clientHeight,k=Math.max(w/IW,h/IH)*1.03,sp=w/(IW*k),fx=Math.max(sp/2+.012,Math.min(.5,.455+Math.max(0,sp-.66)*.2));return{w,h,k,x:fx-w/(2*IW*k),y:.5-h/(2*IH*k)}};
  function frame(now){
   raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;const T=still.matches?3:now/1000%4000,L=layout();
   ph+=(goal-ph)*(still.matches?1:Math.min(1,dt*7));if(Math.abs(goal-ph)<.002)ph=goal;
@@ -303,7 +303,7 @@ const view=(()=>{
  if(gl){boot().catch(e=>console.warn('3D 場景改用靜態圖',e));
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=1;ready=0;box.classList.remove('live')});cv.addEventListener('webglcontextrestored',()=>{lost=0;bg.length=bt.length=0;bird=0;boot().catch(()=>{})})}
  const seeIO=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()});seeIO.observe(box);
- const sizeRO=new ResizeObserver(kick);sizeRO.observe(box);document.addEventListener('visibilitychange',kick);
+ const sizeRO=new ResizeObserver(()=>{const L=layout(),o=1-L.w/(IW*L.k);for(const e of box.querySelectorAll('img,video'))e.style.objectPosition=`${o>0?L.x/o*100:50}% 50%`;kick()});sizeRO.observe(box);document.addEventListener('visibilitychange',kick);
  box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();tx=-((e.clientX-r.left)/r.width*2-1);ty=-((e.clientY-r.top)/r.height*2-1);kick()});box.addEventListener('pointerleave',()=>{tx=ty=0});
  // 空拍影片
  const vid=$('fly'),land=()=>{box.classList.remove('fly');$('flyb').textContent='空拍進場'};

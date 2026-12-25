@@ -1,0 +1,8 @@
+"""把 yi-dian.html 與素材合併成單一離線檔: python standalone.py <out.html>"""
+import base64, json, os, sys
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'); D=R+'/media/yidian/'
+s=open(R+'/yi-dian.html',encoding='utf8').read(); T={'webp':'image/webp','mp4':'video/mp4'}
+u={f:f"data:{T[f.split('.')[-1]]};base64,"+base64.b64encode(open(D+f,'rb').read()).decode() for f in os.listdir(D)}
+s=s.replace('src="media/yidian/bg10.webp"',f'src="{u["bg10.webp"]}"').replace('src="media/yidian/fly.mp4"',f'src="{u.pop("fly.mp4")}"')
+i=s.rindex('<script>'); s=s[:i]+'<script>window.EMBED='+json.dumps(u)+'</script>\n'+s[i:]
+open(sys.argv[1],'w',encoding='utf8').write(s)
