@@ -133,7 +133,8 @@ function start(p) {
     var busy = {}; rows('場次').slice(1).forEach(function (r) { if (!r[4] && r[1] !== who && new Date() - new Date(r[3]) < 72e5) busy[r[1]] = 1; });
     if (!base || base.total - base.issued <= Object.keys(busy).length) return { ok: false, reason: 'empty' };
   }
-  out.ok = true; out.sid = Utilities.getUuid(); out.seed = Math.floor(Math.random() * 2147483647);
+  out.ok = true; out.sid = Utilities.getUuid(); 
+  out.seed = pickSeed(rows('場次').slice(1).filter(function (r) { return r[1] === who; }).slice(-3).map(function (r) { return Number(r[2]); }), Math.random);
   sheet('場次').appendRow([out.sid, who, out.seed, new Date(), '', '', '']);
   return out;
 }
@@ -182,7 +183,7 @@ function newCode() {
 }
 
 /* === 共用規則開始：網頁與後台必須一字不差（tools/yidian-blender/test_lottery.js 會檢查） === */
-var RULE = { clues: 8, need: 6, digs: 16, comp: 4, w: 750, br: 32, nq: 23 };
+var RULE = { clues: 8, need: 6, digs: 16, comp: 4, w: 750, br: 32, nq: 65, nv: 4 };
 var POS = [[.405,.497,.05],[.45,.622,.05],[.79,.453,.075],[.29,.292,.08],[.77,.25,.085],[.105,.352,.085],[.62,.84,.085],[.315,.12,.09],[.85,.685,.09],[.2,.855,.08],[.72,.088,.075],
   [.2,-.13,.08],[.43,-.15,.07],[.79,-.125,.09],[1.15,-.12,.08],[.045,.11,.07],[1.17,.147,.08],[1.36,.294,.08],[1.38,-.115,.085],[1.36,.75,.08],[1.1,.74,.08],[.98,.885,.07],[.68,1.12,.085],[1.24,1.115,.09]
 ].map(function (a) { return [a[0] / 1.5, (a[1] + .25) / 1.5, a[2] * 575]; });
@@ -193,7 +194,7 @@ function moveTo(p, d, n) { return [p[0] + Math.sin(d * Math.PI / 4) * n / RULE.w
 // 同一個種子永遠產生同一局：5 題地點謎語、1 題方位、2 題歷史考題，順序打散
 function makeGame(seed) {
   var R = rng(seed), out = [], i, g;
-  pickN(R, POS.length, 5).forEach(function (p) { out.push({ t: 'p', i: p, v: R() < .5 ? 0 : 1, at: [POS[p][0], POS[p][1]], r: POS[p][2] }); });
+  pickN(R, POS.length, 5).forEach(function (p) { out.push({ t: 'p', i: p, v: Math.floor(R() * RULE.nv), at: [POS[p][0], POS[p][1]], r: POS[p][2] }); });
   pickN(R, RULE.nq, 2).forEach(function (q) { out.push({ t: 'q', i: q, o: pickN(R, 4, 4) }); });
   for (i = 0; i < 5000; i++) {
     g = { t: 'b', s: Math.floor(R() * POS.length), d: Math.floor(R() * 8), n: (6 + Math.floor(R() * 13)) * 10, w: (4 + Math.floor(R() * 9)) * 10, r: RULE.br };
@@ -203,6 +204,17 @@ function makeGame(seed) {
   }
   out.push(g);
   return pickN(R, out.length, out.length).map(function (k) { return out[k]; });
+}
+// 挑種子：prev 是這位玩家最近幾局的種子。避開看過的地點和考題，第一張尤其不重複
+function pickSeed(prev, rnd) {
+  var ids = function (s) { return makeGame(s).map(function (g) { return g.t + (g.t === 'b' ? g.s + '-' + g.d : g.i); }); }, seen = {}, best = 0, low = 1e9, i, s, a, n;
+  prev.forEach(function (x) { var g = ids(x); g.forEach(function (k) { seen[k] = 1; }); });
+  for (i = 0; i < 40 && low > 0; i++) {
+    s = Math.floor(rnd() * 2147483647) + 1; a = ids(s);
+    n = a.reduce(function (t, k) { return t + (seen[k] ? 1 : 0); }, 0) + (seen[a[0]] ? 9 : 0);
+    if (n < low) { low = n; best = s; }
+  }
+  return best;
 }
 // 紀錄格式：d題號.橫座標萬分比.縱座標萬分比（開挖）、q題號.選項（作答，0 為正解），以 _ 分隔
 function judge(game, log) {

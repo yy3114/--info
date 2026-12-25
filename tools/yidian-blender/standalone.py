@@ -1,8 +1,9 @@
-"""把 yi-dian.html 與素材合併成單一離線檔: python standalone.py <out.html> [map]，加 map 則輸出藏寶圖遊戲，再加 full 會含影片與字型"""
+"""把 yi-dian.html 與素材合併成單一離線檔: python standalone.py <out.html> [map]，加 map 則輸出藏寶圖遊戲，再加 full 會含影片與字型（MV、FONTS 環境變數）"""
 import base64, json, os, re, sys
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'); G='map' in sys.argv[2:]; D=R+('/media/tmap/' if G else '/media/yidian/')
 s=open(R+('/yi-dian-map.html' if G else '/yi-dian.html'),encoding='utf8').read(); T={'webp':'image/webp','mp4':'video/mp4','svg':'image/svg+xml'}
-u={f:f"data:{T[f.split('.')[-1]]};base64,"+base64.b64encode(open(D+f,'rb').read()).decode() for f in os.listdir(D) if not(G and f.endswith('.mp4') and 'full' not in sys.argv)}
+u={f:f"data:{T[f.split('.')[-1]]};base64,"+base64.b64encode(open(D+f,'rb').read()).decode() for f in os.listdir(D) if not(G and f.endswith('.mp4'))}
+if G and 'full' in sys.argv: u['mv.mp4']='data:video/mp4;base64,'+base64.b64encode(open(os.environ['MV'],'rb').read()).decode() # MV 指向壓縮過的影片
 if not G: s=s.replace('src="media/yidian/bg10.webp"',f'src="{u["bg10.webp"]}"').replace('src="media/yidian/fly.mp4"',f'src="{u.pop("fly.mp4")}"')
 if not G: s=s.replace(' href="yi-dian-map.html"',' hidden').replace('display:block;width:fit-content','display:none')
 if 'full' in sys.argv: # 內嵌霞鶩文楷 TC（SIL OFL），只留頁面用到的字；FONTS 指向 wk400.ttf、wk700.ttf 所在資料夾

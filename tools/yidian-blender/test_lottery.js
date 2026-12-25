@@ -22,6 +22,8 @@ assert.equal(call({action:'spin',sid:'nope',log:''}).reason,'session'); assert(!
 // 入場碼
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');set('需要入場碼',true);S['入場碼'].push(['AB12','','']);
 assert.equal(call({action:'start',device:'p'}).reason,'ticket');assert(call({action:'start',device:'p',ticket:'ab12'}).ok);assert.equal(call({action:'start',device:'q',ticket:'AB12'}).reason,'ticket');
+// 同一人連開四局：第一張不看過，地點與考題幾乎不重複
+({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');{let rep=0;for(let i=0;i<60;i++){const ids=[];for(let g=0;g<4;g++){const t=call({action:'start',device:'r'+i});assert(t.ok);ids.push(c.makeGame(t.seed).map(x=>x.t+(x.t==='b'?x.s+'-'+x.d:x.i)));for(const p of ids.slice(0,-1)){assert(!p.includes(ids[g][0]),'第一張重複');rep+=ids[g].filter(x=>p.includes(x)).length}}}assert(rep/60<2,'重複 '+rep/60);console.log('隨機出題：每人四局平均重複',(rep/60).toFixed(2),'張')}
 // 庫存、每日上限與機率：3000 人、跨 10 天
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,3,['a','頭獎',2,0,5,''],['b','貳獎',900,0,20,40],['c','參獎',9999,0,30,'']);S['獎項'].length=4;set('保底獎代號','');
 let got={},perDay={};for(let i=0;i<1500;i++){const t=call({action:'start',device:'d'+i});clock+=(i%150===149)?864e5:61e3;const q=call({action:'spin',sid:t.sid,log:e6(c,t.seed)});assert(q.ok,q.reason);got[q.result.key]=(got[q.result.key]||0)+1}
@@ -46,5 +48,5 @@ at(4,12);assert.equal(call({action:'start',device:'z'}).reason,'over');assert.eq
 let all={},shut=0;for(let i=0;i<40;i++){const T=[];for(let j=0;j<11;j++){const t=call({action:'start',device:`g${i}-${j}`});t.ok?T.push(t):(assert.equal(t.reason,'empty'),shut++)}clock+=9e4;for(const t of T){const q=call({action:'spin',sid:t.sid,log:e6(c,t.seed)});assert(q.ok&&q.result.key!=='-'&&q.result.code,'沒拿到獎');all[q.result.key]=(all[q.result.key]||0)+1}}
 S['獎項'].slice(1).forEach(r=>assert(r[3]<=r[2]&&r[3]===(all[r[0]]||0)));assert(shut>0);console.log('保底模式',all,'發完後擋下',shut);
 // 出題：每局 5 謎語＋2 考題＋1 方位，且全部可解
-const seen=new Set;for(let s=1;s<20000;s++){const g=c.makeGame(s*7919);assert.equal(g.map(x=>x.t).sort().join(''),'bpppppqq');g.forEach(x=>{if(x.t==='b'){assert(x.at[0]>.05&&x.at[0]<.95&&x.at[1]>.05&&x.at[1]<.95)}else seen.add(x.t+x.i)})}assert.equal(seen.size,24+23);
+const seen=new Set;for(let s=1;s<20000;s++){const g=c.makeGame(s*7919);assert.equal(g.map(x=>x.t).sort().join(''),'bpppppqq');g.forEach(x=>{if(x.t==='b'){assert(x.at[0]>.05&&x.at[0]<.95&&x.at[1]>.05&&x.at[1]<.95)}else seen.add(x.t+x.i)})}assert.equal(seen.size,24+65);
 console.log('後台測試全部通過',got);
