@@ -33,3 +33,5 @@ def atlas(n,cols,size,q):
     for i,f in enumerate(F): A.paste(Image.open(f).convert('RGBA').resize((size,size),Image.LANCZOS),(i%cols*size,i//cols*size))
     A.save(f'{D}/{n}.webp',quality=q,method=6)
 atlas('chest',4,360,84); atlas('relic',4,200,88)
+for n in('dial','needle'):
+    if glob.glob(f'{S}/{n}.png'): Image.open(f'{S}/{n}.png').convert('RGBA').resize((720,720),Image.LANCZOS).save(f'{D}/{n}.webp',quality=86,method=6)

@@ -1,5 +1,5 @@
 """台江藏寶圖（示意，非實際比例）。沿用 scene.py 的材質與度假村模型。
-用法: python map.py <outdir> <map|mask|chest|relic> [scale] [samples]"""
+用法: python map.py <outdir> <map|mask|chest|relic|compass> [scale] [samples]"""
 import sys, os, math, random
 OUT,MJ=sys.argv[1:3]; A=sys.argv[3:]
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.argv=[sys.argv[0],OUT,'none']+(A or [])
@@ -43,12 +43,14 @@ if JOB in('map','mask'):
     m=bpy.data.materials.new('sea'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=lin('3f9aa0'); b.inputs['Roughness'].default_value=.25
     z=m.node_tree.nodes.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=90; z.inputs['Detail'].default_value=3; q=m.node_tree.nodes.new('ShaderNodeBump'); q.inputs['Strength'].default_value=.35; q.inputs['Distance'].default_value=.4
     m.node_tree.links.new(z.outputs[0],q.inputs['Height']); m.node_tree.links.new(q.outputs[0],b.inputs['Normal'])
-    WATER=mesh('sea',[(-200,-260,0),(200,-260,0),(200,260,0),(-200,260,0)],[(0,1,2,3)],m)
+    WATER=mesh('sea',[(-300,-400,0),(400,-400,0),(400,400,0),(-300,400,0)],[(0,1,2,3)],m)
     L=lambda *P:island([at(*p) for p in P],1.0)
     N1=L((.15,.07),(.3,.025),(.46,.05),(.5,.15),(.51,.3),(.46,.375),(.3,.37),(.13,.375),(.11,.28),(.19,.18))
-    E1=L((.58,.03),(.8,-.06),(1.15,-.05),(1.15,.55),(.93,.555),(.74,.52),(.64,.43),(.575,.3),(.56,.15))
-    S1=L((.73,.6),(.92,.62),(1.15,.6),(1.15,1.08),(.8,1.1),(.5,1.08),(.44,.92),(.48,.77),(.62,.7))
+    E1=L((.6,-.12),(.62,-.34),(1.2,-.4),(1.75,-.36),(1.75,.54),(1.3,.53),(.93,.555),(.74,.52),(.64,.43),(.575,.3),(.56,.15))
+    S1=L((.73,.6),(.92,.62),(1.3,.6),(1.75,.61),(1.75,1.45),(1,1.5),(.47,1.45),(.5,1.2),(.44,.92),(.48,.77),(.62,.7))
     Y1=L((.1,.86),(.17,.785),(.3,.775),(.38,.83),(.37,.93),(.27,.985),(.24,.93),(.24,.875),(.17,.89),(.13,.93))
+    N2=L((.1,-.2),(.3,-.3),(.5,-.24),(.54,-.12),(.47,-.03),(.3,-.055),(.13,-.02),(.07,-.1))
+    W1=L((.02,.06),(.05,.035),(.07,.1),(.065,.17),(.035,.2),(.025,.13))
     def hold(u,v,r): KEEP.append((*at(u,v),r))
     def road(P,w=.7): walk([at(*p) for p in P],w)
     # 1 七股鹽山
@@ -98,11 +100,11 @@ if JOB in('map','mask'):
         return b
     put(temple(),'temple',.77,.265); hold(.77,.265,19)
     # 6 四草綠色隧道
-    canal=[(.655,.47),(.71,.472),(.8,.455),(.9,.44),(1.02,.45)]; P=[Vector((*at(*p),1.12)) for p in canal]; v=[];Q=[P[i].lerp(P[i+1],j/6) for i in range(4) for j in range(6)]
-    for i,p in enumerate(Q): d=(Q[min(i+1,23)]-Q[max(i-1,0)]).normalized(); n=Vector((-d.y,d.x,0))*2.6; v+=[tuple(p-n),tuple(p+n)]; KEEP.append((p.x,p.y,3))
-    mesh('canal',v,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(23)],m)
+    canal=[(.655,.47),(.71,.472),(.8,.455),(.9,.44),(1.05,.45),(1.3,.47),(1.65,.46)]; P=[Vector((*at(*p),1.12)) for p in canal]; v=[];Q=[P[i].lerp(P[i+1],j/6) for i in range(6) for j in range(6)]
+    for i,p in enumerate(Q): d=(Q[min(i+1,35)]-Q[max(i-1,0)]).normalized(); n=Vector((-d.y,d.x,0))*2.6; v+=[tuple(p-n),tuple(p+n)]; KEEP.append((p.x,p.y,3))
+    mesh('canal',v,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(35)],m)
     for i,p in enumerate(Q[3:]):
-        d=(Q[min(i+4,23)]-Q[i+2]).normalized(); n=Vector((-d.y,d.x,0))
+        d=(Q[min(i+4,35)]-Q[i+2]).normalized(); n=Vector((-d.y,d.x,0))
         if abs(p.x-at(.8,.45)[0])<9: continue
         for s in(-1,1): inst(random.choice(MG),*(p+n*s*3.6)[:2],.8,random.uniform(1.15,1.5)); inst(random.choice(MG),*(p+n*s*6)[:2],.8,random.uniform(1,1.3))
     b=B(); b.box(0,0,1.1,7,2.4,.35,'bamboo')
@@ -143,19 +145,101 @@ if JOB in('map','mask'):
     sp=B()
     for u,w,d in((.535,.42,1),(.53,.435,-1),(.555,.44,1),(.52,.4,1)): x,y=at(u,w); spoon(sp,x,y,.05,2.6,d)
     sp.obj('sp')
+    # ---- 擴充地圖 ----
+    def saltpan(nx,ny,sz,cone_=True):
+        b=B()
+        for i in range(nx):
+            for j in range(ny):
+                x,y=(i-(nx-1)/2)*sz,(j-(ny-1)/2)*sz; b.box(x,y,-.05,sz*.94,sz*.94,.25,'cloth3' if (i*3+j)%4==0 else 'brine'); b.box(x+sz/2,y,0,.3,sz,.45,'stone'); b.box(x,y+sz/2,0,sz,.3,.45,'stone')
+                if cone_ and (i+j)%2==0: cone(b,x,y,.1,sz*.36,sz*.5,'salt',12,.05,.15)
+        return b
+    b=saltpan(5,3,5.4); b.box(17,2,0,.5,.5,4,'dark'); gable(b,17,2,3.6,4,4,2,'thatch'); put(b,'jingzai',.2,-.13,-.08); hold(.2,-.13,17); hold(.31,-.14,6)
+    b=B(); b.box(0,0,0,17,11,.3,'brine'); b.box(0,0,.3,7,9.5,4.2,'trim'); gable(b,0,0,4.5,9.5,7,5,'bluec',.4)
+    for k in range(4): b.box(-2.6+k*1.75,-4.8,.7,1.1,.12,3,'cloth3')
+    b.box(0,-5.6,.3,3,2,4.5,'trim'); cone(b,0,-5.6,4.8,2,6,'bluec',4,.05); b.box(0,-5.6,10.5,.25,.25,2.6,'trim'); b.box(0,-5.6,11.7,1.4,.25,.25,'trim'); put(b,'church',.43,-.145,.05); hold(.43,-.145,12)
+    b=B()   # 扇形鹽田
+    for ri in range(5):
+        for k in range(11):
+            a0,a1=math.radians(8+k*14.9),math.radians(8+(k+1)*14.9-1.4); q0,q1=5+ri*4.2,8.8+ri*4.2; A=[(q*math.cos(a),q*math.sin(a),.12) for q,a in((q0,a0),(q1,a0),(q1,a1),(q0,a1))]
+            b.add(A,[(0,1,2,3)],'salt' if (ri*5+k*3)%7==0 else 'cloth3' if (ri+k)%3==0 else 'brine')
+    b.box(0,1,0,4,3,3,'trim'); gable(b,0,1,3,4,3,1.8,'roofo'); put(b,'fan',.79,-.075); 
+    for x,y in((.79,-.12),(.72,-.11),(.86,-.11)): hold(x,y,14)
+    b=B(); b.box(0,0,-.05,30,14,.2,'brine')   # 黑面琵鷺保護區
+    for x in(-9,-3,3): b.box(x,-8,0,.4,.4,4,'dark')
+    b.box(-3,-8,3.6,15,4,.4,'wood'); b.box(-3,-8,4,14,3.4,2.6,'bamboo'); gable(b,-3,-8,6.6,14,3.4,1.6,'thatch'); b.box(-3,-9.75,5,12,.1,.8,'dark')
+    for k in range(9): spoon(b,random.uniform(-13,13),random.uniform(-4,5.5),.15,1.9,random.choice((-1,1)))
+    put(b,'spoonbill',1.16,-.12); hold(1.16,-.12,19)
+    b=B()   # 國聖港燈塔：黑白相間鋼架
+    for k in range(6):
+        z=k*2.6; w=2.7-k*.36
+        for sx in(-1,1):
+            for sy in(-1,1): b.box(sx*w/2,sy*w/2,z,.36,.36,2.7,'dark' if k%2 else 'trim')
+        b.box(0,0,z+2.4,w+.4,w+.4,.3,'dark' if k%2 else 'trim'); b.box(0,0,z,w*.75,w*.75,2.6,'dark' if k%2 else 'trim')
+    b.box(0,0,15.6,1.6,1.6,1.4,'glassb'); cone(b,0,0,17,1.3,1.2,'dark',10,.05); put(b,'light',.045,.125); hold(.045,.12,5)
+    mesh('dune',[(x,y,1.15) for x,y in(at(*p) for p in((.025,.13),(.034,.07),(.05,.045),(.062,.1),(.058,.165),(.036,.19)))],[tuple(range(6))[::-1]],M['sandb'])
+    b=B()   # 四草砲台
+    for i in range(9): b.box(-14+i*3.5,0,0,3,2.4,3.2,'stone'); b.box(-14+i*3.5,0,3.2,1.5,2.4,1,'stone'); cone(b,-14+i*3.5,-1.25,1.3,.55,.1,'dark',10,.5)
+    b.box(0,0,0,31,2,2.6,'stone2'); b.box(0,8,0,17,5,3.4,'trim'); gable(b,0,8,3.4,17,5,1.8,'slate')
+    for x in(-8,0,8): b.tube([(x,2.6,1),(x,-.4,1.8)],.4,'iron',8)
+    put(b,'sicao',1.17,.17); hold(1.17,.16,17)
+    b=B()   # 赤崁樓
+    b.box(0,0,0,26,14,1.8,'brick')
+    for x in(-6.5,6.5):
+        b.box(x,0,1.8,9,7.5,3.4,'redp'); gable(b,x,0,5,9,7.5,1.6,'roofo',1.3); b.box(x,0,6,6,4.6,2.6,'redp'); gable(b,x,0,8.6,6,4.6,2.4,'roofo',1.2)
+        for k in range(5): b.box(x-3.6+k*1.8,-4.1,1.8,.35,.35,3.2,'cloth3')
+    for k in range(9): b.box(-10+k*2.5,-7.6,0,1,.5,2.6,'stone'); b.box(-10+k*2.5,-8,0,1.5,1.3,.6,'stone2')
+    put(b,'chihkan',1.36,.3,-.05); hold(1.36,.3,18)
+    # 南鯤鯓代天府
+    b=temple(); 
+    for x in(-11,-5.5,0,5.5,11): b.box(x,-16,0,.8,.8,6,'stone')
+    b.box(0,-16,5.2,26,1,.8,'stone'); gable(b,0,-16,6.3,12,1.6,1.6,'cloth3',1); put(b,'kunshen',1.38,-.115,.04,.95); hold(1.38,-.1,21)
+    b=B()   # 孔廟
+    b.box(0,4,0,14,10,1.2,'stone'); b.box(0,4,1.2,10,6.5,3.6,'redp'); gable(b,0,4,4.8,10,6.5,1.8,'roofo',1.4); b.box(0,4,6,7,4,1.8,'redp'); gable(b,0,4,7.8,7,4,2,'roofo',1.1)
+    for x in(-11,11): b.box(x,1,0,3,17,2.6,'redp'); gable(b,x,1,2.6,3,17,1.4,'roofo',.4)
+    b.box(0,-8,0,25,.8,2.6,'redp'); b.box(0,-8,2.6,25.4,1.2,.4,'roofo'); b.box(0,-8.1,0,4,1.4,4,'redp'); gable(b,0,-8.1,4,5,2,1.3,'roofo',.5); put(b,'confucius',1.36,.76); hold(1.36,.76,18)
+    b=B()   # 神農街
+    for sy in(-1,1):
+        for k in range(8):
+            h=random.uniform(3.4,5); c=('oak','trim','brick','wood')[(k*3+sy)%4]; b.box(-14+k*4,sy*4.4,0,3.7,4,h,c); gable(b,-14+k*4,sy*4.4,h,3.7,4,1.4,('slate','roofo')[k%2],.2); b.box(-14+k*4,sy*2.2,h-1.6,.8,.7,1.1,'cloth1' if k%2 else 'lamp')
+    b.box(0,0,.02,33,3.4,.12,'stone'); put(b,'shennong',1.1,.75,-.12); hold(1.1,.75,19)
+    b=B()   # 安平樹屋
+    for x in(-5,5): b.box(x,0,0,.7,11,4.4,'brick'); 
+    for y in(-5,0,5): b.box(0,y,0,10,.7,4.4,'brick')
+    b.box(13,-3,0,9,6,4,'trim'); gable(b,13,-3,4,9,6,2.2,'roofo'); 
+    for k in range(5): b.box(9.6+k*1.7,-6.1,.3,.9,.12,2.6,'cloth3')
+    for k in range(16): x,y=random.uniform(-5,5),random.uniform(-5.4,5.4); b.tube([(x,y,8),(x+random.uniform(-1,1),y,4),(x+random.uniform(-2,2),y-random.uniform(0,2),0)],.22,'trunk',6)
+    put(b,'treehouse',.98,.9); hold(.98,.9,15); x,y=at(.98,.9)
+    for k in range(7): inst(random.choice(MG),x+random.uniform(-5,5),y+random.uniform(-3,6),4.5,random.uniform(1.3,1.7))
+    b=B()   # 億載金城
+    b.box(0,0,.02,34,27,.15,'brine'); b.box(0,0,.1,25,18,2.6,'brick'); b.box(0,0,2.5,21,14,.3,'grass')
+    for sx in(-1,1):
+        for sy in(-1,1): b.box(sx*12,sy*8.5,.1,6,5.5,2.7,'brick'); b.box(sx*12,sy*8.5,2.8,4.6,4.2,.1,'grass')
+    for k in range(5): b.tube([(-7+k*3.5,-4.5,3.6),(-7+k*3.5,-8.4,4.2)],.55,'iron',9)
+    b.box(0,-11,.3,2.6,8,.5,'wood'); b.box(0,-9.1,0,5,1.6,4.4,'brick'); b.box(0,-9.95,.4,2,.1,2.6,'dark'); put(b,'eternal',.68,1.12,.04); hold(.68,1.12,21)
+    b=B()   # 奇美博物館
+    b.box(0,0,0,36,16,.8,'stone'); b.box(0,0,.8,30,9,5.4,'trim'); b.box(0,0,6.2,31,10,.5,'stone')
+    for k in range(13): b.box(-14.4+k*2.4,-5.2,.8,.6,.6,5.2,'trim'); b.box(-13.2+k*2.4,-4.56,1.6,1.1,.1,3.4,'glassb') if k<12 else None
+    b.box(0,-1,.8,10,12,6.4,'trim'); gable(b,0,-1,7.2,10,12,2,'trim',.4); cone(b,0,1,6.6,4,3.2,'trim',20,3.9); cone(b,0,1,9.8,4,3.4,'slate',20,.6); cone(b,0,1,13.2,.5,2,'gold',8,.05)
+    b.box(0,-15,0,13,7,.3,'brine'); cone(b,0,-15,.3,1.4,1.6,'trim',14,.3); b.box(0,-24,0,2,6,.2,'stone')
+    put(b,'chimei',1.24,1.13); hold(1.24,1.12,23); hold(1.24,1.19,10)
+    road([(1.0,.12),(1.1,.02),(1.3,.03),(1.42,.0)]); road([(.95,.33),(1.15,.27),(1.28,.38),(1.5,.36)]); road([(1.0,.78),(1.0,.83)]); road([(1.21,.73),(1.26,.77)]); road([(1.1,.82),(1.2,.95),(1.24,1.02)]); road([(.76,.95),(.7,1.02)]); road([(.8,1.12),(1.0,1.1),(1.12,1.14)])
+    b=B()
+    for u,w in [(1.02,.3),(1.06,.36),(1.44,.18),(1.46,.24),(1.05,.05),(1.24,.06),(1.46,.05),(1.22,.62),(1.28,.95),(1.44,.95),(1.47,.9),(.86,1.2),(.95,1.16),(1.02,1.2),(1.44,1.05),(1.46,1.12),(.55,1.2),(.9,1.05),(1.16,.93),(.66,-.2),(1.0,-.2)]:
+        x,y=at(u,w); s_=random.uniform(3,4.6); d_=random.uniform(3,3.8); b.box(x,y,1,s_,d_,2.2,random.choice(('trim','pink','stone'))); gable(b,x,y,3.2,s_,d_,1.5,random.choice(('slate','sand','roofo'))); KEEP.append((x,y,4))
+    b.obj('town2')
     # 道路與植栽
     road([(.72,.14),(.68,.2),(.7,.33),(.84,.36),(.95,.33)]); road([(.4,.2),(.42,.3),(.4,.36)]); road([(.9,.76),(.86,.84),(.76,.88),(.7,.92)]); road([(.84,.36),(.9,.2),(1,.12)])
     b=B()
     for u,w in [(.92,.05),(.97,.07),(.93,.17),(.97,.22),(.6,.36),(.66,.4),(.9,.87),(.95,.84),(.97,.92),(.85,.95),(.5,.86),(.8,.98),(.91,.98)]:
         x,y=at(u,w); s=random.uniform(3,4.6); d=random.uniform(3,3.8); b.box(x,y,1,s,d,2.2,random.choice(('trim','pink','stone'))); gable(b,x,y,3.2,s,d,1.5,random.choice(('slate','sand','roofo'))); KEEP.append((x,y,4))
     b.obj('town')
-    for P,n in((N1,75),(E1,150),(S1,130),(Y1,55)):
-        ok=lambda x,y:abs(x)<92 and abs(y)<135
+    for P,n in((N1,75),(E1,420),(S1,360),(Y1,55),(N2,55)):
+        ok=lambda x,y:-88<x<172 and abs(y)<200
         scatter(TR,P,n,.9,.6,1,ok); scatter(SH,P,n,1,.9,1.6,ok); scatter([PA],P,n//9,.9,.7,.95,ok); scatter(GR,P,n*4,1,1,2,ok)
     # 鏡頭
     r=sc.render; cy=sc.cycles
-    cam.data.type='ORTHO'; cam.data.ortho_scale=MH; d=Vector((0,-math.cos(TILT),math.sin(TILT))); cam.location=d*300; cam.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); cam.data.clip_end=900
-    r.resolution_x,r.resolution_y=int(1280*SCALE),int(1600*SCALE); sky('bcd6e6','ffffff',.75)
+    cam.data.type='ORTHO'; cam.data.ortho_scale=MH*1.5; d=Vector((0,-math.cos(TILT),math.sin(TILT))); cam.location=d*500+Vector((.25*MW,0,0)); cam.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); cam.data.clip_end=1500
+    r.resolution_x,r.resolution_y=int(1920*SCALE),int(2400*SCALE); sky('bcd6e6','ffffff',.75)
     sun.rotation_euler=Vector((-.55,-.45,.8)).to_track_quat('Z','Y').to_euler(); sun.data.energy=4.2; sun.data.angle=.03; sun.data.color=(1,.93,.8); sc.view_settings.exposure=.25
     if JOB=='map': go('map')
     else:
@@ -168,7 +252,17 @@ if JOB in('map','mask'):
 else:
     clear(); r.film_transparent=True; r.image_settings.color_mode='RGBA'; sky('d8dfe6','ffffff',.8); sun.rotation_euler=Vector((-.5,-.6,.8)).to_track_quat('Z','Y').to_euler(); sun.data.energy=3.6; sun.data.angle=.15; sc.view_settings.exposure=.35
     def cams(loc,tgt,res,lens=60): cam.data.lens=lens; cam.location=loc; cam.rotation_euler=(Vector(tgt)-cam.location).to_track_quat('-Z','Y').to_euler(); r.resolution_x=r.resolution_y=int(res*SCALE)
-    if JOB=='chest':
+    if JOB=='compass':
+        cam.data.type='ORTHO'; cam.data.ortho_scale=2.3; cam.location=(0,0,20); cam.rotation_euler=(0,0,0); r.resolution_x=r.resolution_y=int(900*SCALE)
+        for v in range(3): bpy.context.view_layer.update()
+        ring=lambda b,R,t,m_,z=0: b.tube([(R*math.cos(a/72*6.2832),R*math.sin(a/72*6.2832),z) for a in range(73)],t,m_,14)
+        b=B(); ring(b,1.03,.075,'gold'); ring(b,.93,.03,'gold',.03); cone(b,0,0,-.08,1.03,.02,'sail',72,1.03)
+        for k in range(72): a=k*math.pi/36; L_=.05 if k%9 else .1; b.tube([(.9*math.cos(a),.9*math.sin(a),0),((.9-L_)*math.cos(a),(.9-L_)*math.sin(a),0)],.004 if k%9 else .01,'oak',6)
+        for k in range(8): a=k*math.pi/4; cone(b,1.03*math.cos(a),1.03*math.sin(a),.05,.035,.04,'redp' if k==2 else 'dark',14,.01)
+        o=b.obj('dial'); go('dial'); bpy.data.objects.remove(o)
+        b=B(); b.add([(0,.74,.1),(-.085,0,.1),(.085,0,.1),(0,0,.2)],[(0,1,3),(0,3,2)],'redp'); b.add([(0,-.6,.1),(-.085,0,.1),(.085,0,.1),(0,0,.2)],[(0,3,1),(0,2,3)],'iron'); cone(b,0,0,.12,.11,.1,'gold',28,.03)
+        b.obj('needle'); go('needle')
+    elif JOB=='chest':
         def half(b,lid):
             n=12; W2,D2=2,1.25
             if not lid:
@@ -246,8 +340,46 @@ else:
             for x in(-.9,0,.9):
                 for y in(-.5,.5): b.box(x,y,0,.12,.12,.95,'dark')
             b.box(0,0,.9,2.4,1.5,.12,'wood'); b.box(0,0,1.02,1.7,1.05,.7,'trim'); b.box(0,-.54,1.14,.4,.05,.5,'dark'); gable(b,0,0,1.72,1.7,1.05,.65,'slate',.2)
+        def light(b):
+            for k in range(5): w=.95-k*.13; b.box(0,0,k*.4,w,w,.4,'dark' if k%2 else 'trim')
+            b.box(0,0,2,.36,.36,.3,'glassb'); cone(b,0,0,2.3,.34,.25,'redp',12,.02)
+        def church(b): b.box(0,.3,0,1.2,1.6,.9,'trim'); gable(b,0,.3,.9,1.6,1.2,.8,'bluec',.1); b.box(0,-.6,0,.5,.5,1.1,'trim'); cone(b,0,-.6,1.1,.42,.9,'bluec',4,.02); b.box(0,-.6,1.9,.07,.07,.5,'gold'); b.box(0,-.6,2.15,.32,.07,.07,'gold')
+        def tile(b):
+            for i in range(3):
+                for j in range(3): b.box(i*.62-.62,j*.62-.62,0,.58,.58,.16,('brick','stone','cloth3','oak')[(i*2+j)%4])
+            cone(b,0,0,.16,.75,1.05,'salt',18,.05,.2)
+        def fan(b):
+            for k in range(9):
+                a0,a1=math.radians(10+k*17.8),math.radians(10+(k+1)*17.8-1.5)
+                for q0,q1,m_ in((.3,.95,'cloth3'),(1,1.65,'salt' if k%2 else 'brine')): b.add([(q*math.cos(a),0,.1+q*math.sin(a)) for q,a in((q0,a0),(q1,a0),(q1,a1),(q0,a1))],[(0,1,2,3)],m_)
+        def bird(b): spoon(b,-.1,0,0,1.35,1)
+        def shot(b):
+            for x,y,z in((-.5,0,.42),(.5,0,.42),(0,-.5,.42),(0,-.1,1.12)):
+                b.tube([(x,y,z-.42+.84*i/10) for i in range(11)],lambda t:max(.02,.42*math.sin(math.pi*t)),'iron',20)
+        def stele(b): cone(b,0,0,0,1.05,.35,'stone2',18,.75); b.box(.95,-.2,.15,.35,.35,.3,'stone2'); b.box(0,0,.35,.95,.3,1.75,'stone'); b.box(0,-.16,.6,.65,.03,1.2,'dark'); b.box(0,0,2.1,1.1,.36,.25,'stone2')
+        def token(b): b.box(0,0,.4,.95,.16,1.7,'redp'); cone(b,0,0,2.1,.5,.35,'gold',4,.05); b.box(0,-.1,.6,.6,.04,1.3,'gold'); b.box(0,0,.1,1.2,.5,.3,'oak')
+        def scroll(b):
+            b.box(0,0,.35,1.9,.06,1.3,'sail')
+            for z in(.35,1.65): b.tube([(-1.1,0,z),(1.1,0,z)],.12,'oak',12); b.tube([(-1.25,0,z),(-1.1,0,z)],.17,'gold',12); b.tube([(1.1,0,z),(1.25,0,z)],.17,'gold',12)
+            for k in range(4): b.box(-.55+k*.37,-.05,.65,.1,.03,.75,'dark')
+        def violin(b):
+            b.add([(x,-.12,z) for x,z in P_]+[(x,.12,z) for x,z in P_],[tuple(range(20))[::-1],tuple(range(20,40))]+[(i,(i+1)%20,(i+1)%20+20,i+20) for i in range(20)],'roofo'); b.box(0,-.16,1.1,.13,.1,1.15,'dark'); b.box(0,-.1,2.2,.2,.16,.25,'oak'); b.box(0,-.16,.25,.2,.08,.35,'dark')
+            for s_ in(-1,1): b.box(s_*.2,-.14,.6,.05,.03,.35,'dark')
+        P_=[]
+        for i in range(20): t=i/20*6.2832; z=math.cos(t); w=.62 if z<-.15 else .5; P_.append(((w-.2*math.exp(-(z/.22)**2))*math.sin(t)**1 if abs(z)<.97 else 0,.72+.72*z))
+        def root(b):
+            b.box(0,.1,0,1.5,.35,1.2,'brick'); 
+            for k in range(7): x=-.6+k*.2; b.tube([(x*.5,-.05,1.5),(x,-.16,1),(x*1.25,-.2,.5),(x*1.6,-.3,0)],.05,'trunk',7)
+            for k in range(26): a=random.random()*6.28; q=random.random()**.5; cone(b,q*math.cos(a),.1+q*.5*math.sin(a),1.4+random.uniform(0,.55),.27,.3,'green',7,.05,.5)
+        def cannon(b):
+            b.tube([(-.95,0,1.25),(1.25,0,1.5)],lambda t:.3-.12*t,'iron',16); b.tube([(1.2,0,1.495),(1.32,0,1.51)],.23,'iron',16); b.box(-.1,0,.55,1.7,.55,.5,'oak')
+            for x in(-.7,.55): b.tube([(x,-.42,.35),(x,.42,.35)],.35,'dark',16)
+        def lamp(b): b.box(0,0,.3,.9,.9,1.2,'lamp'); [b.box(x,y,.2,.12,.12,1.4,'oak') for x in(-.45,.45) for y in(-.45,.45)]; b.box(0,0,.15,1.1,1.1,.15,'oak'); cone(b,0,0,1.55,.95,.5,'slate',4,.1); [b.box(0,-.46,z,.95,.05,.05,'oak') for z in(.7,1.1)]
+        def coin(b):
+            for k in range(3): cone(b,-.35+k*.35,.1*k,k*.16,.75,.15,'gold',28,.75)
+            b.tube([(0,-.75,1.45),(0,-.6,1.45)],.72,'gold',28); b.box(0,-.78,1.25,.36,.06,.36,'dark')
         cams((-2.4,-7.2,3.6),(0,0,1.02),200,75)
-        for k,f in enumerate((star,basket,sprout,bottle,lantern,ship,bricks,crystal,flag,shell,hut)):
+        for k,f in enumerate((star,basket,sprout,bottle,lantern,ship,bricks,crystal,flag,shell,hut,tile,church,fan,bird,light,shot,stele,token,scroll,lamp,root,cannon,violin,coin)):
             b=B(); f(b); o=b.obj('relic'); 
             if f is lantern: o.location.z=.25
             go(f'relic{k:02d}'); bpy.data.objects.remove(o)
