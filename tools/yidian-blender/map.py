@@ -4,7 +4,7 @@ import sys, os, math, random
 OUT,MJ=sys.argv[1:3]; A=sys.argv[3:]
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.argv=[sys.argv[0],OUT,'none']+(A or [])
 exec(compile(open(HERE+'/scene.py').read(),'scene.py','exec'))
-ONLY=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else None  # 例：ONLY=cap 只重算蛋殼
+ONLY=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else None  # 例：ONLY=egg 只重算蛋
 JOB=MJ; random.seed(5); MW,MH=160,200; TILT=math.radians(55)
 def at(u,v): return ((u-.5)*MW,(.5-v)*MH/math.sin(TILT))
 def clear():
@@ -290,16 +290,18 @@ else:
                 for j in range(n): a=j/n*6.2832; v.append((R*math.cos(t)*math.cos(a),R*math.cos(t)*math.sin(a),(1 if up else -1)*R*math.sin(t)))
             f=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(k) for j in range(n)]; b=B(); b.add(v,f if up else [t[::-1] for t in f],m_); o=b.obj('half'); o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); return o
         def rim(m_): bpy.ops.mesh.primitive_torus_add(major_radius=.99,minor_radius=.055,major_segments=80,location=(0,0,0)); return ob(bpy.context.object,m_)
-        # cap：透明蛋殼（下半淡色），網頁先畫獎品與獎名籤，再把蛋殼蓋上去；bot：打開後的不透明下半
-        for k,c in enumerate(('d8432e','e8b23a','2f8f8a','7a5aa6','3f7fc4','4f8f3a','e27a9b')):
-            t=mat('t%d'%k,c,.1,spec=.9); t.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.2; M['t%d'%k]=t
-        g=mat('gls','f4fffd',.06,spec=.9); g.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.09; M['gls']=g
-        for nm in('cap','bot'):
+        # egg：不透明的蛋，7 色 × 4 種傾角（翻滾時換格）；bot：打開後的下半
+        M['milk']=mat('milk','fbf3e2',.16,spec=.8)
+        for nm in('egg','bot'):
+            if ONLY and nm not in ONLY: continue
             for k in range(7):
-                if ONLY and nm not in ONLY: continue
-                if nm=='cap': half(0,'t%d'%k); half(1,'gls'); rim('c%d'%k).scale=(1,1,.6)
-                else: half(0,'c%d'%k); rim('c%d'%k); sph(0,0,-.02,.94,'hole').scale=(1,1,.03)
-                front(2.24,2.24,0,107); cam.location=(0,-30*math.cos(.22),30*math.sin(.22)); cam.rotation_euler=(math.pi/2-.22,0,0); go(f'{nm}{k}'); clear()
+                for t in range(4 if nm=='egg' else 1):
+                    o=[half(0,'c%d'%k),rim('c%d'%k)]
+                    if nm=='egg':
+                        o.append(half(1,'milk')); o[1].scale=(1,1,.8)
+                        for q in o: q.rotation_euler=((-.75,-.2,.45,1.15)[t],0,0)
+                    else: sph(0,0,-.02,.94,'hole').scale=(1,1,.03)
+                    front(2.24,2.24,0,107); cam.location=(0,-30*math.cos(.22),30*math.sin(.22)); cam.rotation_euler=(math.pi/2-.22,0,0); go(f'{nm}{k}'+(f'_{t}' if nm=='egg' else '')); clear()
         if ONLY: sys.exit()
         half(1,'clr'); rim('clr'); go('top0'); clear()
         # 獎品

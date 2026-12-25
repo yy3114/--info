@@ -3,11 +3,11 @@ const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('ass
 const gs=fs.readFileSync(R+'/backend/taijiang-lottery/Code.gs','utf8'),html=fs.readFileSync(R+'/yi-dian-map.html','utf8');
 const cut=s=>s.slice(s.indexOf('/* === 共用規則開始'),s.indexOf('/* === 共用規則結束')); assert(cut(gs).length>1000&&cut(gs)===cut(html),'共用規則不一致');
 let clock=Date.parse('2027-01-20T04:00:00Z');
-function env(){const S={};class D extends Date{constructor(...a){a.length?super(...a):super(clock)}}
+function env(){const S={},PR={};class D extends Date{constructor(...a){a.length?super(...a):super(clock)}}
  const sh=n=>({appendRow:r=>S[n].push([...r]),getDataRange:()=>({getValues:()=>S[n].map(r=>[...r])}),getRange:(r,c)=>({setValue:v=>S[n][r-1][c-1]=v,setValues:v=>v.forEach((q,i)=>q.forEach((x,j)=>S[n][r-1+i][c-1+j]=x))})});
  const ss={getSheetByName:n=>S[n]?sh(n):null,insertSheet:n=>(S[n]=[],sh(n))};let u=0;
- const c=vm.createContext({console,Date:D,SpreadsheetApp:{getActive:()=>ss,flush(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},Session:{getScriptTimeZone:()=>'Asia/Taipei'},Utilities:{getUuid:()=>'sid-'+(++u),formatDate:d=>new Date(+d+288e5).toISOString().slice(0,10)}});
- vm.runInContext(gs,c);c.setup();const set=(k,v)=>S['設定'].find(r=>r[0]===k)[1]=v;return{S,c,set,call:p=>c.route(p)}}
+ const c=vm.createContext({console,Date:D,SpreadsheetApp:{getActive:()=>ss,flush(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},Session:{getScriptTimeZone:()=>'Asia/Taipei'},Utilities:{getUuid:()=>'sid-'+(++u),formatDate:(d,z,f)=>{const t=new Date(+d+288e5).toISOString();return f=='HH:mm'?t.slice(11,16):f=='H:m'?+t.slice(11,13)+':'+ +t.slice(14,16):t.slice(0,10)}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>PR[k]??null,setProperty:(k,v)=>PR[k]=v})}});
+ vm.runInContext(gs,c);c.setup();const set=(k,v)=>S['設定'].find(r=>r[0]===k)[1]=v;set('開始日期','2026-01-01');set('活動天數',9999);set('每日開始（時）',0);set('每日結束（時）',24);const days=S['每日大獎'].splice(1);return{S,c,set,PR,days,call:p=>c.route(p)}}
 const e6=(c,seed,skip=2)=>c.makeGame(seed).map((g,k)=>g.t==='q'?`q${k}.0`:`d${k}.${Math.round(g.at[0]*1e4)}.${Math.round(g.at[1]*1e4)}`).slice(0,8-skip).join('_');
 let {S,c,set,call}=env();
 assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('活動開放',true); assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('主辦單位','測試');
@@ -28,6 +28,16 @@ let got={},perDay={};for(let i=0;i<1500;i++){const t=call({action:'start',device
 S['中獎紀錄'].slice(1).filter(r=>r[2]==='b').forEach(r=>{const d=new Date(+r[0]+288e5).toISOString().slice(0,10);perDay[d]=(perDay[d]||0)+1});
 assert(got.a<=2&&S['獎項'][1][3]===got.a);assert(Object.values(perDay).every(n=>n<=40));assert(Math.abs(got.c/1500-.3)<.045,'機率 '+got.c/1500);
 assert.equal(new Set(S['中獎紀錄'].slice(1).map(r=>r[4])).size,S['中獎紀錄'].length-1);
+// 三天活動：每天恰好一個最大獎、開放時間、每日限量、隔天可再玩、公告內容
+{const{S,c,set,call,PR,days}=env();S['每日大獎'].push(...days);set('活動開放',true);set('主辦單位','測');set('開始日期','2027-03-01');set('活動天數',3);set('每日開始（時）',10);set('每日結束（時）',21);
+const at=(d,h,m=0)=>clock=Date.parse(`2027-03-0${d}T00:00:00+08:00`)+(h*60+m)*6e4,go=dev=>{const t=call({action:'start',device:dev});if(!t.ok)return t;clock+=61e3;return call({action:'spin',sid:t.sid,log:e6(c,t.seed)})};
+clock=Date.parse('2027-02-27T12:00:00+08:00');assert.equal(call({action:'start',device:'z'}).reason,'before');assert.equal(call({action:'info'}).grand,null);
+for(let d=1;d<=3;d++){at(d,9);assert.equal(call({action:'start',device:'z'}).reason,'early');at(d,10);const f=call({action:'info'});assert(f.day===d&&f.status==='open'&&f.grand.name==='500元紅包'&&!f.grand.out&&f.past.length===d-1&&f.prizes[1].left===5&&!JSON.stringify(f).includes('moment'));
+ let n=0,first=0;for(let i=0;i<200;i++){at(d,10,i*3);const q=go('p'+i);assert(q.ok,q.reason);if(q.result.grand){n++;first=i*3+601}}
+ const mo=+PR['grand-2027-03-0'+d];assert(n===1&&first>=mo&&first<mo+4&&mo>=600&&mo<600+660*.7,'最大獎 '+[n,first,mo]);assert.equal(go('p1').reason,'drawn');
+ const e=call({action:'info'});assert(e.grand.out&&/^..\*{4}..$/.test(e.grand.code));S['獎項'].slice(1).forEach(r=>assert(S['中獎紀錄'].filter(x=>x[2]===r[0]&&new Date(+x[0]+288e5).toISOString().slice(0,10)==='2027-03-0'+d).length<=r[5]));
+ at(d,20,58);const t=call({action:'start',device:'late'});at(d,21,10);assert.equal(call({action:'start',device:'q'}).reason,d<3?'late':'over');assert(call({action:'spin',sid:t.sid,log:e6(c,t.seed)}).ok)}
+at(4,12);assert.equal(call({action:'start',device:'z'}).reason,'over');assert.equal(call({action:'info'}).past.length,3);console.log('三天活動：每天最大獎各 1 份，共發',S['中獎紀錄'].length-1,'份')}
 // 沒中獎：得到祝福語、沒有兌獎碼，重送是同一句
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');S['獎項'].slice(1).forEach(r=>r[4]=0);
 {const seen=new Set();for(let i=0;i<40;i++){const t=call({action:'start',device:'w'+i});clock+=9e4;const o={action:'spin',sid:t.sid,log:e6(c,t.seed)},q=call(o);assert(q.result.key==='-'&&!q.result.code&&t.wishes.includes(q.result.name));assert.equal(call(o).result.name,q.result.name);assert.equal(call({action:'start',device:'w'+i}).result.name,q.result.name);seen.add(q.result.name)}assert(seen.size>3);assert.equal(S['中獎紀錄'].length,1)}

@@ -1,6 +1,7 @@
 /**
  * 台江藏寶圖抽獎後台（Google Apps Script）。部署步驟見同資料夾 README.md
- * 分頁：獎項、設定、場次、中獎紀錄、入場碼
+ * 分頁：獎項、每日大獎、設定、場次、中獎紀錄、入場碼
+ *   ?action=info                          首頁公告：第幾天、今日限量與剩餘、每日最大獎
  *   ?action=start&device=ID[&ticket=碼]   開一局，回傳種子與獎項
  *   ?action=spin&sid=場次&log=紀錄        後台重算整局，合格才抽獎；同一場重送只會得到同一結果
  */
@@ -14,10 +15,11 @@ function setup() {
     var s = ss.insertSheet(name); rows.forEach(function (r) { s.appendRow(r); });
   }
   make('獎項', [['代號', '獎項', '總數', '已發出', '機率%', '每日上限（空白為不限）'],
-    ['red', '百元紅包', 5, 0, 1, 1], ['coffee', '咖啡', 20, 0, 5, ''], ['choco', '巧克力', 30, 0, 8, ''],
-    ['drink', '飲料', 30, 0, 8, ''], ['tissue', '衛生紙', 30, 0, 10, ''], ['noodle', '科學麵', 100, 0, 18, '']]);
-  make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', ''], ['開始時間', ''], ['結束時間', ''],
-    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意'], ['保底獎代號', ''], ['每人抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false]]);
+    ['red', '百元紅包', 3, 0, 1, 1], ['coffee', '咖啡', 15, 0, 5, 5], ['choco', '巧克力', 24, 0, 8, 8],
+    ['drink', '飲料', 24, 0, 8, 8], ['tissue', '衛生紙', 30, 0, 10, 10], ['noodle', '科學麵', 60, 0, 18, 20]]);
+  make('每日大獎', [['第幾天', '最大獎', '送出時間', '兌獎碼'], [1, '500元紅包', '', ''], [2, '500元紅包', '', ''], [3, '500元紅包', '', '']]);
+  make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', ''], ['開始日期', ''], ['活動天數', 3], ['每日開始（時）', 10], ['每日結束（時）', 21],
+    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意'], ['保底獎代號', ''], ['每人每天抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false]]);
   make('場次', [['場次', '玩家', '種子', '開始', '結果', '兌獎碼', '完成']]);
   make('中獎紀錄', [['時間', '玩家', '代號', '獎項', '兌獎碼', '已領取']]);
   make('入場碼', [['入場碼', '使用裝置', '使用時間']]);
@@ -32,6 +34,7 @@ function doGet(e) {
 }
 
 function route(p) {
+  if (p.action === 'info') return info();
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return { ok: false, reason: 'busy' };
   try {
@@ -46,10 +49,36 @@ function sheet(name) { return SpreadsheetApp.getActive().getSheetByName(name); }
 function clean(s) { return String(s || '').replace(/[^\w-]/g, '').slice(0, 64); }
 function settings() { var o = {}; rows('設定').forEach(function (r) { o[r[0]] = r[1]; }); return o; }
 function yes(v) { return v === true || /^(true|是|1)$/i.test(String(v)); }
-function closed(s) {
-  var now = new Date();
-  if (!yes(s['活動開放']) || !String(s['主辦單位']).trim()) return true;
-  return !!((s['開始時間'] && now < new Date(s['開始時間'])) || (s['結束時間'] && now > new Date(s['結束時間'])));
+function fmt(d, f) { return Utilities.formatDate(new Date(d), Session.getScriptTimeZone(), f); }
+// 今天是活動第幾天、現在的狀態：off 未開放、before 還沒開始、early 今天未到時間、open、late 今天已結束、over 活動結束
+function day(s) {
+  var now = new Date(), t = fmt(now, 'yyyy-MM-dd'), hm = fmt(now, 'H:m').split(':'), o = { days: Number(s['活動天數']) || 1, from: Number(s['每日開始（時）']) || 0, to: Number(s['每日結束（時）']) || 24, date: t, min: Number(hm[0]) * 60 + Number(hm[1]) };
+  if (!yes(s['活動開放']) || !String(s['主辦單位']).trim() || !s['開始日期']) { o.n = 0; o.status = 'off'; return o; }
+  o.first = fmt(s['開始日期'], 'yyyy-MM-dd');
+  o.n = Math.round((Date.parse(t) - Date.parse(o.first)) / 864e5) + 1;
+  o.status = o.n < 1 ? 'before' : o.n > o.days ? 'over' : o.min < o.from * 60 ? 'early' : o.min >= o.to * 60 ? (o.n === o.days ? 'over' : 'late') : 'open';
+  return o;
+}
+// 每日最大獎：後台在每天開放時段的前七成裡，暗中選一個時刻；過了那個時刻，第一位扭蛋的人得獎
+function grand(d) {
+  var all = rows('每日大獎'), i;
+  for (i = 1; i < all.length; i++) if (d.n > 0 && Number(all[i][0]) === d.n && all[i][1]) return { row: i + 1, key: 'grand' + d.n, name: String(all[i][1]), at: all[i][2], code: String(all[i][3] || '') };
+  return null;
+}
+function moment(d) {
+  var p = PropertiesService.getScriptProperties(), k = 'grand-' + d.date, v = p.getProperty(k);
+  if (v === null || v === undefined) { v = String(Math.floor(d.from * 60 + Math.random() * (d.to - d.from) * 60 * .7)); p.setProperty(k, v); }
+  return Number(v);
+}
+function showGrand(g) { return g && { key: g.key, name: g.name, out: !!g.at, time: g.at ? fmt(g.at, 'HH:mm') : '', code: g.at ? g.code.slice(0, 2) + '****' + g.code.slice(-2) : '' }; }
+// 首頁公告：不需登記，任何人可看。只公佈今天與過去的最大獎，不透露釋出時刻
+function info() {
+  var s = settings(), d = day(s), o = pub(s), past = [], i, g;
+  o.ok = true; o.status = d.status; o.day = d.n; o.days = d.days; o.from = d.from; o.to = d.to; o.first = d.first || '';
+  if (d.status === 'off') { o.prizes = []; return o; }
+  o.grand = d.n >= 1 && d.n <= d.days ? showGrand(grand(d)) : null;
+  for (i = 1; i < d.n && i <= d.days; i++) { g = showGrand(grand({ n: i })); if (g) { g.day = i; past.push(g); } }
+  o.past = past; return o;
 }
 function prizes() {
   return rows('獎項').slice(1).map(function (r, i) {
@@ -58,8 +87,8 @@ function prizes() {
 }
 // 今天各獎已送出的數量
 function today() {
-  var tz = Session.getScriptTimeZone(), f = function (d) { return Utilities.formatDate(new Date(d), tz, 'yyyy-MM-dd'); }, t = f(new Date()), c = {};
-  rows('中獎紀錄').slice(1).forEach(function (r) { if (r[0] && f(r[0]) === t) c[r[2]] = (c[r[2]] || 0) + 1; });
+  var t = fmt(new Date(), 'yyyy-MM-dd'), c = {};
+  rows('中獎紀錄').slice(1).forEach(function (r) { if (r[0] && fmt(r[0], 'yyyy-MM-dd') === t) c[r[2]] = (c[r[2]] || 0) + 1; });
   return c;
 }
 // 沒中獎時的祝福語：依場次種子挑一句，重送或重新整理都是同一句
@@ -70,21 +99,24 @@ function pub(s) {
   var list = prizes(), base = baseOf(s, list), cnt = today(), sum = 0;
   var out = list.map(function (x) {
     var gone = x.issued >= x.total || (cnt[x.key] || 0) >= x.day, p = gone || x === base ? 0 : x.p; sum += p;
-    return { key: x.key, name: x.name, p: p, out: gone };
+    var lim = Math.min(x.day, x.total);
+    return { key: x.key, name: x.name, p: p, out: gone, limit: lim, left: Math.max(0, Math.min(x.day - (cnt[x.key] || 0), x.total - x.issued)) };
   });
   out.forEach(function (x) { if (base && x.key === base.key) x.p = Math.max(0, 100 - sum); });
   return { host: String(s['主辦單位']), base: base ? base.key : '', wishes: wishes(s), prizes: out };
 }
-function drawn(who) { return rows('場次').slice(1).filter(function (r) { return r[1] === who && r[4]; }); }
+// 這個人今天已扭過的場次
+function drawn(who) { var t = fmt(new Date(), 'yyyy-MM-dd'); return rows('場次').slice(1).filter(function (r) { return r[1] === who && r[4] && fmt(r[6], 'yyyy-MM-dd') === t; }); }
 function result(r) { // 場次列 → 玩家看到的結果
   var s = settings(), k = String(r[4]), n = ''; prizes().forEach(function (x) { if (x.key === k) n = x.name; });
-  return { key: k, name: k === '-' ? wish(s, r[2]) : n, code: String(r[5]), base: k === String(s['保底獎代號'] || '').trim() };
+  if (/^grand\d+$/.test(k)) n = (grand({ n: Number(k.slice(5)) }) || { name: '今日最大獎' }).name;
+  return { key: k, name: k === '-' ? wish(s, r[2]) : n, code: String(r[5]), grand: /^grand/.test(k), base: k === String(s['保底獎代號'] || '').trim() };
 }
 
 function start(p) {
   var s = settings(), dev = clean(p.device);
   if (!dev) return { ok: false, reason: 'device' };
-  if (closed(s)) return { ok: false, reason: 'closed' };
+  var d0 = day(s); if (d0.status !== 'open') return { ok: false, reason: d0.status === 'off' ? 'closed' : d0.status, from: d0.from, to: d0.to };
   var who = 'D:' + dev;
   if (yes(s['需要入場碼'])) {
     var t = clean(p.ticket).toUpperCase(), hit = 0;
@@ -93,8 +125,8 @@ function start(p) {
     sheet('入場碼').getRange(hit, 2, 1, 2).setValues([[who, new Date()]]);
     who = 'T:' + t;
   }
-  var d = drawn(who), out = pub(s);
-  if (d.length >= (Number(s['每人抽獎次數']) || 1)) return { ok: false, reason: 'drawn', result: result(d[d.length - 1]) };
+  var d = drawn(who), out = pub(s); out.grand = showGrand(grand(d0));
+  if (d.length >= (Number(s['每人每天抽獎次數']) || 1)) return { ok: false, reason: 'drawn', result: result(d[d.length - 1]) };
   // 有設保底獎時：要夠分給兩小時內正在玩的人，不夠就不開新局
   var base = baseOf(s, prizes());
   if (String(s['保底獎代號'] || '').trim()) {
@@ -111,18 +143,21 @@ function spin(p) {
   for (i = 1; i < all.length; i++) if (sid && all[i][0] === sid) { r = all[i]; break; }
   if (!r) return { ok: false, reason: 'session' };
   if (r[4]) return { ok: true, result: result(r) };            // 重送：回傳原結果，不重抽
-  if (closed(s)) return { ok: false, reason: 'closed' };
-  if (drawn(r[1]).length >= (Number(s['每人抽獎次數']) || 1)) return { ok: false, reason: 'limit' };
+  // 關門前已開局的人，多給 30 分鐘完成
+  var d = day(s), late = d.n >= 1 && d.n <= d.days && d.min >= d.to * 60 && d.min < d.to * 60 + 30;
+  if (d.status !== 'open' && !late) return { ok: false, reason: d.status === 'off' ? 'closed' : d.status, from: d.from, to: d.to };
+  if (drawn(r[1]).length >= (Number(s['每人每天抽獎次數']) || 1)) return { ok: false, reason: 'limit' };
   if (new Date() - new Date(r[3]) < (Number(s['最短遊戲秒數']) || 0) * 1000) return { ok: false, reason: 'fast' };
   if (!judge(makeGame(Number(r[2])), p.log).ok) return { ok: false, reason: 'unqualified' };
-  var win = draw(s), now = new Date(), code = '';
+  var g = grand(d), big = !!g && !g.at && d.min >= moment(d), win = big ? g : draw(s), now = new Date(), code = '';
   if (win) {
     code = newCode();
-    sheet('獎項').getRange(win.row, 4).setValue(win.issued + 1);
+    if (big) sheet('每日大獎').getRange(win.row, 3, 1, 2).setValues([[now, code]]);
+    else sheet('獎項').getRange(win.row, 4).setValue(win.issued + 1);
     sheet('中獎紀錄').appendRow([now, r[1], win.key, win.name, code, false]);
   }
   sheet('場次').getRange(i + 1, 5, 1, 3).setValues([[win ? win.key : '-', code, now]]);
-  return { ok: true, result: { key: win ? win.key : '-', name: win ? win.name : wish(s, r[2]), code: code, base: !!win && win.key === String(s['保底獎代號'] || '').trim() } };
+  return { ok: true, result: { key: win ? win.key : '-', name: win ? win.name : wish(s, r[2]), code: code, grand: big, base: !!win && win.key === String(s['保底獎代號'] || '').trim() } };
 }
 
 // 機率是固定百分比：發完或達每日上限的獎項，那一段變成祝福語（有設保底獎則給保底獎），不會推高其他獎項
@@ -147,10 +182,10 @@ function newCode() {
 }
 
 /* === 共用規則開始：網頁與後台必須一字不差（tools/yidian-blender/test_lottery.js 會檢查） === */
-var RULE = { clues: 8, need: 6, digs: 12, comp: 2, w: 750, br: 26, nq: 23 };
+var RULE = { clues: 8, need: 6, digs: 16, comp: 4, w: 750, br: 32, nq: 23 };
 var POS = [[.405,.497,.05],[.45,.622,.05],[.79,.453,.075],[.29,.292,.08],[.77,.25,.085],[.105,.352,.085],[.62,.84,.085],[.315,.12,.09],[.85,.685,.09],[.2,.855,.08],[.72,.088,.075],
   [.2,-.13,.08],[.43,-.15,.07],[.79,-.125,.09],[1.15,-.12,.08],[.045,.11,.07],[1.17,.147,.08],[1.36,.294,.08],[1.38,-.115,.085],[1.36,.75,.08],[1.1,.74,.08],[.98,.885,.07],[.68,1.12,.085],[1.24,1.115,.09]
-].map(function (a) { return [a[0] / 1.5, (a[1] + .25) / 1.5, a[2] * 500]; });
+].map(function (a) { return [a[0] / 1.5, (a[1] + .25) / 1.5, a[2] * 575]; });
 function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function pickN(R, n, k) { var a = [], i, j, t; for (i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--) { j = Math.floor(R() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a.slice(0, k); }
 function steps(a, b) { return Math.sqrt(Math.pow((a[0] - b[0]) * RULE.w, 2) + Math.pow((a[1] - b[1]) * RULE.w * 1.25, 2)); }
