@@ -14,9 +14,10 @@ function setup() {
     var s = ss.insertSheet(name); rows.forEach(function (r) { s.appendRow(r); });
   }
   make('獎項', [['代號', '獎項', '總數', '已發出', '機率%', '每日上限（空白為不限）'],
-    ['a', '頭獎', 1, 0, 1, ''], ['b', '貳獎', 5, 0, 5, 1], ['c', '參獎', 30, 0, 20, 5]]);
+    ['red', '百元紅包', 5, 0, 1, 1], ['coffee', '咖啡', 20, 0, 5, ''], ['choco', '巧克力', 30, 0, 8, ''],
+    ['drink', '飲料', 30, 0, 8, ''], ['tissue', '衛生紙', 30, 0, 10, ''], ['noodle', '科學麵', 100, 0, 18, '']]);
   make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', ''], ['開始時間', ''], ['結束時間', ''],
-    ['每人抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false]]);
+    ['沒中獎的祝福語', '新年快樂、平安喜樂、心想事成、身體健康、大吉大利、萬事如意'], ['保底獎代號', ''], ['每人抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false]]);
   make('場次', [['場次', '玩家', '種子', '開始', '結果', '兌獎碼', '完成']]);
   make('中獎紀錄', [['時間', '玩家', '代號', '獎項', '兌獎碼', '已領取']]);
   make('入場碼', [['入場碼', '使用裝置', '使用時間']]);
@@ -55,11 +56,29 @@ function prizes() {
     return { row: i + 2, key: String(r[0]), name: String(r[1]), total: Number(r[2]) || 0, issued: Number(r[3]) || 0, p: Math.max(0, Number(r[4]) || 0), day: r[5] === '' ? Infinity : Number(r[5]) || 0 };
   }).filter(function (x) { return x.key && x.key !== '-'; });
 }
-function pub(s) { return { host: String(s['主辦單位']), prizes: prizes().map(function (x) { return { key: x.key, name: x.name, p: x.p, out: x.issued >= x.total }; }) }; }
+// 今天各獎已送出的數量
+function today() {
+  var tz = Session.getScriptTimeZone(), f = function (d) { return Utilities.formatDate(new Date(d), tz, 'yyyy-MM-dd'); }, t = f(new Date()), c = {};
+  rows('中獎紀錄').slice(1).forEach(function (r) { if (r[0] && f(r[0]) === t) c[r[2]] = (c[r[2]] || 0) + 1; });
+  return c;
+}
+// 沒中獎時的祝福語：依場次種子挑一句，重送或重新整理都是同一句
+function wishes(s) { var l = String(s['沒中獎的祝福語'] || '').split(/[、,，\n]/).map(function (x) { return x.trim(); }).filter(String); return l.length ? l : ['新年快樂']; }
+function wish(s, seed) { var l = wishes(s); return l[Number(seed) % l.length]; }
+function baseOf(s, list) { var k = String(s['保底獎代號'] || '').trim(); return list.filter(function (x) { return x.key === k; })[0] || null; }
+function pub(s) {
+  var list = prizes(), base = baseOf(s, list), cnt = today(), sum = 0;
+  var out = list.map(function (x) {
+    var gone = x.issued >= x.total || (cnt[x.key] || 0) >= x.day, p = gone || x === base ? 0 : x.p; sum += p;
+    return { key: x.key, name: x.name, p: p, out: gone };
+  });
+  out.forEach(function (x) { if (base && x.key === base.key) x.p = Math.max(0, 100 - sum); });
+  return { host: String(s['主辦單位']), base: base ? base.key : '', wishes: wishes(s), prizes: out };
+}
 function drawn(who) { return rows('場次').slice(1).filter(function (r) { return r[1] === who && r[4]; }); }
 function result(r) { // 場次列 → 玩家看到的結果
-  var k = String(r[4]), n = ''; prizes().forEach(function (x) { if (x.key === k) n = x.name; });
-  return { key: k, name: k === '-' ? '銘謝惠顧' : n, code: String(r[5]) };
+  var s = settings(), k = String(r[4]), n = ''; prizes().forEach(function (x) { if (x.key === k) n = x.name; });
+  return { key: k, name: k === '-' ? wish(s, r[2]) : n, code: String(r[5]), base: k === String(s['保底獎代號'] || '').trim() };
 }
 
 function start(p) {
@@ -76,6 +95,12 @@ function start(p) {
   }
   var d = drawn(who), out = pub(s);
   if (d.length >= (Number(s['每人抽獎次數']) || 1)) return { ok: false, reason: 'drawn', result: result(d[d.length - 1]) };
+  // 有設保底獎時：要夠分給兩小時內正在玩的人，不夠就不開新局
+  var base = baseOf(s, prizes());
+  if (String(s['保底獎代號'] || '').trim()) {
+    var busy = {}; rows('場次').slice(1).forEach(function (r) { if (!r[4] && r[1] !== who && new Date() - new Date(r[3]) < 72e5) busy[r[1]] = 1; });
+    if (!base || base.total - base.issued <= Object.keys(busy).length) return { ok: false, reason: 'empty' };
+  }
   out.ok = true; out.sid = Utilities.getUuid(); out.seed = Math.floor(Math.random() * 2147483647);
   sheet('場次').appendRow([out.sid, who, out.seed, new Date(), '', '', '']);
   return out;
@@ -90,26 +115,30 @@ function spin(p) {
   if (drawn(r[1]).length >= (Number(s['每人抽獎次數']) || 1)) return { ok: false, reason: 'limit' };
   if (new Date() - new Date(r[3]) < (Number(s['最短遊戲秒數']) || 0) * 1000) return { ok: false, reason: 'fast' };
   if (!judge(makeGame(Number(r[2])), p.log).ok) return { ok: false, reason: 'unqualified' };
-  var win = draw(), now = new Date(), code = '';
+  var win = draw(s), now = new Date(), code = '';
   if (win) {
     code = newCode();
     sheet('獎項').getRange(win.row, 4).setValue(win.issued + 1);
     sheet('中獎紀錄').appendRow([now, r[1], win.key, win.name, code, false]);
   }
   sheet('場次').getRange(i + 1, 5, 1, 3).setValues([[win ? win.key : '-', code, now]]);
-  return { ok: true, result: { key: win ? win.key : '-', name: win ? win.name : '銘謝惠顧', code: code } };
+  return { ok: true, result: { key: win ? win.key : '-', name: win ? win.name : wish(s, r[2]), code: code, base: !!win && win.key === String(s['保底獎代號'] || '').trim() } };
 }
 
-// 機率是固定百分比：發完或達每日上限的獎項，那一段改為銘謝惠顧，不會推高其他獎項
-function draw() {
-  var tz = Session.getScriptTimeZone(), f = function (d) { return Utilities.formatDate(new Date(d), tz, 'yyyy-MM-dd'); }, today = f(new Date()), cnt = {};
-  rows('中獎紀錄').slice(1).forEach(function (r) { if (r[0] && f(r[0]) === today) cnt[r[2]] = (cnt[r[2]] || 0) + 1; });
-  var x = Math.random() * 100, sum = 0, list = prizes();
-  for (var i = 0; i < list.length; i++) {
+// 機率是固定百分比：發完或達每日上限的獎項，那一段變成祝福語（有設保底獎則給保底獎），不會推高其他獎項
+function draw(s) {
+  var cnt = today(), x = Math.random() * 100, sum = 0, list = prizes(), base = baseOf(s, list), i;
+  var left = function (z) { return z.issued < z.total; };
+  for (i = 0; i < list.length; i++) {
+    if (list[i] === base) continue;
     sum += list[i].p;
-    if (x < sum) return list[i].issued < list[i].total && (cnt[list[i].key] || 0) < list[i].day ? list[i] : null;
+    if (x < sum) { if (left(list[i]) && (cnt[list[i].key] || 0) < list[i].day) return list[i]; break; }
   }
-  return null;
+  if (!base) return null;                       // 沒設保底獎：送祝福語
+  if (left(base)) return base;
+  // 保底獎意外用完（例如活動中改小總數）：給剩最多的獎項，仍然有獎
+  list = list.filter(left).sort(function (a, b) { return (b.total - b.issued) - (a.total - a.issued); });
+  return list[0] || null;
 }
 function newCode() {
   var used = {}, c; rows('中獎紀錄').forEach(function (r) { used[r[4]] = 1; });

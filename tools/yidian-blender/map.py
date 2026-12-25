@@ -1,5 +1,5 @@
 """台江藏寶圖（示意，非實際比例）。沿用 scene.py 的材質與度假村模型。
-用法: python map.py <outdir> <map|mask|chest|relic|compass> [scale] [samples]"""
+用法: python map.py <outdir> <map|mask|chest|relic|gacha> [scale] [samples]"""
 import sys, os, math, random
 OUT,MJ=sys.argv[1:3]; A=sys.argv[3:]
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.argv=[sys.argv[0],OUT,'none']+(A or [])
@@ -252,16 +252,77 @@ if JOB in('map','mask'):
 else:
     clear(); r.film_transparent=True; r.image_settings.color_mode='RGBA'; sky('d8dfe6','ffffff',.8); sun.rotation_euler=Vector((-.5,-.6,.8)).to_track_quat('Z','Y').to_euler(); sun.data.energy=3.6; sun.data.angle=.15; sc.view_settings.exposure=.35
     def cams(loc,tgt,res,lens=60): cam.data.lens=lens; cam.location=loc; cam.rotation_euler=(Vector(tgt)-cam.location).to_track_quat('-Z','Y').to_euler(); r.resolution_x=r.resolution_y=int(res*SCALE)
-    if JOB=='compass':
-        cam.data.type='ORTHO'; cam.data.ortho_scale=2.3; cam.location=(0,0,20); cam.rotation_euler=(0,0,0); r.resolution_x=r.resolution_y=int(900*SCALE)
-        for v in range(3): bpy.context.view_layer.update()
-        ring=lambda b,R,t,m_,z=0: b.tube([(R*math.cos(a/72*6.2832),R*math.sin(a/72*6.2832),z) for a in range(73)],t,m_,14)
-        b=B(); ring(b,1.03,.075,'gold'); ring(b,.93,.03,'gold',.03); cone(b,0,0,-.08,1.03,.02,'sail',72,1.03)
-        for k in range(72): a=k*math.pi/36; L_=.05 if k%9 else .1; b.tube([(.9*math.cos(a),.9*math.sin(a),0),((.9-L_)*math.cos(a),(.9-L_)*math.sin(a),0)],.004 if k%9 else .01,'oak',6)
-        for k in range(8): a=k*math.pi/4; cone(b,1.03*math.cos(a),1.03*math.sin(a),.05,.035,.04,'redp' if k==2 else 'dark',14,.01)
-        o=b.obj('dial'); go('dial'); bpy.data.objects.remove(o)
-        b=B(); b.add([(0,.74,.1),(-.085,0,.1),(.085,0,.1),(0,0,.2)],[(0,1,3),(0,3,2)],'redp'); b.add([(0,-.6,.1),(-.085,0,.1),(.085,0,.1),(0,0,.2)],[(0,3,1),(0,2,3)],'iron'); cone(b,0,0,.12,.11,.1,'gold',28,.03)
-        b.obj('needle'); go('needle')
+    if JOB=='gacha':   # 扭蛋機：正面平行投影，1 單位＝100 個畫面座標（網頁舞台 800×1000）
+        def ob(o,m_,bev=0,smooth=True):
+            o.data.materials.clear(); o.data.materials.append(M[m_])
+            if bev: k=o.modifiers.new('b','BEVEL'); k.width=bev; k.segments=6
+            if smooth: o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons))
+            return o
+        def rb(x,y,z,w,d,h,m_,bev=.12): bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,z+h/2)); o=bpy.context.object; o.data.transform(Matrix.Diagonal((w,d,h,1))); return ob(o,m_,bev)
+        def sph(x,y,z,q,m_,sy=1): bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=32,radius=q,location=(x,y,z)); o=bpy.context.object; o.scale=(1,sy,1); return ob(o,m_)
+        def ring(x,y,z,R,t,m_): bpy.ops.mesh.primitive_torus_add(major_radius=R,minor_radius=t,major_segments=96,minor_segments=20,location=(x,y,z),rotation=(math.pi/2,0,0)); return ob(bpy.context.object,m_)
+        def disc(x,y,z,R,d,m_,bev=.05): bpy.ops.mesh.primitive_cylinder_add(vertices=96,radius=R,depth=d,location=(x,y,z),rotation=(math.pi/2,0,0)); return ob(bpy.context.object,m_,bev,False)
+        def front(w,h,z,k): cam.data.type='ORTHO'; cam.data.ortho_scale=max(w,h); cam.location=(0,-30,z); cam.rotation_euler=(math.pi/2,0,0); r.resolution_x,r.resolution_y=int(w*k*SCALE),int(h*k*SCALE)
+        M['lac']=mat('lac','b3271e',.22,spec=.7); M['lac2']=mat('lac2','7d1712',.3,spec=.6); M['cream']=mat('cream','f6e6bf',.5); M['hole']=mat('hole','1d0f0a',.7); M['back']=mat('back','cfe6df',.6)
+        sun.rotation_euler=Vector((-.45,-.8,.75)).to_track_quat('Z','Y').to_euler(); sun.data.energy=3; sun.data.angle=.25
+        # 機身
+        rb(0,0,.35,6.3,3,3.25,'lac',.3); rb(0,0,3.35,6.7,3.3,.3,'gold',.12); rb(0,0,.1,6.7,3.3,.4,'lac2',.15)
+        for x in(-2.6,2.6): rb(x,0,-.02,.9,2.6,.25,'iron',.08)
+        rb(0,-1.5,2.86,4.7,.12,.46,'cream',.06)
+        for z in(2.8,3.36): rb(0,-1.52,z,4.9,.1,.05,'gold',.02)
+        disc(-1.45,-1.52,1.6,1.12,.14,'gold'); disc(-1.45,-1.6,1.6,1.0,.12,'lac2')
+        rb(1.45,-1.53,.62,2.5,.12,1.95,'gold',.12); rb(1.45,-1.6,.76,2.2,.1,1.67,'hole',.1); rb(1.45,-1.75,.56,2.3,.5,.22,'gold',.07)
+        # 圓窗
+        disc(0,.4,6.35,3.05,.2,'back'); ring(0,-.2,6.35,3.06,.2,'gold'); ring(0,-.32,6.35,2.93,.05,'lac2')
+        for k in range(16): t=k*math.pi/8; sph(3.06*math.cos(t),-.4,6.35+3.06*math.sin(t),.07,'lac')
+        rb(0,0,3.5,4.2,2.2,.35,'lac',.12)
+        rb(0,0,9.28,2.6,1.6,.28,'lac',.12); sph(0,0,9.5,.42,'gold'); 
+        cy.samples=int(cy.samples*1.0); front(8,10,5,150); go('machine'); clear()
+        disc(0,0,0,.92,.3,'gold',.08); disc(0,-.16,0,.78,.1,'lac',.04); rb(0,-.42,-.27,1.62,.5,.54,'gold',.2); disc(0,-.7,0,.12,.1,'lac2')
+        front(2.2,2.2,0,160); go('knob'); clear()
+        for k,c in enumerate(('d8432e','e8b23a','2f8f8a','7a5aa6','3f7fc4','4f8f3a','e27a9b')): M['c%d'%k]=mat('c%d'%k,c,.18,spec=.7)
+        cl=mat('clr','eaf6f4',.08,spec=.9); q=cl.node_tree.nodes['Principled BSDF']; q.inputs['Alpha'].default_value=.42; M['clr']=cl
+        def half(up,m_):
+            n=48;k=14;v=[];R=1
+            for i in range(k+1):
+                t=i/k*math.pi/2
+                for j in range(n): a=j/n*6.2832; v.append((R*math.cos(t)*math.cos(a),R*math.cos(t)*math.sin(a),(1 if up else -1)*R*math.sin(t)))
+            f=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(k) for j in range(n)]; b=B(); b.add(v,f if up else [t[::-1] for t in f],m_); o=b.obj('half'); o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); return o
+        def rim(m_): bpy.ops.mesh.primitive_torus_add(major_radius=.99,minor_radius=.055,major_segments=80,location=(0,0,0)); return ob(bpy.context.object,m_)
+        for nm in('cap','bot'):
+            for k in range(7):
+                half(0,'c%d'%k); rim('c%d'%k)
+                if nm=='cap': half(1,'clr'); sph(0,0,.02,.8,'cream',1).scale=(1,1,.1)
+                else: sph(0,0,-.02,.94,'hole').scale=(1,1,.03)
+                front(2.24,2.24,0,107); cam.location=(0,-30*math.cos(.22),30*math.sin(.22)); cam.rotation_euler=(math.pi/2-.22,0,0); go(f'{nm}{k}'); clear()
+        half(1,'clr'); rim('clr'); go('top0'); clear()
+        # 獎品
+        def pz(k): cam.data.type='PERSP'; cams((-2.4,-7.2,3.6),(0,0,1.05),300,98); go(f'prize{k}'); clear()
+        b=B(); cone(b,0,0,0,.62,1.75,'trim',40,.82); cone(b,0,0,.5,.7,.75,'oak',40,.79); cone(b,0,0,1.72,.88,.16,'dark',40,.84); cone(b,0,0,1.88,.72,.12,'dark',40,.68); b.obj('p'); pz(0)
+        rb(0,0,.1,2.1,1.2,1.05,'cloth3',.1); rb(0,-.61,.3,1.5,.03,.6,'cream',.01); b=B(); b.box(0,0,1.14,1.1,.4,.03,'dark')
+        for k in range(5): b.add([(-.5,-.1+.05*k,1.1),(.5,-.1+.05*k,1.1),(.42-.1*k,-.2+.12*k,2.0-.08*k),(-.15,-.1+.05*k,2.25-.12*k),(-.52+.06*k,-.25+.1*k,1.85)],[(0,1,2,3,4)],'trim')
+        b.obj('p'); pz(1)
+        b=B(); b.tube([(0,0,0),(0,0,.12),(0,0,1.25),(0,0,1.6),(0,0,1.85),(0,0,2.1)],lambda t:.62 if t<.62 else .62-.38*min(1,(t-.62)/.25),'c4',36); cone(b,0,0,.35,.635,.75,'trim',36,.635); cone(b,0,0,.6,.645,.22,'c1',36,.645); cone(b,0,0,2.1,.27,.24,'trim',24,.27); b.obj('p'); pz(2)
+        for i in range(3):
+            for j in range(4): rb(-.52+i*.52,-.1,.12+j*.5,.48,.26,.46,'oak',.07)
+        rb(0,-.1,0,1.72,.36,1.15,'lac',.06); rb(0,-.1,1.12,1.74,.38,.07,'gold',.02); rb(0,-.29,.35,1.2,.02,.45,'cream',.01); pz(3)
+        rb(0,0,.1,1.35,.09,2.05,'lac',.05); rb(0,-.05,1.55,1.36,.05,.6,'c0',.04); bpy.ops.mesh.primitive_cylinder_add(vertices=4,radius=.42,depth=.05,location=(0,-.08,1.15),rotation=(math.pi/2,0,0)); ob(bpy.context.object,'gold',.01,False); rb(0,-.05,.3,.9,.03,.05,'gold',.01); rb(.55,.25,.05,1.2,.05,1.75,'cloth2',.03); pz(4)
+        b=B(); n=18; m2=12; v=[]
+        for sy in(-1,1):
+            for i in range(n+1):
+                for j in range(m2+1):
+                    x=i/n*2-1; z=j/m2*2-1; t=max(0,(1-x**4)*(1-min(1,abs(z)/.86)**4)); v.append((x*1.12*(1-.03*t),sy*(.38*t**.6+.012)+.02*math.sin(i*2.2)*t,1.0+z*.92))
+        f=[]
+        for s_ in(0,1):
+            o_=s_*(n+1)*(m2+1)
+            for i in range(n):
+                for j in range(m2): q=(o_+i*(m2+1)+j,o_+(i+1)*(m2+1)+j,o_+(i+1)*(m2+1)+j+1,o_+i*(m2+1)+j+1); f.append(q if s_==0 else q[::-1])
+        b.add(v,f,'c1'); b.box(0,-.4,.78,1.5,.03,.55,'lac')
+        for k in range(7): b.tube([(-.62+t*.062,-.44,.86+k*.065+.022*math.sin(t*1.3+k)) for t in range(21)],.03,'cream',6)
+        b.obj('p'); pz(5)
+        rb(0,0,0,1.7,1.7,1.2,'cloth3',.05); rb(0,0,1.15,1.85,1.85,.35,'cloth3',.05); rb(0,0,0,.32,1.74,1.21,'gold',.01); rb(0,0,1.14,.32,1.89,.38,'gold',.01); b=B()
+        for s_ in(-1,1): b.tube([(0,0,1.5),(s_*.35,-.05,1.95),(s_*.75,-.05,1.9),(s_*.6,-.05,1.6),(0,0,1.52)],.09,'gold',10)
+        b.obj('p'); pz(6)
     elif JOB=='chest':
         def half(b,lid):
             n=12; W2,D2=2,1.25
