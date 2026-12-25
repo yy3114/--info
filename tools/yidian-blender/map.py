@@ -300,8 +300,6 @@ else:
         # 機身
         rb(0,0,.35,6.3,3,3.25,'lac',.3); rb(0,0,3.35,6.7,3.3,.3,'gold',.12); rb(0,0,.1,6.7,3.3,.4,'lac2',.15)
         for x in(-2.6,2.6): rb(x,0,-.02,.9,2.6,.25,'iron',.08)
-        rb(0,-1.5,2.86,4.7,.12,.46,'cream',.06)
-        for z in(2.8,3.36): rb(0,-1.52,z,4.9,.1,.05,'gold',.02)
         disc(-1.45,-1.52,1.6,1.12,.14,'gold'); disc(-1.45,-1.6,1.6,1.0,.12,'lac2')
         rb(1.45,-1.53,.62,2.5,.12,1.95,'gold',.12); rb(1.45,-1.6,.76,2.2,.1,1.67,'hole',.1); rb(1.45,-1.75,.56,2.3,.5,.22,'gold',.07)
         # 圓窗
@@ -309,7 +307,9 @@ else:
         for k in range(16): t=k*math.pi/8; sph(3.06*math.cos(t),-.4,6.35+3.06*math.sin(t),.07,'lac')
         rb(0,0,3.5,4.2,2.2,.35,'lac',.12)
         rb(0,0,9.28,2.6,1.6,.28,'lac',.12); sph(0,0,9.5,.42,'gold'); 
-        cy.samples=int(cy.samples*1.0); front(8,10,5,150); (ONLY or go('machine')); clear()
+        cy.samples=int(cy.samples*1.0); front(8,10,5,150); _=(ONLY and 'machine' not in ONLY) or go('machine'); clear()
+        if ONLY==['machine']: sys.exit()
+        
         disc(0,0,0,.92,.3,'gold',.08); disc(0,-.16,0,.78,.1,'lac',.04); rb(0,-.42,-.27,1.62,.5,.54,'gold',.2); disc(0,-.7,0,.12,.1,'lac2')
         front(2.2,2.2,0,160); (ONLY or go('knob')); clear()
         for k,c in enumerate(('d8432e','e8b23a','2f8f8a','7a5aa6','3f7fc4','4f8f3a','e27a9b')): M['c%d'%k]=mat('c%d'%k,c,.18,spec=.7)

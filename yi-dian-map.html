@@ -53,7 +53,13 @@ header button{background:none;color:inherit;min-width:44px;padding:4px 10px;font
 .opts .r{background:#2f7d5b;color:#fff;opacity:1}.opts .w{background:var(--red);color:#fff;opacity:1}
 #card img,#card video{width:100%;display:block;border-radius:3px}#card video{background:#000;aspect-ratio:16/9}
 #gacha{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#ffe39b,#a8652f 55%,#2c1a10 100%)}
-#gacha canvas{cursor:grab;touch-action:pan-y}#shake{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 機器上的熱區與閃爍提示：投幣口、旋鈕、扭蛋、可搖晃的球艙 */
+.hp{position:absolute;padding:0;min-height:0;border:0;background:none;border-radius:50%;box-shadow:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}.hp[hidden]{display:none}
+#hs{left:13.5%;top:7.3%;width:73%;height:58.4%;pointer-events:none}#cs{left:43.4%;top:76.8%;width:11.8%;height:22.4%;border-radius:16px;cursor:pointer}#kn{left:17.5%;top:72.5%;width:28.7%;height:23%;cursor:grab;touch-action:none}#tr{left:54.5%;top:75.8%;width:27.3%;height:16.4%;border-radius:10px;cursor:pointer}
+@keyframes bl{0%,100%{box-shadow:0 0 0 3px #ffe08a00,0 0 0 0 #ffd34d00}50%{box-shadow:0 0 0 4px #ffe88f,0 0 26px 10px #ffd34dcc}}
+.bl{animation:bl 1s ease-in-out infinite}button.bl:not(.hp){animation-duration:1s}
+@media(prefers-reduced-motion:reduce){.bl{animation:none;box-shadow:0 0 0 4px #ffe88f,0 0 18px 6px #ffd34dcc}}
+#gacha canvas{cursor:grab;touch-action:pan-y}#shake,#turn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .logo{display:block;width:min(100%,330px);height:auto;margin:2px auto 10px}
 #pw{display:flex;align-items:center;gap:10px;font-size:.85em}#pw i{flex:1;height:10px;background:#3b211326;border-radius:5px;overflow:hidden}#pw b{display:block;height:100%;width:0;background:#a81f14}.steps{margin:0;padding-left:1.4em}
 .code{font:700 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:#fff6dc;padding:12px;text-align:center;box-shadow:inset 0 0 0 2px var(--red);overflow-wrap:anywhere;user-select:all}
@@ -71,7 +77,7 @@ input{font:inherit;min-height:46px;padding:8px 12px;border:1.5px solid #3b211388
  <div id="map" tabindex="0" role="application" aria-label="藏寶圖。點選位置，或用方向鍵移動標記、Enter 開挖、加減號縮放">
   <div id="pan"><canvas id="cv" width="1920" height="2400"></canvas>
   <div id="mark" hidden><svg viewBox="-27 -27 54 54"><circle r="21" fill="none" stroke="#fff3da" stroke-width="6"/><circle r="21" fill="none" stroke="#a82318" stroke-width="3" stroke-dasharray="9 5"/><path id="ndl" d="M0-46l8 15H-8z" fill="#a82318" stroke="#fff3da" stroke-width="2" visibility="hidden"/><path d="M-7-7L7 7M7-7L-7 7" stroke="#fff3da" stroke-width="8"/><path d="M-7-7L7 7M7-7L-7 7" stroke="#a82318" stroke-width="4"/></svg></div></div>
-  <div id="gacha" hidden><canvas id="gc" width="1200" height="1500" role="img" aria-label="順流扭蛋機，裡面堆滿看不到內容的扭蛋"></canvas></div>
+  <div id="gacha" hidden><canvas id="gc" width="1200" height="1500" role="img" aria-label="順流扭蛋機，裡面堆滿看不到內容的扭蛋"></canvas><button type="button" id="hs" class="hp" tabindex="-1" aria-hidden="true"></button><button type="button" id="cs" class="hp" aria-label="投入代幣"></button><button type="button" id="kn" class="hp" aria-label="旋鈕，按住轉動，放開掉出扭蛋"></button><button type="button" id="tr" class="hp" aria-label="打開扭蛋"></button></div>
   <div id="chest" hidden><i></i></div>
  </div>
  <section id="card" aria-live="polite"></section>
@@ -185,6 +191,20 @@ const hope=()=>{const o=open(),q=o.filter(k=>G[k].t=='q').length;return solved()
 // JSONP 呼叫後台
 let jn=0;const api=o=>new Promise((ok,no)=>{const cb='tj'+Date.now()+(jn++),s=document.createElement('script'),end=(f,v)=>{clearTimeout(t);s.remove();window[cb]=()=>{};f(v)},t=setTimeout(()=>end(no),20000);window[cb]=v=>end(ok,v);s.onerror=()=>end(no);s.src=PRIZE_API+'?'+new URLSearchParams({...o,callback:cb});document.head.append(s)});
 /* 音效 */
+// 揭曉音效：大獎＝鼓聲、掌聲、歡呼；一般獎＝鼓聲、掌聲；沒中獎＝一聲輕嘆。全部即時合成
+let mg;const nz=(c,d,f)=>{const n=Math.ceil(d*c.sampleRate),b=c.createBuffer(2,n,c.sampleRate);for(let h=0;h<2;h++)f(b.getChannelData(h),n,c.sampleRate);return b};
+function crowd(c,out,kind,t){
+ const src=(b,ty,fr,q,g,at)=>{const s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();s.buffer=b;f.type=ty;f.frequency.value=fr;f.Q.value=q;v.gain.value=g;s.connect(f).connect(v).connect(out);s.start(at);return{f,v}},R=Math.random;
+ const voices=(n,at,len,lo,hi,curve,form,g)=>{const m=c.createGain();m.gain.setValueAtTime(.0001,at);m.gain.linearRampToValueAtTime(g,at+len*.22);m.gain.setValueAtTime(g,at+len*.5);m.gain.linearRampToValueAtTime(.0001,at+len);for(const[fr,q,a]of form){const f=c.createBiquadFilter(),k=c.createGain();f.type='bandpass';f.frequency.value=fr;f.Q.value=q;k.gain.value=a;m.connect(f).connect(k).connect(out)}
+  for(let i=0;i<n;i++){const o=c.createOscillator(),v=c.createOscillator(),vg=c.createGain(),p=lo+(hi-lo)*R(),s=at+R()*len*.12;o.type='sawtooth';curve.forEach(([x,k],j)=>j?o.frequency.linearRampToValueAtTime(p*k,s+x*len):o.frequency.setValueAtTime(p*k,s));v.frequency.value=4.5+R()*2;vg.gain.value=p*.018;v.connect(vg).connect(o.frequency);const e=c.createGain();e.gain.value=1/n;o.connect(e).connect(m);o.start(s);v.start(s);o.stop(at+len+.1);v.stop(at+len+.1)}};
+ if(kind=='sigh'){const a=src(nz(c,1.5,(d,n)=>{for(let i=0;i<n;i++){const x=i/n;d[i]=(R()*2-1)*Math.min(1,x*6)*(1-x)**1.6}}),'bandpass',950,1.1,.7,t);a.f.frequency.setValueAtTime(950,t);a.f.frequency.exponentialRampToValueAtTime(330,t+1.3);voices(5,t+.05,1.15,165,235,[[0,1.12],[.3,1.05],[1,.74]],[[620,3,.55],[1050,5,.2]],1.1);return}
+ const big=kind=='big',L=big?5:3.2,hit=t+.5;
+ src(nz(c,.52,(d,n,r)=>{for(let i=0;i<n;i++){const x=i/r,k=x%.045;d[i]=(R()*2-1)*Math.exp(-k*70)*(.15+.85*x/.52)}}),'bandpass',1700,.6,1.5,t);
+ {const o=c.createOscillator(),v=c.createGain();o.frequency.setValueAtTime(130,hit);o.frequency.exponentialRampToValueAtTime(42,hit+.3);v.gain.setValueAtTime(.7,hit);v.gain.exponentialRampToValueAtTime(.001,hit+.45);o.connect(v).connect(out);o.start(hit);o.stop(hit+.5)}
+ src(nz(c,1.6,(d,n)=>{for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.exp(-i/n*5)}),'highpass',4200,.5,.28,hit);
+ src(nz(c,L,(d,n,r)=>{const N=L*(big?150:95);for(let j=0;j<N;j++){const x=R()**.9,a=Math.min(1,x*9)*Math.min(1,(1-x)*2.6)*(.35+.65*R()),i0=Math.floor(x*(n-r*.03)),dc=.0025+R()*.005;for(let i=0;i<r*.03;i++)d[i0+i]+=(R()*2-1)*a*Math.exp(-i/r/dc)}}),'bandpass',1500,.55,.75,hit+.05);
+ if(big)voices(16,hit+.05,2.6,250,520,[[0,.85],[.25,1.25],[.6,1.2],[1,.8]],[[800,2.2,.8],[1250,3,.6],[2700,4,.25]],.85);if(big)voices(12,hit+1.9,2.2,280,560,[[0,.9],[.3,1.3],[1,.85]],[[800,2.2,.7],[1300,3,.5]],.7)}
+function cheer(kind){if(!snd)return;try{ac=ac||new AudioContext;ac.resume();if(!mg){mg=ac.createGain();const k=ac.createDynamicsCompressor();mg.connect(k).connect(ac.destination)}mg.gain.value=.8;crowd(ac,mg,kind,ac.currentTime+.02)}catch{}}
 function tone(l){if(!snd)return;try{ac=ac||new AudioContext;ac.resume();for(const[f,t,d,ty,g]of l){const o=ac.createOscillator(),v=ac.createGain(),c=ac.currentTime+t;o.type=ty||'triangle';o.frequency.setValueAtTime(f,c);if(ty=='sine')o.frequency.exponentialRampToValueAtTime(f*.4,c+d);v.gain.setValueAtTime(g||.16,c);v.gain.exponentialRampToValueAtTime(.001,c+d);o.connect(v).connect(ac.destination);o.start(c);o.stop(c+d)}}catch{}}
 const FX={dig:()=>tone([[150,0,.16,'sine',.5],[120,.2,.16,'sine',.5]]),miss:()=>tone([[196,0,.25],[165,.16,.35]]),hit:()=>tone([523,659,784,1047].map((f,i)=>[f,i*.1,.4])),win:()=>tone([523,659,784,1047,784,1047,1319].map((f,i)=>[f,i*.14,.6])),comp:()=>tone([[880,0,.12],[1175,.1,.2]]),tick:()=>tone([[1400,0,.03,'square',.04]]),knob:()=>tone([0,.07,.14,.21,.28].map(t=>[620,t,.03,'square',.06])),rattle:()=>tone(Array.from({length:9},(_,i)=>[300+Math.random()*500,i*.055,.05,'triangle',.09])),thud:()=>tone([[170,0,.18,'sine',.5],[240,.12,.12,'sine',.25]]),pop:()=>tone([[300,0,.08,'square',.1],[900,.05,.15]])};
 /* 畫面 */
@@ -230,14 +250,14 @@ const board=()=>{const o=INFO,d=(s='')=>s.slice(5).replace('-','/');if(!o||o.sta
  return`<div id="board"><p class="dim">${st}${PRIZE_API?'':'（示範）'}</p>${g?`<p class="big"><small>今日最大獎</small><b>${esc(g.name)}</b><small>${g.out?`${g.time} 已送出，兌獎碼 ${esc(g.code)}`:o.status=='late'||o.status=='over'?'今天沒有送出':'限 1 名，還沒送出'}</small></p>`:''}${o.status=='before'||o.status=='over'?'':`<table><tr><th>今日限量</th><th>份數</th><th>剩餘</th></tr>${o.prizes.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.limit}</td><td>${x.left||'發完'}</td></tr>`).join('')}</table>`}${past?`<ul>${past}</ul>`:''}</div>`};
 async function news(){if(!PRIZE_API)return;try{const r=await api({action:'info'});if(r.ok){INFO=r;if(S.mode=='intro'&&!net){const t=$('ticket')?.value;ui();if(t){$('tk').hidden=false;$('ticket').value=t}}}}catch{}}
 const film=n=>`<img src="${src('h-'+n+'.webp')}" alt="">`;
-const WHY={closed:'活動目前沒有開放。',before:'活動還沒開始。',early:'今天還沒到開放時間。',late:'今天的活動已經結束，明天再來。',over:'活動已經結束，謝謝你。',ticket:'入場碼不正確，或已被別人使用。',empty:'獎品已經發完，活動提前結束，謝謝你。',limit:'你今天的扭蛋次數已經用完，明天再來。',fast:'完成得太快，請稍等一會再按。',unqualified:'後台核對後，線索未達 6 項，不能扭蛋。',session:'找不到這一局的紀錄，請重新開局。',busy:'現在人太多，請再按一次。'};
+const WHY={closed:'活動目前沒有開放。',before:'活動還沒開始。',early:'今天還沒到開放時間。',late:'今天的活動已經結束，明天再來。',over:'活動已經結束，謝謝你。',ticket:'入場碼不正確，或已被別人使用。',empty:'獎品已經發完，活動提前結束，謝謝你。',limit:'你今天的扭蛋次數已經用完，明天再來。',fast:'完成得太快，請稍等一會再試。',unqualified:'後台核對後，線索未達 6 項，不能扭蛋。',session:'找不到這一局的紀錄，請重新開局。',busy:'現在人太多，請再試一次。'};
 function ui(){
  const k=$('card'),n=solved(),live=PRIZE_API,mode=S.mode;
  $('mark').hidden=mode!='hunt'||G[S.k]?.t=='q'||!!S.ans;$('chest').hidden=mode!='open';$('gacha').hidden=!(mode=='spin'||mode=='win');$('zoom').hidden=!['hunt','lost'].includes(mode);place();if(mode=='spin'||mode=='win')kick();
  const chips=()=>`<div id="chips">${G.map((_,i)=>`<button type="button" data-k="${i}" class="${S.st[i]==1?'ok':S.st[i]?'bad':''} ${i==S.k?'on':''}" ${S.st[i]?'disabled':''} aria-label="線索 ${i+1}${S.st[i]==1?'，完成':S.st[i]?'，失敗':''}">${i+1}</button>`).join('')}</div>`;
  const bar=`<div class="tools"><span>完成 <b>${n}</b>／${RULE.need}</span><span>鏟子 <b>${S.digs}</b></span><span>羅盤 <b>${S.comp}</b></span></div>`;
  const draw=n>=RULE.need?`<button id="go6">過關！領取代幣</button>`:'';
- if(mode=='intro')k.innerHTML=`<img class="logo" src="${src('logo.svg')}" alt="順流扭蛋機"><h2>過關拿代幣，扭一顆蛋</h2><ol class="steps"><li>完成 ${RULE.need} 張線索就過關</li><li>領到 1 枚代幣</li><li>投幣，搖一搖、轉一轉，掉出扭蛋</li></ol><p>每局隨機出現 8 張線索：地點謎語、方位推理，還有台江與曾文溪的歷史考題。卡住可以先換一張。</p><p>你有 ${RULE.digs} 把鏟子、${RULE.comp} 次羅盤。同一題挖錯兩次會提示方向，考題只有一次作答機會。沒過關就沒有代幣，可以重新挑戰。扭蛋可能中獎，也可能是銘謝惠顧。</p>${board()}${live?'<p id="tk" hidden><input id="ticket" autocomplete="off" maxlength="40" aria-label="入場碼" placeholder="輸入入場碼"></p>':'<p class="dim">目前是試玩模式，抽獎結果不會兌換獎品。</p>'}<button id="go">${net=='wait'?'正在連線…':'攤開地圖出發'}</button>${S.msg?`<p id="msg" class="hot">${esc(S.msg)}</p>`:''}${window.EMBED?'':'<button id="vid" class="q">先看歷史短片（內有答案）</button>'}${album()}<p class="dim">地圖方位與距離為示意，不能拿來導航。旅客自製，非逸點亦旅官方活動。</p>${window.EMBED?'':'<a class="btn q" href="yi-dian.html">看逸點亦旅入住攻略</a>'}`;
+ if(mode=='intro')k.innerHTML=`<img class="logo" src="${src('logo.svg')}" alt="順流扭蛋機"><h2>過關拿代幣，扭一顆蛋</h2><ol class="steps"><li>完成 ${RULE.need} 張線索就過關</li><li>領到 1 枚代幣</li><li>投幣、轉旋鈕，放開就掉出扭蛋</li></ol><p>每局隨機出現 8 張線索：地點謎語、方位推理，還有台江與曾文溪的歷史考題。卡住可以先換一張。</p><p>你有 ${RULE.digs} 把鏟子、${RULE.comp} 次羅盤。同一題挖錯兩次會提示方向，考題只有一次作答機會。沒過關就沒有代幣，可以重新挑戰。扭蛋可能中獎，也可能是銘謝惠顧。</p>${board()}${live?'<p id="tk" hidden><input id="ticket" autocomplete="off" maxlength="40" aria-label="入場碼" placeholder="輸入入場碼"></p>':'<p class="dim">目前是試玩模式，抽獎結果不會兌換獎品。</p>'}<button id="go">${net=='wait'?'正在連線…':'攤開地圖出發'}</button>${S.msg?`<p id="msg" class="hot">${esc(S.msg)}</p>`:''}${window.EMBED?'':'<button id="vid" class="q">先看歷史短片（內有答案）</button>'}${album()}<p class="dim">地圖方位與距離為示意，不能拿來導航。旅客自製，非逸點亦旅官方活動。</p>${window.EMBED?'':'<a class="btn q" href="yi-dian.html">看逸點亦旅入住攻略</a>'}`;
  else if(mode=='film')k.innerHTML=`<h2>海，曾在這裡</h2><video src="${src('history.mp4')}" controls playsinline autoplay></video><p>台江內海怎麼變成陸地，曾文溪為什麼四次改道。考題大多出自這裡。</p><button id="back">回到遊戲</button><p class="dim">歷史場景為 AI 情境插畫，河道與海岸線為示意。</p>`;
  else if(mode=='hunt'){const g=G[S.k];
   if(S.ans){const a=S.ans;k.innerHTML=a.q!=null?`<h2>${a.ok?'答對了':'答錯了，這張線索失敗'}</h2>${film(Q[a.q][4])}<p><b>${Q[a.q][1][0]}</b>。${Q[a.q][2]}</p>${chips()}${bar}${draw}${open().length?`<button id="nx" class="${draw?'q':''}">看下一張線索</button>`:''}`
@@ -245,13 +265,17 @@ function ui(){
   else if(g.t=='q')k.innerHTML=`${chips()}<h2>歷史考題</h2>${film(Q[g.i][3])}<p id="clue">${Q[g.i][0]}</p><div class="opts">${g.o.map(o=>`<button type="button" data-o="${o}">${Q[g.i][1][o]}</button>`).join('')}</div>${bar}${draw}`;
   else k.innerHTML=`${chips()}<h2>${g.t=='p'?'地點謎語':'方位推理'}</h2><p id="clue">${g.t=='p'?P[g.i][2][g.v]:`從「${P[g.s][1]}」出發，往${DIRS[g.d]}走 ${g.n} 步，再往${DIRS[g.e]}走 ${g.w} 步。`}</p>${bar}<div class="row"><button id="dig" ${S.digs?'':'disabled'}>在標記處開挖</button><button id="cmp" class="q" ${S.comp?'':'disabled'}>用羅盤</button></div><p id="msg" class="${S.hot?'hot':''}">${S.msg||(g.t=='p'?'點地圖移動標記，可用雙指或上方的 + 放大。':'整張圖寬 750 步，左下有方位和比例尺。')}</p>${draw}`}
  else if(mode=='open')k.innerHTML=`<h2>過關！獲得 1 枚代幣</h2><p>你完成了 ${n} 張線索。這枚代幣可以玩一次扭蛋機。</p>`;
- else if(mode=='spin'){const t=A.ph=='tray',w=A.ph=='wait'||A.ph=='fall'||A.ph=='open';k.innerHTML=t?`<h2>扭蛋掉出來了</h2><p>打開看看裡面是什麼。</p><button id="pop">打開扭蛋</button>`:`<h2>${S.coin?'搖一搖，轉一轉':'投入代幣'}</h2><p>${S.coin?'先搖一搖：按住按鈕越久越大力，也可以左右拖動機器或直接搖手機，多大力都行。再多轉幾次旋鈕，蛋會跟著翻動。':'用過關拿到的代幣啟動機器。投幣前也可以先搖：按住按鈕越久越大力，左右拖動機器也行。'}</p><div class="row"><button id="shake" class="q" ${w?'disabled':''}>按住搖晃</button>${S.coin?`<button id="turn" class="${S.turns?'q':''}" ${w?'disabled':''}>${S.turns?`再轉一次（${S.turns}）`:'轉旋鈕'}</button>`:`<button id="coin" ${A.cn?'disabled':''}>投入代幣</button>`}</div><div id="pw" aria-hidden="true"><span>力道</span><i><b></b></i></div><button id="spin" ${w||!S.turns?'disabled':''}>${w?'扭蛋掉落中…':'掉出扭蛋'}</button>${window.DeviceMotionEvent?.requestPermission&&!A.mo&&!w&&matchMedia('(pointer:coarse)').matches?'<button id="mo" class="q">允許搖手機</button>':''}${S.msg?`<p id="msg" class="hot">${esc(S.msg)}</p>`:''}${odds()}<p class="dim">${live?`主辦單位：${esc(S.host)}。`:'試玩模式，不兌換獎品。'}${S.grand&&!S.grand.out?GRULE+(live?'':'試玩時以 5% 機率模擬。'):''}其他結果依上表機率隨機抽出，搖晃和多轉不影響中獎。${S.base?'獎項發完或達當日上限時，機率改給保底獎。':'獎項發完或達當日上限時，機率改給銘謝惠顧。'}</p>`}
+ else if(mode=='spin'){const t=A.ph=='tray',w=A.ph=='wait'||A.ph=='fall'||A.ph=='open';k.innerHTML=t?`<h2>扭蛋掉出來了</h2><p>點一下扭蛋，看看裡面是什麼。</p><button id="pop">打開扭蛋</button>`:`<h2>${w?'扭蛋掉落中…':S.coin?'轉動旋鈕':'投入代幣'}</h2><p>${S.coin?'可以先搖一搖，不搖也行。接著按住旋鈕多轉幾圈，<b>放開</b>後扭蛋就掉下來。':'有代幣才能玩。點閃爍的代幣，機器就會啟動。'}</p>${S.coin?`<div class="row"><button id="shake" class="q" ${w?'disabled':''}>按住搖晃</button><button id="turn" ${w?'disabled':''}>按住轉旋鈕</button></div><div id="pw" aria-hidden="true"><span>力道</span><i><b></b></i><span id="cnt">0 圈</span></div>`:`<button id="coin" class="bl" ${A.cn?'disabled':''}>投入代幣</button>`}${window.DeviceMotionEvent?.requestPermission&&!A.mo&&!w&&S.coin&&matchMedia('(pointer:coarse)').matches?'<button id="mo" class="q">允許搖手機</button>':''}${S.msg?`<p id="msg" class="hot">${esc(S.msg)}</p>`:''}${odds()}<p class="dim">${live?`主辦單位：${esc(S.host)}。`:'試玩模式，不兌換獎品。'}${S.grand&&!S.grand.out?GRULE+(live?'':'試玩時以 5% 機率模擬。'):''}其他結果依上表機率隨機抽出，搖晃和多轉不影響中獎。${S.base?'獎項發完或達當日上限時，機率改給保底獎。':'獎項發完或達當日上限時，機率改給銘謝惠顧。'}</p>`}
  else if(mode=='win'){const r=S.res,w=r.key!='-',b=w&&(r.base||r.key==S.base);k.innerHTML=`${r.grand?'<p class="dim">今日最大獎</p>':''}<h2>${w?`${b?'獲得':'恭喜抽中'}${esc(r.name)}`:esc(r.name)}</h2>${b?'<p>安慰獎送上，謝謝參與遊戲！</p>':''}${w&&r.code?`<p>請截圖保存兌獎碼，向主辦單位${S.host?'「'+esc(S.host)+'」':''}領獎。</p><p class="code">${esc(r.code)}</p>`:w?'<p>這是試玩結果，不能兌換獎品。</p>':'<p>這次沒有抽中獎品，謝謝參與遊戲！</p>'}<div class="row"><button id="again">${live?'回到首頁':'再玩一局'}</button></div>${live?'<p class="dim">每人每天次數有限，活動期間每天公佈一個最大獎。</p>':''}${album()}${window.EMBED?'':'<p>這些地點都真的去得成。<a href="yi-dian.html">排一趟兩天一夜</a></p>'}`}
  else k.innerHTML=`<h2>這局沒有過關，拿不到代幣</h2><p>完成 ${n} 張，還差 ${RULE.need-n} 張。沒找到的地點標在地圖上。</p>${chips()}<div class="row"><button id="again">再玩一局</button>${window.EMBED?'':'<button id="vid" class="q">看歷史短片</button>'}</div>${album()}`;
+ hint();
 }
 const place=()=>{const m=$('mark');m.style.left=S.m[0]*100+'%';m.style.top=S.m[1]*100+'%'};
 const needle=a=>{const n=$('ndl');n.setAttribute('visibility',a==null?'hidden':'visible');if(a!=null)n.setAttribute('transform',`rotate(${a})`)};
 function move(u,v){if(S.mode!='hunt'||busy||S.ans||G[S.k].t=='q')return;S.m=[Math.max(.005,Math.min(.995,u)),Math.max(.005,Math.min(.995,v))];needle(null);place()}
+// 閃爍提示：投幣 → 搖晃（可略過）→ 旋鈕 → 點扭蛋
+function hint(){const sp=S.mode=='spin',id=sp&&A.ph=='idle',no=id&&!S.coin,ok=id&&S.coin,sh=ok&&!A.did&&performance.now()-A.ct<5e3&&!A.sum,b=(i,h,o)=>{const e=$(i);if(e){e.hidden=!!h;e.classList.toggle('bl',!!o&&!h)}};
+ b('cs',!no,no&&!A.cn);b('hs',!sh,sh);b('kn',!id,ok&&!sh&&!A.kd);b('tr',!(sp&&A.ph=='tray'),1);const s=$('shake'),t=$('turn'),c=$('cnt');s?.classList.toggle('bl',!!sh);t?.classList.toggle('bl',!!(ok&&!sh&&!A.kd));if(c)c.textContent=(A.sum/6.2832).toFixed(1)+' 圈'}
 const later=()=>{if(solved()<RULE.need&&!hope()){S.mode='lost';FX.miss()}};
 function dig(){
  const g=G[S.k];if(S.mode!='hunt'||busy||S.ans||!S.digs||g.t=='q')return;
@@ -277,7 +301,7 @@ async function go(){
   if(/early|late|over|before/.test(r.reason))news();S.msg=r.reason=='ticket'&&!t?'這次活動需要入場碼。':WHY[r.reason]||'後台出了問題，請稍後再試。';ui();if(r.reason=='ticket')$('tk').hidden=false}
  catch{net='';S.msg='連不上抽獎後台，請檢查網路後再按一次。';ui()}}
 /* 扭蛋機：獎項由後台決定，搖晃與轉旋鈕只有娛樂效果 */
-const gc=$('gc'),g2=gc.getContext('2d'),CX=400,CY=365,CR=288,BR=57,NB=48,A={cn:0,last:0,pw:0,rt:-9,ox:0,dg:null,ph:'idle',t:0,b:[],q:0,knob:0,kv:0,kt:0,sh:0,pick:null,ty:0,tv:0,co:[]};let gr=0,gl=0;
+const gc=$('gc'),g2=gc.getContext('2d'),CX=400,CY=365,CR=288,BR=57,NB=48,A={cn:0,ct:-1e4,did:0,sum:0,tk:0,kd:null,last:0,pw:0,rt:-9,ox:0,dg:null,ph:'idle',t:0,b:[],q:0,knob:0,kv:0,kt:0,sh:0,pick:null,ty:0,tv:0,co:[]};let gr=0,gl=0;
 const icon=n=>{const i=[/咖啡/,/衛生紙|面紙/,/飲料|茶|汽水|果汁|可樂/,/巧克力/,/紅包|現金/,/麵/].findIndex(x=>x.test(n));return i<0?6:i};
 // 48 顆蛋在球形艙裡做 3D 堆疊（x 右、y 下、z 朝玩家）。蛋的顏色和獎項無關
 function fill(){A.b=[];for(let i=0;i<NB;i++){const r=()=>Math.random()-.5;A.b.push({c:i%7,x:r()*260,y:r()*330-20,z:r()*260,vx:0,vy:0,vz:0,a:r()*1.5,o:r()*1.5,p:Math.random()*8})}for(let i=0;i<420;i++)step(1/120)}
@@ -286,25 +310,37 @@ function step(d){const B=A.b,D=BR*2,m=CR-BR,rest=A.t-A.last>1.6?.97:.997;for(con
   const l=Math.hypot(a.x,a.y,a.z);if(l>m){const nx=a.x/l,ny=a.y/l,nz=a.z/l;a.x=nx*m;a.y=ny*m;a.z=nz*m;const v=a.vx*nx+a.vy*ny+a.vz*nz;if(v>0){const k=v>90?1.4:1;a.vx=(a.vx-nx*v*k)*.99;a.vy=(a.vy-ny*v*k)*.99;a.vz=(a.vz-nz*v*k)*.99}}}}
 const kickBalls=(p,low)=>{A.last=A.t;for(const b of A.b){if(low&&b.y<40)continue;b.vx+=(Math.random()-.5)*p*1.6;b.vz+=(Math.random()-.5)*p*1.6;b.vy-=Math.random()*p}kick()};
 // 搖晃：f 為力道 0～1，只影響動畫。來源有按住按鈕、拖動機器、搖手機
-function shake(f=.6){if(A.ph!='idle')return;f=Math.max(0,Math.min(1,f));A.sh=Math.max(A.sh,.35+.65*f);A.pw=Math.max(A.pw,f);if(A.t-A.rt>.3){A.rt=A.t;FX.rattle()}kickBalls(500+2300*f)}
+const need=()=>{if(S.coin)return false;if(S.mode=='spin'&&A.ph=='idle'&&!A.cn&&S.msg!='先投入代幣，機器才會動。'){S.msg='先投入代幣，機器才會動。';ui()}return true};
+function shake(f=.6){if(A.ph!='idle'||need())return;A.did=1;f=Math.max(0,Math.min(1,f));A.sh=Math.max(A.sh,.35+.65*f);A.pw=Math.max(A.pw,f);if(A.t-A.rt>.3){A.rt=A.t;FX.rattle()}kickBalls(500+2300*f)}
 let hold=0;const unhold=()=>{clearInterval(hold);hold=0};
 function press(){unhold();const t=performance.now(),f=()=>{if(A.ph!='idle'||$('gacha').hidden)return unhold();shake(.15+(performance.now()-t)/1800)};f();hold=setInterval(f,170)}
-$('card').addEventListener('pointerdown',e=>{if(e.target.id=='shake'&&!e.target.disabled)press()});addEventListener('pointerup',unhold);addEventListener('pointercancel',unhold);addEventListener('blur',unhold);
+$('card').addEventListener('pointerdown',e=>{if(e.target.disabled)return;if(e.target.id=='shake')press();if(e.target.id=='turn')autoTurn()});addEventListener('pointerup',unhold);addEventListener('pointercancel',unhold);addEventListener('blur',unhold);
 let mt=0;addEventListener('devicemotion',e=>{const a=e.acceleration;if(!a||S.mode!='spin'||e.timeStamp-mt<140)return;const m=Math.hypot(a.x||0,a.y||0,a.z||0);if(m>7){mt=e.timeStamp;shake((m-7)/25)}});
-function coin(){if(S.coin||A.cn||A.ph!='idle')return;A.cn=.01;ui();kick()}
-function turn(){if(A.ph!='idle')return;if(!S.coin)return coin();A.kt+=Math.PI;S.turns++;FX.knob();kickBalls(Math.min(1500,620+S.turns*110),S.turns<4);A.sh=Math.max(A.sh,.35);keep();ui()}
+function coin(){if(S.coin||A.cn||A.ph!='idle')return;S.msg='';A.cn=.01;ui();kick()}
+// 旋鈕：拖著轉，或按住按鈕自動轉；放開就掉蛋。圈數只影響動畫
+function rot(d){A.sum+=Math.abs(d);A.kt+=d;A.knob+=d;A.last=A.t;const n=Math.floor(A.sum/.7);if(n!=A.tk){A.tk=n;FX.knob();const p=Math.min(1500,380+A.sum*55);kickBalls(p,A.sum<9);A.sh=Math.max(A.sh,Math.min(.7,.25+A.sum*.015))}kick()}
+function letgo(){A.kd=null;if(A.ph!='idle')return;if(A.sum>=Math.PI){S.turns=+(A.sum/6.2832).toFixed(1);spin()}else if(A.sum>0){A.sum=0;S.msg='再多轉一點，至少半圈。';ui()}}
+const kang=e=>{const r=$('kn').getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
+$('kn').onpointerdown=e=>{if(A.ph!='idle'||need())return;try{$('kn').setPointerCapture(e.pointerId)}catch{}A.sum=0;A.tk=0;A.kd={a:kang(e)};if(S.msg){S.msg='';ui()}kick()};
+$('kn').onpointermove=e=>{if(!A.kd||A.kd.auto)return;let d=kang(e)-A.kd.a;d=Math.atan2(Math.sin(d),Math.cos(d));A.kd.a+=d;if(Math.abs(d)<1.6)rot(d)};
+$('kn').onpointerup=$('kn').onpointercancel=()=>{if(A.kd&&!A.kd.auto)letgo()};
+$('kn').onclick=e=>{if(!e.detail)autoTurn(true)}; // 鍵盤：轉一圈後掉蛋
+function autoTurn(end){if(A.ph!='idle'||need()||A.kd)return;A.sum=0;A.tk=0;A.kd={auto:1,end:!!end};if(S.msg){S.msg='';ui()}kick()}
+$('cs').onclick=()=>coin();$('tr').onclick=()=>pop();
+const relTurn=()=>{if(A.kd?.auto){A.kd.end=true;kick()}};addEventListener('pointerup',relTurn);addEventListener('pointercancel',relTurn);addEventListener('blur',relTurn);
 function kick(){if(!gr&&!$('gacha').hidden){gl=performance.now();gr=requestAnimationFrame(loop)}}
 function loop(n){gr=0;if($('gacha').hidden)return;const d=Math.min(.034,(n-gl)/1000);gl=n;A.t+=d;
  if(!A.b.length){fill();A.last=A.t}
  const s=Math.max(1,Math.round(d*180));for(let i=0;i<s;i++)step(d/s);
+ if(A.kd?.auto&&A.ph=='idle'){rot(d*7);if(A.kd.end&&A.sum>=6.2832)letgo()}hint();
  A.knob+=(A.kt-A.knob)*Math.min(1,d*9);A.sh=Math.max(0,A.sh-d*1.5);A.pw=Math.max(0,A.pw-d*.8);if(!A.dg)A.ox-=A.ox*Math.min(1,d*8);const pb=$('pw')?.querySelector('b');if(pb)pb.style.width=A.pw*100+'%';
- if(A.cn){A.cn+=d/(calm?.1:.9);if(A.cn>=1){A.cn=0;S.coin=1;FX.comp();keep();ui()}}
+ if(A.cn){A.cn+=d/(calm?.1:.9);if(A.cn>=1){A.cn=0;S.coin=1;A.ct=performance.now();A.did=0;FX.comp();keep();ui()}}
  if(A.ph=='wait'&&Math.random()<d*5){kickBalls(420,true);A.sh=Math.max(A.sh,.25)}
  if(A.ph=='fall'){const p=A.pick;A.q+=d;if(A.q<.55){p.y+=(CY+CR+130-p.y)*Math.min(1,d*7);p.x+=(CX-p.x)*Math.min(1,d*7)}else if(!A.drop){A.drop=1;A.ty=690;A.tv=0}else{A.tv+=2600*d;A.ty+=A.tv*d;if(A.ty>848){A.ty=848;if(A.tv>160){FX.thud();A.tv*=-.38}else{A.ph='tray';S.msg='';ui()}}}}
  if(A.ph=='open'){A.q+=d;if(A.q>1.5){A.ph='done';S.mode='win';keep();ui();draw()}}
  for(const c of A.co){c.vy+=1300*d;c.x+=c.vx*d;c.y+=c.vy*d;c.a+=c.w*d}A.co=A.co.filter(c=>c.y<1080);
  paint();
- const live=A.ph!='idle'&&A.ph!='tray'&&A.ph!='done'||A.sh>0||A.pw>0||Math.abs(A.ox)>.5||A.cn>0||A.co.length||Math.abs(A.kt-A.knob)>.01||(A.ph!='done'&&A.t-A.last<3.2);if(live)kick()}
+ const live=A.ph!='idle'&&A.ph!='tray'&&A.ph!='done'||A.sh>0||A.pw>0||Math.abs(A.ox)>.5||A.cn>0||A.co.length||Math.abs(A.kt-A.knob)>.01||A.kd||(A.ph=='idle'&&S.coin&&performance.now()-A.ct<5400)||(A.ph!='done'&&A.t-A.last<3.2);if(live)kick()}
 const spr=(n,i,z,x,y,w,a=0)=>{const m=img[n];if(!m)return;g2.save();g2.translate(x,y);g2.rotate(a);g2.drawImage(m,i*z,0,z,z,-w/2,-w/2,w,w);g2.restore()};
 function tag(n,x,y,r){if(!n)return;const cut=/^\d+元/.exec(n)?.[0].length||Math.ceil(n.length/2),L=n.length>5?[n.slice(0,cut),n.slice(cut)]:[n],m=Math.max(...L.map(t=>[...t].length)),z=Math.min(r*.5,r*1.84/m);g2.font=`700 ${z}px "LXGW WenKai TC","PingFang TC",sans-serif`;g2.textAlign='center';g2.textBaseline='middle';const w=Math.max(...L.map(t=>g2.measureText(t).width))+z*.5,h=z*(L.length*1.1+.25);g2.fillStyle='#fffaf0';g2.strokeStyle='#3b211366';g2.lineWidth=1.5;g2.beginPath();g2.roundRect(x-w/2,y-h/2,w,h,z*.3);g2.fill();g2.stroke();g2.fillStyle='#3b2113';L.forEach((t,i)=>g2.fillText(t,x,y+(i-(L.length-1)/2)*z*1.1+z*.05))}
 // 祝福籤：紅色菱形斗方
@@ -321,7 +357,7 @@ function paint(){
  g2.save();g2.beginPath();g2.arc(CX,CY,CR,0,7);g2.clip();pile();if(A.ph=='fall'&&A.q<.55)egg(A.pick,A.pick.x,A.pick.y,BR,A.pick.a);
  let l=g2.createRadialGradient(CX-90,CY-120,40,CX,CY,CR);l.addColorStop(0,'#fff0');l.addColorStop(.8,'#fff0');l.addColorStop(1,'#0b2a2a55');g2.fillStyle=l;g2.fillRect(100,60,600,620);
  g2.lineCap='round';g2.strokeStyle='#ffffff8c';g2.lineWidth=17;g2.beginPath();g2.arc(CX,CY,CR-34,3.55,4.25);g2.stroke();g2.lineWidth=11;g2.beginPath();g2.arc(CX,CY,CR-34,4.38,4.5);g2.stroke();g2.restore();
- if(img.sign)g2.drawImage(img.sign,400-332,642-102,664,204);
+ if(img.sign)g2.drawImage(img.sign,400-245,656-75,490,151);
  if(img.knob){g2.save();g2.translate(255,840);g2.rotate(A.knob);g2.drawImage(img.knob,-110,-110,220,220);g2.restore()}
  // 投幣口
  g2.fillStyle='#e8b23a';g2.strokeStyle='#7d5510';g2.lineWidth=2;g2.beginPath();g2.roundRect(377,778,34,120,9);g2.fill();g2.stroke();g2.fillStyle='#1d0f0a';g2.beginPath();g2.roundRect(389,790,10,96,5);g2.fill();
@@ -335,20 +371,20 @@ function paint(){
  for(const c of A.co){g2.save();g2.translate(c.x,c.y);g2.rotate(c.a);g2.fillStyle=c.c;g2.fillRect(-9,-5*Math.abs(Math.cos(c.a*2))-2,18,10*Math.abs(Math.cos(c.a*2))+4);g2.restore()}}
 document.fonts?.ready.then(kick);
 async function spin(){
- if(busy||A.ph!='idle'||!S.turns||!S.coin)return;busy=true;S.msg='';A.ph='wait';A.kt+=Math.PI*2;FX.knob();ui();
- const stop=m=>{busy=false;A.ph='idle';S.msg=m;keep();ui()};
- let r;try{const w=new Promise(f=>setTimeout(f,calm?200:1100));if(S.sid)r=await api({action:'spin',sid:S.sid,log:S.log.join('_')});else{let x=Math.random()*100,k=S.prizes.find(p=>p.key==S.base),big=S.grand&&Math.random()<.05;for(const p of S.prizes){if(p.key==S.base)continue;x-=p.p;if(x<0){k=p;break}}r={ok:true,result:big?{key:S.grand.key,name:S.grand.name,code:'',grand:true}:k?{key:k.key,name:k.name,code:'',base:k.key==S.base}:{key:'-',name:S.wishes[S.seed%S.wishes.length],code:''}}}await w}
- catch{return stop('連線中斷。再按一次就好，同一局不會重複抽，也不會改變結果。')}
- if(!r.ok)return stop(WHY[r.reason]||'後台出了問題，請再按一次。');
+ if(busy||A.ph!='idle'||!S.coin)return;busy=true;S.msg='';A.ph='wait';ui();
+ const stop=m=>{busy=false;A.ph='idle';A.sum=0;S.msg=m;keep();ui()};
+ let r;try{const w=new Promise(f=>setTimeout(f,calm?200:500));if(S.sid)r=await api({action:'spin',sid:S.sid,log:S.log.join('_')});else{let x=Math.random()*100,k=S.prizes.find(p=>p.key==S.base),big=S.grand&&Math.random()<.05;for(const p of S.prizes){if(p.key==S.base)continue;x-=p.p;if(x<0){k=p;break}}r={ok:true,result:big?{key:S.grand.key,name:S.grand.name,code:'',grand:true}:k?{key:k.key,name:k.name,code:'',base:k.key==S.base}:{key:'-',name:S.wishes[S.seed%S.wishes.length],code:''}}}await w}
+ catch{return stop('連線中斷。再轉一次就好，同一局不會重複抽，也不會改變結果。')}
+ if(!r.ok)return stop(WHY[r.reason]||'後台出了問題，請再轉一次。');
  busy=false;S.res=r.result;keep();if(S.mode!='spin')return;
  const p=[...A.b].sort((a,b)=>b.y+b.z*.4-a.y-a.z*.4)[0]||{x:0,y:200,z:0,c:0,p:0,a:0};A.b=A.b.filter(b=>b!=p);p.x+=CX;p.y+=CY;S.pc=p.c;keep();p.a*=.4;A.pick=p;A.q=0;A.drop=0;A.ph='fall';kickBalls(260,true);ui()}
-function pop(){if(A.ph!='tray')return;A.ph='open';A.q=calm?.9:0;const w=S.res.key!='-';FX.pop();setTimeout(w?FX.win:FX.comp,250);if(!calm)A.co=Array.from({length:w?80:36},()=>({x:400,y:620,vx:(Math.random()-.5)*1100,vy:-500-Math.random()*900,a:Math.random()*6,w:(Math.random()-.5)*16,c:['#d8432e','#e8b23a','#2f8f8a','#fff3da','#e27a9b'][Math.random()*5|0]}));ui();kick()}
+function pop(){if(A.ph!='tray')return;A.ph='open';A.q=calm?.9:0;const w=S.res.key!='-';FX.pop();cheer(!w?'sigh':S.res.grand?'big':'win');if(w)setTimeout(FX.win,480);if(!calm)A.co=Array.from({length:w?90:0},()=>({x:400,y:620,vx:(Math.random()-.5)*1100,vy:-500-Math.random()*900,a:Math.random()*6,w:(Math.random()-.5)*16,c:['#d8432e','#e8b23a','#2f8f8a','#fff3da','#e27a9b'][Math.random()*5|0]}));ui();kick()}
 // 進入扭蛋畫面；重新整理時，已抽出的結果會停在出蛋口
-function machine(){Object.assign(A,{ph:'idle',cn:0,last:A.t,b:[],pick:null,drop:0,q:0,sh:0,co:[]});if(S.res){A.pick={c:S.pc??0,p:0,a:.3};A.ty=848;A.ph=S.mode=='win'?'done':'tray'}}
-gc.onpointerdown=e=>{if(S.mode=='spin'&&A.ph=='idle'){A.dg={x:e.clientX,t:e.timeStamp,x0:e.clientX};A.mv=false}};
-gc.onpointermove=e=>{const g=A.dg;if(!g||!e.buttons)return;const k=800/gc.clientWidth,dx=(e.clientX-g.x)*k,dt=Math.max(8,e.timeStamp-g.t);if(Math.abs(e.clientX-g.x0)>8&&!A.mv){A.mv=true;try{gc.setPointerCapture(e.pointerId)}catch{}}if(!A.mv||A.ph!='idle')return;A.ox=Math.max(-50,Math.min(50,A.ox+dx*.5));const f=Math.min(1,Math.abs(dx)/dt/4);A.pw=Math.max(A.pw,f);A.last=A.t;for(const b of A.b){b.vx+=dx*(5+Math.random()*4);b.vy-=Math.abs(dx)*Math.random()*7;b.vz+=dx*(Math.random()-.5)*6}if(f>.2&&A.t-A.rt>.3){A.rt=A.t;FX.rattle()}g.x=e.clientX;g.t=e.timeStamp;kick()};
+function machine(){Object.assign(A,{ph:'idle',cn:0,ct:performance.now(),did:0,sum:0,kd:null,last:A.t,b:[],pick:null,drop:0,q:0,sh:0,co:[]});if(S.res){A.pick={c:S.pc??0,p:0,a:.3};A.ty=848;A.ph=S.mode=='win'?'done':'tray'}hint()}
+gc.onpointerdown=e=>{if(S.mode=='spin'&&A.ph=='idle'&&S.coin){A.dg={x:e.clientX,t:e.timeStamp,x0:e.clientX};A.mv=false}};
+gc.onpointermove=e=>{const g=A.dg;if(!g||!e.buttons)return;const k=800/gc.clientWidth,dx=(e.clientX-g.x)*k,dt=Math.max(8,e.timeStamp-g.t);if(Math.abs(e.clientX-g.x0)>8&&!A.mv){A.mv=true;try{gc.setPointerCapture(e.pointerId)}catch{}}if(!A.mv||A.ph!='idle')return;A.did=1;A.ox=Math.max(-50,Math.min(50,A.ox+dx*.5));const f=Math.min(1,Math.abs(dx)/dt/4);A.pw=Math.max(A.pw,f);A.last=A.t;for(const b of A.b){b.vx+=dx*(5+Math.random()*4);b.vy-=Math.abs(dx)*Math.random()*7;b.vz+=dx*(Math.random()-.5)*6}if(f>.2&&A.t-A.rt>.3){A.rt=A.t;FX.rattle()}g.x=e.clientX;g.t=e.timeStamp;kick()};
 gc.onpointerup=gc.onpointercancel=()=>{A.dg=null;kick()};
-gc.onclick=e=>{if(A.mv){A.mv=false;return}const r=gc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*1000;if(S.mode!='spin')return;if(A.ph=='tray')pop();else if(x>345&&x<430&&y>760)coin();else if(Math.hypot(x-255,y-840)<125)turn();else if(y<660)shake()};
+gc.onclick=e=>{if(A.mv){A.mv=false;return}const r=gc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*1000;if(S.mode!='spin')return;if(A.ph=='tray')pop();else if(y<660)shake()};
 function unlock(){S.mode='open';keep();ui();FX.win();const e=$('chest').firstElementChild;let i=calm?15:0;const f=()=>{e.style.backgroundPosition=`${i%4/3*100}% ${(i>>2)/3*100}%`;if(i++<15)setTimeout(f,i==1?500:75);else setTimeout(()=>{if(S.mode!='open')return;S.mode='spin';machine();keep();ui()},calm?600:1300)};f()}
 /* 地圖操作：單指點選或拖曳，雙指與滾輪縮放 */
 const pt=new Map;let moved=false,pin=null;const M=$('map'),rel=e=>{const r=M.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -364,12 +400,12 @@ new ResizeObserver(()=>view()).observe(M);
 M.onkeydown=e=>{if(e.target!=M)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],s=(e.shiftKey?.05:.012)/Z**.5;if(d){e.preventDefault();move(S.m[0]+d[0]*s,S.m[1]+d[1]*s/1.25);const[x,y]=focus();if(x<30||y<30||x>M.clientWidth-30||y>M.clientHeight-30){TX+=mid()[0]-x;TY+=mid()[1]-y;view()}}else if(e.key=='Enter'){e.preventDefault();dig()}else if(e.key=='+'||e.key=='=')zoomAt(Z*1.6,...focus());else if(e.key=='-')zoomAt(Z/1.6,...mid())};
 let was='intro';
 $('card').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)return goto(+b.dataset.k);if(b.dataset.o)return answer(+b.dataset.o);
- switch(b.id){case'go':go();break;case'dig':dig();break;case'cmp':compass();break;case'nx':next();break;case'go6':unlock();break;case'spin':spin();break;case'shake':if(!e.detail)shake();break;case'mo':DeviceMotionEvent.requestPermission().then(r=>{A.mo=1;S.msg=r=='granted'?'可以搖手機了。':'沒有取得權限，改用按鈕或拖動就好。';ui()}).catch(()=>{A.mo=1;ui()});break;case'turn':turn();break;case'coin':coin();break;case'pop':pop();break;case'vid':was=S.mode;S.mode='film';ui();break;case'back':S.mode=was;ui();break;case'again':S=fresh();G=[];Z=1;keep();ui();view();news()}};
+ switch(b.id){case'go':go();break;case'dig':dig();break;case'cmp':compass();break;case'nx':next();break;case'go6':unlock();break;case'shake':if(!e.detail)shake();break;case'mo':DeviceMotionEvent.requestPermission().then(r=>{A.mo=1;S.msg=r=='granted'?'可以搖手機了。':'沒有取得權限，改用按鈕或拖動就好。';ui()}).catch(()=>{A.mo=1;ui()});break;case'turn':if(!e.detail)autoTurn(true);break;case'coin':coin();break;case'pop':pop();break;case'vid':was=S.mode;S.mode='film';ui();break;case'back':S.mode=was;ui();break;case'again':S=fresh();G=[];Z=1;keep();ui();view();news()}};
 let sure=0;$('new').onclick=e=>{const b=e.currentTarget,rs=()=>{b.textContent='重新開局';S=fresh();G=[];Z=1;keep();ui();view()};if(busy)return;if(!['hunt','spin','open'].includes(S.mode))return rs();if(!sure){sure=setTimeout(()=>{sure=0;b.textContent='重新開局'},3000);b.textContent='確定重來？';return}clearTimeout(sure);sure=0;rs()};
-$('snd').onclick=e=>{snd=!snd;e.currentTarget.textContent=snd?'音效開':'音效關';e.currentTarget.setAttribute('aria-pressed',snd)};
+$('snd').onclick=e=>{snd=!snd;if(mg)mg.gain.value=snd?.8:0;e.currentTarget.textContent=snd?'音效開':'音效關';e.currentTarget.setAttribute('aria-pressed',snd)};
 const start=s=>{const o=s?.v==6?s:LS.get('yidian-hunt');S=o?.v==6?o:fresh();if(S.mode=='film')S.mode=S.seed?'hunt':'intro';if(S.mode=='open')S.mode='spin';G=S.seed?makeGame(S.seed):[];if(S.mode=='spin'||S.mode=='win')machine();ui();view();news()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);start();hot?.ready?.(s=>s?.v==6&&start(s));
-if(location.hash=='#test')window.__t=()=>({S,G,P,Q,POS,steps,A,judge});
+if(location.hash=='#test')window.__t=()=>({S,G,P,Q,POS,steps,A,judge,crowd});
 }
 </script>
 </body>
