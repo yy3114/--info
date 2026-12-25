@@ -4,6 +4,7 @@ import sys, os, math, random
 OUT,MJ=sys.argv[1:3]; A=sys.argv[3:]
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.argv=[sys.argv[0],OUT,'none']+(A or [])
 exec(compile(open(HERE+'/scene.py').read(),'scene.py','exec'))
+ONLY=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else None  # 例：ONLY=cap 只重算蛋殼
 JOB=MJ; random.seed(5); MW,MH=160,200; TILT=math.radians(55)
 def at(u,v): return ((u-.5)*MW,(.5-v)*MH/math.sin(TILT))
 def clear():
@@ -277,9 +278,9 @@ else:
         for k in range(16): t=k*math.pi/8; sph(3.06*math.cos(t),-.4,6.35+3.06*math.sin(t),.07,'lac')
         rb(0,0,3.5,4.2,2.2,.35,'lac',.12)
         rb(0,0,9.28,2.6,1.6,.28,'lac',.12); sph(0,0,9.5,.42,'gold'); 
-        cy.samples=int(cy.samples*1.0); front(8,10,5,150); go('machine'); clear()
+        cy.samples=int(cy.samples*1.0); front(8,10,5,150); (ONLY or go('machine')); clear()
         disc(0,0,0,.92,.3,'gold',.08); disc(0,-.16,0,.78,.1,'lac',.04); rb(0,-.42,-.27,1.62,.5,.54,'gold',.2); disc(0,-.7,0,.12,.1,'lac2')
-        front(2.2,2.2,0,160); go('knob'); clear()
+        front(2.2,2.2,0,160); (ONLY or go('knob')); clear()
         for k,c in enumerate(('d8432e','e8b23a','2f8f8a','7a5aa6','3f7fc4','4f8f3a','e27a9b')): M['c%d'%k]=mat('c%d'%k,c,.18,spec=.7)
         cl=mat('clr','eaf6f4',.08,spec=.9); q=cl.node_tree.nodes['Principled BSDF']; q.inputs['Alpha'].default_value=.42; M['clr']=cl
         def half(up,m_):
@@ -289,12 +290,17 @@ else:
                 for j in range(n): a=j/n*6.2832; v.append((R*math.cos(t)*math.cos(a),R*math.cos(t)*math.sin(a),(1 if up else -1)*R*math.sin(t)))
             f=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(k) for j in range(n)]; b=B(); b.add(v,f if up else [t[::-1] for t in f],m_); o=b.obj('half'); o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); return o
         def rim(m_): bpy.ops.mesh.primitive_torus_add(major_radius=.99,minor_radius=.055,major_segments=80,location=(0,0,0)); return ob(bpy.context.object,m_)
+        # cap：透明蛋殼（下半淡色），網頁先畫獎品與獎名籤，再把蛋殼蓋上去；bot：打開後的不透明下半
+        for k,c in enumerate(('d8432e','e8b23a','2f8f8a','7a5aa6','3f7fc4','4f8f3a','e27a9b')):
+            t=mat('t%d'%k,c,.1,spec=.9); t.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.2; M['t%d'%k]=t
+        g=mat('gls','f4fffd',.06,spec=.9); g.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.09; M['gls']=g
         for nm in('cap','bot'):
             for k in range(7):
-                half(0,'c%d'%k); rim('c%d'%k)
-                if nm=='cap': half(1,'clr'); sph(0,0,.02,.8,'cream',1).scale=(1,1,.1)
-                else: sph(0,0,-.02,.94,'hole').scale=(1,1,.03)
+                if ONLY and nm not in ONLY: continue
+                if nm=='cap': half(0,'t%d'%k); half(1,'gls'); rim('c%d'%k).scale=(1,1,.6)
+                else: half(0,'c%d'%k); rim('c%d'%k); sph(0,0,-.02,.94,'hole').scale=(1,1,.03)
                 front(2.24,2.24,0,107); cam.location=(0,-30*math.cos(.22),30*math.sin(.22)); cam.rotation_euler=(math.pi/2-.22,0,0); go(f'{nm}{k}'); clear()
+        if ONLY: sys.exit()
         half(1,'clr'); rim('clr'); go('top0'); clear()
         # 獎品
         def pz(k): cam.data.type='PERSP'; cams((-2.4,-7.2,3.6),(0,0,1.05),300,98); go(f'prize{k}'); clear()

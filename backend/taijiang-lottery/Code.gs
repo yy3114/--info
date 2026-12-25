@@ -17,7 +17,7 @@ function setup() {
     ['red', '百元紅包', 5, 0, 1, 1], ['coffee', '咖啡', 20, 0, 5, ''], ['choco', '巧克力', 30, 0, 8, ''],
     ['drink', '飲料', 30, 0, 8, ''], ['tissue', '衛生紙', 30, 0, 10, ''], ['noodle', '科學麵', 100, 0, 18, '']]);
   make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', ''], ['開始時間', ''], ['結束時間', ''],
-    ['沒中獎的祝福語', '新年快樂、平安喜樂、心想事成、身體健康、大吉大利、萬事如意'], ['保底獎代號', ''], ['每人抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false]]);
+    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意'], ['保底獎代號', ''], ['每人抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false]]);
   make('場次', [['場次', '玩家', '種子', '開始', '結果', '兌獎碼', '完成']]);
   make('中獎紀錄', [['時間', '玩家', '代號', '獎項', '兌獎碼', '已領取']]);
   make('入場碼', [['入場碼', '使用裝置', '使用時間']]);
@@ -63,7 +63,7 @@ function today() {
   return c;
 }
 // 沒中獎時的祝福語：依場次種子挑一句，重送或重新整理都是同一句
-function wishes(s) { var l = String(s['沒中獎的祝福語'] || '').split(/[、,，\n]/).map(function (x) { return x.trim(); }).filter(String); return l.length ? l : ['新年快樂']; }
+function wishes(s) { var l = String(s['沒中獎的祝福語'] || '').split(/[、,，\n]/).map(function (x) { return x.trim(); }).filter(String); return l.length ? l : ['銘謝惠顧']; }
 function wish(s, seed) { var l = wishes(s); return l[Number(seed) % l.length]; }
 function baseOf(s, list) { var k = String(s['保底獎代號'] || '').trim(); return list.filter(function (x) { return x.key === k; })[0] || null; }
 function pub(s) {

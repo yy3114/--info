@@ -11,7 +11,7 @@ function env(){const S={};class D extends Date{constructor(...a){a.length?super(
 const e6=(c,seed,skip=2)=>c.makeGame(seed).map((g,k)=>g.t==='q'?`q${k}.0`:`d${k}.${Math.round(g.at[0]*1e4)}.${Math.round(g.at[1]*1e4)}`).slice(0,8-skip).join('_');
 let {S,c,set,call}=env();
 assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('活動開放',true); assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('主辦單位','測試');
-let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===6&&a.base===''&&a.wishes[0]==='新年快樂'&&a.prizes.reduce((t,x)=>t+x.p,0)===50);
+let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===6&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===50);
 assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed)}).reason,'fast'); clock+=9e4;
 assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,3)}).reason,'unqualified');
 assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,0).split('_')[0].concat('_')+Array(8).fill(e6(c,a.seed,0).split('_')[0]).join('_')}).reason,'unqualified');
