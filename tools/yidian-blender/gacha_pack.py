@@ -2,7 +2,7 @@
 import sys
 from PIL import Image, ImageFilter
 S,D=sys.argv[1:3]; o=lambda n,z:Image.open(f'{S}/{n}.png').convert('RGBA').resize(z,Image.LANCZOS)
-for n,z in(('machine',(1200,1500)),('knob',(352,352))): o(n,z).save(f'{D}/{n}.webp',quality=86,method=6)
+for n,z in(('machine',(1200,1500)),('knob',(352,352)),('sign',(1170,360))): o(n,z).save(f'{D}/{n}.webp',quality=86,method=6)
 for out,names,z in(('half',[f'bot{k}' for k in range(7)]+['top0'],240),('prize',[f'prize{k}' for k in range(7)],300)):
     A=Image.new('RGBA',(z*len(names),z))
     for i,n in enumerate(names): A.paste(o(n,(z,z)).filter(ImageFilter.MedianFilter(5)) if n=='top0' else o(n,(z,z)),(i*z,0))

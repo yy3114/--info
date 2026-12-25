@@ -1,6 +1,7 @@
 """台江藏寶圖（示意，非實際比例）。沿用 scene.py 的材質與度假村模型。
 用法: python map.py <outdir> <map|mask|chest|relic|gacha> [scale] [samples]"""
 import sys, os, math, random
+import json
 OUT,MJ=sys.argv[1:3]; A=sys.argv[3:]
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.argv=[sys.argv[0],OUT,'none']+(A or [])
 exec(compile(open(HERE+'/scene.py').read(),'scene.py','exec'))
@@ -266,6 +267,36 @@ else:
         def front(w,h,z,k): cam.data.type='ORTHO'; cam.data.ortho_scale=max(w,h); cam.location=(0,-30,z); cam.rotation_euler=(math.pi/2,0,0); r.resolution_x,r.resolution_y=int(w*k*SCALE),int(h*k*SCALE)
         M['lac']=mat('lac','b3271e',.22,spec=.7); M['lac2']=mat('lac2','7d1712',.3,spec=.6); M['cream']=mat('cream','f6e6bf',.5); M['hole']=mat('hole','1d0f0a',.7); M['back']=mat('back','cfe6df',.6)
         sun.rotation_euler=Vector((-.45,-.8,.75)).to_track_quat('Z','Y').to_euler(); sun.data.energy=3; sun.data.angle=.25
+        if not ONLY or 'sign' in ONLY:   # 順流扭蛋機招牌：形狀由 logo.py 產生，以環境變數 LOGO 指定 shapes.json
+            for n_,h_,q_ in(('w0','12808a',.25),('shn','ffb3a0',.3),('navy','0b2f3f',.4),('white','fffdf2',.3),('yel','ffd152',.28),('w1','8fdcea',.12),('w2','3fa9cf',.12),('w3','f4fdff',.12),('milk','fbf3e2',.16),('egg','e2452f',.18)): M[n_]=mat(n_,h_,q_,spec=.7)
+            def plate(P,y,dp,bv,m_,off=0):
+                c=bpy.data.curves.new('p','CURVE'); c.dimensions='2D'; c.fill_mode='BOTH'; c.extrude=dp; c.bevel_depth=bv; c.bevel_resolution=5; c.offset=off
+                q=c.splines.new('POLY'); q.points.add(len(P)-1); q.use_cyclic_u=True
+                for i,(x,z) in enumerate(P): q.points[i].co=(x,z,0,1)
+                o=bpy.data.objects.new('p',c); bpy.context.collection.objects.link(o); o.rotation_euler=(math.pi/2,0,0); o.location=(0,y,0); c.materials.append(M[m_]); return o
+            top=lambda x:.62+.16*math.cos(x/3.3*math.pi*.5)+.07*math.sin(x*1.9+.5); bot=lambda x:-.68+.09*math.sin(x*2.6)
+            def shape(g):   # g：往外擴的寬度
+                n=90; X=3.12; P=[(-X+2*X*i/n,top(-X+2*X*i/n)+g) for i in range(n+1)]; e=lambda s_,a0,a1:[(s_*X+(.34+g)*math.cos(t),(top(s_*X)+bot(s_*X))/2+((top(s_*X)-bot(s_*X))/2+g)*math.sin(t)) for t in(a0+(a1-a0)*k/18 for k in range(1,18))]
+                return P+e(1,math.pi/2,-math.pi/2)+[(X-2*X*i/n,bot(X-2*X*i/n)-g) for i in range(n+1)]+e(-1,-math.pi/2,-math.pi*1.5)
+            plate(shape(.11),.12,.1,.05,'gold'); plate(shape(0),-.02,.08,.03,'w0')
+            for n_ in('white','yel','egg','w1','w3','shn'):
+                q=M[n_].node_tree.nodes['Principled BSDF']; q.inputs['Emission Color'].default_value=q.inputs['Base Color'].default_value; q.inputs['Emission Strength'].default_value=.3
+            Z=json.load(open(os.environ['LOGO']))   # logo.py 輸出的形狀
+            def relief(n_,x,z,k,y,dp,bv,m_):
+                c=bpy.data.curves.new('l','CURVE'); c.dimensions='2D'; c.fill_mode='BOTH'; c.extrude=dp; c.bevel_depth=bv; c.bevel_resolution=3; c.offset=0 if n_=='word' else -bv; c.materials.append(M[m_])
+                for g in Z[n_]:
+                    for P in g:
+                        q=c.splines.new('POLY'); q.points.add(len(P)-1); q.use_cyclic_u=True
+                        for i,(a,b_) in enumerate(P): q.points[i].co=(x+a*k,z+b_*k,0,1)
+                o=bpy.data.objects.new('l',c); bpy.context.collection.objects.link(o); o.rotation_euler=(math.pi/2,0,0); o.location=(0,y,0)
+            wx,wk=-1.75,.945
+            relief('line',wx,.14,wk,-.16,.05,.004,'navy'); relief('word',wx,.14,wk,-.3,.07,.014,'white'); relief('drops',wx,.14,wk,-.3,.09,.014,'w1')
+            for n_,y,dp,bv,m_ in(('ring',-.2,.1,.03,'navy'),('shell',-.36,.05,.02,'egg'),('water',-.36,.05,.02,'w0'),('w1',-.42,.03,.01,'w1'),('w2',-.42,.03,.01,'w3'),('lip',-.46,.05,.012,'navy'),('lipin',-.52,.03,.012,'yel'),('drop',-.44,.04,.015,'white'),('shine',-.42,.02,.008,'shn')): relief(n_,-2.62,.1,.72,y,dp,bv,m_)
+            for k,(m_,z,ph,rr,x0,x1) in enumerate((('w2',-.66,.3,.105,-3.5,3.05),('w1',-.79,1.2,.09,-3.3,3.3),('w3',-.89,2.1,.05,-2.9,2.75))):
+                b=B(); n=80; b.tube([(x0+(x1-x0)*i/n,-.42-.05*k,z+.075*math.sin((x0+(x1-x0)*i/n)*2.6+ph)) for i in range(n+1)],lambda t,rr=rr:rr*max(.12,min(1,t*7,(1-t)*7))**.6,m_,14); b.obj('w')
+            for x,z,q in((-3.55,-.42,.075),(-3.32,-.2,.05),): sph(x,-.45,z,q,'w1')
+            front(7.8,2.4,-.05,150); go('sign'); clear()
+            if ONLY==['sign']: sys.exit()
         # 機身
         rb(0,0,.35,6.3,3,3.25,'lac',.3); rb(0,0,3.35,6.7,3.3,.3,'gold',.12); rb(0,0,.1,6.7,3.3,.4,'lac2',.15)
         for x in(-2.6,2.6): rb(x,0,-.02,.9,2.6,.25,'iron',.08)

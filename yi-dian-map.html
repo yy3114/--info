@@ -7,6 +7,7 @@
 <meta name="claude:search" content="台南台江的藏寶圖解謎抽獎遊戲。每局隨機抽出八張線索，有地點謎語、方位推理，以及台江內海、曾文溪改道與山海圳綠道的歷史考題。玩家在可縮放的手繪羊皮紙地圖上開挖，挖過的地方變成彩色立體地圖。完成六張線索就能玩一次扭蛋機，過關拿代幣，可以搖晃機器、轉旋鈕，可能抽中獎品，也可能收到新年祝福。附歷史短片與寶物圖鑑。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="media/tmap/logo-mark.svg">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#3b2113;--dim:#6f4d31;--paper:#ecd6a6;--red:#a82318;--oak:#2c1a10}
@@ -53,6 +54,7 @@ header button{background:none;color:inherit;min-width:44px;padding:4px 10px;font
 #card img,#card video{width:100%;display:block;border-radius:3px}#card video{background:#000;aspect-ratio:16/9}
 #gacha{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#ffe39b,#a8652f 55%,#2c1a10 100%)}
 #gacha canvas{cursor:grab;touch-action:pan-y}#shake{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.logo{display:block;width:min(100%,330px);height:auto;margin:2px auto 10px}
 #pw{display:flex;align-items:center;gap:10px;font-size:.85em}#pw i{flex:1;height:10px;background:#3b211326;border-radius:5px;overflow:hidden}#pw b{display:block;height:100%;width:0;background:#a81f14}.steps{margin:0;padding-left:1.4em}
 .code{font:700 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:#fff6dc;padding:12px;text-align:center;box-shadow:inset 0 0 0 2px var(--red);overflow-wrap:anywhere;user-select:all}
 table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid #3b211333}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}th{text-align:left;font-weight:400;font-size:.85em;padding:5px 0}.top{font-weight:700;color:#8a1f14}
@@ -188,7 +190,7 @@ const FX={dig:()=>tone([[150,0,.16,'sine',.5],[120,.2,.16,'sine',.5]]),miss:()=>
 /* 畫面 */
 const cv=$('cv'),c=cv.getContext('2d'),W=1920,H=2400,img={},lay=document.createElement('canvas');lay.width=W;lay.height=H;const lc=lay.getContext('2d');
 for(const n of['ink','map']){const i=new Image;i.onload=()=>{img[n]=i;draw()};i.src=src(n+'.webp')}
-for(const n of['machine','knob','egg','half','prize']){const i=new Image;i.onload=()=>{img[n]=i;kick()};i.src=src(n+'.webp')}
+for(const n of['machine','sign','knob','egg','half','prize']){const i=new Image;i.onload=()=>{img[n]=i;kick()};i.src=src(n+'.webp')}
 document.fonts?.ready.then(()=>draw());
 const ease=t=>1-(1-t)**3;
 let Z=1,TX=0,TY=0,U=1; // 縮放、平移；U＝一個 CSS 像素等於幾個畫布像素
@@ -235,7 +237,7 @@ function ui(){
  const chips=()=>`<div id="chips">${G.map((_,i)=>`<button type="button" data-k="${i}" class="${S.st[i]==1?'ok':S.st[i]?'bad':''} ${i==S.k?'on':''}" ${S.st[i]?'disabled':''} aria-label="線索 ${i+1}${S.st[i]==1?'，完成':S.st[i]?'，失敗':''}">${i+1}</button>`).join('')}</div>`;
  const bar=`<div class="tools"><span>完成 <b>${n}</b>／${RULE.need}</span><span>鏟子 <b>${S.digs}</b></span><span>羅盤 <b>${S.comp}</b></span></div>`;
  const draw=n>=RULE.need?`<button id="go6">過關！領取代幣</button>`:'';
- if(mode=='intro')k.innerHTML=`<h2>過關拿代幣，玩順流扭蛋機</h2><ol class="steps"><li>完成 ${RULE.need} 張線索就過關</li><li>領到 1 枚代幣</li><li>投幣，搖一搖、轉一轉，掉出扭蛋</li></ol><p>每局隨機出現 8 張線索：地點謎語、方位推理，還有台江與曾文溪的歷史考題。卡住可以先換一張。</p><p>你有 ${RULE.digs} 把鏟子、${RULE.comp} 次羅盤。同一題挖錯兩次會提示方向，考題只有一次作答機會。沒過關就沒有代幣，可以重新挑戰。扭蛋可能中獎，也可能是銘謝惠顧。</p>${board()}${live?'<p id="tk" hidden><input id="ticket" autocomplete="off" maxlength="40" aria-label="入場碼" placeholder="輸入入場碼"></p>':'<p class="dim">目前是試玩模式，抽獎結果不會兌換獎品。</p>'}<button id="go">${net=='wait'?'正在連線…':'攤開地圖出發'}</button>${S.msg?`<p id="msg" class="hot">${esc(S.msg)}</p>`:''}${window.EMBED?'':'<button id="vid" class="q">先看歷史短片（內有答案）</button>'}${album()}<p class="dim">地圖方位與距離為示意，不能拿來導航。旅客自製，非逸點亦旅官方活動。</p>${window.EMBED?'':'<a class="btn q" href="yi-dian.html">看逸點亦旅入住攻略</a>'}`;
+ if(mode=='intro')k.innerHTML=`<img class="logo" src="${src('logo.svg')}" alt="順流扭蛋機"><h2>過關拿代幣，扭一顆蛋</h2><ol class="steps"><li>完成 ${RULE.need} 張線索就過關</li><li>領到 1 枚代幣</li><li>投幣，搖一搖、轉一轉，掉出扭蛋</li></ol><p>每局隨機出現 8 張線索：地點謎語、方位推理，還有台江與曾文溪的歷史考題。卡住可以先換一張。</p><p>你有 ${RULE.digs} 把鏟子、${RULE.comp} 次羅盤。同一題挖錯兩次會提示方向，考題只有一次作答機會。沒過關就沒有代幣，可以重新挑戰。扭蛋可能中獎，也可能是銘謝惠顧。</p>${board()}${live?'<p id="tk" hidden><input id="ticket" autocomplete="off" maxlength="40" aria-label="入場碼" placeholder="輸入入場碼"></p>':'<p class="dim">目前是試玩模式，抽獎結果不會兌換獎品。</p>'}<button id="go">${net=='wait'?'正在連線…':'攤開地圖出發'}</button>${S.msg?`<p id="msg" class="hot">${esc(S.msg)}</p>`:''}${window.EMBED?'':'<button id="vid" class="q">先看歷史短片（內有答案）</button>'}${album()}<p class="dim">地圖方位與距離為示意，不能拿來導航。旅客自製，非逸點亦旅官方活動。</p>${window.EMBED?'':'<a class="btn q" href="yi-dian.html">看逸點亦旅入住攻略</a>'}`;
  else if(mode=='film')k.innerHTML=`<h2>海，曾在這裡</h2><video src="${src('history.mp4')}" controls playsinline autoplay></video><p>台江內海怎麼變成陸地，曾文溪為什麼四次改道。考題大多出自這裡。</p><button id="back">回到遊戲</button><p class="dim">歷史場景為 AI 情境插畫，河道與海岸線為示意。</p>`;
  else if(mode=='hunt'){const g=G[S.k];
   if(S.ans){const a=S.ans;k.innerHTML=a.q!=null?`<h2>${a.ok?'答對了':'答錯了，這張線索失敗'}</h2>${film(Q[a.q][4])}<p><b>${Q[a.q][1][0]}</b>。${Q[a.q][2]}</p>${chips()}${bar}${draw}${open().length?`<button id="nx" class="${draw?'q':''}">看下一張線索</button>`:''}`
@@ -319,7 +321,7 @@ function paint(){
  g2.save();g2.beginPath();g2.arc(CX,CY,CR,0,7);g2.clip();pile();if(A.ph=='fall'&&A.q<.55)egg(A.pick,A.pick.x,A.pick.y,BR,A.pick.a);
  let l=g2.createRadialGradient(CX-90,CY-120,40,CX,CY,CR);l.addColorStop(0,'#fff0');l.addColorStop(.8,'#fff0');l.addColorStop(1,'#0b2a2a55');g2.fillStyle=l;g2.fillRect(100,60,600,620);
  g2.lineCap='round';g2.strokeStyle='#ffffff8c';g2.lineWidth=17;g2.beginPath();g2.arc(CX,CY,CR-34,3.55,4.25);g2.stroke();g2.lineWidth=11;g2.beginPath();g2.arc(CX,CY,CR-34,4.38,4.5);g2.stroke();g2.restore();
- g2.font='700 42px "LXGW WenKai TC","PingFang TC",sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle='#7d1712';g2.fillText('順流扭蛋機',400,692);
+ if(img.sign)g2.drawImage(img.sign,400-332,642-102,664,204);
  if(img.knob){g2.save();g2.translate(255,840);g2.rotate(A.knob);g2.drawImage(img.knob,-110,-110,220,220);g2.restore()}
  // 投幣口
  g2.fillStyle='#e8b23a';g2.strokeStyle='#7d5510';g2.lineWidth=2;g2.beginPath();g2.roundRect(377,778,34,120,9);g2.fill();g2.stroke();g2.fillStyle='#1d0f0a';g2.beginPath();g2.roundRect(389,790,10,96,5);g2.fill();
