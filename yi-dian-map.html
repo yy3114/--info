@@ -283,7 +283,7 @@ const LK=Object.keys(LQ).map(Number),PK=Object.keys(LP).map(Number);
 const game=(s,lt)=>{const g=makeGame(s);if(lt){const R=rng(s^0x2f6e2b1),u=pickN(R,LK.length,3),w=pickN(R,PK.length,4);g.forEach(c=>{if(c.t=='q')c.i=LK[u.pop()];else if(c.t=='p'){const p=c.i=PK[w.pop()];c.v=LP[p];c.at=POS[p].slice(0,2);c.r=POS[p][2]}})}return g};
 // 簡約題庫挑種子：方位推理也從這 10 處出發，並盡量避開前幾局（上一局優先）看過的題目和地點
 const liteSeed=h=>{const id=s=>game(s,1).map(g=>g.t+(g.i??g.s)),old=h.map(id),last=old[old.length-1]||[];let best=1,low=1e9;for(let i=0;i<400&&low;i++){const s=Math.floor(Math.random()*2147483647)+1,a=id(s),b=a.find(x=>x[0]=='b');const n=(PK.includes(+b.slice(1))?0:500)+a.reduce((t,x)=>t+(last.includes(x)?20:0)+old.filter(o=>o.includes(x)).length,0)+(last.includes(a[0])?50:0);if(n<low){low=n;best=s}}return best};
-const DIRS=['北','東北','東','東南','南','西南','西','西北'],DG={key:'grand1',name:'500元紅包',out:false},DEMO=[{key:'red',name:'百元紅包',p:1,limit:1,left:1},{key:'coffee',name:'咖啡',p:5,limit:5,left:5},{key:'choco',name:'巧克力',p:8,limit:8,left:8},{key:'drink',name:'飲料',p:8,limit:8,left:8},{key:'tissue',name:'衛生紙',p:10,limit:10,left:10},{key:'noodle',name:'科學麵',p:18,limit:20,left:20}],WISH='銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意'.split('、');
+const DIRS=['北','東北','東','東南','南','西南','西','西北'],DG={key:'grand1',name:'500元紅包',out:false},DEMO=[{key:'red',name:'百元紅包',p:1,limit:1,left:1},{key:'coffee',name:'咖啡',p:5,limit:5,left:5},{key:'choco',name:'巧克力',p:8,limit:8,left:8},{key:'drink',name:'飲料',p:8,limit:8,left:8},{key:'tissue',name:'衛生紙',p:10,limit:10,left:10},{key:'noodle',name:'科學麵',p:18,limit:20,left:20}],WISH='銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'.split('、');
 const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';'),pc=c=>[c.at[0],c.at[1]];
 let S,G=[],got={},snd=true,busy=false,anim=[],raf=0,ac,net='';
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -411,7 +411,9 @@ const COUP=['天增歲月人增壽 春滿乾坤福滿門 四季長安',
 '新樓送暖春常在 仁術傳心福永存 仁心仁術',
 '新歲安康人人笑 樓台春暖處處花 平安喜樂',
 '百年醫路仁心暖 一院春風笑語香 新樓賀歲',
-'新樓燈火守長夜 麻豆晨光迎早春 平安守護'];
+'新樓燈火守長夜 麻豆晨光迎早春 平安守護',
+'往事如煙隨水去 前程似錦向陽開 永遠朝前',
+'事業乾隆財運旺 生活康熙福氣長 萬事嘉慶'];
 // 泌尿科特色春聯，帶一點雙關。親子或校園活動把 SPICY 改成 false，就整組不出現
 const SPICY=true;if(SPICY)COUP.push('順流直下三千尺 夜半安眠到五更 一覺天明',
 '一瀉千里真痛快 三更無事好安眠 暢行無阻',
@@ -425,7 +427,8 @@ const SPICY=true;if(SPICY)COUP.push('順流直下三千尺 夜半安眠到五更
 '一柱擎天迎旭日 雙龍戲珠鬧元宵 朝氣勃勃',
 '能屈能伸真本事 可長可久好夫妻 長長久久',
 '春宵一刻千金價 好夢三更百事通 春宵無價',
-'鳥語花香春色滿 蛋圓福厚子孫多 子孫滿堂');
+'鳥語花香春色滿 蛋圓福厚子孫多 子孫滿堂',
+'新床新被迎新歲 好夢好眠到好春 夾道歡迎');
 const coup=()=>{if(!PRIZE_API||!S.res?.code)return null;if(!(S.cp>=0)){const h=LS.get('taijiang-coup')||[],o=COUP.map((_,i)=>i).filter(i=>!h.includes(i));S.cp=o[Math.floor(Math.random()*o.length)];LS.set('taijiang-coup',[...h,S.cp].slice(-20));keep()}return COUP[S.cp].split(' ')};
 function ticket(){
  const r=S.res,cp=coup(),c=document.createElement('canvas');c.width=900;c.height=1200;const x=c.getContext('2d'),fam='"LXGW WenKai TC","PingFang TC","Noto Sans TC",sans-serif';if(!S.at){S.at=Date.now();keep()}
@@ -567,7 +570,7 @@ function loop(n){gr=0;if($('gacha').hidden)return;const d=Math.max(0,Math.min(.0
 const spr=(n,i,z,x,y,w,a=0)=>{const m=img[n];if(!m)return;g2.save();g2.translate(x,y);g2.rotate(a);g2.drawImage(m,i*z,0,z,z,-w/2,-w/2,w,w);g2.restore()};
 function tag(n,x,y,r){if(!n)return;const cut=/^\d+元/.exec(n)?.[0].length||Math.ceil(n.length/2),L=n.length>5?[n.slice(0,cut),n.slice(cut)]:[n],m=Math.max(...L.map(t=>[...t].length)),z=Math.min(r*.5,r*1.84/m);g2.font=`700 ${z}px "LXGW WenKai TC","PingFang TC",sans-serif`;g2.textAlign='center';g2.textBaseline='middle';const w=Math.max(...L.map(t=>g2.measureText(t).width))+z*.5,h=z*(L.length*1.1+.25);g2.fillStyle='#fffaf0';g2.strokeStyle='#3b211366';g2.lineWidth=1.5;g2.beginPath();g2.roundRect(x-w/2,y-h/2,w,h,z*.3);g2.fill();g2.stroke();g2.fillStyle='#3b2113';L.forEach((t,i)=>g2.fillText(t,x,y+(i-(L.length-1)/2)*z*1.1+z*.05))}
 // 祝福籤：紅色菱形斗方
-function slip(x,y,w,a,t){g2.save();g2.translate(x,y);g2.rotate(a);const h=w/2;g2.beginPath();g2.moveTo(0,-h);g2.lineTo(h,0);g2.lineTo(0,h);g2.lineTo(-h,0);g2.closePath();g2.fillStyle='#c8201c';g2.fill();g2.strokeStyle='#f0bd3f';g2.lineWidth=w*.03;g2.stroke();if(t){const L=t.length>3?[t.slice(0,Math.ceil(t.length/2)),t.slice(Math.ceil(t.length/2))]:[t],z=Math.min(w*.2,w*.56/Math.max(...L.map(s=>s.length)));g2.font=`700 ${z}px "LXGW WenKai TC","PingFang TC",sans-serif`;g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle='#ffe08a';L.forEach((s,i)=>g2.fillText(s,0,(i-(L.length-1)/2)*z*1.15))}g2.restore()}
+function slip(x,y,w,a,t){g2.save();g2.translate(x,y);g2.rotate(a);const h=w/2;g2.beginPath();g2.moveTo(0,-h);g2.lineTo(h,0);g2.lineTo(0,h);g2.lineTo(-h,0);g2.closePath();g2.fillStyle='#c8201c';g2.fill();g2.strokeStyle='#f0bd3f';g2.lineWidth=w*.03;g2.stroke();if(t){const L=t.includes(' ')?t.split(' '):t.length>3?[t.slice(0,Math.ceil(t.length/2)),t.slice(Math.ceil(t.length/2))]:[t],z=Math.min(w*.2,w*.56/Math.max(...L.map(s=>s.length)));g2.font=`700 ${z}px "LXGW WenKai TC","PingFang TC",sans-serif`;g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle='#ffe08a';L.forEach((s,i)=>g2.fillText(s,0,(i-(L.length-1)/2)*z*1.15))}g2.restore()}
 const egg=(b,x,y,r,a)=>{const m=img.egg;if(!m)return;const t=Math.floor(Math.abs(b.p%6-3)*1.33)%4;g2.save();g2.translate(x,y);g2.rotate(a);g2.drawImage(m,b.c*180,t*180,180,180,-r*1.12,-r*1.12,r*2.24,r*2.24);g2.restore()};
 // 遠的先畫：越遠越小越暗，每顆蛋在後面的蛋上留下陰影
 const SH=document.createElement('canvas');SH.width=SH.height=128;{const q=SH.getContext('2d'),l=q.createRadialGradient(64,64,30,64,64,64);l.addColorStop(0,'#1a0e08d0');l.addColorStop(.72,'#1a0e0880');l.addColorStop(1,'#1a0e0800');q.fillStyle=l;q.fillRect(0,0,128,128)}
