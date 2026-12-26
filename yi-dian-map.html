@@ -44,17 +44,18 @@ header button{background:none;color:inherit;min-width:44px;padding:4px 10px;font
 .row>*{flex:1 1 auto}
 .tools{display:flex;gap:8px 22px;font-size:16px;flex-wrap:wrap}.tools b{font-size:21px;color:var(--red);font-variant-numeric:tabular-nums}
 .find{display:grid;grid-template-columns:112px 1fr;gap:6px 14px;align-items:center}
-.rel{width:100%;aspect-ratio:1;background:url(media/tmap/relic.webp) 0 0/400% auto no-repeat}
+.rel{width:100%;aspect-ratio:1;display:block;overflow:hidden}.defs{position:absolute}
 .find .rel{animation:pop .7s cubic-bezier(.2,1.7,.4,1)}@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
 .dim{color:var(--dim);font-size:15px}
 #cf small.must{color:var(--red)}
+#big svg{margin-right:8px}
 #lv{display:grid;gap:10px;padding:14px;border-radius:8px;background:#fff6dc;box-shadow:inset 0 0 0 2.5px var(--red)}#lv[hidden],#again[hidden]{display:none}
 #alb{display:grid;gap:8px;border-top:1.5px solid #3b211333;padding-top:12px}#alb h3{margin:0;font-size:19px}#alb h3 span{color:var(--red);font-variant-numeric:tabular-nums}#alb p{margin:0}
 #album{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
 #card #album button{min-height:0;padding:3px;display:block;border-radius:8px;background:#fff6dc99;box-shadow:inset 0 0 0 1px #3b211326}#card #album button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--red)}
 #album .rel:not(.got){filter:brightness(0);opacity:.34}
 #chest{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;background:radial-gradient(circle,#ffe39bcc,#3b2113b0 70%);pointer-events:none}
-#chest i{width:min(300px,62vw);aspect-ratio:1;background:url(media/tmap/chest.webp) 0 0/400% 400% no-repeat;filter:drop-shadow(0 18px 18px #0008)}
+#chest svg{width:min(300px,62vw);aspect-ratio:1;overflow:hidden;filter:drop-shadow(0 18px 18px #0008)}
 #zoom{display:flex;gap:4px}
 #zoom button{width:44px;padding:0;font-size:28px;text-decoration:none;box-shadow:inset 0 0 0 1.5px #f5e3bb66}
 #chips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
@@ -100,7 +101,8 @@ input{font:inherit;min-height:46px;padding:8px 12px;border:1.5px solid #3b211388
   <div id="pan"><canvas id="cv" width="1920" height="2400"></canvas>
   <div id="mark" hidden><svg viewBox="-27 -27 54 54"><circle r="21" fill="none" stroke="#fff3da" stroke-width="6"/><circle r="21" fill="none" stroke="#a82318" stroke-width="3" stroke-dasharray="9 5"/><path id="ndl" d="M0-46l8 15H-8z" fill="#a82318" stroke="#fff3da" stroke-width="2" visibility="hidden"/><path d="M-7-7L7 7M7-7L-7 7" stroke="#fff3da" stroke-width="8"/><path d="M-7-7L7 7M7-7L-7 7" stroke="#a82318" stroke-width="4"/></svg></div></div>
   <div id="gacha" hidden><canvas id="gc" width="1200" height="1500" role="img" aria-label="順流扭蛋機，裡面堆滿看不到內容的扭蛋"></canvas><button type="button" id="hs" class="hp" tabindex="-1" aria-hidden="true"></button><button type="button" id="cs" class="hp" aria-label="投入代幣"></button><button type="button" id="kn" class="hp" aria-label="旋鈕，按住轉動，放開掉出扭蛋"></button><button type="button" id="tr" class="hp" aria-label="打開扭蛋"></button></div>
-  <div id="chest" hidden><i></i></div>
+  <div id="chest" hidden><svg viewBox="0 0 360 360" aria-hidden="true"><image id="csp" width="1440" height="1440"/></svg></div>
+  <svg width="0" height="0" class="defs" aria-hidden="true"><defs><image id="rsp" width="800" height="1400"/></defs></svg>
   <div id="scr" hidden aria-hidden="true"><div class="sh" id="shl"></div><div class="sh" id="shr"></div><img class="rod" id="rl" alt=""><img class="rod" id="rr" alt=""><div class="hd" id="hl"><i></i>往左拉</div><div class="hd" id="hr"><i></i>往右拉</div></div>
  </div>
  <section id="card" aria-live="polite"></section>
@@ -159,7 +161,8 @@ function judge(game, log) {
 const $=i=>document.getElementById(i),D='media/tmap/',src=n=>n.endsWith('.mp4')&&window.EMBED?mp4():window.EMBED?.[n]||D+n;
 // 單檔完整版：影片轉成 blob 網址，手機 Safari 才播得動
 let filmURL;const mp4=()=>filmURL||=URL.createObjectURL(new Blob([Uint8Array.from(atob(EMBED['mv.mp4'].split(',')[1]),c=>c.charCodeAt(0))],{type:'video/mp4'}));
-if(window.EMBED){const s=document.createElement('style');s.textContent=`.rel{background-image:url(${EMBED['relic.webp']})}#chest i{background-image:url(${EMBED['chest.webp']})}`;document.head.append(s)}
+// 寶物與寶箱用 SVG 圖片裁切：有些 App 預覽會擋掉程式插入的樣式，不能靠 CSS 背景圖
+$('rsp').setAttribute('href',src('relic.webp'));$('csp').setAttribute('href',src('chest.webp'));
 // [寶物, 地點, 四種謎語（數量＝RULE.nv）, 說明]，順序對應 POS
 const P=[
 ['星辰碎片','星空泳池',['最高的屋頂上，有一池水接住天空。名字裡有星星，傍晚卻先打烊。','沒有魚也沒有浪，卻是離星星最近的一池水。先找全區最高的屋頂。','泡在水裡看夕陽，不必到海邊，搭電梯就到。','它蓋在屋頂上，白天映著雲，晚上該映著星。'],'度假村主樓頂樓。設施頁寫 18:00 關、17:30 最後入場，常見問題卻寫 21:00，想夜泳先問清楚。'],
@@ -329,7 +332,7 @@ function draw(){
 function txt(s,x,y,z,f='#4e301c',o='#ecd6a6'){z*=U;c.font=`700 ${z}px "LXGW WenKai TC","PingFang TC",sans-serif`;c.textAlign='center';c.textBaseline='middle';const w=c.measureText(s).width/2+6;x=Math.max(w,Math.min(W-w,x));c.lineWidth=z*.28;c.lineJoin='round';c.strokeStyle=o;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y)}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const play=o=>{if(!calm)anim.push({t:performance.now(),...o})};
-const relic=(i,cls='')=>`<div class="rel ${cls}" role="img" aria-label="${P[i][0]}${cls=='no'?'（未發現）':''}" style="background-position:${i%4/3*100}% ${(i>>2)/6*100}%"></div>`;
+const relic=(i,cls='')=>`<svg class="rel ${cls}" role="img" aria-label="${P[i][0]}${cls=='no'?'（未發現）':''}" viewBox="${i%4*200} ${(i>>2)*200} 200 200"><use href="#rsp"/></svg>`;
 let peek=-1;const album=()=>{const n=Object.keys(got).length,p=P[peek];return`<div id="alb"><h3>寶物圖鑑 <span>${n}／${P.length}</span></h3><div id="album">${P.map((x,i)=>`<button type="button" data-r="${i}" aria-pressed="${i==peek}" aria-label="${got[i]?x[0]:'未發現的寶物'}">${relic(i,got[i]?'got':'no')}</button>`).join('')}</div><p class="dim" id="pk">${!p?(n?'點一下寶物看介紹。':'答對地點謎語或方位推理，就能挖到寶物。'):got[peek]?`<b>${p[0]}</b>${p[1]?`（${p[1]}）`:''}。${p[3]||'內海還在的時候，商船帶來各地的錢幣。'}`:'還沒發現，繼續找線索。'}</p></div>`};
 const odds=()=>{const s=S.prizes.reduce((a,x)=>a+x.p,0),f=x=>+x.toFixed(2)+'%',l=x=>x.left==null?'':x.out?'發完':x.left,g=S.grand;return`<table><tr><th>獎項</th><th>機率</th><th>今日剩</th></tr>${g?`<tr class="top"><td>${esc(g.name)}<br><small>今日最大獎</small></td><td>限時釋出</td><td>${g.out?'已送出':1}</td></tr>`:''}${S.prizes.map(x=>`<tr><td>${esc(x.name)}${x.key==S.base?'（保底獎）':''}</td><td>${f(x.p)}</td><td>${l(x)}</td></tr>`).join('')}${S.base?'':`<tr><td>銘謝惠顧或祝福語</td><td>${f(100-s)}</td><td></td></tr>`}</table>`};
 // 首頁公告：今日最大獎與今日限量。試玩時用示範資料
@@ -377,7 +380,7 @@ function ui(){
  const bar=`<div class="tools"><span>完成 <b>${n}</b>／${RULE.need}</span><span>鏟子 <b>${S.digs}</b></span><span>羅盤 <b>${S.comp}</b></span></div>`;
  const draw=n>=RULE.need?`<button id="go6">過關！領取代幣</button>`:'';
  if(mode=='intro')k.innerHTML=`<img class="logo" src="${src('logo.svg')}" alt="順流扭蛋機"><p class="lead">用手把捲軸往左右拉開，地圖攤平就出發。</p><h2>過關拿代幣，扭一顆蛋</h2><ol class="steps"><li>完成 ${RULE.need} 張線索就過關</li><li>領到 1 枚代幣</li><li>投幣、轉旋鈕，放開就掉出扭蛋</li></ol><p>每局從 ${POS.length*RULE.nv} 則地點謎語、${RULE.nq} 題猜一猜和方位推理中，隨機抽出 8 張線索。純屬好玩，不是考試。</p><p>你有 ${RULE.digs} 把鏟子、${RULE.comp} 次羅盤。猜錯可以再猜，卡住就按「給我提示」，不扣分也不限次數。扭蛋可能中獎，也可能是銘謝惠顧。</p>${board()}${live?'<p id="tk" hidden><input id="ticket" autocomplete="off" maxlength="40" aria-label="入場碼" placeholder="輸入入場碼"></p>':'<p class="dim">目前是試玩模式，抽獎結果不會兌換獎品。</p>'}<button id="go">${net=='wait'?'正在連線…':'攤開地圖出發'}</button>${S.msg?`<p id="msg" class="hot">${esc(S.msg)}</p>`:''}${window.EMBED&&!EMBED['mv.mp4']?'':'<button id="vid" class="cov"><span class="pic"><img src="'+src('film.webp')+'" alt=""><span class="ply"></span></span><b>看：海 曾在這裡</b><small>歷史短片 2 分 32 秒，內有猜一猜的答案</small></button>'}${album()}<p class="dim">地圖方位與距離為示意，不能拿來導航。</p>`;
- else if(mode=='film')k.innerHTML=`<h2>${mv?'同場加映：':''}海 曾在這裡${mv?'（MV）':''}</h2><div class="film" id="fm"><video src="${src(mv?'suite.mp4':'history.mp4')}" poster="${src(mv?'suite.webp':'film.webp')}" controls playsinline autoplay></video><button type="button" id="cls" aria-label="縮小影片">縮小</button></div><button id="big"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="margin-right:8px"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>放大觀看</button><p>${mv?'四個樂章，從台江內海走到今天的嘉南平原。影片約 28 MB，建議連 Wi-Fi 觀看。':'台江內海怎麼變成陸地，曾文溪為什麼四次改道。有些猜一猜的答案藏在裡面。'}</p><button id="back" class="q">${mv?'回到結果':'回到遊戲'}</button><p class="dim">歷史場景為 AI 情境插畫，河道與海岸線為示意。</p>`;
+ else if(mode=='film')k.innerHTML=`<h2>${mv?'同場加映：':''}海 曾在這裡${mv?'（MV）':''}</h2><div class="film" id="fm"><video src="${src(mv?'suite.mp4':'history.mp4')}" poster="${src(mv?'suite.webp':'film.webp')}" controls playsinline autoplay></video><button type="button" id="cls" aria-label="縮小影片">縮小</button></div><button id="big"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>放大觀看</button><p>${mv?'四個樂章，從台江內海走到今天的嘉南平原。影片約 28 MB，建議連 Wi-Fi 觀看。':'台江內海怎麼變成陸地，曾文溪為什麼四次改道。有些猜一猜的答案藏在裡面。'}</p><button id="back" class="q">${mv?'回到結果':'回到遊戲'}</button><p class="dim">歷史場景為 AI 情境插畫，河道與海岸線為示意。</p>`;
  else if(mode=='hunt'){const g=G[S.k];
   if(S.ans){const a=S.ans;k.innerHTML=a.q!=null?`<h2>${a.first?'一猜就中！':'猜對了！'}</h2>${film(Q[a.q][4])}<p><b>${Q[a.q][1][0]}</b>。${Q[a.q][2]}</p>${chips()}${bar}${draw}${open().length?`<button id="nx" class="${draw?'q':''}">看下一張線索</button>`:''}`
    :`<div class="find">${relic(a.p??24)}<div><p class="dim">${a.p!=null?`在${P[a.p][1]}找到`:'方位正確，挖到'}</p><h2>${P[a.p??24][0]}</h2></div></div><p>${a.p!=null?P[a.p][3]:'內海還在的時候，商船帶來各地的錢幣。這一枚替你記下走過的步數。'}</p>${chips()}${bar}${draw}${open().length?`<button id="nx" class="${draw?'q':''}">看下一張線索</button>`:''}`}
@@ -531,7 +534,7 @@ gc.onpointerdown=e=>{if(S.mode=='spin'&&A.ph=='idle'&&!S.coin&&!A.cn){A.td={x:e.
 gc.onpointermove=e=>{const h=A.td;if(h&&e.buttons){const x=(e.clientX-h.x)*.018,t=Math.max(8,e.timeStamp-h.t);if(Math.abs(e.clientX-h.x0)>8&&!A.mv){A.mv=true;try{gc.setPointerCapture(e.pointerId)}catch{}}if(A.mv){A.ta+=x;A.tw=Math.max(-22,Math.min(22,x/t*1000));h.x=e.clientX;h.t=e.timeStamp;kick()}return}const g=A.dg;if(!g||!e.buttons)return;const k=800/gc.clientWidth,dx=(e.clientX-g.x)*k,dt=Math.max(8,e.timeStamp-g.t);if(Math.abs(e.clientX-g.x0)>8&&!A.mv){A.mv=true;try{gc.setPointerCapture(e.pointerId)}catch{}}if(!A.mv||A.ph!='idle')return;A.did=1;A.ox=Math.max(-50,Math.min(50,A.ox+dx*.5));const f=Math.min(1,Math.abs(dx)/dt/4);A.pw=Math.max(A.pw,f);A.last=A.t;for(const b of A.b){b.vx+=dx*(5+Math.random()*4);b.vy-=Math.abs(dx)*Math.random()*7;b.vz+=dx*(Math.random()-.5)*6}if(f>.2&&A.t-A.rt>.3){A.rt=A.t;FX.rattle()}g.x=e.clientX;g.t=e.timeStamp;kick()};
 gc.onpointerup=gc.onpointercancel=()=>{A.dg=A.td=null;kick()};
 gc.onclick=e=>{if(A.mv){A.mv=false;return}const r=gc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*1000;if(S.mode!='spin')return;if(A.ph=='tray')pop();else if(!S.coin&&A.ph=='idle'){if(A.rv<1){A.tq=1;A.rv=Math.max(A.rv,.001)}else if(y<660)coin()}else if(y<660)shake()};
-function unlock(){S.mode='open';keep();ui();FX.win();const e=$('chest').firstElementChild;let i=calm?15:0;const f=()=>{e.style.backgroundPosition=`${i%4/3*100}% ${(i>>2)/3*100}%`;if(i++<15)setTimeout(f,i==1?500:75);else setTimeout(()=>{if(S.mode!='open')return;S.mode='spin';machine();keep();ui()},calm?600:1300)};f()}
+function unlock(){S.mode='open';keep();ui();FX.win();const e=$('chest').firstElementChild;let i=calm?15:0;const f=()=>{e.setAttribute('viewBox',`${i%4*360} ${(i>>2)*360} 360 360`);if(i++<15)setTimeout(f,i==1?500:75);else setTimeout(()=>{if(S.mode!='open')return;S.mode='spin';machine();keep();ui()},calm?600:1300)};f()}
 /* 地圖操作：單指點選或拖曳，雙指與滾輪縮放 */
 // 捲軸：v＝目前展開、t＝目標（左、右各 0–1）；k＝全開後軸滑出的進度
 const SC={on:false,open:false,v:[0,0],t:[0,0],k:0,d:new Map,auto:false,hand:false,raf:0,last:0,n:0};
