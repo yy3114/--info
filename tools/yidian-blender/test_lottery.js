@@ -54,8 +54,8 @@ const seen=new Set;for(let s=1;s<20000;s++){const g=c.makeGame(s*7919);assert.eq
 ({S,c,set,call}=env());set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,9,['coffee','咖啡',1,0,100,'']);
 {const t=call({action:'start',device:'n1'}),u=call({action:'start',device:'n2'});assert(t.keep===30);clock+=9e4;assert(call({action:'spin',sid:t.sid,log:e6(c,t.seed)}).result.code);assert.equal(call({action:'spin',sid:u.sid,log:e6(c,u.seed)}).result.key,'-');
 const cl=(sid,o)=>c.claim({action:'claim',sid,...o}).reason||'ok',row=()=>S['中獎紀錄'][1].slice(6,9);
-assert.equal(cl(t.sid,{name:' '}),'name');assert.equal(cl(t.sid,{name:'王',phone:'12345'}),'phone');assert.equal(cl(u.sid,{name:'王'}),'session');assert.equal(cl('x',{name:'王'}),'session');
-assert.equal(cl(t.sid,{name:'=1+1',unit:'<b>順流'}),'ok');assert.deepEqual(row(),["'=1+1","'b 順流",'']);assert.equal(cl(t.sid,{name:'王小明',phone:'+886 912-345-678'}),'ok');assert.deepEqual(row(),["'王小明",'',"'0912345678"]);
+assert.equal(cl(t.sid,{name:' '}),'name');assert.equal(cl(t.sid,{name:'王'}),'unit');assert.equal(cl(t.sid,{name:'王',unit:'  '}),'unit');assert.equal(cl(t.sid,{name:'王',unit:'個人',phone:'12345'}),'phone');assert.equal(cl(u.sid,{name:'王',unit:'個人'}),'session');assert.equal(cl('x',{name:'王',unit:'個人'}),'session');
+assert.equal(cl(t.sid,{name:'=1+1',unit:'<b>順流'}),'ok');assert.deepEqual(row(),["'=1+1","'b 順流",'']);assert.equal(cl(t.sid,{name:'王小明',unit:'個人',phone:'+886 912-345-678'}),'ok');assert.deepEqual(row(),["'王小明","'個人","'0912345678"]);
 assert.equal(call({action:'claim',sid:t.sid,name:'王'}).reason,'unknown');assert(!/王小明|0912/.test(JSON.stringify([call({action:'info'}),call({action:'start',device:'n1'})])));assert.equal(call({action:'start',device:'n1'}).sid,t.sid);
-S['中獎紀錄'][1][5]=true;assert.equal(cl(t.sid,{name:'李'}),'taken');c.clearContacts();assert.deepEqual(row(),['','','']);assert.equal(S['中獎紀錄'][1][3],'咖啡')}
+S['中獎紀錄'][1][5]=true;assert.equal(cl(t.sid,{name:'李',unit:'個人'}),'taken');c.clearContacts();assert.deepEqual(row(),['','','']);assert.equal(S['中獎紀錄'][1][3],'咖啡')}
 console.log('後台測試全部通過',got);

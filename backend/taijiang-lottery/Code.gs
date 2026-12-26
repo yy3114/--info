@@ -45,6 +45,7 @@ function claim(p) {
   var sid = clean(p.sid), name = words(p.name, 20), unit = words(p.unit, 30), tel = String(p.phone || '').replace(/\D/g, '').replace(/^886/, '0');
   if (p.action !== 'claim') return { ok: false, reason: 'unknown' };
   if (!name) return { ok: false, reason: 'name' };
+  if (!unit) return { ok: false, reason: 'unit' };
   if (tel && !/^09\d{8}$/.test(tel)) return { ok: false, reason: 'phone' };
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return { ok: false, reason: 'busy' };
@@ -54,7 +55,7 @@ function claim(p) {
     for (i = 1; i < all.length; i++) if (all[i][4] === r[5]) {
       if (yes(all[i][5])) return { ok: false, reason: 'taken' };
       // 開頭加單引號：一律存成文字，電話不掉 0，也不會被當成公式
-      sheet('中獎紀錄').getRange(i + 1, 7, 1, 4).setValues([["'" + name, unit && "'" + unit, tel ? "'" + tel : p.same && all[i][8] ? "'" + String(all[i][8]).replace(/^'/, '') : '', new Date()]]);
+      sheet('中獎紀錄').getRange(i + 1, 7, 1, 4).setValues([["'" + name, "'" + unit, tel ? "'" + tel : p.same && all[i][8] ? "'" + String(all[i][8]).replace(/^'/, '') : '', new Date()]]);
       return { ok: true };
     }
     return { ok: false, reason: 'session' };
