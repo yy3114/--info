@@ -351,7 +351,7 @@ function ticket(){
  t(r.name,690,78,'#a82318');x.setLineDash([14,10]);x.beginPath();x.moveTo(70,738);x.lineTo(830,738);x.stroke();x.setLineDash([]);
  if(S.who){t(S.who.name,812,52);if(S.who.unit)t(S.who.unit,866,34,'#6f4d31',400)}else t('得獎人　＿＿＿＿＿＿＿＿',820,38,'#6f4d31',400);
  if(r.code){t('兌獎碼',932,30,'#6f4d31',400);t(S.who?r.code.replace(/(.{4})/,'$1 '):'登記姓名後顯示',1004,S.who?72:46)}else t('試玩紀念，不能兌換獎品',980,42,'#a82318');
- const d=new Date(S.at);t(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,1072,30,'#6f4d31',400);if(r.code&&S.host)t(`請向主辦單位「${S.host}」出示領獎`,1122,30,'#6f4d31',400);else t('台江藏寶圖',1122,30,'#6f4d31',400);return c}
+ const d=new Date(S.at);t(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,1072,30,'#6f4d31',400);if(r.code&&S.host)t(`請向主辦單位「${S.host}」出示領獎`,1122,30,'#6f4d31',400);else t('主辦單位：'+(S.host||'順流扭蛋機'),1122,30,'#6f4d31',400);return c}
 function showTkt(){const e=$('tkt');if(!e||!S.res)return;try{e.src=ticket().toDataURL('image/png');e.hidden=false}catch{e.hidden=true}}
 const locked=()=>!!S.res.code&&!S.who;
 const prizeBox=()=>{const r=S.res,lk=locked(),v=F,old=F.edit&&S.who?.tel;setTimeout(showTkt);return`<img id="tkt" alt="獎品券：${esc(r.name)}${r.code&&!lk?'，兌獎碼 '+esc(r.code):''}">${lk?'<p><b>登記姓名後，就會顯示兌獎碼。</b></p>':r.code?`<p class="code">${esc(r.code)}</p>`:'<p>這是試玩結果，不能兌換獎品。</p>'}
