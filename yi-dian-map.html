@@ -364,6 +364,7 @@ async function register(){
 async function saveTicket(){
  const say=m=>{const e=$('svm');if(e)e.textContent=m};let f;try{const[h,b]=ticket().toDataURL('image/png').split(','),n=`順流扭蛋機-${S.res.name}${S.res.code?'-'+S.res.code:''}.png`.replace(/[\\/:*?"<>|]/g,'');f=new File([Uint8Array.from(atob(b),c=>c.charCodeAt())],n,{type:'image/png'})}catch{return say('這個瀏覽器不能存圖，請改用截圖。')}
  if(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return say('完成。請到「照片」確認獎品券。')}}catch(e){if(e.name=='AbortError')return say('還沒儲存。再按一次，選「儲存影像」。')}
+ if(window.claude?.use)try{const d=await claude.use('downloads');if(d){await d.save({filename:f.name,data:f});return say('完成。請到相簿或「下載」確認獎品券。')}}catch{return say('還沒儲存。再按一次，或長按上面的獎品券儲存。')}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);say('已開始下載。相簿或「下載」裡找不到時，請長按上面的獎品券儲存。')}
 function ui(){
  const k=$('card'),n=solved(),live=PRIZE_API,mode=S.mode;
