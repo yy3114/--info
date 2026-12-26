@@ -462,8 +462,9 @@ $('kn').onclick=e=>{if(!e.detail)autoTurn(true)}; // 鍵盤：轉一圈後掉蛋
 function autoTurn(end){if(A.ph!='idle'||need()||A.kd)return;A.sum=0;A.tk=0;A.kd={auto:1,end:!!end};if(S.msg){S.msg='';ui()}kick()}
 $('cs').onclick=()=>coin();$('tr').onclick=()=>pop();
 const relTurn=()=>{if(A.kd?.auto){A.kd.end=true;kick()}};addEventListener('pointerup',relTurn);addEventListener('pointercancel',relTurn);addEventListener('blur',relTurn);
-function kick(){if(!gr&&!$('gacha').hidden){gl=performance.now();gr=requestAnimationFrame(loop)}}
-function loop(n){gr=0;if($('gacha').hidden)return;const d=Math.min(.034,(n-gl)/1000);gl=n;A.t+=d;
+// 每格經過時間以上一格的時間戳計算；只有閒置一陣子後重新開始才用現在時間，避免時間差變負數讓動畫倒退卡住
+function kick(){if(!gr&&!$('gacha').hidden){const t=performance.now();if(t-gl>100)gl=t;gr=requestAnimationFrame(loop)}}
+function loop(n){gr=0;if($('gacha').hidden)return;const d=Math.max(0,Math.min(.034,(n-gl)/1000));gl=n;A.t+=d;
  if(!A.b.length){fill();A.last=A.t}
  const s=Math.max(1,Math.round(d*180));if(S.coin||A.t-A.last<4||S.mode!='spin')for(let i=0;i<s;i++)step(d/s);
  if(!S.coin&&A.ph=='idle'){if(!A.td)A.tw+=((A.cn?16:A.tq<.7?15:1.5*(A.tw<0?-1:1))-A.tw)*Math.min(1,d*(A.cn?6:A.tq<.7?9:3));if(!calm)A.ta+=A.tw*d;if(A.tq==1&&A.rv<1){const v=A.rv;A.rv=Math.min(1,A.rv+d/(calm?.01:1));if(v<=0&&A.rv>0&&!calm){FX.show();kickBalls(500);A.last=A.t}if(A.rv==1)ui()}const o=A.tq;A.tq=Math.min(1,A.tq+d/(calm?.01:1.9));if(o<.86&&A.tq>=.86&&!calm){FX.land();for(let i=0;i<34;i++){const a=i/34*6.283;A.co.push({x:CX+Math.cos(a)*190,y:CY+Math.sin(a)*190,vx:Math.cos(a)*(260+Math.random()*260),vy:Math.sin(a)*300-200,a:Math.random()*6,w:(Math.random()-.5)*16,s:.5,c:['#ffe08a','#fff7d6','#5fe0f2','#ff8a6b'][i%4]})}}}
@@ -549,8 +550,8 @@ function sdraw(){const[a,b]=SC.v,k=SC.k,g=6,L=(50-g)*(1-a)*(1-k),R=(50-g)*(1-b)*
  const put=(id,x,v,s)=>{const e=$(id);e.style.left=x+'%';e.style.transform=`translateX(-50%) scaleX(${s*(1.25-.45*v)})`};put('rl',L-10*k,a,1);put('rr',100-R+10*k,b,-1);
  for(const[i,p,x]of[['shl','left',L],['shr','right',R]]){const e=$(i).style;e[p]=x+'%';e.top=e.bottom=T+'%';e.opacity=1-k}
  $('hl').style.left=L/2-2+'%';$('hr').style.left=102-R/2+'%';if(a>.3)$('hl').style.opacity=0;if(b>.3)$('hr').style.opacity=0}
-function srun(){if(!SC.raf){SC.last=performance.now();SC.raf=requestAnimationFrame(sstep)}}
-function sstep(now){SC.raf=0;if(!SC.on)return;const d=Math.min(.05,(now-SC.last)/1000);SC.last=now;let mv=0;
+function srun(){if(!SC.raf){const t=performance.now();if(t-SC.last>100)SC.last=t;SC.raf=requestAnimationFrame(sstep)}}
+function sstep(now){SC.raf=0;if(!SC.on)return;const d=Math.max(0,Math.min(.05,(now-SC.last)/1000));SC.last=now;let mv=0;
  if(SC.auto)SC.t=SC.t.map(x=>Math.min(1,x+d/(calm?.01:.9)));
  for(const i of[0,1]){const o=SC.v[i];SC.v[i]+=(SC.t[i]-o)*Math.min(1,d*(SC.d.size?22:11));if(SC.t[i]-SC.v[i]<.004&&SC.t[i]==1)SC.v[i]=1;mv+=Math.abs(SC.v[i]-o)}
  SC.n+=mv;if(SC.n>.07){SC.n=0;rustle()}
