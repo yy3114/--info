@@ -245,7 +245,7 @@ const Q=[
 ['青鯤鯓的扇形鹽田，要從哪裡看最漂亮？',['空中','地底','冰箱裡'],'從天上看，像一把攤開的大扇子。','pond','pond'],
 ['台灣本島最西邊的燈塔，在台南哪一區？',['七股','玉井','白河'],'國聖港燈塔，黑白相間，站在沙洲上看海。','sea','pond'],
 ['漁光島的沙灘是什麼形狀？',['彎彎的月牙','正方形','數字 8'],'沙灘彎成一道弧，傍晚看夕陽剛剛好。','sea','sea'],
-['花園夜市最好認的標誌是什麼？',['高高的旗子','巨大的花盆','摩天輪'],'每個攤位插一支旗，遠遠看就像一片旗海。','port','port'],
+['花園夜市最好認的標誌是什麼？',['高高的旗子','巨大的花盆','摩天輪'],'每個攤位插一支旗，遠遠看就像一片旗海。','',''],
 ['台南人的早餐，常常會喝哪一種湯？',['牛肉湯','玉米濃湯','汽水湯'],'清晨現切的牛肉，用滾燙的高湯一沖就好。','port','port'],
 ['奇美博物館最有名的收藏是什麼樂器？',['小提琴','口哨','鍋蓋'],'收藏了許多珍貴名琴，還會借給音樂家演奏。','port','canal'],
 ['「滄海桑田」這句成語，和台江很配。它的意思是？',['大海變成了田地','海鮮配青菜','到海邊種樹'],'台江內海真的從海，變成魚塭、農田和街道。','silt','pond'],
@@ -344,7 +344,7 @@ const board=()=>{const o=INFO,d=(s='')=>s.slice(5).replace('-','/');if(!o||o.sta
  const st={before:`${d(o.first)} 開始，為期 ${o.days} 天，每天 ${hr(o.from)} 到 ${hr(o.to)}`,over:'活動已經結束，謝謝參與'}[o.status]||`第 ${o.day} 天，共 ${o.days} 天。${o.status=='late'?`今天已結束，明天 ${hr(o.from)} 再開始`:`今天 ${hr(o.from)} 到 ${hr(o.to)}`}`;
  return`<div id="board"><p class="dim">${st}${PRIZE_API?'':'（示範）'}</p>${g?`<p class="big"><small>今日最大獎</small><b>${esc(g.name)}</b><small>${g.out?`${g.time} 已送出，兌獎碼 ${esc(g.code)}`:o.status=='late'||o.status=='over'?'今天沒有送出':'限 1 名，還沒送出'}</small></p>`:''}${o.status=='before'||o.status=='over'?'':`<table><tr><th>今日限量</th><th>份數</th><th>剩餘</th></tr>${o.prizes.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.limit}</td><td>${x.left||'發完'}</td></tr>`).join('')}</table>`}${past?`<ul>${past}</ul>`:''}</div>`};
 async function news(){if(!PRIZE_API)return;try{const r=await api({action:'info'});if(r.ok){INFO=r;if(S.mode=='intro'&&!net){const t=$('ticket')?.value;ui();if(t){$('tk').hidden=false;$('ticket').value=t}}}}catch{}}
-const film=n=>`<img src="${src('h-'+n+'.webp')}" alt="">`;
+const film=n=>n?`<img src="${src('h-'+n+'.webp')}" alt="">`:''; // 沒有合適歷史插畫的題目留空，不配圖
 const WHY={closed:'活動目前沒有開放。',before:'活動還沒開始。',early:'今天還沒到開放時間。',late:'今天的活動已經結束，明天再來。',over:'活動已經結束，謝謝你。',ticket:'入場碼不正確，或已被別人使用。',empty:'獎品已經發完，活動提前結束，謝謝你。',limit:'你今天的扭蛋次數已經用完，明天再來。',fast:'完成得太快，請稍等一會再試。',unqualified:'後台核對後，線索未達 6 項，不能扭蛋。',session:'找不到這一局的紀錄，請重新開局。',busy:'現在人太多，請再試一次。'};
 // 得獎頁：獎品券圖片、登記表單、存到手機。電話不存在手機裡，也不印在券上
 const F={name:'',unit:'',phone:'',err:'',wait:false,edit:false};
@@ -408,7 +408,7 @@ function dig(){
  if(!hit&&S.holes.some(h=>h.d&&h.k==S.k&&steps([h.u,h.v],at)<8)){S.msg='這裡剛挖過了，換個地方。';S.hot=false;return ui()}
  busy=true;S.digs--;S.log.push(`d${S.k}.${e[0]}.${e[1]}`);needle(null);FX.dig();const h={u:at[0],v:at[1],r:hit?.13:.055,k:S.k};
  setTimeout(()=>{busy=false;S.holes.push(h);play({h,d:hit?1100:600});
-  if(hit){S.st[S.k]=1;S.ans=g.t=='p'?{p:g.i}:{};if(g.t=='p')h.p=g.i;else h.b=1;got[g.t=='p'?g.i:24]=1;FX.hit()}
+  if(hit){S.st[S.k]=1;S.msg='';S.hot=false;S.ans=g.t=='p'?{p:g.i}:{};if(g.t=='p')h.p=g.i;else h.b=1;got[g.t=='p'?g.i:24]=1;FX.hit()}
   else{h.d=Math.max(20,Math.round(d/20)*20);S.hot=d<g.r+45;S.msg=`挖到一堆泥，離目標約 ${h.d} 步。${S.hot?'非常近了！':''}`;FX.miss();if(S.holes.filter(x=>x.d&&x.k==S.k).length>=2){S.hint[S.k]=2;S.msg+='看金色圈圈，寶物就在裡面！'}else S.msg+=`往${DIRS[(Math.round(Math.atan2(g.at[0]-at[0],-(g.at[1]-at[1])*1.25)*4/Math.PI)+8)%8]}方找找看。`;later()}
   keep();ui();draw()},calm?0:380);
 }
@@ -417,11 +417,15 @@ const OOPS=['哈哈，差一點，再猜一次！','想得美！不過不是這�
 function answer(o){const g=G[S.k];if(S.st[S.k]||g.t!='q')return;S.log.push(`q${S.k}.${o}`);if(o==0){S.st[S.k]=1;S.msg='';S.ans={q:g.i,first:!S.no[S.k]};FX.hit()}else{(S.no[S.k]||=[]).push(o);S.msg=OOPS[Math.random()*3|0];FX.miss()}keep();ui();draw()}
 // 免費提示：謎語先說地名，再畫提示圈；方位直接畫圈。挖錯兩次也會自動畫圈
 const ring=()=>{const k=S.k,g=G[k],R=rng(S.seed+k*97),a=R()*6.283,d=R()*38;return{x:(g.at[0]+Math.cos(a)*d/750)*W,y:(g.at[1]+Math.sin(a)*d/937.5)*H,r:(g.r+42)*W/750}};
-function tip(){const g=G[S.k],n=S.hint[S.k]||0;if(g.t=='q'||n>1||S.ans)return;S.hint[S.k]=g.t=='p'&&!n?1:2;S.hot=false;S.msg=S.hint[S.k]==1?`答案是「${P[g.i][1]}」，在地圖上找找看。`:'寶物就在金色圈圈裡。';FX.comp();keep();ui();draw()}
+function tip(){const g=G[S.k],n=S.hint[S.k]||0;if(g.t=='q'||n>1||S.ans)return;S.hint[S.k]=g.t=='p'&&!n?1:2;S.hot=false;S.msg=S.hint[S.k]==1?`答案是「${P[g.i][1]}」，在地圖上找找看。`:'寶物就在金色圈圈裡。';FX.comp();keep();ui();draw();seeMap()}
 function compass(){const g=G[S.k];if(!S.comp||busy||g.t=='q')return;S.comp--;const a=Math.atan2(g.at[0]-S.m[0],-(g.at[1]-S.m[1])*1.25)*180/Math.PI,d=steps(S.m,g.at);FX.comp();S.hot=false;S.msg=d<=g.r?'指針打轉，就在腳下！':`指針偏向${DIRS[(Math.round(a/45)+8)%8]}方。`;keep();ui();if(d>g.r)needle(a)}
-const goto=k=>{S.k=k;S.ans=null;S.msg='';S.hot=false;needle(null);if(!hope()&&solved()<RULE.need)S.mode='lost';keep();ui();draw()};
+// 換線索或給提示時，若地圖已捲到畫面外，捲回頁首讓地圖和金色圈圈看得到
+const seeMap=()=>{if(S.mode!='hunt'||S.ans||G[S.k]?.t=='q')return;if($('map').getBoundingClientRect().top<0)scrollTo({top:0,behavior:calm?'auto':'smooth'})};
+const goto=k=>{S.k=k;S.ans=null;S.msg='';S.hot=false;needle(null);if(!hope()&&solved()<RULE.need)S.mode='lost';keep();ui();draw();seeMap()};
 const next=()=>{const o=open();if(o.length)goto(o.find(k=>k>S.k)??o[0])};
-function begin(o){S={...fresh(),mode:'hunt',...o};G=makeGame(S.seed);anim=[];Z=1;TX=TY=0;keep();ui();view();unroll()}
+function begin(o){S={...fresh(),mode:'hunt',...o};G=makeGame(S.seed);anim=[];Z=1;TX=TY=0;keep();ui();view();unroll();
+ // 保險：捲軸動畫若被瀏覽器延遲或中斷，2.5 秒後直接攤平，避免地圖一直藏在捲軸裡
+ clearTimeout(SC.to);SC.to=setTimeout(()=>{if(SC.on&&S.mode=='hunt'){SC.open=true;sdone()}},calm?300:2500)}
 async function go(){
  if(net)return;if(!PRIZE_API){const h=(LS.get('taijiang-seeds')||[]).slice(-3),seed=pickSeed(h,Math.random);LS.set('taijiang-seeds',[...h,seed]);return begin({seed})}
  const t=$('ticket')?.value.trim()||'';net='wait';S.msg='';$('go').textContent='正在連線…';
@@ -531,7 +535,7 @@ async function spin(){
  const p=[...A.b].sort((a,b)=>b.y+b.z*.4-a.y-a.z*.4)[0]||{x:0,y:200,z:0,c:0,p:0,a:0};A.b=A.b.filter(b=>b!=p);p.x+=CX;p.y+=CY;S.pc=p.c;keep();p.a*=.4;A.pick=p;A.q=0;A.drop=0;A.ph='fall';kickBalls(260,true);ui()}
 function pop(){if(A.ph!='tray')return;A.ph='open';A.q=calm?.9:0;const w=S.res.key!='-';FX.pop();cheer(!w?'sigh':S.res.grand?'big':'win');if(w)setTimeout(FX.win,480);if(!calm)A.co=Array.from({length:w?90:0},()=>({x:400,y:620,vx:(Math.random()-.5)*1100,vy:-500-Math.random()*900,a:Math.random()*6,w:(Math.random()-.5)*16,c:['#d8432e','#e8b23a','#2f8f8a','#fff3da','#e27a9b'][Math.random()*5|0]}));ui();kick()}
 // 進入扭蛋畫面；重新整理時，已抽出的結果會停在出蛋口
-function machine(){Object.assign(A,{ph:'idle',cn:0,ct:performance.now(),did:0,sum:0,kd:null,last:A.t,b:[],pick:null,drop:0,q:0,sh:0,co:[],ta:calm?.35:-2,tw:9,tq:0,rv:-.45,td:null,t0:A.t+1.9});if(S.mode=='spin'&&!S.coin&&!S.res)FX.token();if(S.res){A.pick={c:S.pc??0,p:0,a:.3};A.ty=848;A.ph=S.mode=='win'?'done':'tray'}hint()}
+function machine(){S.msg='';Object.assign(A,{ph:'idle',cn:0,ct:performance.now(),did:0,sum:0,kd:null,last:A.t,b:[],pick:null,drop:0,q:0,sh:0,co:[],ta:calm?.35:-2,tw:9,tq:0,rv:-.45,td:null,t0:A.t+1.9});if(S.mode=='spin'&&!S.coin&&!S.res)FX.token();if(S.res){A.pick={c:S.pc??0,p:0,a:.3};A.ty=848;A.ph=S.mode=='win'?'done':'tray'}hint()}
 gc.onpointerdown=e=>{if(S.mode=='spin'&&A.ph=='idle'&&!S.coin&&!A.cn){A.td={x:e.clientX,t:e.timeStamp,x0:e.clientX};A.mv=false}if(S.mode=='spin'&&A.ph=='idle'&&S.coin){A.dg={x:e.clientX,t:e.timeStamp,x0:e.clientX};A.mv=false}};
 gc.onpointermove=e=>{const h=A.td;if(h&&e.buttons){const x=(e.clientX-h.x)*.018,t=Math.max(8,e.timeStamp-h.t);if(Math.abs(e.clientX-h.x0)>8&&!A.mv){A.mv=true;try{gc.setPointerCapture(e.pointerId)}catch{}}if(A.mv){A.ta+=x;A.tw=Math.max(-22,Math.min(22,x/t*1000));h.x=e.clientX;h.t=e.timeStamp;kick()}return}const g=A.dg;if(!g||!e.buttons)return;const k=800/gc.clientWidth,dx=(e.clientX-g.x)*k,dt=Math.max(8,e.timeStamp-g.t);if(Math.abs(e.clientX-g.x0)>8&&!A.mv){A.mv=true;try{gc.setPointerCapture(e.pointerId)}catch{}}if(!A.mv||A.ph!='idle')return;A.did=1;A.ox=Math.max(-50,Math.min(50,A.ox+dx*.5));const f=Math.min(1,Math.abs(dx)/dt/4);A.pw=Math.max(A.pw,f);A.last=A.t;for(const b of A.b){b.vx+=dx*(5+Math.random()*4);b.vy-=Math.abs(dx)*Math.random()*7;b.vz+=dx*(Math.random()-.5)*6}if(f>.2&&A.t-A.rt>.3){A.rt=A.t;FX.rattle()}g.x=e.clientX;g.t=e.timeStamp;kick()};
 gc.onpointerup=gc.onpointercancel=()=>{A.dg=A.td=null;kick()};
