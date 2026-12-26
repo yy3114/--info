@@ -4,6 +4,7 @@
  *   ?action=info                          首頁公告：第幾天、今日限量與剩餘、每日最大獎
  *   ?action=start&device=ID[&ticket=碼]   開一局，回傳種子與獎項
  *   ?action=spin&sid=場次&log=紀錄        後台重算整局，合格才抽獎；同一場重送只會得到同一結果
+ *   POST {action:'claim', sid, name, unit, phone}  得獎人登記。個資只走 POST，不放進網址
  */
 var CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
@@ -19,9 +20,9 @@ function setup() {
     ['drink', '飲料', 24, 0, 8, 8], ['tissue', '衛生紙', 30, 0, 10, 10], ['noodle', '科學麵', 60, 0, 18, 20]]);
   make('每日大獎', [['第幾天', '最大獎', '送出時間', '兌獎碼'], [1, '500元紅包', '', ''], [2, '500元紅包', '', ''], [3, '500元紅包', '', '']]);
   make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', ''], ['開始日期', ''], ['活動天數', 3], ['每日開始（時）', 10], ['每日結束（時）', 21],
-    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意'], ['保底獎代號', ''], ['每人每天抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false]]);
+    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意'], ['保底獎代號', ''], ['每人每天抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 30], ['聯絡方式', '']]);
   make('場次', [['場次', '玩家', '種子', '開始', '結果', '兌獎碼', '完成']]);
-  make('中獎紀錄', [['時間', '玩家', '代號', '獎項', '兌獎碼', '已領取']]);
+  make('中獎紀錄', [['時間', '玩家', '代號', '獎項', '兌獎碼', '已領取', '姓名', '單位', '行動電話', '登記時間']]);
   make('入場碼', [['入場碼', '使用裝置', '使用時間']]);
 }
 
@@ -31,6 +32,39 @@ function doGet(e) {
   var body = JSON.stringify(res);
   if (/^\w{1,40}$/.test(p.callback || '')) return ContentService.createTextOutput(p.callback + '(' + body + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
   return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+}
+
+// 得獎人登記：姓名必填，單位與行動電話選填。領獎前可以更正
+function doPost(e) {
+  var res;
+  try { res = claim(JSON.parse(e.postData.contents)); } catch (err) { res = { ok: false, reason: 'error' }; console.error(err); }
+  return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+}
+function words(v, n) { return String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n); }
+function claim(p) {
+  var sid = clean(p.sid), name = words(p.name, 20), unit = words(p.unit, 30), tel = String(p.phone || '').replace(/\D/g, '').replace(/^886/, '0');
+  if (p.action !== 'claim') return { ok: false, reason: 'unknown' };
+  if (!name) return { ok: false, reason: 'name' };
+  if (tel && !/^09\d{8}$/.test(tel)) return { ok: false, reason: 'phone' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, reason: 'busy' };
+  try {
+    var r = rows('場次').slice(1).filter(function (x) { return sid && x[0] === sid; })[0], all = rows('中獎紀錄'), i;
+    if (!r || !r[5]) return { ok: false, reason: 'session' };
+    for (i = 1; i < all.length; i++) if (all[i][4] === r[5]) {
+      if (yes(all[i][5])) return { ok: false, reason: 'taken' };
+      // 開頭加單引號：一律存成文字，電話不掉 0，也不會被當成公式
+      sheet('中獎紀錄').getRange(i + 1, 7, 1, 4).setValues([["'" + name, unit && "'" + unit, tel ? "'" + tel : p.same && all[i][8] ? "'" + String(all[i][8]).replace(/^'/, '') : '', new Date()]]);
+      return { ok: true };
+    }
+    return { ok: false, reason: 'session' };
+  } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+}
+// 保留期滿後手動執行一次：清掉所有姓名、單位、電話，保留中獎紀錄
+function clearContacts() {
+  var n = rows('中獎紀錄').length - 1, v = [];
+  for (var i = 0; i < n; i++) v.push(['', '', '']);
+  if (n > 0) sheet('中獎紀錄').getRange(2, 7, n, 3).setValues(v);
 }
 
 function route(p) {
@@ -103,7 +137,7 @@ function pub(s) {
     return { key: x.key, name: x.name, p: p, out: gone, limit: lim, left: Math.max(0, Math.min(x.day - (cnt[x.key] || 0), x.total - x.issued)) };
   });
   out.forEach(function (x) { if (base && x.key === base.key) x.p = Math.max(0, 100 - sum); });
-  return { host: String(s['主辦單位']), base: base ? base.key : '', wishes: wishes(s), prizes: out };
+  return { host: String(s['主辦單位']), keep: Number(s['個資保留天數']) || 30, contact: String(s['聯絡方式'] || ''), base: base ? base.key : '', wishes: wishes(s), prizes: out };
 }
 // 這個人今天已扭過的場次
 function drawn(who) { var t = fmt(new Date(), 'yyyy-MM-dd'); return rows('場次').slice(1).filter(function (r) { return r[1] === who && r[4] && fmt(r[6], 'yyyy-MM-dd') === t; }); }
@@ -126,7 +160,7 @@ function start(p) {
     who = 'T:' + t;
   }
   var d = drawn(who), out = pub(s); out.grand = showGrand(grand(d0));
-  if (d.length >= (Number(s['每人每天抽獎次數']) || 1)) return { ok: false, reason: 'drawn', result: result(d[d.length - 1]) };
+  if (d.length >= (Number(s['每人每天抽獎次數']) || 1)) return { ok: false, reason: 'drawn', sid: d[d.length - 1][0], host: out.host, keep: out.keep, contact: out.contact, result: result(d[d.length - 1]) };
   // 有設保底獎時：要夠分給兩小時內正在玩的人，不夠就不開新局
   var base = baseOf(s, prizes());
   if (String(s['保底獎代號'] || '').trim()) {

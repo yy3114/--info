@@ -50,4 +50,12 @@ S['獎項'].slice(1).forEach(r=>assert(r[3]<=r[2]&&r[3]===(all[r[0]]||0)));asser
 // 出題：每局 4 謎語＋3 猜一猜＋1 方位，且全部可解
 const seen=new Set;for(let s=1;s<20000;s++){const g=c.makeGame(s*7919);assert.equal(g.map(x=>x.t).sort().join(''),'bppppqqq');g.forEach(x=>{if(x.t==='b'){assert(x.at[0]>.05&&x.at[0]<.95&&x.at[1]>.05&&x.at[1]<.95)}else seen.add(x.t+x.i)})}assert.equal(seen.size,24+76);
 {const g=c.makeGame(5),k=g.findIndex(x=>x.t==='q'),L=e6(c,5,0).split('_');assert(c.judge(g,[`q${k}.1`,`q${k}.2`,...L].join('_')).ok,'猜錯再猜應可過關')}
+// 得獎人登記：姓名必填、單位與電話選填、領獎前可更正、不會變成公式、沒中獎不能登記
+({S,c,set,call}=env());set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,9,['coffee','咖啡',1,0,100,'']);
+{const t=call({action:'start',device:'n1'}),u=call({action:'start',device:'n2'});assert(t.keep===30);clock+=9e4;assert(call({action:'spin',sid:t.sid,log:e6(c,t.seed)}).result.code);assert.equal(call({action:'spin',sid:u.sid,log:e6(c,u.seed)}).result.key,'-');
+const cl=(sid,o)=>c.claim({action:'claim',sid,...o}).reason||'ok',row=()=>S['中獎紀錄'][1].slice(6,9);
+assert.equal(cl(t.sid,{name:' '}),'name');assert.equal(cl(t.sid,{name:'王',phone:'12345'}),'phone');assert.equal(cl(u.sid,{name:'王'}),'session');assert.equal(cl('x',{name:'王'}),'session');
+assert.equal(cl(t.sid,{name:'=1+1',unit:'<b>順流'}),'ok');assert.deepEqual(row(),["'=1+1","'b 順流",'']);assert.equal(cl(t.sid,{name:'王小明',phone:'+886 912-345-678'}),'ok');assert.deepEqual(row(),["'王小明",'',"'0912345678"]);
+assert.equal(call({action:'claim',sid:t.sid,name:'王'}).reason,'unknown');assert(!/王小明|0912/.test(JSON.stringify([call({action:'info'}),call({action:'start',device:'n1'})])));assert.equal(call({action:'start',device:'n1'}).sid,t.sid);
+S['中獎紀錄'][1][5]=true;assert.equal(cl(t.sid,{name:'李'}),'taken');c.clearContacts();assert.deepEqual(row(),['','','']);assert.equal(S['中獎紀錄'][1][3],'咖啡')}
 console.log('後台測試全部通過',got);
