@@ -213,7 +213,7 @@ function draw(s) {
 }
 function newCode() {
   var used = {}, c; rows('中獎紀錄').forEach(function (r) { used[r[4]] = 1; });
-  do { c = ''; for (var i = 0; i < 8; i++) c += CODE_CHARS.charAt(Math.floor(Math.random() * CODE_CHARS.length)); } while (used[c]);
+  do { c = ''; for (var i = 0; i < 8; i++) c += CODE_CHARS.charAt(Math.floor(Math.random() * CODE_CHARS.length)); } while (used[c] || !/\d/.test(c) || !/[A-Z]/.test(c)); // 一定同時有數字和英文
   return c;
 }
 
