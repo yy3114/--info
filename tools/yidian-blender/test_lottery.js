@@ -47,6 +47,7 @@ at(4,12);assert.equal(call({action:'start',device:'z'}).reason,'over');assert.eq
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,9,['red','百元紅包',5,0,10,''],['choco','巧克力',25,0,20,''],['noodle','科學麵',380,0,'','']);set('保底獎代號','noodle');
 let all={},shut=0;for(let i=0;i<40;i++){const T=[];for(let j=0;j<11;j++){const t=call({action:'start',device:`g${i}-${j}`});t.ok?T.push(t):(assert.equal(t.reason,'empty'),shut++)}clock+=9e4;for(const t of T){const q=call({action:'spin',sid:t.sid,log:e6(c,t.seed)});assert(q.ok&&q.result.key!=='-'&&q.result.code,'沒拿到獎');all[q.result.key]=(all[q.result.key]||0)+1}}
 S['獎項'].slice(1).forEach(r=>assert(r[3]<=r[2]&&r[3]===(all[r[0]]||0)));assert(shut>0);console.log('保底模式',all,'發完後擋下',shut);
-// 出題：每局 5 謎語＋2 考題＋1 方位，且全部可解
-const seen=new Set;for(let s=1;s<20000;s++){const g=c.makeGame(s*7919);assert.equal(g.map(x=>x.t).sort().join(''),'bpppppqq');g.forEach(x=>{if(x.t==='b'){assert(x.at[0]>.05&&x.at[0]<.95&&x.at[1]>.05&&x.at[1]<.95)}else seen.add(x.t+x.i)})}assert.equal(seen.size,24+65);
+// 出題：每局 4 謎語＋3 猜一猜＋1 方位，且全部可解
+const seen=new Set;for(let s=1;s<20000;s++){const g=c.makeGame(s*7919);assert.equal(g.map(x=>x.t).sort().join(''),'bppppqqq');g.forEach(x=>{if(x.t==='b'){assert(x.at[0]>.05&&x.at[0]<.95&&x.at[1]>.05&&x.at[1]<.95)}else seen.add(x.t+x.i)})}assert.equal(seen.size,24+76);
+{const g=c.makeGame(5),k=g.findIndex(x=>x.t==='q'),L=e6(c,5,0).split('_');assert(c.judge(g,[`q${k}.1`,`q${k}.2`,...L].join('_')).ok,'猜錯再猜應可過關')}
 console.log('後台測試全部通過',got);
