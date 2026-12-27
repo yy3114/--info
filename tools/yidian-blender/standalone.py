@@ -17,6 +17,7 @@ if 'full' in sys.argv: # 內嵌霞鶩文楷 TC（SIL OFL），只留頁面用到
         z=subset.Subsetter(o); z.populate(text=''.join(set(s))+''.join(map(chr,range(32,127)))); z.subset(f); b=io.BytesIO(); f.flavor='woff2'; f.save(b)
         css+=f"@font-face{{font-family:'LXGW WenKai TC';font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(b.getvalue()).decode()}) format('woff2')}}"
     s=re.sub(r'<link[^>]*fonts\.g[^>]*>\n?','',s).replace('<style>','<style>'+css+'\n',1)
+s=re.sub(r'<link rel="preload"[^>]*>\n','',s)
 s=re.sub(r'href="media/tmap/logo-mark\.svg"',lambda m:f'href="{u["logo-mark.svg"]}"',s) if G else s
 i=s.rindex('<script>'); s=s[:i]+'<script>window.EMBED='+json.dumps(u)+'</script>\n'+s[i:]
 open(sys.argv[1],'w',encoding='utf8').write(s)
