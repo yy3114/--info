@@ -20,10 +20,13 @@ function setup() {
     ['drink', '飲料', 24, 0, 8, 8], ['tissue', '衛生紙', 30, 0, 10, 10], ['noodle', '科學麵', 60, 0, 18, 20]]);
   make('每日大獎', [['第幾天', '最大獎', '送出時間', '兌獎碼'], [1, '500元紅包', '', ''], [2, '500元紅包', '', ''], [3, '500元紅包', '', '']]);
   make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', '尿路順流股份有限公司'], ['開始日期', ''], ['活動天數', 3], ['每日開始（時）', 10], ['每日結束（時）', 21],
-    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'], ['保底獎代號', ''], ['每人每天抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 30], ['聯絡方式', '']]);
+    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'], ['保底獎代號', ''], ['每人每天抽獎次數', 1], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 7], ['聯絡方式', '']]);
   make('場次', [['場次', '玩家', '種子', '開始', '結果', '兌獎碼', '完成']]);
   make('中獎紀錄', [['時間', '玩家', '代號', '獎項', '兌獎碼', '已領取', '姓名', '單位', '行動電話', '登記時間']]);
   make('入場碼', [['入場碼', '使用裝置', '使用時間']]);
+  // 每天凌晨自動檢查，到期就刪除得獎人的姓名、單位、電話
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'autoClear') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('autoClear').timeBased().everyDays(1).atHour(3).create();
 }
 
 function doGet(e) {
@@ -48,13 +51,14 @@ function claim(p) {
   if (!unit) return { ok: false, reason: 'unit' };
   if (tel ? !/^09\d{8}$/.test(tel) : !p.same) return { ok: false, reason: 'phone' };
   if (p.app !== true) return { ok: false, reason: 'app' };
-  var lock = LockService.getScriptLock();
+  var lock = LockService.getScriptLock(), s = settings();
   if (!lock.tryLock(15000)) return { ok: false, reason: 'busy' };
   try {
     var r = rows('場次').slice(1).filter(function (x) { return sid && x[0] === sid; })[0], all = rows('中獎紀錄'), i;
     if (!r || !r[5]) return { ok: false, reason: 'session' };
     for (i = 1; i < all.length; i++) if (all[i][4] === r[5]) {
       if (yes(all[i][5])) return { ok: false, reason: 'taken' };
+      if (expired(all[i][0], s)) return { ok: false, reason: 'over' };
       if (!tel && !all[i][8]) return { ok: false, reason: 'phone' }; // 更正時可沿用原本的電話，但不能沒有
       // 開頭加單引號：一律存成文字，電話不掉 0，也不會被當成公式
       sheet('中獎紀錄').getRange(i + 1, 7, 1, 4).setValues([["'" + name, "'" + unit, "'" + (tel || String(all[i][8]).replace(/^'/, '')), new Date()]]);
@@ -63,7 +67,22 @@ function claim(p) {
     return { ok: false, reason: 'session' };
   } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
 }
-// 保留期滿後手動執行一次：清掉所有姓名、單位、電話，保留中獎紀錄
+// 個資最晚保留到活動最後一天之後幾天（設定可改，0 表示活動隔天就刪）
+function keepDays(s) { var v = s['個資保留天數']; return v === '' || v == null || isNaN(v) ? 7 : Math.max(0, Number(v)); }
+function expired(at, s) {
+  var day = at ? fmt(at, 'yyyy-MM-dd') : '', first = s['開始日期'] ? fmt(s['開始日期'], 'yyyy-MM-dd') : '', end = day;
+  if (first && day >= first) end = plus(first, (Number(s['活動天數']) || 1) - 1);
+  return !!end && fmt(new Date(), 'yyyy-MM-dd') > plus(end, keepDays(s));
+}
+function plus(day, n) { return new Date(Date.parse(day + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+// 由每日排程執行（setup 會自動建立）：到期的得獎人資料清空，保留中獎紀錄
+function autoClear() {
+  var s = settings(), lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    rows('中獎紀錄').forEach(function (r, i) { if (i && (r[6] || r[7] || r[8]) && expired(r[0], s)) sheet('中獎紀錄').getRange(i + 1, 7, 1, 3).setValues([['', '', '']]); });
+  } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+}
+// 想提早刪除時手動執行：清掉所有姓名、單位、電話，保留中獎紀錄
 function clearContacts() {
   var n = rows('中獎紀錄').length - 1, v = [];
   for (var i = 0; i < n; i++) v.push(['', '', '']);
@@ -140,7 +159,7 @@ function pub(s) {
     return { key: x.key, name: x.name, p: p, out: gone, limit: lim, left: Math.max(0, Math.min(x.day - (cnt[x.key] || 0), x.total - x.issued)) };
   });
   out.forEach(function (x) { if (base && x.key === base.key) x.p = Math.max(0, 100 - sum); });
-  return { host: String(s['主辦單位']), keep: Number(s['個資保留天數']) || 30, contact: String(s['聯絡方式'] || ''), base: base ? base.key : '', wishes: wishes(s), prizes: out };
+  return { host: String(s['主辦單位']), keep: keepDays(s), contact: String(s['聯絡方式'] || ''), base: base ? base.key : '', wishes: wishes(s), prizes: out };
 }
 // 這個人今天已扭過的場次
 function drawn(who) { var t = fmt(new Date(), 'yyyy-MM-dd'); return rows('場次').slice(1).filter(function (r) { return r[1] === who && r[4] && fmt(r[6], 'yyyy-MM-dd') === t; }); }
