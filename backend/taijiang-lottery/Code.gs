@@ -239,7 +239,7 @@ function newCode() {
 }
 
 /* === 共用規則開始：網頁與後台必須一字不差（tools/yidian-blender/test_lottery.js 會檢查） === */
-var RULE = { clues: 8, need: 5, digs: 15, comp: 6, w: 750, br: 44, nq: 76, nv: 4 };
+var RULE = { clues: 8, need: 5, digs: 15, comp: 6, w: 750, br: 44, nq: 76, nv: 4, run: 2, ez: [0, 1, 3, 5, 9, 19, 24, 37, 46, 71] };
 var POS = [[.405,.497,.05],[.45,.622,.05],[.79,.453,.075],[.29,.292,.08],[.77,.25,.085],[.105,.352,.085],[.62,.84,.085],[.315,.12,.09],[.85,.685,.09],[.2,.855,.08],[.72,.088,.075],
   [.2,-.13,.08],[.43,-.15,.07],[.79,-.125,.09],[1.15,-.12,.08],[.045,.11,.07],[1.17,.147,.08],[1.36,.294,.08],[1.38,-.115,.085],[1.36,.75,.08],[1.1,.74,.08],[.98,.885,.07],[.68,1.12,.085],[1.24,1.115,.09]
 ].map(function (a) { return [a[0] / 1.5, (a[1] + .25) / 1.5, a[2] * 700]; });
@@ -247,19 +247,21 @@ function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = M
 function pickN(R, n, k) { var a = [], i, j, t; for (i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--) { j = Math.floor(R() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a.slice(0, k); }
 function steps(a, b) { return Math.sqrt(Math.pow((a[0] - b[0]) * RULE.w, 2) + Math.pow((a[1] - b[1]) * RULE.w * 1.25, 2)); }
 function moveTo(p, d, n) { return [p[0] + Math.sin(d * Math.PI / 4) * n / RULE.w, p[1] - Math.cos(d * Math.PI / 4) * n / RULE.w / 1.25]; }
-// 同一個種子永遠產生同一局：4 題地點謎語、1 題方位、3 題猜一猜，順序打散
+// 同一個種子永遠產生同一局：4 題地點謎語、1 題方位、3 題猜一猜
+// 順序由淺入深：第 1 張是簡單的猜一猜（ez），第 2 張是地點謎語，方位推理排在第 3～5 張，其餘打散
 function makeGame(seed) {
-  var R = rng(seed), out = [], i, g;
+  var R = rng(seed), out = [], i, g, e = RULE.ez[Math.floor(R() * RULE.ez.length)];
   pickN(R, POS.length, 4).forEach(function (p) { out.push({ t: 'p', i: p, v: Math.floor(R() * RULE.nv), at: [POS[p][0], POS[p][1]], r: POS[p][2] }); });
-  pickN(R, RULE.nq, 3).forEach(function (q) { out.push({ t: 'q', i: q, o: pickN(R, 3, 3) }); });
+  [e].concat(pickN(R, RULE.nq, 3).filter(function (q) { return q !== e; }).slice(0, 2)).forEach(function (q) { out.push({ t: 'q', i: q, o: pickN(R, 3, 3) }); });
   for (i = 0; i < 5000; i++) {
     g = { t: 'b', s: Math.floor(R() * POS.length), d: Math.floor(R() * 8), n: (6 + Math.floor(R() * 13)) * 10, w: (4 + Math.floor(R() * 9)) * 10, r: RULE.br };
     g.e = (g.d + (R() < .5 ? 2 : 6)) % 8;
     g.at = moveTo(moveTo(POS[g.s], g.d, g.n), g.e, g.w);
     if (g.at[0] > .05 && g.at[0] < .95 && g.at[1] > .05 && g.at[1] < .95 && POS.every(function (p) { return steps(p, g.at) > 60; })) break;
   }
-  out.push(g);
-  return pickN(R, out.length, out.length).map(function (k) { return out[k]; });
+  i = pickN(R, 5, 5).map(function (k) { return out[[1, 2, 3, 5, 6][k]]; });
+  i.splice(Math.floor(R() * 3), 0, g);
+  return [out[4], out[0]].concat(i);
 }
 // 挑種子：prev 是這位玩家最近幾局的種子。避開看過的地點和題目，第一張尤其不重複
 function pickSeed(prev, rnd) {
@@ -274,16 +276,18 @@ function pickSeed(prev, rnd) {
 }
 // 紀錄格式：d題號.橫座標萬分比.縱座標萬分比（開挖）、q題號.選項（作答，0 為正解，答錯可再猜），以 _ 分隔
 function judge(game, log) {
-  var done = {}, digs = 0, n = 0, bad = false;
+  var done = {}, digs = 0, n = 0, bad = false, run = 0, more = 0;
+  // 連續 run 張沒有失手，多送 1 把鏟子；猜錯或挖錯就重新算
+  var hit = function (k) { done[k] = 1; n++; if (++run % RULE.run === 0) more++; };
   String(log || '').split('_').forEach(function (e) {
     var m = /^([dq])(\d)\.(\d{1,5})(?:\.(\d{1,5}))?$/.exec(e), c = m && game[m[2]];
     if (!c || done[m[2]] || (m[1] === 'q') !== (c.t === 'q')) { bad = true; return; }
-    if (c.t === 'q') { if (m[3] === '0') { done[m[2]] = 1; n++; } return; }
-    digs++; if (digs > RULE.digs) { bad = true; return; }
-    if (steps([m[3] / 1e4, (m[4] || 0) / 1e4], c.at) <= c.r) { done[m[2]] = 1; n++; }
+    if (c.t === 'q') { if (m[3] === '0') hit(m[2]); else run = 0; return; }
+    digs++; if (digs > RULE.digs + more) { bad = true; return; }
+    if (steps([m[3] / 1e4, (m[4] || 0) / 1e4], c.at) <= c.r) hit(m[2]); else run = 0;
   });
   // 過關：完成 need 張，而且方位推理（關鍵題）必須完成
   var key = game.every(function (c, k) { return c.t !== 'b' || done[k]; });
-  return { solved: n, digs: digs, key: key, ok: !bad && key && n >= RULE.need };
+  return { solved: n, digs: digs, run: run, more: more, key: key, ok: !bad && key && n >= RULE.need };
 }
 /* === 共用規則結束 === */
