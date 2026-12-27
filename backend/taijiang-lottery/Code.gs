@@ -4,7 +4,7 @@
  *   ?action=info                          首頁公告：第幾天、今日限量與剩餘、每日最大獎
  *   ?action=start&device=ID[&ticket=碼]   開一局，回傳種子與獎項
  *   ?action=spin&sid=場次&log=紀錄        後台重算整局，合格才抽獎；同一場重送只會得到同一結果
- *   POST {action:'claim', sid, name, unit, phone}  得獎人登記。個資只走 POST，不放進網址
+ *   POST {action:'claim', sid, name, unit, phone, app}  得獎人登記。個資只走 POST，不放進網址
  */
 var CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
@@ -34,7 +34,7 @@ function doGet(e) {
   return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
 }
 
-// 得獎人登記：姓名必填，單位與行動電話選填。領獎前可以更正
+// 得獎人登記：姓名、單位、行動電話必填，並確認有 FamilyMart App（獎品以 App 轉贈）。領獎前可以更正
 function doPost(e) {
   var res;
   try { res = claim(JSON.parse(e.postData.contents)); } catch (err) { res = { ok: false, reason: 'error' }; console.error(err); }
@@ -46,7 +46,8 @@ function claim(p) {
   if (p.action !== 'claim') return { ok: false, reason: 'unknown' };
   if (!name) return { ok: false, reason: 'name' };
   if (!unit) return { ok: false, reason: 'unit' };
-  if (tel && !/^09\d{8}$/.test(tel)) return { ok: false, reason: 'phone' };
+  if (tel ? !/^09\d{8}$/.test(tel) : !p.same) return { ok: false, reason: 'phone' };
+  if (p.app !== true) return { ok: false, reason: 'app' };
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return { ok: false, reason: 'busy' };
   try {
@@ -54,8 +55,9 @@ function claim(p) {
     if (!r || !r[5]) return { ok: false, reason: 'session' };
     for (i = 1; i < all.length; i++) if (all[i][4] === r[5]) {
       if (yes(all[i][5])) return { ok: false, reason: 'taken' };
+      if (!tel && !all[i][8]) return { ok: false, reason: 'phone' }; // 更正時可沿用原本的電話，但不能沒有
       // 開頭加單引號：一律存成文字，電話不掉 0，也不會被當成公式
-      sheet('中獎紀錄').getRange(i + 1, 7, 1, 4).setValues([["'" + name, "'" + unit, tel ? "'" + tel : p.same && all[i][8] ? "'" + String(all[i][8]).replace(/^'/, '') : '', new Date()]]);
+      sheet('中獎紀錄').getRange(i + 1, 7, 1, 4).setValues([["'" + name, "'" + unit, "'" + (tel || String(all[i][8]).replace(/^'/, '')), new Date()]]);
       return { ok: true };
     }
     return { ok: false, reason: 'session' };
