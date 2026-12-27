@@ -44,7 +44,7 @@ li{border-top:1px solid var(--line);padding:7px 0}
 <ol id="list"></ol>
 </main>
 <script>{
-const SPOTS=/*SPOTS*/[];
+const SPOTS=/*SPOTS*/[{"id": "sock", "label": "二樓曬衣竿：少了一隻黃襪子", "box": [0.2072, 0.0776, 0.2328, 0.137]}, {"id": "bird", "label": "電線上：三隻麻雀變兩隻", "box": [0.7449, 0.0764, 0.7869, 0.1113]}, {"id": "bulb", "label": "雨棚下：少了一顆燈泡", "box": [0.4899, 0.3701, 0.5033, 0.4596]}, {"id": "clock", "label": "牆上時鐘：6:10 變 6:50", "box": [0.454, 0.4765, 0.4787, 0.499]}, {"id": "price", "label": "價目表：餛飩湯 50 漲到 60", "box": [0.6002, 0.5329, 0.6091, 0.5409]}, {"id": "bowls", "label": "檯面疊碗：7 個剩 5 個", "box": [0.5273, 0.5888, 0.5601, 0.6179]}, {"id": "egg", "label": "右邊那碗麵：半顆蛋不見了", "box": [0.247, 0.7319, 0.2686, 0.7511]}, {"id": "stool", "label": "塑膠椅：紅色變藍色", "box": [0.3225, 0.8178, 0.3915, 0.9437]}, {"id": "tail", "label": "橘貓：尾巴換邊", "box": [0.5303, 0.7283, 0.624, 0.8141]}, {"id": "mirror", "label": "機車：少了一支後視鏡", "box": [0.7516, 0.5659, 0.7736, 0.6383]}];
 const $=i=>document.getElementById(i),V=[...document.querySelectorAll('.view')],L=V.map(v=>v.firstElementChild),KEY='noodle-stall-v1';
 let found=new Set,shown=false,hinted=null,k=1,x=0,y=0;
 try{(JSON.parse(localStorage.getItem(KEY))||[]).forEach(i=>SPOTS.some(s=>s.id===i)&&found.add(i))}catch{}
