@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>巷口麵攤找碴</title>
+<meta name="claude:search" content="大家來找碴（Spot the difference）小遊戲：兩張 Blender 3D 算圖的台灣巷口麵攤夜景，藏著 10 個不同處。點圖圈出差異，兩張圖同步縮放平移，可用提示、看答案、重玩。紅白雨棚、橘貓、機車、招牌的暖色黃昏畫面。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbeed6,#1b2036);--ink:light-dark(#33160f,#fbeed6);--line:light-dark(#d9bf97,#46507a);--red:#b81d12;--mark:#ffe14a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff3dc;padding:10px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:700 32px/1.05 "LXGW WenKai TC",serif;margin:0}
+#n{font-size:22px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.awn{height:18px;background:radial-gradient(circle at 50% 0,var(--red) 17px,transparent 18px) 0 0/72px 18px repeat-x,radial-gradient(circle at 50% 0,#fff3dc 17px,transparent 18px) 36px 0/72px 18px repeat-x}
+main{max-width:1500px;margin:auto;padding:4px 0 28px}
+.pair{display:grid;gap:6px}
+.view{position:relative;aspect-ratio:4/3;overflow:hidden;touch-action:pan-y;cursor:crosshair;background:#2a2430;user-select:none;-webkit-user-select:none}
+.view.z{touch-action:none}
+.lay{position:absolute;inset:0;transform-origin:0 0}
+.lay img{width:100%;height:100%;display:block;pointer-events:none;-webkit-touch-callout:none}
+.tag{position:absolute;left:8px;top:8px;background:var(--red);color:#fff3dc;font-weight:700;padding:1px 11px;border-radius:4px;pointer-events:none}
+.o{position:absolute;border:calc(3px/var(--k,1)) solid var(--mark);border-radius:50%;box-shadow:0 0 0 calc(1.5px/var(--k,1)) #33160f;pointer-events:none;animation:p .35s}
+.o.h{border-style:dashed}
+.x{position:absolute;width:26px;height:26px;margin:-13px;pointer-events:none;color:#fff;font:700 26px/26px sans-serif;text-align:center;text-shadow:0 0 4px #000,0 0 2px #000;animation:f .8s forwards}
+@keyframes p{from{transform:scale(2);opacity:0}}@keyframes f{to{opacity:0}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 4px}
+button{font:700 16px "Noto Sans TC",sans-serif;min-height:44px;min-width:44px;padding:0 15px;border:2px solid var(--red);border-radius:8px;background:none;color:inherit;cursor:pointer}
+button.m{background:var(--red);color:#fff3dc}button:focus-visible{outline:3px solid #1a8a8c;outline-offset:2px}button:disabled{opacity:.4}
+#msg{padding:4px 16px;margin:0;min-height:34px;font-weight:700}
+ol{margin:4px 16px 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));column-gap:24px}
+li{border-top:1px solid var(--line);padding:7px 0}
+@media(min-width:900px){.pair{grid-template-columns:1fr 1fr}main{padding:4px 16px 28px}.bar,#msg{padding-inline:0}ol{margin-inline:0}}
+@media(prefers-reduced-motion:reduce){.o{animation:none}}
+</style></head><body>
+<header><h1>巷口麵攤找碴</h1><div id="n" aria-label="已找到">0 / 10</div></header><div class="awn"></div>
+<main>
+<div class="pair">
+<div class="view"><div class="lay"><img src="a.jpg" alt="圖 A：黃昏巷口的麵攤" draggable="false"></div><span class="tag">A</span></div>
+<div class="view"><div class="lay"><img src="b.jpg" alt="圖 B：同一個麵攤，有 10 處不同" draggable="false"></div><span class="tag">B</span></div>
+</div>
+<div class="bar"><button id="hint" class="m">提示</button><button id="in" aria-label="放大">＋</button><button id="out" aria-label="縮小">－</button><button id="ans">看答案</button><button id="re">重玩</button></div>
+<p id="msg" role="status">兩張圖有 10 處不同，點任一張圖圈出來。雙指可放大。</p>
+<ol id="list"></ol>
+</main>
+<script>{
+const SPOTS=/*SPOTS*/[];
+const $=i=>document.getElementById(i),V=[...document.querySelectorAll('.view')],L=V.map(v=>v.firstElementChild),KEY='noodle-stall-v1';
+let found=new Set,shown=false,hinted=null,k=1,x=0,y=0;
+try{(JSON.parse(localStorage.getItem(KEY))||[]).forEach(i=>SPOTS.some(s=>s.id===i)&&found.add(i))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...found]))}catch{}};
+const say=t=>$('msg').textContent=t;
+function ring(s,cls){const[a,b,c,d]=s.box,w=Math.max(c-a,.03)*1.35,h=Math.max(d-b,.04)*1.35;
+  L.forEach(l=>{const o=document.createElement('div');o.className='o '+cls;o.dataset.id=s.id;o.style.cssText=`left:${((a+c)/2-w/2)*100}%;top:${((b+d)/2-h/2)*100}%;width:${w*100}%;height:${h*100}%`;l.append(o)})}
+function draw(){
+  document.querySelectorAll('.o').forEach(o=>{const f=found.has(o.dataset.id);if(o.classList.contains('h')?(f||(!shown&&hinted!==o.dataset.id)):!f)o.remove()});
+  for(const s of SPOTS){const has=c=>L[0].querySelector(`.o${c}[data-id=${s.id}]`);
+    if(found.has(s.id)){if(!has(':not(.h)'))ring(s,'')}else if((shown||hinted===s.id)&&!has('.h'))ring(s,'h')}
+  $('n').textContent=found.size+' / '+SPOTS.length;
+  $('list').innerHTML=SPOTS.filter(s=>shown||found.has(s.id)).map(s=>`<li>${s.label}</li>`).join('');
+  $('hint').disabled=$('ans').disabled=shown||found.size===SPOTS.length}
+function move(){const w=V[0].clientWidth,h=V[0].clientHeight;k=Math.min(6,Math.max(1,k));x=Math.min(0,Math.max(w-w*k,x));y=Math.min(0,Math.max(h-h*k,y));
+  L.forEach(l=>{l.style.transform=`translate(${x}px,${y}px) scale(${k})`;l.style.setProperty('--k',k)});V.forEach(v=>v.classList.toggle('z',k>1));$('out').disabled=k===1;$('in').disabled=k===6}
+function zoom(f,cx,cy){const n=Math.min(6,Math.max(1,k*f));x=cx-(cx-x)*n/k;y=cy-(cy-y)*n/k;k=n;move()}
+function tap(v,px,py){const w=v.clientWidth,h=v.clientHeight;let best=null,bd=20;
+  for(const s of SPOTS){const[a,b,c,d]=s.box,X=q=>q*w*k+x,Y=q=>q*h*k+y,D=Math.hypot(Math.max(X(a)-px,0,px-X(c)),Math.max(Y(b)-py,0,py-Y(d)));if(D<bd){bd=D;best=s}}
+  if(!best){const e=document.createElement('div');e.className='x';e.textContent='✕';e.style.left=px+'px';e.style.top=py+'px';v.append(e);setTimeout(()=>e.remove(),800);return}
+  if(found.has(best.id))return say('這處找過了：'+best.label);
+  found.add(best.id);if(hinted===best.id)hinted=null;save();draw();
+  say(found.size===SPOTS.length?'10 處全部找到！老闆招待一顆滷蛋。':'找到了！'+best.label)}
+V.forEach(v=>{const P=new Map;let moved=0,multi=false;const at=e=>{const r=v.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  v.addEventListener('pointerdown',e=>{if(e.button)return;if(!P.size){moved=0;multi=false}P.set(e.pointerId,at(e));if(P.size>1)multi=true;v.setPointerCapture(e.pointerId)});
+  v.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=at(e);
+    if(P.size===2){const q=[...P].find(p=>p[0]!==e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(n[0]-q[0],n[1]-q[1]);x+=(n[0]-o[0])/2;y+=(n[1]-o[1])/2;if(d0>5)zoom(d1/d0,(n[0]+q[0])/2,(n[1]+q[1])/2)}
+    else{moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(k>1&&moved>6){x+=n[0]-o[0];y+=n[1]-o[1];move()}}
+    P.set(e.pointerId,n)});
+  v.addEventListener('pointerup',e=>{if(!P.delete(e.pointerId))return;if(!P.size&&!multi&&moved<=8)tap(v,...at(e))});
+  v.addEventListener('pointercancel',e=>P.delete(e.pointerId));
+  v.addEventListener('wheel',e=>{if(!e.ctrlKey&&k===1&&e.deltaY>0)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.002),...at(e))},{passive:false})});
+const mid=f=>zoom(f,V[0].clientWidth/2,V[0].clientHeight/2);
+$('in').onclick=()=>mid(1.6);$('out').onclick=()=>mid(1/1.6);
+$('hint').onclick=()=>{const s=SPOTS.find(s=>s.id===hinted)||SPOTS.filter(s=>!found.has(s.id))[Math.floor(Math.random()*(SPOTS.length-found.size))];hinted=s.id;k=1;move();draw();say('看看虛線圈起來的地方。')};
+$('ans').onclick=()=>{shown=true;k=1;move();draw();say('虛線是還沒找到的地方。')};
+$('re').onclick=()=>{found.clear();shown=false;hinted=null;k=1;save();move();draw();say('重新開始，共 10 處不同。')};
+new ResizeObserver(move).observe(V[0]);move();draw();
+}</script></body></html>
