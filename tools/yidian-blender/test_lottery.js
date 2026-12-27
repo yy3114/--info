@@ -4,28 +4,28 @@ const gs=fs.readFileSync(R+'/backend/taijiang-lottery/Code.gs','utf8'),html=fs.r
 const cut=s=>s.slice(s.indexOf('/* === 共用規則開始'),s.indexOf('/* === 共用規則結束')); assert(cut(gs).length>1000&&cut(gs)===cut(html),'共用規則不一致');
 let clock=Date.parse('2027-01-20T04:00:00Z');
 function env(){const S={},PR={};class D extends Date{constructor(...a){a.length?super(...a):super(clock)}}
- const sh=n=>({appendRow:r=>S[n].push([...r]),getDataRange:()=>({getValues:()=>S[n].map(r=>[...r])}),getRange:(r,c)=>({setValue:v=>S[n][r-1][c-1]=v,setValues:v=>v.forEach((q,i)=>q.forEach((x,j)=>S[n][r-1+i][c-1+j]=x))})});
+ const sh=n=>({appendRow:r=>S[n].push([...r]),getDataRange:()=>({getValues:()=>S[n].map(r=>[...r])}),getRange:(r,c,h,w)=>({clearContent:()=>{for(let i=0;i<h;i++)for(let j=0;j<w;j++)S[n][r-1+i][c-1+j]='';while(S[n].length>1&&S[n].at(-1).every(x=>x===''))S[n].pop()},setValue:v=>S[n][r-1][c-1]=v,setValues:v=>v.forEach((q,i)=>q.forEach((x,j)=>S[n][r-1+i][c-1+j]=x))})});
  const ss={getSheetByName:n=>S[n]?sh(n):null,insertSheet:n=>(S[n]=[],sh(n))};let u=0;
- const c=vm.createContext({console,Date:D,SpreadsheetApp:{getActive:()=>ss,flush(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){},releaseLock(){}})},Session:{getScriptTimeZone:()=>'Asia/Taipei'},Utilities:{getUuid:()=>'sid-'+(++u),formatDate:(d,z,f)=>{const t=new Date(+d+288e5).toISOString();return f=='HH:mm'?t.slice(11,16):f=='H:m'?+t.slice(11,13)+':'+ +t.slice(14,16):t.slice(0,10)}},ScriptApp:{getProjectTriggers:()=>[],deleteTrigger(){},newTrigger:n=>{const o={timeBased:()=>o,everyDays:()=>o,atHour:()=>o,create:()=>PR.trigger=n};return o}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>PR[k]??null,setProperty:(k,v)=>PR[k]=v})}});
- vm.runInContext(gs,c);c.setup();const set=(k,v)=>S['設定'].find(r=>r[0]===k)[1]=v;set('開始日期','2026-01-01');set('活動天數',9999);set('每日開始（時）',0);set('每日結束（時）',24);const days=S['每日大獎'].splice(1);return{S,c,set,PR,days,call:p=>c.route(p)}}
+ const c=vm.createContext({console,Date:D,SpreadsheetApp:{getActive:()=>ss,flush(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){},releaseLock(){}})},Session:{getScriptTimeZone:()=>'Asia/Taipei'},Utilities:{getUuid:()=>'sid-'+(++u),formatDate:(d,z,f)=>{const t=new Date(+d+288e5).toISOString();return f=='HH:mm'?t.slice(11,16):f=='H:m'?+t.slice(11,13)+':'+ +t.slice(14,16):t.slice(0,10)}},ScriptApp:{getProjectTriggers:()=>[],deleteTrigger(){},newTrigger:n=>{const o={timeBased:()=>o,everyDays:()=>o,atHour:()=>o,create:()=>PR.trigger=n};return o}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>PR[k]??null,setProperty:(k,v)=>PR[k]=v,getProperties:()=>({...PR}),deleteProperty:k=>delete PR[k]})}});
+ vm.runInContext(gs,c);c.setup();const set=(k,v)=>S['設定'].find(r=>r[0]===k)[1]=v;set('開始日期','2026-01-01');set('活動天數',9999);set('每日開始（時）',0);set('每日結束（時）',24);const days=S['每日大獎'].splice(1);return{S,c,set,PR,days,call:p=>{for(const k of['sid','c'])if(k in p)throw Error('Google 保留的網址參數：'+k);return c.route(p)}}}
 // 前 8-skip 張的正解；關鍵題（方位推理）排最前，key=0 時故意不答
 const e6=(c,seed,skip=3,key=1)=>c.makeGame(seed).map((g,k)=>[g.t==='b'?0:1,g.t==='q'?`q${k}.0`:`d${k}.${Math.round(g.at[0]*1e4)}.${Math.round(g.at[1]*1e4)}`]).sort((a,b)=>a[0]-b[0]).slice(key?0:1).map(x=>x[1]).slice(0,8-skip).join('_');
 let {S,c,set,call}=env();
 assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('活動開放',true); set('主辦單位',''); assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('主辦單位','測試');
 let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===6&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===50);
-assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed)}).reason,'fast'); clock+=9e4;
-assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,4)}).reason,'unqualified'); // 完成 4 張不過關，5 張（e6 預設）才過關
-assert.equal(c.RULE.need,5);assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,1,0)}).reason,'unqualified','答對 7 張但沒解關鍵題，不能過關');for(let s=1;s<400;s++){const g=c.makeGame(s);assert(c.judge(g,e6(c,s)).ok);assert(!c.judge(g,e6(c,s,1,0)).ok)}assert.equal(c.RULE.digs,15);
+assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed)}).reason,'fast'); clock+=9e4;
+assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed,4)}).reason,'unqualified'); // 完成 4 張不過關，5 張（e6 預設）才過關
+assert.equal(c.RULE.need,5);assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed,1,0)}).reason,'unqualified','答對 7 張但沒解關鍵題，不能過關');for(let s=1;s<400;s++){const g=c.makeGame(s);assert(c.judge(g,e6(c,s)).ok);assert(!c.judge(g,e6(c,s,1,0)).ok)}assert.equal(c.RULE.digs,15);
 {const g=c.makeGame(5),D=g.map((x,k)=>k).filter(k=>g[k].t!=='q'),Q=g.map((x,k)=>k).filter(k=>g[k].t==='q'),hit=k=>`d${k}.${Math.round(g[k].at[0]*1e4)}.${Math.round(g[k].at[1]*1e4)}`,miss=n=>Array.from({length:n},(_,i)=>`d${D[0]}.${(g[D[0]].at[0]>.5?100:9000)+i*7}.${(g[D[0]].at[1]>.5?100:9000)}`),q=Q.map(k=>`q${k}.0`),j=(...a)=>c.judge(g,a.flat().join('_')),b=g.findIndex(x=>x.t==='b'),o=D.filter(k=>k!==b);
  assert(j(miss(14),hit(b),q,hit(o[0])).ok,'第 15 鏟挖中，之後靠連續答對送的鏟子過關');assert(!j(miss(15),hit(b),q,hit(o[0])).ok,'超過 15 鏟應擋下');
  assert.equal(j(q[0],q[1]).more,1);assert.equal(j(q[0],`q${Q[1]}.1`,q[1]).more,0,'猜錯重新算');assert.equal(j(q[0],miss(1),hit(b)).more,0,'挖錯重新算');assert.equal(j(q,hit(b)).more,2);
  assert(j(q[0],q[1],miss(14),hit(b),q[2],hit(o[0])).ok,'多送 1 把後可以挖 16 鏟');assert(!j(q[0],q[1],miss(16),hit(b),q[2],hit(o[0])).ok,'超過多送的鏟子應擋下')}
 for(let s=1;s<5000;s++){const g=c.makeGame(s*31),b=g.findIndex(x=>x.t==='b');assert(g[0].t==='q'&&c.RULE.ez.includes(g[0].i)&&g[1].t==='p'&&b>=2&&b<=4,'出題順序');assert.equal(new Set(g.filter(x=>x.t==='q').map(x=>x.i)).size,3)}
-assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,0).split('_')[0].concat('_')+Array(8).fill(e6(c,a.seed,0).split('_')[0]).join('_')}).reason,'unqualified');
+assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed,0).split('_')[0].concat('_')+Array(8).fill(e6(c,a.seed,0).split('_')[0]).join('_')}).reason,'unqualified');
 const b=call({action:'start',device:'x'}); clock+=9e4; // 同一人同時開兩局
-const r1=call({action:'spin',sid:a.sid,log:e6(c,a.seed)}); assert(r1.ok); assert.deepEqual({...call({action:'spin',sid:a.sid,log:''}).result},{...r1.result});
-assert.equal(call({action:'spin',sid:b.sid,log:e6(c,b.seed)}).reason,'limit'); assert.equal(call({action:'start',device:'x'}).reason,'drawn');
-assert.equal(call({action:'spin',sid:'nope',log:''}).reason,'session'); assert(!S['場次'].some(r=>/^=/.test(r[1])));
+const r1=call({action:'spin',game:a.sid,log:e6(c,a.seed)}); assert(r1.ok); assert.deepEqual({...call({action:'spin',game:a.sid,log:''}).result},{...r1.result});
+assert.equal(call({action:'spin',game:b.sid,log:e6(c,b.seed)}).reason,'limit'); assert.equal(call({action:'start',device:'x'}).reason,'drawn');
+assert.equal(call({action:'spin',game:'nope',log:''}).reason,'session'); assert(!S['場次'].some(r=>/^=/.test(r[1])));
 // 入場碼
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');set('需要入場碼',true);S['入場碼'].push(['AB12','','']);
 assert.equal(call({action:'start',device:'p'}).reason,'ticket');assert(call({action:'start',device:'p',ticket:'ab12'}).ok);assert.equal(call({action:'start',device:'q',ticket:'AB12'}).reason,'ticket');
@@ -33,41 +33,46 @@ assert.equal(call({action:'start',device:'p'}).reason,'ticket');assert(call({act
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');{let rep=0;for(let i=0;i<60;i++){const ids=[];for(let g=0;g<4;g++){const t=call({action:'start',device:'r'+i});assert(t.ok);ids.push(c.makeGame(t.seed).map(x=>x.t+(x.t==='b'?x.s+'-'+x.d:x.i)));for(const p of ids.slice(0,-1)){assert(!p.includes(ids[g][0]),'第一張重複');rep+=ids[g].filter(x=>p.includes(x)).length}}}assert(rep/60<2,'重複 '+rep/60);console.log('隨機出題：每人四局平均重複',(rep/60).toFixed(2),'張')}
 // 庫存、每日上限與機率：3000 人、跨 10 天
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,3,['a','頭獎',2,0,5,''],['b','貳獎',900,0,20,40],['c','參獎',9999,0,30,'']);S['獎項'].length=4;set('保底獎代號','');
-let got={},perDay={};for(let i=0;i<1500;i++){const t=call({action:'start',device:'d'+i});clock+=(i%150===149)?864e5:61e3;const q=call({action:'spin',sid:t.sid,log:e6(c,t.seed)});assert(q.ok,q.reason);got[q.result.key]=(got[q.result.key]||0)+1}
+let got={},perDay={};for(let i=0;i<1500;i++){const t=call({action:'start',device:'d'+i});clock+=(i%150===149)?864e5:61e3;const q=call({action:'spin',game:t.sid,log:e6(c,t.seed)});assert(q.ok,q.reason);got[q.result.key]=(got[q.result.key]||0)+1}
 S['中獎紀錄'].slice(1).filter(r=>r[2]==='b').forEach(r=>{const d=new Date(+r[0]+288e5).toISOString().slice(0,10);perDay[d]=(perDay[d]||0)+1});
 assert(got.a<=2&&S['獎項'][1][3]===got.a);assert(Object.values(perDay).every(n=>n<=40));assert(Math.abs(got.c/1500-.3)<.045,'機率 '+got.c/1500);
 assert.equal(new Set(S['中獎紀錄'].slice(1).map(r=>r[4])).size,S['中獎紀錄'].length-1);
 // 三天活動：每天恰好一個最大獎、開放時間、每日限量、隔天可再玩、公告內容
 {const{S,c,set,call,PR,days}=env();S['每日大獎'].push(...days);set('活動開放',true);set('主辦單位','測');set('開始日期','2027-03-01');set('活動天數',3);set('每日開始（時）',10);set('每日結束（時）',21);
-const at=(d,h,m=0)=>clock=Date.parse(`2027-03-0${d}T00:00:00+08:00`)+(h*60+m)*6e4,go=dev=>{const t=call({action:'start',device:dev});if(!t.ok)return t;clock+=61e3;return call({action:'spin',sid:t.sid,log:e6(c,t.seed)})};
+const at=(d,h,m=0)=>clock=Date.parse(`2027-03-0${d}T00:00:00+08:00`)+(h*60+m)*6e4,go=dev=>{const t=call({action:'start',device:dev});if(!t.ok)return t;clock+=61e3;return call({action:'spin',game:t.sid,log:e6(c,t.seed)})};
 clock=Date.parse('2027-02-27T12:00:00+08:00');assert.equal(call({action:'start',device:'z'}).reason,'before');assert.equal(call({action:'info'}).grand,null);
 for(let d=1;d<=3;d++){at(d,9);assert.equal(call({action:'start',device:'z'}).reason,'early');at(d,10);const f=call({action:'info'});assert(f.day===d&&f.status==='open'&&f.grand.name==='500元紅包'&&!f.grand.out&&f.past.length===d-1&&f.prizes[1].left===5&&!JSON.stringify(f).includes('moment'));
  let n=0,first=0;for(let i=0;i<200;i++){at(d,10,i*3);const q=go('p'+i);assert(q.ok,q.reason);if(q.result.grand){n++;first=i*3+601}}
  const mo=+PR['grand-2027-03-0'+d];assert(n===1&&first>=mo&&first<mo+4&&mo>=600&&mo<600+660*.7,'最大獎 '+[n,first,mo]);assert.equal(go('p1').reason,'drawn');
  const e=call({action:'info'});assert(e.grand.out&&/^..\*{4}..$/.test(e.grand.code));S['獎項'].slice(1).forEach(r=>assert(S['中獎紀錄'].filter(x=>x[2]===r[0]&&new Date(+x[0]+288e5).toISOString().slice(0,10)==='2027-03-0'+d).length<=r[5]));
- at(d,20,58);const t=call({action:'start',device:'late'});at(d,21,10);assert.equal(call({action:'start',device:'q'}).reason,d<3?'late':'over');assert(call({action:'spin',sid:t.sid,log:e6(c,t.seed)}).ok)}
+ at(d,20,58);const t=call({action:'start',device:'late'});at(d,21,10);assert.equal(call({action:'start',device:'q'}).reason,d<3?'late':'over');assert(call({action:'spin',game:t.sid,log:e6(c,t.seed)}).ok)}
 at(4,12);assert.equal(call({action:'start',device:'z'}).reason,'over');assert.equal(call({action:'info'}).past.length,3);console.log('三天活動：每天最大獎各 1 份，共發',S['中獎紀錄'].length-1,'份')}
 // 沒中獎：得到祝福語、沒有兌獎碼，重送是同一句
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');S['獎項'].slice(1).forEach(r=>r[4]=0);
-{const seen=new Set();for(let i=0;i<40;i++){const t=call({action:'start',device:'w'+i});clock+=9e4;const o={action:'spin',sid:t.sid,log:e6(c,t.seed)},q=call(o);assert(q.result.key==='-'&&!q.result.code&&t.wishes.includes(q.result.name));assert.equal(call(o).result.name,q.result.name);assert.equal(call({action:'start',device:'w'+i}).result.name,q.result.name);seen.add(q.result.name)}assert(seen.size>3);assert.equal(S['中獎紀錄'].length,1)}
+{const seen=new Set();for(let i=0;i<40;i++){const t=call({action:'start',device:'w'+i});clock+=9e4;const o={action:'spin',game:t.sid,log:e6(c,t.seed)},q=call(o);assert(q.result.key==='-'&&!q.result.code&&t.wishes.includes(q.result.name));assert.equal(call(o).result.name,q.result.name);assert.equal(call({action:'start',device:'w'+i}).result.name,q.result.name);seen.add(q.result.name)}assert(seen.size>3);assert.equal(S['中獎紀錄'].length,1)}
 // 選用保底獎：400 人搶 30 份小獎＋380 份保底，每個開局的人都有獎，保底不夠就不開局
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,9,['red','百元紅包',5,0,10,''],['choco','巧克力',25,0,20,''],['noodle','科學麵',380,0,'','']);set('保底獎代號','noodle');
-let all={},shut=0;for(let i=0;i<40;i++){const T=[];for(let j=0;j<11;j++){const t=call({action:'start',device:`g${i}-${j}`});t.ok?T.push(t):(assert.equal(t.reason,'empty'),shut++)}clock+=9e4;for(const t of T){const q=call({action:'spin',sid:t.sid,log:e6(c,t.seed)});assert(q.ok&&q.result.key!=='-'&&q.result.code,'沒拿到獎');all[q.result.key]=(all[q.result.key]||0)+1}}
+let all={},shut=0;for(let i=0;i<40;i++){const T=[];for(let j=0;j<11;j++){const t=call({action:'start',device:`g${i}-${j}`});t.ok?T.push(t):(assert.equal(t.reason,'empty'),shut++)}clock+=9e4;for(const t of T){const q=call({action:'spin',game:t.sid,log:e6(c,t.seed)});assert(q.ok&&q.result.key!=='-'&&q.result.code,'沒拿到獎');all[q.result.key]=(all[q.result.key]||0)+1}}
 S['獎項'].slice(1).forEach(r=>assert(r[3]<=r[2]&&r[3]===(all[r[0]]||0)));assert(shut>0);console.log('保底模式',all,'發完後擋下',shut);
 // 出題：每局 4 謎語＋3 猜一猜＋1 方位，且全部可解
 const seen=new Set;for(let s=1;s<20000;s++){const g=c.makeGame(s*7919);assert.equal(g.map(x=>x.t).sort().join(''),'bppppqqq');g.forEach(x=>{if(x.t==='b'){assert(x.at[0]>.05&&x.at[0]<.95&&x.at[1]>.05&&x.at[1]<.95)}else seen.add(x.t+x.i)})}assert.equal(seen.size,24+76);
 {const g=c.makeGame(5),k=g.findIndex(x=>x.t==='q'),L=e6(c,5,0).split('_');assert(c.judge(g,[`q${k}.1`,`q${k}.2`,...L].join('_')).ok,'猜錯再猜應可過關')}
 // 得獎人登記：姓名、單位、電話必填且要有 App、領獎前可更正、不會變成公式、沒中獎不能登記
 ({S,c,set,call}=env());set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,9,['coffee','咖啡',1,0,100,'']);
-{const t=call({action:'start',device:'n1'}),u=call({action:'start',device:'n2'});assert(t.keep===7);clock+=9e4;assert(call({action:'spin',sid:t.sid,log:e6(c,t.seed)}).result.code);assert.equal(call({action:'spin',sid:u.sid,log:e6(c,u.seed)}).result.key,'-');
+{const t=call({action:'start',device:'n1'}),u=call({action:'start',device:'n2'});assert(t.keep===7);clock+=9e4;assert(call({action:'spin',game:t.sid,log:e6(c,t.seed)}).result.code);assert.equal(call({action:'spin',game:u.sid,log:e6(c,u.seed)}).result.key,'-');
 const cl=(sid,o)=>c.claim({action:'claim',sid,phone:'0987654321',app:true,...o}).reason||'ok',row=()=>S['中獎紀錄'][1].slice(6,9);
 assert.equal(cl(t.sid,{name:' '}),'name');assert.equal(cl(t.sid,{name:'王'}),'unit');assert.equal(cl(t.sid,{name:'王',unit:'  '}),'unit');assert.equal(cl(t.sid,{name:'王',unit:'個人',phone:'12345'}),'phone');for(const o of[{phone:''},{phone:'',same:true}])assert.equal(cl(t.sid,{name:'王',unit:'個人',...o}),'phone');for(const app of[false,undefined,'true'])assert.equal(cl(t.sid,{name:'王',unit:'個人',app}),'app');assert.deepEqual(row().join(''),'');{const n=S['中獎紀錄'][1],o=n[3];n[3]='500元紅包';assert.equal(cl(t.sid,{name:'王',unit:'個人',app:false,phone:''}),'phone');assert.equal(cl(t.sid,{name:'王',unit:'個人',app:false}),'ok');n[3]=o;n.splice(6,4,'','','','')}assert.equal(cl(u.sid,{name:'王',unit:'個人'}),'session');assert.equal(cl('x',{name:'王',unit:'個人'}),'session');
 assert.equal(cl(t.sid,{name:'=1+1',unit:'<b>順流'}),'ok');assert.deepEqual(row(),["'=1+1","'b 順流","'0987654321"]);assert.equal(cl(t.sid,{name:'王小明',unit:'個人',phone:'+886 912-345-678'}),'ok');assert.deepEqual(row(),["'王小明","'個人","'0912345678"]);assert.equal(cl(t.sid,{name:'王小明',unit:'個人',phone:'',same:true}),'ok');assert.equal(row()[2],"'0912345678");
-assert.equal(call({action:'claim',sid:t.sid,name:'王'}).reason,'unknown');assert(!/王小明|0912/.test(JSON.stringify([call({action:'info'}),call({action:'start',device:'n1'})])));assert.equal(call({action:'start',device:'n1'}).sid,t.sid);
+assert.equal(call({action:'claim',game:t.sid,name:'王'}).reason,'unknown');assert(!/王小明|0912/.test(JSON.stringify([call({action:'info'}),call({action:'start',device:'n1'})])));assert.equal(call({action:'start',device:'n1'}).sid,t.sid);
 S['中獎紀錄'][1][5]=true;assert.equal(cl(t.sid,{name:'李',unit:'個人'}),'taken');c.clearContacts();assert.deepEqual(row(),['','','']);assert.equal(S['中獎紀錄'][1][3],'咖啡')}
 // 個資到期自動刪除：活動最後一天＋保留天數之後才清，清掉後不能再登記
 ({S,c,set,call,PR}=(()=>env())());assert.equal(PR.trigger,'autoClear');set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,9,['coffee','咖啡',9,0,100,'']);clock=Date.parse('2027-03-01T04:00:00Z');set('開始日期','2027-03-01');set('活動天數',3);
-{const t=call({action:'start',device:'k1'});clock+=9e4;call({action:'spin',sid:t.sid,log:e6(c,t.seed)});const go=()=>c.claim({action:'claim',sid:t.sid,name:'王',unit:'個人',phone:'0912345678',app:true}),has=()=>S['中獎紀錄'][1].slice(6,9).filter(Boolean).length,at=d=>{clock=Date.parse(d+'T04:00:00Z');c.autoClear();return has()};assert(go().ok);
+{const t=call({action:'start',device:'k1'});clock+=9e4;call({action:'spin',game:t.sid,log:e6(c,t.seed)});const go=()=>c.claim({action:'claim',sid:t.sid,name:'王',unit:'個人',phone:'0912345678',app:true}),has=()=>S['中獎紀錄'][1].slice(6,9).filter(Boolean).length,at=d=>{clock=Date.parse(d+'T04:00:00Z');c.autoClear();return has()};assert(go().ok);
 assert.equal(at('2027-03-03'),3);assert.equal(at('2027-03-10'),3);assert.equal(at('2027-03-11'),0);assert.equal(go().reason,'over');assert.equal(has(),0);assert.equal(S['中獎紀錄'][1][3],'咖啡');
 set('個資保留天數',0);clock=Date.parse('2027-03-03T04:00:00Z');assert(go().ok);assert.equal(at('2027-03-04'),0)}
+// 試抽後清理：開放中或有真的得獎人就拒絕；清完回到剛設定好的樣子
+{const{S,c,set,call,PR,days}=env();S['每日大獎'].push(...days);set('活動開放',true);set('主辦單位','測');set('最短遊戲秒數',0);S['獎項'].splice(1,99,['coffee','咖啡',9,0,100,'']);clock=Date.parse('2027-04-01T04:00:00Z');set('開始日期','2027-04-01');set('活動天數',3);
+ let w;for(let i=0;i<4;i++){const a=call({action:'start',device:'k'+i});w=call({action:'spin',game:a.sid,log:e6(c,a.seed)});assert(w.ok);assert(c.claim({action:'claim',sid:a.sid,name:'測試'+i,unit:'x',phone:'0900000001',app:true}).ok)}
+ assert.throws(()=>c.resetTest(),/活動開放/);set('活動開放',false);S['中獎紀錄'][2][6]="'王小明";assert.throws(()=>c.resetTest(),/真的得獎人/);assert.equal(S['中獎紀錄'].length,5);S['中獎紀錄'][2][6]="'測試";c.resetTest();
+ assert.equal(S['中獎紀錄'].length,1);assert.equal(S['場次'].length,1);assert.equal(S['獎項'][1][3],0);assert(S['每日大獎'].slice(1).every(r=>r[2]===''&&r[3]===''));assert(!Object.keys(PR).some(k=>/^grand-/.test(k)));assert.equal(S['設定'].find(r=>r[0]==='每日開始（時）')[1],10)}
 console.log('後台測試全部通過',got);

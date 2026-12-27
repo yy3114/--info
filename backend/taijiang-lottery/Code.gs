@@ -51,7 +51,8 @@ function claim(p) {
   if (!unit) return { ok: false, reason: 'unit' };
   if (tel ? !/^09\d{8}$/.test(tel) : !p.same) return { ok: false, reason: 'phone' };
   var lock = LockService.getScriptLock(), s = settings();
-  if (!lock.tryLock(15000)) return { ok: false, reason: 'busy' };
+  if (!lock.tryLock(25000)) return { ok: false, reason: 'busy' };
+  CACHE = {};
   try {
     var r = rows('場次').slice(1).filter(function (x) { return sid && x[0] === sid; })[0], all = rows('中獎紀錄'), i;
     if (!r || !r[5]) return { ok: false, reason: 'session' };
@@ -77,30 +78,53 @@ function expired(at, s) {
 function plus(day, n) { return new Date(Date.parse(day + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
 // 由每日排程執行（setup 會自動建立）：到期的得獎人資料清空，保留中獎紀錄
 function autoClear() {
-  var s = settings(), lock = LockService.getScriptLock(); lock.waitLock(30000);
+  CACHE = {}; var s = settings(), lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     rows('中獎紀錄').forEach(function (r, i) { if (i && (r[6] || r[7] || r[8]) && expired(r[0], s)) sheet('中獎紀錄').getRange(i + 1, 7, 1, 3).setValues([['', '', '']]); });
   } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
 }
 // 想提早刪除時手動執行：清掉所有姓名、單位、電話，保留中獎紀錄
 function clearContacts() {
-  var n = rows('中獎紀錄').length - 1, v = [];
+  CACHE = {}; var n = rows('中獎紀錄').length - 1, v = [];
   for (var i = 0; i < n; i++) v.push(['', '', '']);
   if (n > 0) sheet('中獎紀錄').getRange(2, 7, n, 3).setValues(v);
 }
 
-function route(p) {
-  if (p.action === 'info') return info();
-  var lock = LockService.getScriptLock();
-  if (!lock.tryLock(15000)) return { ok: false, reason: 'busy' };
+// 試抽後的清理：在編輯器手動執行一次。清掉測試的場次與中獎紀錄，並把時段等設定改回預設
+// 防呆：活動開放中，或中獎紀錄裡有不是「測試」開頭的姓名、已領取的獎，就不執行
+function resetTest() {
+  CACHE = {}; var s = settings();
+  if (yes(s['活動開放'])) throw new Error('請先把「活動開放」改成 FALSE，再執行 resetTest。');
+  rows('中獎紀錄').slice(1).forEach(function (r) { if (yes(r[5]) || (r[6] && !/^'?測試/.test(String(r[6])))) throw new Error('中獎紀錄裡有真的得獎人，不能清除。'); });
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
-    if (p.action === 'start') return start(p);
-    if (p.action === 'spin') return spin(p);
-    return { ok: false, reason: 'unknown' };
+    [['場次', 7], ['中獎紀錄', 10]].forEach(function (x) { var n = rows(x[0]).length - 1; if (n > 0) sheet(x[0]).getRange(2, 1, n, x[1]).clearContent(); });
+    rows('獎項').forEach(function (r, i) { if (i && r[0]) sheet('獎項').getRange(i + 1, 4).setValue(0); });
+    rows('每日大獎').forEach(function (r, i) { if (i) sheet('每日大獎').getRange(i + 1, 3, 1, 2).setValues([['', '']]); });
+    rows('入場碼').forEach(function (r, i) { if (i && r[1]) sheet('入場碼').getRange(i + 1, 2, 1, 2).setValues([['', '']]); });
+    var def = { '開始日期': '', '每日開始（時）': 10, '每日結束（時）': 21, '最短遊戲秒數': 60 };
+    rows('設定').forEach(function (r, i) { if (def.hasOwnProperty(r[0])) sheet('設定').getRange(i + 1, 2).setValue(def[r[0]]); });
+    var ps = PropertiesService.getScriptProperties(); Object.keys(ps.getProperties()).forEach(function (k) { if (/^grand-/.test(k)) ps.deleteProperty(k); });
   } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
 }
 
-function rows(name) { return SpreadsheetApp.getActive().getSheetByName(name).getDataRange().getValues(); }
+function route(p) {
+  CACHE = {};
+  if (p.action === 'info') return info();
+  if (p.action !== 'start' && p.action !== 'spin') return { ok: false, reason: 'unknown' };
+  var s = settings();
+  // 開局只是新增一列，不必排隊；要核銷入場碼或計算保底獎庫存時才排隊。抽獎一律排隊，才不會多發
+  if (p.action === 'start' && !yes(s['需要入場碼']) && !String(s['保底獎代號'] || '').trim()) return start(p, s);
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return { ok: false, reason: 'busy' };
+  CACHE = {}; // 排到之後一定重讀，看得到前一個人的結果
+  try { return p.action === 'start' ? start(p, s) : spin(p, s);
+  } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+}
+
+// 同一次請求裡，每個分頁只讀一次（讀試算表最花時間）
+var CACHE = {};
+function rows(name) { return CACHE[name] || (CACHE[name] = sheet(name).getDataRange().getValues()); }
 function sheet(name) { return SpreadsheetApp.getActive().getSheetByName(name); }
 function clean(s) { return String(s || '').replace(/[^\w-]/g, '').slice(0, 64); }
 function settings() { var o = {}; rows('設定').forEach(function (r) { o[r[0]] = r[1]; }); return o; }
@@ -169,8 +193,8 @@ function result(r) { // 場次列 → 玩家看到的結果
   return { key: k, name: k === '-' ? wish(s, r[2]) : n, code: String(r[5]), grand: /^grand/.test(k), base: k === String(s['保底獎代號'] || '').trim() };
 }
 
-function start(p) {
-  var s = settings(), dev = clean(p.device);
+function start(p, s) {
+  var dev = clean(p.device);
   if (!dev) return { ok: false, reason: 'device' };
   var d0 = day(s); if (d0.status !== 'open') return { ok: false, reason: d0.status === 'off' ? 'closed' : d0.status, from: d0.from, to: d0.to };
   var who = 'D:' + dev;
@@ -195,8 +219,9 @@ function start(p) {
   return out;
 }
 
-function spin(p) {
-  var s = settings(), sid = clean(p.sid), all = rows('場次'), i, r = null;
+// 場次編號的參數叫 game：網址參數 sid、c 是 Google 保留字，用了會被直接退回
+function spin(p, s) {
+  var sid = clean(p.game), all = rows('場次'), i, r = null;
   for (i = 1; i < all.length; i++) if (sid && all[i][0] === sid) { r = all[i]; break; }
   if (!r) return { ok: false, reason: 'session' };
   if (r[4]) return { ok: true, result: result(r) };            // 重送：回傳原結果，不重抽

@@ -348,7 +348,9 @@ const hope=()=>{const o=open(),q=openQ().length,d=S.digs+(S.digs?0:earn());if(!k
 // 答對後的獎勵：b 是答對前累積送出的鏟子數
 const bonus=b=>{const t=tally(),m=t.more-b;S.digs+=m;return{run:t.run,up:m}};
 // JSONP 呼叫後台
-let jn=0;const api=o=>new Promise((ok,no)=>{const cb='tj'+Date.now()+(jn++),s=document.createElement('script'),end=(f,v)=>{clearTimeout(t);s.remove();window[cb]=()=>{};f(v)},t=setTimeout(()=>end(no),20000);window[cb]=v=>end(ok,v);s.onerror=()=>end(no);s.src=PRIZE_API+'?'+new URLSearchParams({...o,callback:cb});document.head.append(s)});
+let jn=0;const jsonp=o=>new Promise((ok,no)=>{const cb='tj'+Date.now()+(jn++),s=document.createElement('script'),end=(f,v)=>{clearTimeout(t);s.remove();window[cb]=()=>{};f(v)},t=setTimeout(()=>end(no),45000);window[cb]=v=>end(ok,v);s.onerror=()=>end(no);s.src=PRIZE_API+'?'+new URLSearchParams({...o,callback:cb});document.head.append(s)});
+// 人多排隊時，後台會回「忙線」：自動等一下再試，最多 3 次
+const api=async(o,n=0)=>{const r=await jsonp(o);if(r?.reason!='busy'||n>2)return r;await new Promise(f=>setTimeout(f,800+Math.random()*1700));return api(o,n+1)};
 /* 音效 */
 // 揭曉音效：大獎＝鼓聲、掌聲、歡呼；一般獎＝鼓聲、掌聲；沒中獎＝一聲輕嘆。全部即時合成
 let mg;const nz=(c,d,f)=>{const n=Math.ceil(d*c.sampleRate),b=c.createBuffer(2,n,c.sampleRate);for(let h=0;h<2;h++)f(b.getChannelData(h),n,c.sampleRate);return b};
@@ -456,7 +458,7 @@ const board=()=>{const o=INFO,d=(s='')=>s.slice(5).replace('-','/');if(!o||o.sta
  return`<div id="board"><p class="${o.status=='over'?'dim':'day'}">${PRIZE_API?st.replace(/。(.+)/,'。<span>$1</span>'):'活動日期另行公布'}</p>${TBD}${g?`<p class="big"><small>${PRIZE_API?'今日':''}最大獎</small><b>${esc(g.name)}</b><small>${!PRIZE_API?'每日限 1 名':g.out?`${g.time} 已送出，兌獎碼 ${esc(g.code)}`:o.status=='late'||o.status=='over'?'今天沒有送出':'限 1 名，還沒送出'}</small></p>`:''}${o.status=='before'||o.status=='over'?'':`<table><tr><th>${PRIZE_API?'今日':'每日'}限量</th><th>份數</th>${PRIZE_API?'<th>剩餘</th>':''}</tr>${o.prizes.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.limit}</td>${PRIZE_API?`<td>${x.left||'發完'}</td>`:''}</tr>`).join('')}</table>`}${past?`<ul>${past}</ul>`:''}<button type="button" class="q sb">贊助單位</button></div>`};
 async function news(){if(!PRIZE_API)return;try{const r=await api({action:'info'});if(r.ok){INFO=r;if(S.mode=='intro'&&!net){const t=$('ticket')?.value;ui();if(t){$('tk').hidden=false;$('ticket').value=t}}}}catch{}}
 const film=n=>n?`<img src="${src('h-'+n+'.webp')}" alt="">`:''; // 沒有合適歷史插畫的題目留空，不配圖
-const WHY={closed:'活動目前沒有開放。',before:'活動還沒開始。',early:'今天還沒到開放時間。',late:'今天的活動已經結束，明天再來。',over:'活動已經結束，謝謝你。',ticket:'入場碼不正確，或已被別人使用。',empty:'獎品已經發完，活動提前結束，謝謝你。',limit:'你今天的扭蛋次數已經用完，明天再來。',fast:'完成得太快，請稍等一會再試。',unqualified:'後台核對後，線索未達 6 項，不能扭蛋。',session:'找不到這一局的紀錄，請重新開局。',busy:'現在人太多，請再試一次。'};
+const WHY={closed:'活動目前沒有開放。',before:'活動還沒開始。',early:'今天還沒到開放時間。',late:'今天的活動已經結束，明天再來。',over:'活動已經結束，謝謝你。',ticket:'入場碼不正確，或已被別人使用。',empty:'獎品已經發完，活動提前結束，謝謝你。',limit:'你今天的扭蛋次數已經用完，明天再來。',fast:'完成得太快，請稍等一會再試。',unqualified:'後台核對後，線索未達 5 張或沒有解開關鍵題，不能扭蛋。',session:'找不到這一局的紀錄，請重新開局。',busy:'現在人太多，請再試一次。'};
 // 得獎頁：獎品券圖片、登記表單、存到手機。電話不存在手機裡，也不印在券上
 const F={name:'',unit:'',phone:'',app:false,err:'',wait:false,edit:false};
 // 公測版的示範序號：TEST 加 4 碼英數字，一定同時有數字和英文，不用易混淆的 0 O 1 I L。正式版的序號（兌獎碼）由後台產生
@@ -809,7 +811,7 @@ document.fonts?.ready.then(kick);
 async function spin(){
  if(busy||A.ph!='idle'||!S.coin)return;busy=true;S.msg='';A.ph='wait';ui();
  const stop=m=>{busy=false;A.ph='idle';A.sum=0;S.msg=m;keep();ui()};
- let r;try{const w=new Promise(f=>setTimeout(f,calm?200:500));if(S.sid)r=await api({action:'spin',sid:S.sid,log:S.log.join('_')});else{let x=Math.random()*100,k=S.prizes.find(p=>p.key==S.base),big=S.grand&&Math.random()<.05;for(const p of S.prizes){if(p.key==S.base)continue;x-=p.p;if(x<0){k=p;break}}r={ok:true,result:big?{key:S.grand.key,name:S.grand.name,code:'',grand:true}:k?{key:k.key,name:k.name,code:'',base:k.key==S.base}:{key:'-',name:S.wishes[S.seed%S.wishes.length],code:''}}}await w}
+ let r;try{const w=new Promise(f=>setTimeout(f,calm?200:500));if(S.sid)r=await api({action:'spin',game:S.sid,log:S.log.join('_')});else{let x=Math.random()*100,k=S.prizes.find(p=>p.key==S.base),big=S.grand&&Math.random()<.05;for(const p of S.prizes){if(p.key==S.base)continue;x-=p.p;if(x<0){k=p;break}}r={ok:true,result:big?{key:S.grand.key,name:S.grand.name,code:'',grand:true}:k?{key:k.key,name:k.name,code:'',base:k.key==S.base}:{key:'-',name:S.wishes[S.seed%S.wishes.length],code:''}}}await w}
  catch{return stop('連線中斷。再轉一次就好，同一局不會重複抽，也不會改變結果。')}
  if(!r.ok)return stop(WHY[r.reason]||'後台出了問題，請再轉一次。');
  busy=false;S.res=r.result;keep();if(S.mode!='spin')return;
