@@ -4,6 +4,7 @@ R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'); G='map' in s
 s=open(R+('/yi-dian-map.html' if G else '/yi-dian.html'),encoding='utf8').read(); T={'webp':'image/webp','mp4':'video/mp4','svg':'image/svg+xml'}
 u={f:f"data:{T[f.split('.')[-1]]};base64,"+base64.b64encode(open(D+f,'rb').read()).decode() for f in os.listdir(D) if not(G and f.endswith('.mp4'))}
 beta="const PRIZE_API='';" in s # 公測版只附 30 秒影片
+if G and 'full' in sys.argv: u['lena.mp4']='data:video/mp4;base64,'+base64.b64encode(open(D+'lena.mp4','rb').read()).decode()
 if G and beta and 'full' in sys.argv: u.update({f:'data:video/mp4;base64,'+base64.b64encode(open(D+f,'rb').read()).decode() for f in('history-30.mp4','suite-30.mp4')})
 elif G and 'full' in sys.argv: u['mv.mp4']='data:video/mp4;base64,'+base64.b64encode(open(os.environ['MV'],'rb').read()).decode() # MV 指向壓縮過的影片
 if not G: s=s.replace('src="media/yidian/bg10.webp"',f'src="{u["bg10.webp"]}"').replace('src="media/yidian/fly.mp4"',f'src="{u.pop("fly.mp4")}"')
