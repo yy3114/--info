@@ -1,4 +1,4 @@
-"""順流扭蛋機 logo：python logo.py <MochiyPopOne-Regular.ttf> <media_dir> <shapes.json>
+"""扭轉尿勢扭蛋機 logo：python logo.py <MochiyPopOne-Regular.ttf> <media_dir> <shapes.json>
 輸出 logo.svg（橫式）、logo-white.svg（深色底用）、logo-mark.svg（圖形），以及給 map.py 做立體招牌的形狀。字型 Mochiy Pop One（SIL OFL 1.1）已轉外框"""
 import sys, json, math
 from fontTools.ttLib import TTFont
@@ -32,11 +32,10 @@ def drop(x, y, r, rot):   # 水滴：尖端朝上，rot 為傾斜角
 def circle(x, y, r): return Point(x, y).buffer(r, 64)
 # 字標
 word, drops, x = [], [], 0
-for ch, z, dy, rot in (('順', 1.12, .02, 2), ('流', 1.12, .05, 0), ('扭', 1, .035, -2), ('蛋', 1, -.01, 1), ('機', 1, -.03, -2)):
+for ch, z, dy, rot in (('扭', 1.1, .02, -2), ('轉', 1.1, .045, 1), ('尿', 1.14, .05, 0), ('勢', 1.1, .03, 1), ('扭', 1, .01, -2), ('蛋', 1, -.01, 1), ('機', 1, -.03, -2)):
     g = glyph(ch); parts = list(g.geoms) if isinstance(g, MultiPolygon) else [g]; dr = []
-    if ch == '流':   # 三點水改成水滴
-        w = sorted([p for p in parts if p.centroid.x < .3 and p.bounds[2] < .42], key=lambda p: -p.centroid.y); parts = [p for p in parts if p not in w]; assert len(w) == 3, len(w)
-        dr = [drop(p.centroid.x + dx, p.centroid.y - .025, r, a) for p, dx, r, a in zip(w, (.0, -.015, .0), (.066, .066, .082), (38, 38, -28))]
+    if ch == '尿':   # 「尸」保持字色，裡面的「水」改用水藍色
+        big = max(parts, key=lambda p: (p.bounds[2] - p.bounds[0]) * (p.bounds[3] - p.bounds[1])); dr = [p for p in parts if p is not big]; parts = [big]; assert dr
     x0, y0, x1, y1 = unary_union(parts + dr).bounds
     T = lambda p: A.translate(A.rotate(A.scale(p, z, z, origin=(x0, .38)), rot, origin=((x0 + x1) / 2, .38)), x - x0, dy - .38)
     word += [T(p) for p in parts]; drops += [T(p) for p in dr]; x += (x1 - x0) * z + .065
@@ -66,9 +65,9 @@ def full(dark):
     k = 200; H = 420; ox = 20 + 180; mk = msvg(ox, H / 2, 180, dark); wx = ox + 180 + 50; wy = H / 2 - 20; s = 250 
     a = (word, C['cream'] if dark else C['navy']), (drops, C['aqua'] if dark else C['teal']), (S1, C['aqua'] if dark else C['teal']), (S2, C['teal'] if dark else C['aqua'])
     w = wx + W * s + 24
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {H}" role="img" aria-label="順流扭蛋機">{mk}' + ''.join(f'<path fill="{c}" fill-rule="evenodd" d="{path(g.simplify(.0015), wx, wy, s)}"/>' for g, c in a) + '</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {H}" role="img" aria-label="扭轉尿勢扭蛋機">{mk}' + ''.join(f'<path fill="{c}" fill-rule="evenodd" d="{path(g.simplify(.0015), wx, wy, s)}"/>' for g, c in a) + '</svg>'
 open(D + '/logo.svg', 'w').write(full(False)); open(D + '/logo-white.svg', 'w').write(full(True))
-open(D + '/logo-mark.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="順流扭蛋機">{msvg(200, 200, 190, False)}</svg>')
+open(D + '/logo-mark.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="扭轉尿勢扭蛋機">{msvg(200, 200, 190, False)}</svg>')
 def poly(g): return [[list(map(list, list(c.coords)[:-1])) for c in [p.exterior, *p.interiors]] for p in (g.geoms if hasattr(g, 'geoms') else [g]) if not p.is_empty]
 json.dump({'W': W, 'word': poly(word.buffer(-.014).simplify(.003).buffer(0)), 'drops': poly(drops.simplify(.002)), 'line': poly(unary_union([word, drops]).buffer(.05, 12).simplify(.003)), **{n: poly(g.simplify(.003)) for n, g in mark.items()}}, open(J, 'w'))
 print('字寬', round(W, 2))

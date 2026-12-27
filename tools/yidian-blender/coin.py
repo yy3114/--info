@@ -142,7 +142,7 @@ def ring(s,size,r,step,mid,back,m=letter):
 def dots(r,degs,back,size=.017):
     for d in degs:
         a=math.radians(d); bpy.ops.mesh.primitive_uv_sphere_add(radius=size,segments=20,ring_count=12,location=(r*math.cos(a),r*math.sin(a),-.05 if back else .05)); o=bpy.context.object; o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); o.data.materials.append(gold); o.parent=root
-ring('順流扭蛋機',.165,.775,19,90,False); ring(TH[5],.135 if K=='flow' else .165,.775,15.5 if K=='flow' else 19,-90,False); dots(.775,[*range(142,220,11),*range(-39,41,11)],False)
+ring('扭轉尿勢扭蛋機',.16,.775,15.5,90,False); ring(TH[5],.135 if K=='flow' else .165,.775,15.5 if K=='flow' else 19,-90,False); dots(.775,[*range(142,220,11),*range(-39,41,11)],False)
 # 背面：放射光芒＋大字＋水波
 puck(R,.045,.016,field,True)
 rays=[Polygon([(.30*math.cos(a-.02),.30*math.sin(a-.02)),(.61*math.cos(a-.045),.61*math.sin(a-.045)),(.61*math.cos(a+.045),.61*math.sin(a+.045)),(.30*math.cos(a+.02),.30*math.sin(a+.02))]) for a in[2*math.pi*i/36 for i in range(36)]]
