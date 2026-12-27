@@ -502,8 +502,8 @@ const SALL=`尿路順流股份有限公司 攝護腺隧道拓寬工程處 南區
 護國腎山國家隊 睪試院 衛腎福利部 高速尿路局 尿路水利署 睪雄市政府 下硬區公所
 攝護縣政府 抬男市政府 腫瘤違建拆除大隊 保泌總隊 國家輸尿安全調查委員會 國家輸精安全調查委員會 精子能委員會（精能會）
 性能安全委員會（性安會） 精流監督管理委員會（精管會） 促進排尿正義委員會（促尿會） 國家尿權委員會 提早退役雄兵輔導委員會 海綿體交流基金會（海基會） 中央助舉委員會（中舉會）
-排尿主計總處 水柱保持署 中央尿害應變中心 交通部尿道局`.split(/\s+/),SPON=[0,38,11,24,49,4,12,17,27,26,25,7,36,46,2,22,32,9,33,29,31,15,45,8,39,40,21,47,20,28,5,52,43,41,10,34,42,51,48,37,35,1,18,16,6,50,14,44,23,19,3,13,30].map(i=>SALL[i]).filter(n=>SPICY||!/[睪勃精性硬]|誤射|助舉|雄兵|抬男|海綿體/.test(n));
-// logo 在 spon.webp：8 欄 7 列，每格 200px，順序同 SALL（由 sponsors.py 產生）。SPON 是顯示順序：第一位固定，其餘依注音符號
+排尿主計總處 水柱保持署 中央尿害應變中心 交通部尿道局`.split(/\s+/),SPON=[38,11,24,49,4,12,17,27,26,25,7,36,46,2,22,32,9,33,29,31,15,45,8,39,40,21,47,20,28,5,52,43,41,10,34,42,51,48,37,35,1,18,16,6,50,14,44,23,19,3,13,30].map(i=>SALL[i]).filter(n=>SPICY||!/[睪勃精性硬]|誤射|助舉|雄兵|抬男|海綿體/.test(n));
+// logo 在 spon.webp：8 欄 7 列，每格 200px，順序同 SALL（由 sponsors.py 產生）。SPON 是顯示順序，依注音符號；主辦單位（第 0 個）不列入
 // 公測版（PRIZE_API 空白）不公布贊助單位，一律顯示「？」；接上後台的正式版才揭曉
 const lgo=n=>{if(!PRIZE_API)return'<i class="lg qm">？</i>';const i=SALL.indexOf(n);return`<i class="lg" style="background-image:url(${src('spon.webp')});background-position:${i%8/7*100}% ${(i>>3)/6*100}%"></i>`};
 const FIC='<p class="fic"><b>贊助單位為趣味虛構</b></p>';
@@ -659,7 +659,9 @@ function autoTurn(){if(A.ph!='idle'||need()||A.kd)return;A.sum=0;A.tk=0;A.kd={au
 $('cs').onclick=()=>coin();$('tr').onclick=()=>pop();
 // 每格經過時間以上一格的時間戳計算；只有閒置一陣子後重新開始才用現在時間，避免時間差變負數讓動畫倒退卡住
 function kick(){if(!gr&&!$('gacha').hidden){const t=performance.now();if(t-gl>100)gl=t;gr=requestAnimationFrame(loop)}}
-function loop(n){gr=0;if($('gacha').hidden)return;const d=Math.max(0,Math.min(.034,(n-gl)/1000));gl=n;A.t+=d;
+// 舊手機畫不動時自動降低扭蛋機解析度（1.5 → 1 → 0.75），動作才順
+let QS=1.5,qn=0,qt=0;
+function loop(n){gr=0;if($('gacha').hidden)return;const w=n-gl;if(w>0&&w<400){qt+=w;if(++qn==20){if(qt/qn>34&&QS>.75){QS=QS>1?1:.75;gc.width=800*QS;gc.height=1000*QS}qn=qt=0}}const d=Math.max(0,Math.min(.034,(n-gl)/1000));gl=n;A.t+=d;
  if(!A.b.length){fill();A.last=A.t}
  const s=Math.max(1,Math.round(d*180));if(S.coin||A.t-A.last<4||S.mode!='spin')for(let i=0;i<s;i++)step(d/s);
  if(!img.coin)A.wt=(A.wt||0)+d;if(!S.coin&&A.ph=='idle'&&(img.coin||A.wt>3)){if(!A.td)A.tw+=((A.cn?16:A.tq<.7?15:1.5*(A.tw<0?-1:1))-A.tw)*Math.min(1,d*(A.cn?6:A.tq<.7?9:3));const T=6.2832;if(!calm&&A.tq==1&&!A.cn&&!A.td&&(A.au||Math.abs(A.tw)<4)){if(!A.au){A.au=1;A.tc=0;A.y0=A.ta;A.y1=(Math.ceil(A.ta/T)+1)*T;A.tp=0}A.tc+=d;const sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};A.ta=A.y0+(A.y1-A.y0)*sm(A.tc/3);A.tp=2*T*sm((A.tc-3.4)/3);A.tw=1.5;if(A.tc>6.8){A.ta=A.y0=0;A.y1=2*T;A.tp=A.tc=0}}
@@ -708,7 +710,7 @@ function token(){
  const sp=Math.abs(Math.cos(A.ta-.25))**24*al*e;if(sp>.03&&!calm){g2.translate(-w*.27,-w*.29);g2.rotate(A.t*.5);g2.globalAlpha=sp;g2.fillStyle='#fffbe6';for(let i=0;i<4;i++){g2.rotate(Math.PI/2);g2.beginPath();g2.moveTo(-5,0);g2.lineTo(0,-w*.17*sp);g2.lineTo(5,0);g2.fill()}}
  g2.restore();if(f){const r=130*f;const v=g2.createRadialGradient(394,838,0,394,838,20+r);v.addColorStop(0,'#fff6cc');v.addColorStop(1,'#ffb02000');g2.globalAlpha=1-f;g2.fillStyle=v;g2.fillRect(200,640,400,360)}g2.restore()}
 function paint(){
- g2.setTransform(1.5,0,0,1.5,0,0);g2.clearRect(0,0,800,1000);g2.save();
+ g2.setTransform(QS,0,0,QS,0,0);g2.clearRect(0,0,800,1000);g2.save();
  if(!calm&&A.ox){g2.translate(400+A.ox*.55,1000);g2.rotate(A.ox*.0009);g2.translate(-400,-1000)}
  if(A.sh&&!calm){const p=A.sh*A.sh;g2.translate(400+Math.sin(A.t*46)*26*p,1000);g2.rotate(Math.sin(A.t*41)*.045*p);g2.translate(-400,-1000)}
  const rv=stage()?ease(Math.max(0,A.rv)):1;if(rv<1){g2.translate(400,1000);g2.scale(.86+.14*rv,.86+.14*rv);g2.translate(-400,-1000+(1-rv)*90)}
@@ -817,7 +819,7 @@ M.onkeydown=e=>{if(e.target!=M)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0]
 let was='intro',wasY=0;
 $('card').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)return goto(+b.dataset.k);if(b.dataset.r){const r=+b.dataset.r;peek=peek==r?-1:r;$('alb').outerHTML=album();$('alb').querySelector(`[data-r="${r}"]`).focus({preventScroll:true});return}if(b.dataset.o)return answer(+b.dataset.o);
  switch(b.id){case'go':go();break;case'lf':left();break;case'dig':dig();break;case'tip':tip();break;case'cmp':compass();break;case'nx':next();break;case'go6':unlock();break;case'big':big();break;case'cls':unbig();break;case'rep':{const v=$('fm').querySelector('video');v.currentTime=0;v.play().catch(()=>{});break}case'mv':case'vid':mv=b.id=='mv';S.fw=was=S.mode;wasY=scrollY;S.mode='film';ui();$('fm').scrollIntoView({block:'center'});break;case'back':unbig();S.mode=was;ui();scrollTo(0,wasY);break;case'sav':FX.save();saveTicket();break;case'edt':Object.assign(F,{name:S.who.name,unit:S.who.unit,phone:'',err:'',edit:true});ui();$('fn')?.focus();break;case'stay':$('lv').hidden=true;$('again').hidden=false;$('fn').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});$('fn').focus({preventScroll:true});break;case'again':if(askLeave())break;case'gone':wipe();S=fresh();G=[];Z=1;keep();ui();view();news()}};
-const wipe=()=>Object.assign(F,{name:'',unit:'',phone:'',err:'',wait:false,edit:false});
+const wipe=()=>Object.assign(F,{name:'',unit:'',phone:'',app:false,err:'',wait:false,edit:false});
 $('card').addEventListener('input',e=>{if(e.target.form?.id=='cf')F[e.target.name]=e.target.type=='checkbox'?e.target.checked:e.target.value});$('card').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='cf')register()});
 // 中獎但還沒登記：離開前先提醒
 const askLeave=()=>{if(S.mode!='win'||S.res.key=='-'||!locked()||!$('lv'))return false;$('again').hidden=true;$('lv').hidden=false;$('lv').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});$('stay').focus({preventScroll:true});return true};
