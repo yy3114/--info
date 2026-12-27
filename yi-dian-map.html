@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台江藏寶圖</title>
 <meta name="claude:search" content="台南台江的藏寶圖解謎抽獎遊戲。每局隨機抽出八張線索，有地點謎語、方位推理，以及台江內海、曾文溪改道與山海圳綠道的趣味猜一猜。玩家在可縮放的手繪羊皮紙地圖上開挖，挖過的地方變成彩色立體地圖。完成六張線索就能玩一次扭蛋機，過關拿代幣，可以搖晃機器、轉旋鈕，可能抽中獎品，也可能收到新年祝福。附歷史短片與寶物圖鑑。">
+<link rel="preload" as="image" type="image/webp" href="media/tmap/lena.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" type="image/svg+xml" href="media/tmap/logo-mark.svg">
@@ -383,7 +384,7 @@ const LINES=[[1,'大家好，我是 Lena！'],[2.6,'羊年快樂，新春如意�
 let LN=null;
 function lena(){
  if(LN)return LN.el;const el=document.createElement('div'),on=!window.EMBED||!!EMBED['lena.mp4'];el.id='lena';
- el.innerHTML=`<div id="lnh"><p id="lnb" aria-live="off">${HI}</p>${on?'<button type="button" id="lnp">聽我說</button>':''}</div><img src="${src('lena.webp')}" alt="主持人 Lena 戴羊角頭飾、圍紅圍巾，拿著金幣揮手">`;
+ el.innerHTML=`<div id="lnh"><p id="lnb" aria-live="off">${HI}</p>${on?'<button type="button" id="lnp">聽我說</button>':''}</div><img src="${src('lena.webp')}" fetchpriority="high" alt="主持人 Lena 戴羊角頭飾、圍紅圍巾，拿著金幣揮手">`;
  const box=document.createElement('dialog');box.id='lnx';box.setAttribute('aria-label','主持人 Lena');box.innerHTML=`<div id="lnf"><img src="${src('lena.webp')}" alt=""></div><p id="lnc"></p><button type="button" id="lns">跳過</button>`;document.body.append(box);
  const q=i=>el.querySelector(i),z=i=>box.querySelector(i),fig=z('#lnf'),pic=z('img'),cap=z('#lnc'),bub=q('#lnb'),btn=q('#lnp');let v=null,gl=null,cv=null,run=0,t0=0;
  const say=t=>{cap.hidden=!t;if(cap.textContent!=t)cap.textContent=t},size=()=>box.style.setProperty('--h',box.clientHeight+'px');addEventListener('resize',size);
@@ -398,15 +399,17 @@ function lena(){
    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(p,'a'),2,gl.FLOAT,false,0,0);
    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[k,x]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,x);fig.append(cv)}catch{gl=null;cv?.remove();cv=null}};
  const tick=()=>{if(!run)return;if(!el.isConnected||S.mode!='intro')return stop();
-  const t=v.currentTime,d=v.duration||15,l=LINES.filter(x=>x[0]<=t).pop();if(l)say(l[1]);
+  const t=v.currentTime,d=v.duration||15,l=LINES.filter(x=>x[0]<=t).pop();if(l||t)say(l?l[1]:'');
   if(gl&&v.readyState>1&&t>0)try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);cv.style.display='';pic.style.visibility='hidden'}catch{gl=null;cv.remove();cv=null}
   // 影片結束時人還有一半在畫面裡：先把畫面貼齊螢幕右緣，再把剩下的部分帶出去
   if(gl){const gap=Math.max(0,(box.clientWidth-fig.offsetWidth)/2+fig.offsetWidth*.02),a=Math.max(0,Math.min(1,(t-13.7)/.9));let x=gap*a*a*(3-2*a);if(v.ended){t0||=performance.now();const b=(performance.now()-t0)/420;x=gap+Math.min(1,b)*fig.offsetWidth;if(b>1.5)return stop()}fig.style.transform=x?`translateX(${x}px)`:''}else if(v.ended)return stop();
   requestAnimationFrame(tick)};
- const play=()=>{if(run)return;if(!v)setup();run=1;t0=0;say('');box.showModal();size();v.muted=!snd;try{v.currentTime=0}catch{}v.play().then(()=>{if(run)requestAnimationFrame(tick);else v.pause()}).catch(()=>{if(run)stop('現在不能播放，請再按一次。')})};
- if(btn){btn.onclick=e=>{e.stopPropagation();play()};for(const n of['pointerdown','pointerup','keydown'])btn.addEventListener(n,e=>e.stopPropagation())}LN={el,stop,mute:()=>{if(v)v.muted=!snd},on:()=>run};return el}
+ const play=()=>{if(run)return;if(!v)setup();run=1;t0=0;say('');box.showModal();size();setTimeout(()=>{if(run&&!v.currentTime)say('準備中…')},500);v.muted=!snd;try{v.currentTime=0}catch{}v.play().then(()=>{if(run)requestAnimationFrame(tick);else v.pause()}).catch(()=>{if(run)stop('現在不能播放，請再按一次。')})};
+ if(btn){btn.onclick=e=>{e.stopPropagation();play()};for(const n of['pointerdown','pointerup','keydown'])btn.addEventListener(n,e=>e.stopPropagation())}// 首頁載完後先在背景準備影片，按下就能馬上開口；省流量模式不預載
+ const warm=()=>setTimeout(()=>{if(!v&&S.mode=='intro'&&!window.EMBED&&!navigator.connection?.saveData)setup()},400);if(btn)document.readyState=='complete'?warm():addEventListener('load',warm);
+ LN={el,stop,mute:()=>{if(v)v.muted=!snd},on:()=>run};return el}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&LN?.on())LN.stop()});
-const films=()=>{const card=(m,b,t)=>{const out=window.EMBED&&!EMBED[clip(m)]&&(m||!EMBED['mv.mp4']);if(out&&!m)return'';const[a,z]=out?[`<a class="cov" id="mvl" target="_blank" rel="noopener" href="https://yy3114.github.io/--info/media/tmap/${clip(m)}">`,'</a>']:[`<button type="button" id="${m?'mv':'vid'}" class="cov">`,'</button>'];return`${a}<span class="pic"><img src="${src(m?'suite.webp':'film.webp')}" alt=""><span class="ply"></span></span><b>${b}</b><small>${t}${out?'，需要連網':''}</small>${z}`};return`<div id="fms"><p>影片：海，曾經在這裡</p><div>${card(false,'歷史短片',PRIZE_API?'2 分 32 秒':'試看 30 秒')}${card(true,'交響合唱組曲 MV',PRIZE_API?'21 分 13 秒，約 30 MB':'試看 30 秒')}</div></div>`};
+const films=()=>{const card=(m,b,t)=>{const out=window.EMBED&&!EMBED[clip(m)]&&(m||!EMBED['mv.mp4']);if(out&&!m)return'';const[a,z]=out?[`<a class="cov" id="mvl" target="_blank" rel="noopener" href="https://yy3114.github.io/--info/media/tmap/${clip(m)}">`,'</a>']:[`<button type="button" id="${m?'mv':'vid'}" class="cov">`,'</button>'];return`${a}<span class="pic"><img src="${src(m?'suite.webp':'film.webp')}" fetchpriority="low" alt=""><span class="ply"></span></span><b>${b}</b><small>${t}${out?'，需要連網':''}</small>${z}`};return`<div id="fms"><p>影片：海，曾經在這裡</p><div>${card(false,'歷史短片',PRIZE_API?'2 分 32 秒':'試看 30 秒')}${card(true,'交響合唱組曲 MV',PRIZE_API?'21 分 13 秒，約 30 MB':'試看 30 秒')}</div></div>`};
 let peek=-1;const album=()=>{const n=Object.keys(got).length,p=P[peek],own=P.map((_,i)=>i).filter(i=>PRIZE_API||i==24||LP[i]!=null||got[i]);return`<div id="alb"><h3>寶物圖鑑 <span>${n}／${own.length}</span></h3><div id="album">${own.map(i=>[P[i],i]).map(([x,i])=>`<button type="button" data-r="${i}" aria-pressed="${i==peek}" aria-label="${got[i]?x[0]:'未發現的寶物'}">${relic(i,got[i]?'got':'no')}</button>`).join('')}</div><p class="dim" id="pk">${!p?(n?'點一下寶物看介紹。':'答對地點謎語或方位推理，就能挖到寶物。'):got[peek]?`<b>${p[0]}</b>${p[1]?`（${p[1]}）`:''}。${p[3]||'內海還在的時候，商船帶來各地的錢幣。'}`:'還沒發現，繼續找線索。'}</p></div>`};
 const odds=()=>{const s=S.prizes.reduce((a,x)=>a+x.p,0),f=x=>+x.toFixed(2)+'%',l=x=>x.left==null?'':x.out?'發完':x.left,g=S.grand;return`<table><tr><th>獎項</th><th>機率</th><th>${PRIZE_API?'今日剩':'每日份數'}</th></tr>${g?`<tr class="top"><td>${esc(g.name)}<br><small>${TOP}</small></td><td>限時釋出</td><td>${g.out?'已送出':1}</td></tr>`:''}${S.prizes.map(x=>`<tr><td>${esc(x.name)}${x.key==S.base?'（保底獎）':''}</td><td>${f(x.p)}</td><td>${l(x)}</td></tr>`).join('')}${S.base?'':`<tr><td>銘謝惠顧或祝福語</td><td>${f(100-s)}</td><td></td></tr>`}</table><button type="button" class="q sb">贊助單位</button>`};
 // 首頁公告：今日最大獎與今日限量。公測時用示範資料
