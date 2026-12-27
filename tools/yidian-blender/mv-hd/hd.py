@@ -6,8 +6,8 @@ def probe(f):
     j=json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','json',f]))['streams'][0];return j['width'],j['height']
 d=[probe(f) for f in src];W,H=max(d,key=lambda x:x[1]);print('來源解析度',d,'→ 輸出',W,H)
 K=H/480;Z=2
-def line(im,t,size,gap,cy,col):
-    s=size*K;g=gap*K;f=ImageFont.truetype('f.ttf',round(s*Z));D=ImageDraw.Draw(im);x=W/2-(len(t)*s+(len(t)-1)*g)/2
+def line(im,t,size,gap,cy,col,right=0):
+    s=size*K;g=gap*K;f=ImageFont.truetype('f.ttf',round(s*Z));D=ImageDraw.Draw(im);w=len(t)*s+(len(t)-1)*g;x=W-right*K-w if right else W/2-w/2
     for c in t: D.text((x*Z,(cy*K+s*.38)*Z),c,font=f,fill=col,anchor='ls');x+=s+g
 def card(fn,rows):
     im=Image.new('RGBA',(W*Z,H*Z),(255,250,235,0))
@@ -17,7 +17,8 @@ def card(fn,rows):
     sh=Image.new('RGBA',im.size,(0,0,0,0));sh.putalpha(ImageChops.lighter(k,k2).point(lambda v:int(v*.8)));sh.alpha_composite(im);sh.save(fn)
 G=(246,214,140,255);T=(252,249,236,255)
 card('k0.png',[('交響合唱組曲',27,12,166,G)])
-for i,(a,b,y) in enumerate((('第一樂章','海之初生',134),('第二樂章','千帆入港',128),('第三樂章','大河改道',134),('第四樂章','海，曾經在這裡',52)),1): card(f'k{i}.png',[(a,24,12,y,G),(b,50,9,y+54,T)])
+# 樂章結束：右下角小字，只有樂章名稱
+for i,t in enumerate(('海之初生','千帆入港','大河改道','海，曾經在這裡'),1): card(f'k{i}.png',[(t,24,5,446-24*.38,T,34)])
 tm=[(2.2,10.3),(289.6,297.8),(547.2,555.4),(870.6,879),(1260.4,1271.2)]
 c=['ffmpeg','-y','-v','error','-stats']
 for f in src:c+=['-i',f]
