@@ -49,7 +49,7 @@ header button{background:none;color:inherit;min-width:44px;padding:4px 10px;font
 a.cov{text-decoration:none}
 .find .rel{animation:pop .7s cubic-bezier(.2,1.7,.4,1)}@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
 .dim{color:var(--dim);font-size:15px}
-#cf small.must{color:var(--red)}#cf .kp{margin:0;padding:10px 12px;border-radius:6px;background:#fffdf4;line-height:1.45}#cf label.ck{grid-template-columns:28px 1fr;gap:10px;align-items:center;min-height:46px;line-height:1.4;cursor:pointer}#cf label.ck input{width:26px;height:26px;min-height:0;margin:0;padding:0;accent-color:var(--red)}
+#sdb .fic{color:var(--red)}#cf small.must{color:var(--red)}#cf .kp{margin:0;padding:10px 12px;border-radius:6px;background:#fffdf4;line-height:1.45}#cf label.ck{grid-template-columns:28px 1fr;gap:10px;align-items:center;min-height:46px;line-height:1.4;cursor:pointer}#cf label.ck input{width:26px;height:26px;min-height:0;margin:0;padding:0;accent-color:var(--red)}
 #big svg{margin-right:8px}
 #lv{display:grid;gap:10px;padding:14px;border-radius:8px;background:#fff6dc;box-shadow:inset 0 0 0 2.5px var(--red)}#lv[hidden],#again[hidden]{display:none}
 #ld,#sd{width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;border:0;border-radius:6px;padding:18px;background:var(--paper);color:var(--ink);box-shadow:0 18px 60px #000b}#ld::backdrop,#sd::backdrop{background:#000a}
@@ -506,7 +506,8 @@ const SALL=`尿路順流股份有限公司 攝護腺隧道拓寬工程處 南區
 // logo 在 spon.webp：8 欄 7 列，每格 200px，順序同 SALL（由 sponsors.py 產生）。SPON 是顯示順序：第一位固定，其餘依注音符號
 // 公測版（PRIZE_API 空白）不公布贊助單位，一律顯示「？」；接上後台的正式版才揭曉
 const lgo=n=>{if(!PRIZE_API)return'<i class="lg qm">？</i>';const i=SALL.indexOf(n);return`<i class="lg" style="background-image:url(${src('spon.webp')});background-position:${i%8/7*100}% ${(i>>3)/6*100}%"></i>`};
-const sponsors=()=>{const d=$('sd');$('sdb').innerHTML=!PRIZE_API?`<p class="by">${lgo()}<span>正式活動時揭曉</span></p>`:`<p>共 ${SPON.length} 個，每份獎品隨機搭配一個。</p><ul>${SPON.map(n=>`<li>${lgo(n)}<span>${n}</span></li>`).join('')}</ul><p class="dim">以上名稱都是諧音趣味，與任何政府機關、公司或團體無關。</p>`;if(!d.open)d.showModal();d.scrollTop=0};
+const FIC='<p class="fic"><b>贊助單位為趣味虛構</b></p>';
+const sponsors=()=>{const d=$('sd');$('sdb').innerHTML=!PRIZE_API?`<p class="by">${lgo()}<span>正式活動時揭曉</span></p>${FIC}`:`<p>共 ${SPON.length} 個，每份獎品隨機搭配一個。</p>${FIC}<ul>${SPON.map(n=>`<li>${lgo(n)}<span>${n}</span></li>`).join('')}</ul><p class="dim">以上名稱都是諧音趣味，與任何政府機關、公司或團體無關。</p>`;if(!d.open)d.showModal();d.scrollTop=0};
 const spon=()=>{if(!PRIZE_API)return'？';same();if(!SPON.includes(S.sp)){const h=LS.get('taijiang-spon')||[],o=SPON.filter(n=>!h.includes(n));S.sp=o[Math.floor(Math.random()*o.length)];LS.set('taijiang-spon',[...h,S.sp].slice(-20));keep()}return S.sp};
 // 同一張得獎單（同兌獎碼）的贊助單位、春聯與日期固定，重新進遊戲領取也不會變
 const same=()=>{const k=S.res?.code;if(!k)return;const m=LS.get('taijiang-tkt')||{},o=m[k];if(o){if(S.sp!=o.sp||S.cp!=o.cp||S.at!=o.at||S.wr!=o.wr){Object.assign(S,o);keep()}}else if(S.sp&&S.cp>=0&&S.at){m[k]={sp:S.sp,cp:S.cp,at:S.at,wr:S.wr};LS.set('taijiang-tkt',m)}};
