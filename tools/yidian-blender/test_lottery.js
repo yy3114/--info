@@ -8,12 +8,13 @@ function env(){const S={},PR={};class D extends Date{constructor(...a){a.length?
  const ss={getSheetByName:n=>S[n]?sh(n):null,insertSheet:n=>(S[n]=[],sh(n))};let u=0;
  const c=vm.createContext({console,Date:D,SpreadsheetApp:{getActive:()=>ss,flush(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){},releaseLock(){}})},Session:{getScriptTimeZone:()=>'Asia/Taipei'},Utilities:{getUuid:()=>'sid-'+(++u),formatDate:(d,z,f)=>{const t=new Date(+d+288e5).toISOString();return f=='HH:mm'?t.slice(11,16):f=='H:m'?+t.slice(11,13)+':'+ +t.slice(14,16):t.slice(0,10)}},ScriptApp:{getProjectTriggers:()=>[],deleteTrigger(){},newTrigger:n=>{const o={timeBased:()=>o,everyDays:()=>o,atHour:()=>o,create:()=>PR.trigger=n};return o}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>PR[k]??null,setProperty:(k,v)=>PR[k]=v})}});
  vm.runInContext(gs,c);c.setup();const set=(k,v)=>S['設定'].find(r=>r[0]===k)[1]=v;set('開始日期','2026-01-01');set('活動天數',9999);set('每日開始（時）',0);set('每日結束（時）',24);const days=S['每日大獎'].splice(1);return{S,c,set,PR,days,call:p=>c.route(p)}}
-const e6=(c,seed,skip=2)=>c.makeGame(seed).map((g,k)=>g.t==='q'?`q${k}.0`:`d${k}.${Math.round(g.at[0]*1e4)}.${Math.round(g.at[1]*1e4)}`).slice(0,8-skip).join('_');
+const e6=(c,seed,skip=3)=>c.makeGame(seed).map((g,k)=>g.t==='q'?`q${k}.0`:`d${k}.${Math.round(g.at[0]*1e4)}.${Math.round(g.at[1]*1e4)}`).slice(0,8-skip).join('_');
 let {S,c,set,call}=env();
 assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('活動開放',true); set('主辦單位',''); assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('主辦單位','測試');
 let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===6&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===50);
 assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed)}).reason,'fast'); clock+=9e4;
-assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,3)}).reason,'unqualified');
+assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,4)}).reason,'unqualified'); // 完成 4 張不過關，5 張（e6 預設）才過關
+assert.equal(c.RULE.need,5);
 assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,0).split('_')[0].concat('_')+Array(8).fill(e6(c,a.seed,0).split('_')[0]).join('_')}).reason,'unqualified');
 const b=call({action:'start',device:'x'}); clock+=9e4; // 同一人同時開兩局
 const r1=call({action:'spin',sid:a.sid,log:e6(c,a.seed)}); assert(r1.ok); assert.deepEqual({...call({action:'spin',sid:a.sid,log:''}).result},{...r1.result});
