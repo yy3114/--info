@@ -113,8 +113,8 @@ function route(p) {
   if (p.action === 'info') return info();
   if (p.action !== 'start' && p.action !== 'spin') return { ok: false, reason: 'unknown' };
   var s = settings();
-  // 開局只是新增一列，不必排隊；要核銷入場碼或計算保底獎庫存時才排隊。抽獎一律排隊，才不會多發
-  if (p.action === 'start' && !yes(s['需要入場碼']) && !String(s['保底獎代號'] || '').trim()) return start(p, s);
+  // 開局先讀資料、出題，只有寫入那一刻才排隊；要核銷入場碼或計算保底獎庫存時全程排隊。抽獎一律全程排隊，才不會多發
+  if (p.action === 'start' && !yes(s['需要入場碼']) && !String(s['保底獎代號'] || '').trim()) return start(p, s, true);
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return { ok: false, reason: 'busy' };
   CACHE = {}; // 排到之後一定重讀，看得到前一個人的結果
@@ -193,7 +193,7 @@ function result(r) { // 場次列 → 玩家看到的結果
   return { key: k, name: k === '-' ? wish(s, r[2]) : n, code: String(r[5]), grand: /^grand/.test(k), base: k === String(s['保底獎代號'] || '').trim() };
 }
 
-function start(p, s) {
+function start(p, s, alone) {
   var dev = clean(p.device);
   if (!dev) return { ok: false, reason: 'device' };
   var d0 = day(s); if (d0.status !== 'open') return { ok: false, reason: d0.status === 'off' ? 'closed' : d0.status, from: d0.from, to: d0.to };
@@ -215,7 +215,11 @@ function start(p, s) {
   }
   out.ok = true; out.sid = Utilities.getUuid(); 
   out.seed = pickSeed(rows('場次').slice(1).filter(function (r) { return r[1] === who; }).slice(-3).map(function (r) { return Number(r[2]); }), Math.random);
-  sheet('場次').appendRow([out.sid, who, out.seed, new Date(), '', '', '']);
+  // 多人同時寫入時，試算表偶爾會漏掉一列，所以每次寫入都要排隊
+  var lock = alone && LockService.getScriptLock();
+  if (lock && !lock.tryLock(25000)) return { ok: false, reason: 'busy' };
+  try { sheet('場次').appendRow([out.sid, who, out.seed, new Date(), '', '', '']); }
+  finally { if (lock) { SpreadsheetApp.flush(); lock.releaseLock(); } }
   return out;
 }
 
