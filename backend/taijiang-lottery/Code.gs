@@ -282,6 +282,8 @@ function judge(game, log) {
     digs++; if (digs > RULE.digs) { bad = true; return; }
     if (steps([m[3] / 1e4, (m[4] || 0) / 1e4], c.at) <= c.r) { done[m[2]] = 1; n++; }
   });
-  return { solved: n, digs: digs, ok: !bad && n >= RULE.need };
+  // 過關：完成 need 張，而且方位推理（關鍵題）必須完成
+  var key = game.every(function (c, k) { return c.t !== 'b' || done[k]; });
+  return { solved: n, digs: digs, key: key, ok: !bad && key && n >= RULE.need };
 }
 /* === 共用規則結束 === */
