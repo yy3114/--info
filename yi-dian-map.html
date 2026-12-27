@@ -75,7 +75,7 @@ a.cov{text-decoration:none}
 .bl{animation:bl 1s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.bl{animation:none;box-shadow:0 0 0 4px #ffe88f,0 0 18px 6px #ffd34dcc}}
 #gacha canvas{cursor:grab;touch-action:pan-y}#gacha{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.motto{color:var(--red);font-weight:700;text-align:center;text-wrap:balance}#sdb ul{margin:0 0 10px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px 10px;font-size:14px;line-height:1.35}#sdb li,.by{display:flex;align-items:center;gap:8px}.lg{flex:none;width:44px;height:44px;background-size:800% 700%}.by{justify-content:center;gap:12px;line-height:1.4}.by .lg{width:64px;height:64px}
+.motto{color:var(--red);font-weight:700;text-align:center;text-wrap:balance}#sdb ul{margin:0 0 10px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px 10px;font-size:14px;line-height:1.35}#sdb li,.by{display:flex;align-items:center;gap:8px}.lg{flex:none;width:44px;height:44px;background-size:800% 700%}.by{justify-content:center;gap:12px;line-height:1.4}.by .lg{width:64px;height:64px}.lg.qm{display:grid;place-items:center;border-radius:50%;background:var(--red);color:#fff3c9;font-style:normal;font-weight:700;font-size:30px;line-height:1;border:2px solid #e2b13c}
 #card .sb{margin-top:12px}
 .how{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:h}.how li{counter-increment:h;padding:4px 10px;border-left:3px solid #3b211326;color:var(--dim);font-size:16px}.how li::before{content:counter(h) '. '}.how .on{border-color:var(--red);color:var(--ink)}.how .ok{opacity:.55}
 /* 得獎：獎品券與登記 */
@@ -452,9 +452,10 @@ const SALL=`尿路順流股份有限公司 攝護腺隧道拓寬工程處 南區
 性能安全委員會（性安會） 精流監督管理委員會（精管會） 促進排尿正義委員會（促尿會） 國家尿權委員會 提早退役雄兵輔導委員會 海綿體交流基金會（海基會） 中央助舉委員會（中舉會）
 排尿主計總處 水柱保持署 中央尿害應變中心 交通部尿道局`.split(/\s+/),SPON=[0,38,11,24,49,4,12,17,27,26,25,7,36,46,2,22,32,9,33,29,31,15,45,8,39,40,21,47,20,28,5,52,43,41,10,34,42,51,48,37,35,1,18,16,6,50,14,44,23,19,3,13,30].map(i=>SALL[i]).filter(n=>SPICY||!/[睪勃精性硬]|誤射|助舉|雄兵|抬男|海綿體/.test(n));
 // logo 在 spon.webp：8 欄 7 列，每格 200px，順序同 SALL（由 sponsors.py 產生）。SPON 是顯示順序：第一位固定，其餘依注音符號
-const lgo=n=>{const i=SALL.indexOf(n);return`<i class="lg" style="background-image:url(${src('spon.webp')});background-position:${i%8/7*100}% ${(i>>3)/6*100}%"></i>`};
-const sponsors=()=>{const d=$('sd');$('sdb').innerHTML=`<p>共 ${SPON.length} 個，每份獎品隨機搭配一個。</p><ul>${SPON.map(n=>`<li>${lgo(n)}<span>${n}</span></li>`).join('')}</ul><p class="dim">以上名稱都是諧音趣味，與任何政府機關、公司或團體無關。</p>`;if(!d.open)d.showModal();d.scrollTop=0};
-const spon=()=>{same();if(!SPON.includes(S.sp)){const h=LS.get('taijiang-spon')||[],o=SPON.filter(n=>!h.includes(n));S.sp=o[Math.floor(Math.random()*o.length)];LS.set('taijiang-spon',[...h,S.sp].slice(-20));keep()}return S.sp};
+// 公測版（PRIZE_API 空白）不公布贊助單位，一律顯示「？」；接上後台的正式版才揭曉
+const lgo=n=>{if(!PRIZE_API)return'<i class="lg qm">？</i>';const i=SALL.indexOf(n);return`<i class="lg" style="background-image:url(${src('spon.webp')});background-position:${i%8/7*100}% ${(i>>3)/6*100}%"></i>`};
+const sponsors=()=>{const d=$('sd');$('sdb').innerHTML=!PRIZE_API?`<p class="by">${lgo()}<span>正式活動時揭曉</span></p>`:`<p>共 ${SPON.length} 個，每份獎品隨機搭配一個。</p><ul>${SPON.map(n=>`<li>${lgo(n)}<span>${n}</span></li>`).join('')}</ul><p class="dim">以上名稱都是諧音趣味，與任何政府機關、公司或團體無關。</p>`;if(!d.open)d.showModal();d.scrollTop=0};
+const spon=()=>{if(!PRIZE_API)return'？';same();if(!SPON.includes(S.sp)){const h=LS.get('taijiang-spon')||[],o=SPON.filter(n=>!h.includes(n));S.sp=o[Math.floor(Math.random()*o.length)];LS.set('taijiang-spon',[...h,S.sp].slice(-20));keep()}return S.sp};
 // 同一張得獎單（同兌獎碼）的贊助單位、春聯與日期固定，重新進遊戲領取也不會變
 const same=()=>{const k=S.res?.code;if(!k)return;const m=LS.get('taijiang-tkt')||{},o=m[k];if(o){if(S.sp!=o.sp||S.cp!=o.cp||S.at!=o.at){Object.assign(S,o);keep()}}else if(S.sp&&S.cp>=0&&S.at){m[k]={sp:S.sp,cp:S.cp,at:S.at};LS.set('taijiang-tkt',m)}};
 const coup=()=>{if(!PRIZE_API||!S.res?.code)return null;same();if(!(S.cp>=0)){const h=LS.get('taijiang-coup')||[],o=COUP.map((_,i)=>i).filter(i=>!h.includes(i));S.cp=o[Math.floor(Math.random()*o.length)];LS.set('taijiang-coup',[...h,S.cp].slice(-20));keep()}return COUP[S.cp].split(' ')};
@@ -481,7 +482,7 @@ function ticket(){
  if(cp){const red=(a,b,w,h)=>{const g=x.createLinearGradient(a,b,a+w,b+h);g.addColorStop(0,'#c62a1c');g.addColorStop(1,'#a01a12');x.fillStyle=g;x.fillRect(a,b,w,h);x.strokeStyle='#e9b94e';x.lineWidth=3;x.strokeRect(a+7,b+7,w-14,h-14)},ch=(q,X,Y,z)=>{x.font=`700 ${z}px ${fam}`;x.fillStyle='#ffdf86';x.textBaseline='middle';x.fillText(q,X,Y);x.textBaseline='alphabetic'};
   red(270,58,360,92);[...cp[2]].forEach((q,i)=>ch(q,327+i*82,105,64));for(const[k,X]of[[0,732],[1,58]]){red(X,176,110,966);[...cp[k]].forEach((q,i)=>ch(q,X+55,254+i*135,84))}}
  const g=x.createRadialGradient(450,400,20,450,400,260);g.addColorStop(0,'#ffe39b');g.addColorStop(1,'#ffe39b00');x.fillStyle=g;x.fillRect(190,190,520,430);t('扭轉尿勢扭蛋機',cp?202:118,cp?38:46,'#a82318');t(r.grand?'今日最大獎':'恭喜得獎',cp?250:178,cp?32:36,'#6f4d31',400);if(img.prize)x.drawImage(img.prize,icon(r.name)*300,0,300,300,cp?270:245,cp?258:200,cp?360:410,cp?360:410);
- t(r.name,680,74,'#a82318');t('贊助單位：'+spon(),728,32,'#3b2113');if(!img.spon)sponArt();else{const i=SALL.indexOf(S.sp),z=132,X=cp?576:640,Y=472;x.drawImage(img.spon,i%8*200,(i>>3)*200,200,200,X,Y,z,z)}x.setLineDash([14,10]);x.beginPath();x.moveTo(cp?190:70,754);x.lineTo(cp?710:830,754);x.stroke();x.setLineDash([]);
+ t(r.name,680,74,'#a82318');t('贊助單位：'+spon(),728,32,'#3b2113');if(!PRIZE_API){x.fillStyle='#a82318';x.beginPath();x.arc(706,538,60,0,7);x.fill();x.strokeStyle='#e2b13c';x.lineWidth=5;x.stroke();x.save();x.fillStyle='#fff3c9';x.textAlign='center';x.textBaseline='middle';x.font=`700 84px ${fam}`;x.fillText('?',706,542);x.restore()}else if(!img.spon)sponArt();else{const i=SALL.indexOf(S.sp),z=132,X=cp?576:640,Y=472;x.drawImage(img.spon,i%8*200,(i>>3)*200,200,200,X,Y,z,z)}x.setLineDash([14,10]);x.beginPath();x.moveTo(cp?190:70,754);x.lineTo(cp?710:830,754);x.stroke();x.setLineDash([]);
  if(S.who){t(S.who.name,816,50);if(S.who.unit)t(S.who.unit,866,32,'#6f4d31',400)}else t('得獎人　＿＿＿＿＿＿＿＿',820,38,'#6f4d31',400);
  if(r.code){t('獎品序號（兌獎碼）',918,30,'#6f4d31',400);t(S.who?r.code.replace(/(.{4})/,'$1 '):'登記後顯示',986,S.who?70:46)}else{t('公測示範序號，不能兌換獎品',918,30,'#a82318');t(demoNo(),984,62)}t(MOTTO,1036,30,'#a82318');
  const d=new Date(S.at);t(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日${r.code&&S.host?'　憑本券領獎':''}`,1080,30,'#6f4d31',400);t('主辦單位：'+(S.host||ORG),1122,32,'#6f4d31',400);same();return crumple(c)}
@@ -667,7 +668,7 @@ function paint(){
   const by=690+e*70;spr('half',hc,240,400,by,460,0);{const u=e*(1+.18*Math.sin(q*Math.PI));if(k=='-')slip(400,by-20-e*190,Math.max(6,450*u),(1-e)*-.5,S.res.name);else spr('prize',icon(S.res.name),300,400,by-20-e*165,500*Math.max(.01,u),(1-e)*-.5)}g2.save();g2.beginPath();g2.ellipse(400,by,205,45,0,Math.PI,0,true);g2.lineTo(640,by);g2.lineTo(640,1000);g2.lineTo(160,1000);g2.lineTo(160,by);g2.clip();spr('half',hc,240,400,by,460,0);g2.restore();spr('half',7,240,400-e*200,690-e*430,460,-e*.75);
   if(k!='-'&&q>.6){g2.globalAlpha=(q-.6)/.4;tag(S.res.name,400,875,120);g2.globalAlpha=1}}
  for(const c of A.co){g2.save();g2.translate(c.x,c.y);g2.rotate(c.a);g2.fillStyle=c.c;c.s&&g2.scale(c.s,c.s);g2.fillRect(-9,-5*Math.abs(Math.cos(c.a*2))-2,18,10*Math.abs(Math.cos(c.a*2))+4);g2.restore()}}
-let spw=0;function sponArt(){if(spw||img.spon)return;spw=1;const i=new Image;i.onload=()=>{img.spon=i;showTkt()};i.onerror=()=>{spw=0};i.src=src('spon.webp')}
+let spw=0;function sponArt(){if(!PRIZE_API||spw||img.spon)return;spw=1;const i=new Image;i.onload=()=>{img.spon=i;showTkt()};i.onerror=()=>{spw=0};i.src=src('spon.webp')}
 // 先載入這一局的代幣圖；載好才開始登場，太久沒載到（3 秒）就直接進行
 function coinArt(){sponArt();const n=(COIN[S.ck]||COIN[0])[0];if(A.cf==n)return;A.cf=n;img.coin=null;const i=new Image;i.onload=()=>{if(A.cf==n){img.coin=i;kick()}};i.onerror=()=>{if(A.cf==n)A.cf=''};i.src=src(n+'.webp')}
 document.fonts?.ready.then(kick);
