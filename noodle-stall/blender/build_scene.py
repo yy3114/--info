@@ -1,5 +1,5 @@
 """巷口麵攤：大家來找碴。用 Blender (bpy) 程序化建出整個場景。
-用法: python build_scene.py OUTDIR [--width 2000] [--samples 64] [--only A|B] [--norender]
+用法: python build_scene.py OUTDIR [--width 2400] [--samples 80] [--only A|B] [--norender]
 產出: noodle-stall.blend（場景「圖A」「圖B」）、a.png、b.png、spots.json
 """
 import bpy, bmesh, math, random, json, sys, os
@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[1:]
 OUT = os.path.abspath(argv[0]); os.makedirs(OUT, exist_ok=True)
 def opt(k, d): return type(d)(argv[argv.index(k)+1]) if k in argv else d
-W = opt('--width', 2000); SAMPLES = opt('--samples', 64); ONLY = opt('--only', '')
+W = opt('--width', 2400); SAMPLES = opt('--samples', 80); ONLY = opt('--only', '')
 random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 SA = bpy.context.scene; SA.name = '圖A'
@@ -46,7 +46,11 @@ def mat(name, color, rough=.5, metal=0, noise=0, nscale=8, bump=0, bscale=60, em
     b.inputs['Coat Weight'].default_value = coat; b.inputs['Transmission Weight'].default_value = trans
     if sub: b.inputs['Subsurface Weight'].default_value = sub; b.inputs['Subsurface Scale'].default_value = .02
     if emit: b.inputs['Emission Color'].default_value = col; b.inputs['Emission Strength'].default_value = emit
-    if noise or bump: g = nt.nodes.new('ShaderNodeNewGeometry')
+    g = nt.nodes.new('ShaderNodeNewGeometry')
+    if not emit:   # 表面使用痕跡：粗糙度不均
+        q = nt.nodes.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = 11; q.inputs['Detail'].default_value = 8; q.inputs['Roughness'].default_value = .7
+        mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .35; mr.inputs['From Max'].default_value = .68; mr.inputs['To Min'].default_value = rough*(.92 if metal > .7 else .7); mr.inputs['To Max'].default_value = min(1, rough*(1.12 if metal > .7 else 1.45)+.01)
+        L(g.outputs['Position'], q.inputs['Vector']); L(q.outputs['Fac'], mr.inputs['Value']); L(mr.outputs[0], b.inputs['Roughness'])
     if noise:
         n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = nscale; n.inputs['Detail'].default_value = 6; n.inputs['Roughness'].default_value = .65
         r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .32; r.color_ramp.elements[1].position = .7
@@ -141,7 +145,7 @@ def cat_mat():
     m = mat('橘貓', (.80, .34, .08), .85); nt = m.node_tree; N = nt.nodes.new; L = nt.links.new
     g = N('ShaderNodeTexCoord'); w = N('ShaderNodeTexWave'); w.bands_direction = 'Z'; w.inputs['Scale'].default_value = 6.5; w.inputs['Distortion'].default_value = 5; w.inputs['Detail Scale'].default_value = 1.6
     r = N('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .25; r.color_ramp.elements[1].position = .5
-    r.color_ramp.elements[0].color = (.40, .12, .02, 1); r.color_ramp.elements[1].color = (.84, .40, .11, 1)
+    r.color_ramp.elements[0].color = (.52, .17, .03, 1); r.color_ramp.elements[1].color = (.95, .50, .16, 1)
     L(g.outputs['Object'], w.inputs[0]); L(w.outputs['Fac'], r.inputs[0]); L(r.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color']); return m
 M['cat'] = cat_mat(); M['catw'] = mat('貓白毛', (.90, .82, .70), .9)
 def steam_mat():
@@ -162,6 +166,22 @@ def steam_mat():
     L(ma('MULTIPLY', ma('MULTIPLY', r.outputs[0], ma('POWER', ed, 1.5)), ma('MULTIPLY', ve, .6)), mx.inputs[0])
     L(t.outputs[0], mx.inputs[1]); L(e.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0]); return m
 M['steam'] = steam_mat()
+def curtain_mat(name, c1, c2, e):
+    m = mat(name, c2, .95, emit=e); nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; b = nt.nodes['Principled BSDF']
+    g = N('ShaderNodeNewGeometry'); w = N('ShaderNodeTexWave'); w.bands_direction = 'DIAGONAL'; w.inputs['Scale'].default_value = 4.2; w.inputs['Distortion'].default_value = 2.2; w.inputs['Detail Scale'].default_value = .6
+    mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 1, .04); r = N('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = (*c1, 1); r.color_ramp.elements[1].color = (*c2, 1)
+    L(g.outputs['Position'], mp.inputs[0]); L(mp.outputs[0], w.inputs[0]); L(w.outputs['Fac'], r.inputs[0]); L(r.outputs[0], b.inputs['Base Color']); L(r.outputs[0], b.inputs['Emission Color']); return m
+M['curtain'] = curtain_mat('窗簾', (.20, .08, .03), (.62, .32, .13), .45); M['curtain2'] = curtain_mat('亮窗簾', (.50, .19, .05), (1, .56, .20), .85)
+M['leafdry'] = mat('落葉', (.55, .26, .05), .7, noise=.5, nscale=6); M['spark'] = mat('燈珠', (1, .62, .22), .4, emit=5); M['slate'] = mat('黑板', (.03, .07, .055), .85, noise=.35)
+M['cabbage'] = mat('高麗菜', (.42, .62, .22), .5, noise=.4, nscale=9)
+def fur(o, n, length, kids=14, down=.5):
+    if o.type == 'CURVE':
+        me = bpy.data.meshes.new_from_object(o); cu = o.data; k = bpy.data.objects.new(o.name, me); k.matrix_world = o.matrix_world; c = o.users_collection[0]; c.objects.link(k)
+        if 'spot' in o: k['spot'] = o['spot']; SPOTS[o['spot']].remove(o); SPOTS[o['spot']].append(k)
+        bpy.data.objects.remove(o); o = k
+    ps = o.modifiers.new('毛', 'PARTICLE_SYSTEM').particle_system; ps.seed = 5; t = ps.settings; t.type = 'HAIR'; t.count = n; t.hair_length = length*.6; t.hair_step = 3; t.use_modifier_stack = True; t.use_advanced_hair = True
+    k = length*.7; t.normal_factor = k; t.object_align_factor = (0, 0, -k*1.3*down); t.brownian_factor = k*.35
+    t.child_type = 'INTERPOLATED'; t.child_percent = 2; t.rendered_child_count = kids; t.root_radius = .055; t.tip_radius = .01; t.radius_scale = .012; t.render_step = 3; t.roughness_2 = .0015; return o
 
 # ---------- geometry helpers ----------
 def add(name, data, m=None, loc=(0, 0, 0), rot=(0, 0, 0), smooth=None, bevel=0, seg=2):
@@ -487,16 +507,16 @@ with group('桌椅'):
     # 橘貓坐在椅上
     stool(.78, -3.25, 'red', .1)
     with at(.78, -3.23, .463, rz=-.12, s=1.12):
-        loft('貓身', [(0, 0, .01, .10, .125), (.03, 0, .01, .122, .14), (.12, 0, .02, .115, .125), (.22, 0, 0, .088, .092), (.3, 0, -.02, .066, .068), (.33, 0, -.02, .05, .05)], 'cat', axis='z', p=2.1)
-        ball('貓頭', (0, -.045, .39), (.095, .083, .08), 'cat'); ball('嘴圓', (-.022, -.12, .368), (.028, .02, .022), 'catw'); ball('嘴圓', (.022, -.12, .368), (.028, .02, .022), 'catw'); ball('鼻', (0, -.139, .381), (.01, .007, .008), 'nose', seg=12)
-        ball('胸毛', (0, -.075, .2), (.058, .045, .1), 'catw', (.12, 0, 0))
+        fur(loft('貓身', [(0, 0, .01, .10, .125), (.03, 0, .01, .122, .14), (.12, 0, .02, .115, .125), (.22, 0, 0, .088, .092), (.3, 0, -.02, .066, .068), (.33, 0, -.02, .05, .05)], 'cat', axis='z', p=2.1), 3000, .011)
+        fur(ball('貓頭', (0, -.045, .39), (.095, .083, .08), 'cat'), 2200, .005, down=.25); ball('嘴圓', (-.022, -.124, .368), (.029, .022, .022), 'catw'); ball('嘴圓', (.022, -.124, .368), (.029, .022, .022), 'catw'); ball('鼻', (0, -.147, .381), (.01, .007, .008), 'nose', seg=12)
+        fur(ball('胸毛', (0, -.078, .2), (.058, .045, .1), 'catw', (.12, 0, 0)), 800, .014, down=1)
         for s in (-1, 1):
             lathe('耳', [(0, 0), (.036, 0), (.02, .045), (.003, .078), (0, .078)], 'cat', (s*.056, -.035, .445), (0, s*.3, 0), 20); ball('耳內', (s*.06, -.06, .47), (.014, .006, .024), 'nose', (0, s*.3, 0), 12)
-            ball('眼', (s*.038, -.114, .407), (.018, .012, .018), 'eye', seg=20); ball('瞳', (s*.038, -.1245, .407), (.006, .004, .0145), 'black', seg=12)
-            loft('前腳', [(0, s*.045, -.115, .03, .042), (.02, s*.045, -.11, .029, .038), (.1, s*.047, -.09, .024, .026), (.2, s*.05, -.06, .03, .03)], 'cat', axis='z', p=2, k=12); ball('腳掌', (s*.045, -.128, .018), (.03, .038, .02), 'catw')
+            ball('眼', (s*.038, -.119, .407), (.0205, .013, .0205), 'eye', seg=20); ball('瞳', (s*.038, -.1305, .407), (.0075, .004, .0165), 'black', seg=12)
+            fur(loft('前腳', [(0, s*.045, -.115, .03, .042), (.02, s*.045, -.11, .029, .038), (.1, s*.047, -.09, .024, .026), (.2, s*.05, -.06, .03, .03)], 'cat', axis='z', p=2, k=12), 600, .006); ball('腳掌', (s*.045, -.128, .018), (.03, .038, .02), 'catw')
             for k in (-1, 0, 1): tube('鬍', [(s*.03, -.13, .37), (s*.12, -.12, .37+k*.018)], .0009, 'white', False)
-        with only('A', 'tail'): tube('貓尾', [(.07, .08, .04), (.17, .06, .05), (.235, .04, .15), (.215, .04, .27), (.25, .04, .36)], .024, 'cat', taper=[1.1, 1, 1, .95, .8], res=12)
-        with only('B', 'tail'): tube('貓尾', [(-.07, .08, .04), (-.17, .06, .05), (-.235, .04, .15), (-.215, .04, .27), (-.25, .04, .36)], .024, 'cat', taper=[1.1, 1, 1, .95, .8], res=12)
+        with only('A', 'tail'): fur(tube('貓尾', [(.07, .08, .04), (.17, .06, .05), (.235, .04, .15), (.215, .04, .27), (.25, .04, .36)], .024, 'cat', taper=[1.1, 1, 1, .95, .8], res=12), 1500, .010, down=.2)
+        with only('B', 'tail'): fur(tube('貓尾', [(-.07, .08, .04), (-.17, .06, .05), (-.235, .04, .15), (-.215, .04, .27), (-.25, .04, .36)], .024, 'cat', taper=[1.1, 1, 1, .95, .8], res=12), 1500, .010, down=.2)
 
 # ================= 機車 =================
 with group('機車'), at(2.5, -2.05, 0, rz=math.radians(-142), s=1.06):
@@ -522,6 +542,81 @@ with group('機車'), at(2.5, -2.05, 0, rz=math.radians(-142), s=1.06):
     tube('貨架', [(-.8, -.1, .75), (-1.02, -.1, .80), (-1.02, .1, .80), (-.8, .1, .75)], .011, 'chrome', False); tube('腳架', [(-.25, .1, .25), (-.2, .3, .01)], .012, 'steel', False)
     with at(-.52, 0, .84): lathe('安全帽', [(.135, 0), (.142, .03), (.138, .09), (.105, .15), (.055, .18), (0, .187)], 'cream', smooth=180).modifiers.new('厚', 'SOLIDIFY').thickness = .012; torus('帽邊', (0, 0, .005), .137, .008, 'black'); loft('帽簷', [(.11, 0, .045, .11, .008), (.19, 0, .035, .08, .007), (.215, 0, .03, .04, .006)], 'cream', p=2)
 
+
+# ================= 細節層 =================
+with group('攤車'):
+    # 招牌燈珠、紅板鍍鉻框與鉚釘、雨棚滾邊
+    for i in range(27):
+        for z in (3.745, 3.095): ball('燈珠', (-2.2+i*3.36/26, -.275, z), .019, 'spark', seg=12)
+    for i in range(1, 6):
+        for x in (-2.225, 1.185): ball('燈珠', (x, -.275, 3.095+i*.65/6), .019, 'spark', seg=12)
+    x0, x1 = X0+.1, X1-.1
+    for z in (.32, .74): box('飾框', (cx, Y0-.008, z), (x1-x0+.03, .02, .022), 'chrome', .004)
+    for x in (x0, x1): box('飾框', (x, Y0-.008, .53), (.022, .02, .44), 'chrome', .004)
+    for i in range(20):
+        for z in (.275, .79): ball('鉚釘', (X0+.09+i*(X1-X0-.18)/19, Y0+.03, z), .009, 'chrome', seg=10)
+    for i in range(n):
+        x = AX0+i*w; tube('棚滾邊', [(x+w/2+w/2*math.cos(math.pi*q/10), yf-.018, zf-.1-.09*math.sin(math.pi*q/10)) for q in range(11)], .006, 'canvas_w' if i % 2 == 0 else 'canvas_r', False)
+    # 檯面食材
+    with at(.72, -1.08, .88):
+        lathe('蛋籃', [(0, 0), (.1, 0), (.15, .07), (.158, .07), (.105, -.005)], 'bamboo')
+        for i in range(9): ball('生蛋', ((.075*math.cos(i*.785), .075*math.sin(i*.785), .075) if i < 8 else (0, 0, .1)), (.03, .03, .038), 'eggw', (1.2, i, 0), 16)
+    with at(.98, -1.02, .93):
+        for i in range(12): ball('高麗菜', (.018*math.cos(i*2.4), .018*math.sin(i*2.4), .012*math.sin(i*3)), (.085, .07, .08), 'cabbage', (i*.5, i*.9, i*1.3), 20)
+    for i in range(12): tube('青蔥', [(.14+i*.011, -1.62, .895), (.15+i*.012, -1.5, .90), (.1+i*.02, -1.28, .905+.004*(i % 3))], .006, 'scallion' if i % 4 else 'white')
+    # 牆面：日曆、手寫菜單條、插座與線槽
+    with at(-1.02, -.03, 1.83):
+        box('日曆', (0, 0, 0), (.27, .02, .36), 'paper', .003); box('日曆頭', (0, -.012, .145), (.27, .006, .07), 'red', 0); text('27', (0, -.013, -.01), .13, 'inkred', ex=.0005); text('今日', (0, -.013, -.125), .035, 'ink', ex=.0005)
+    for i, t in enumerate(('手工麵', '老店味')):
+        box('菜條', (-1.38-i*.25, -.02, 1.86), (.17, .006, .52), 'red' if i else 'paper', 0, (0, .02*(1-2*i), 0))
+        for k, ch in enumerate(t): text(ch, (-1.38-i*.25, -.027, 2.02-k*.155), .15, 'gold' if i else 'ink', 'brush', .0006)
+with group('建築'):
+    for i, (x, z, a, t, m) in enumerate(((-3.38, 1.75, .05, '出租', 'inkred'), (-4.75, 1.18, -.04, '出租', 'ink'), (-3.5, 1.25, -.06, '雅房', 'ink'))):
+        box('小廣告', (x, -.064, z), (.24, .004, .34), 'paper' if i != 1 else 'cream', 0, (0, a, 0)); text(t, (x, -.068, z+.07), .075, m, ex=.0004, rot=(math.pi/2, a, 0))
+        for k in range(4): box('小字', (x, -.067, z-.02-k*.035), (.17-.03*(k % 2), .002, .009), 'ink', 0, (0, a, 0))
+    for i in range(6): box('撕條', (-3.38+(i-2.5)*.038, -.064, 1.545), (.03, .004, .07), 'paper', 0, (0, .05+.12*math.sin(i*4), 0))
+    box('鎖盒', (-4.05, -.075, .32), (.16, .04, .1), 'steel', .008); box('捲門把', (-4.05, -.075, .14), (.5, .03, .03), 'steel', .008)
+    tube('牆線', [(-2.75, -.03, 2.9), (-2.75, -.03, 3.1), (-2.5, -.03, 3.12), (-2.5, -.03, 6)], .012, 'black', False); tube('牆線', [(-1.4, -.03, 3.8), (-1.4, -.03, 5.2), (1.4, -.03, 5.24)], .012, 'paper', False)
+    box('接線盒', (-1.4, -.05, 4.25), (.16, .08, .2), 'steel', .01); box('窗台', (-.5, -.1, 4.0), (1.5, .24, .05), 'concrete', .008); box('窗台', (4.35, 1.08, 3.4), (1.2, .28, .05), 'concrete', .008)
+    for i in range(3):   # 對面牆變電表
+        box('電表', (4.75+i*.24, 1.14, 2.35), (.18, .1, .26), 'steel', .012); cyl('表面', (4.75+i*.24, 1.088, 2.38), .06, .012, 'white', rot=(math.pi/2, 0, 0)); tube('表管', [(4.75+i*.24, 1.16, 2.45), (4.75+i*.24, 1.16, 2.88)], .012, 'paper', False)
+with group('街景'):
+    with at(z=4.02): plant(-.85, -.13, .5, 5, 11); plant(-.45, -.13, .45, 0, 12); plant(-.1, -.13, .5, 6, 13)
+    with at(z=3.42): plant(4.1, 1.05, .55, 0, 14); plant(4.6, 1.05, .55, 6, 15)
+    plant(1.95, 1.3, .9, 0, 16); plant(1.95, 3.0, 1.0, 5, 17); plant(3.35, 1.7, .8, 0, 18)
+    r = random.Random(4)   # 藤蔓沿屋角垂下
+    for v in range(6):
+        x = 3.72+v*.1 if v < 4 else 5.0+v*.12; top = 5.3; L_ = r.uniform(.5, 1.2); pts = [(x+.05*math.sin(k*1.3+v), 1.12, top-L_*k/6) for k in range(7)]; tube('藤', pts, .006, 'green')
+        for k in range(34):
+            q = Vector(pts[r.randint(0, 6)])+Vector((r.uniform(-.09, .09), r.uniform(-.08, 0), r.uniform(-.1, .1))); a = r.uniform(0, 6.28); e1 = Vector((math.cos(a), -.3, math.sin(a)))*.05; e2 = Vector((-math.sin(a), -.2, math.cos(a)))*.03
+            add('藤葉', mesh('藤葉', [q-e1, q+e2, q+e1, q-e2], [(0, 1, 2), (0, 2, 3)]), 'green')
+    for i in range(46):   # 落葉
+        x, y = r.uniform(-4.4, 4.2), r.uniform(-4.6, -.2); a = r.uniform(0, 6.28)
+        if -2.2 < x < 1.2 and y > -1.9: continue
+        z = .055 if y > -1.1 and x < 1.6 else .008
+        with at(x, y, z, rz=a, s=r.uniform(.7, 1.2)): add('落葉', mesh('落葉', [(-.045, 0, 0), (0, .022, .012), (.05, 0, .004), (0, -.022, .010), (0, 0, .001)], [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0)]), 'leafdry')
+    with at(-3.78, -1.45, 0, rz=.18):   # A 字小黑板
+        for s in (-1, 1): box('板腳', (s*.22, 0, .36), (.035, .035, .74), 'wood', .004, (-.16, 0, 0)); box('板腳', (s*.22, .2, .35), (.03, .03, .72), 'wood', .004, (.16, 0, 0))
+        with at(0, -.0, .40, rx=-.16):
+            box('黑板', (0, -.012, .02), (.42, .02, .52), 'slate', .003)
+            for z in (-.25, .29): box('板框', (0, -.014, z), (.46, .035, .035), 'wood', .004)
+            text('營業中', (0, -.025, .17), .13, 'paper', 'brush', .0006); text('滷味', (0, -.025, .01), .13, 'gold', 'brush', .0006); text('10元', (0, -.025, -.14), .12, 'pink', 'brush', .0006)
+    with at(3.2, 3.6, 0, rz=math.pi/2+.05, rx=.12):   # 巷內腳踏車
+        for x in (-.52, .52):
+            torus('車胎', (x, 0, .33), .31, .017, 'rubber', (math.pi/2, 0, 0))
+            for a in range(10): tube('鋼絲', [(x, 0, .33), (x+.3*math.cos(a*.628), 0, .33+.3*math.sin(a*.628))], .002, 'chrome', False)
+        for P in ([(-.52, 0, .33), (-.18, 0, .78), (.36, 0, .8), (-.05, 0, .3), (-.52, 0, .33)], [(-.05, 0, .3), (-.2, 0, .92)], [(.52, 0, .33), (.34, 0, .98)]): tube('車架', P, .017, 'blue', False)
+        tube('車把', [(.25, -.25, 1.0), (.36, 0, 1.0), (.25, .25, 1.0)], .012, 'chrome'); ball('坐墊', (-.21, 0, .95), (.13, .07, .035), 'black'); box('車籃', (.58, 0, .85), (.25, .3, .2), 'steel_dark', .01, taper=1.2)
+with group('桌椅'):
+    with at(-1.45, -3.45, .748):   # 小菜碟、茶杯
+        with at(-.02, .03, 0, s=.62): lathe('小碟', [(0, .012), (.09, .012), (.128, .035), (.13, .03), (.09, 0), (0, 0)], 'white'); [box('豆干絲', (-.04+(i % 4)*.027, -.04+(i//4)*.035, .03+.01*(i % 2)), (.05, .014, .014), 'tofu', .002, (0, 0, i*.9)) for i in range(12)]
+        lathe('茶杯', [(0, .008), (.03, .008), (.037, .085), (.04, .085), (.032, 0), (0, 0)], 'white', (-.48, .16, 0)); cyl('茶', (-.48, .16, .066), .034, .003, 'soup')
+        for x in (-.28, .24): lathe('湯匙', [(0, .004), (.025, .012), (.027, .012), (.012, 0), (0, 0)], 'white', (x+.02, -.31, 0)); box('匙柄', (x+.075, -.325, .012), (.08, .014, .007), 'white', .002, (0, -.06, -.25))
+with group('機車'), at(2.5, -2.05, 0, rz=math.radians(-142), s=1.06):
+    for s in (-1, 1):
+        tube('側飾線', [(-.86, s*.115, .70), (-.6, s*.164, .67), (-.3, s*.160, .64), (-.13, s*.128, .60)], .007, 'chrome'); tube('側飾線', [(-.8, s*.12, .55), (-.55, s*.163, .52), (-.3, s*.163, .48), (-.14, s*.13, .45)], .005, 'cream')
+    cyl('儀表', (.29, 0, 1.095), .05, .02, 'chrome', rot=(0, -.35, 0)); cyl('表盤', (.283, 0, 1.115), .042, .003, 'paper', rot=(0, -.35, 0))
+
 # ================= 燈光、相機、算圖 =================
 def light(name, kind, loc, energy, color, size=.1, target=None):
     l = bpy.data.lights.new(name, kind); l.energy = energy; l.color = color
@@ -530,8 +625,8 @@ def light(name, kind, loc, energy, color, size=.1, target=None):
     o = bpy.data.objects.new(name, l); C['燈光'].objects.link(o); o.location = loc
     if target: o.rotation_euler = (Vector(target)-Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     o.visible_glossy = kind != 'AREA'; return o
-light('天空補光', 'AREA', (-4, -9, 7.5), 620, (.62, .74, 1), 6, (0, -1, 1)); light('暖側光', 'AREA', (7, -6, 4.5), 230, (1, .68, .45), 3, (0, -2, 1))
-for x in (-1.6, -.5, .6): light('棚下燈', 'POINT', (x, -1.6, 2.2), 34, (1, .66, .34), .12)
+light('天空補光', 'AREA', (-4, -9, 7.5), 470, (.56, .70, 1), 6, (0, -1, 1)); light('暖側光', 'AREA', (7, -6, 4.5), 190, (1, .62, .38), 3, (0, -2, 1))
+for x in (-1.6, -.5, .6): light('棚下燈', 'POINT', (x, -1.6, 2.2), 46, (1, .66, .34), .12)
 light('招牌洗牆', 'AREA', (-.5, -1.5, 3.9), 25, (1, .7, .42), 2, (-.5, 0, 3.6)); light('路燈光', 'POINT', (2.8, -.12, 3.4), 90, (1, .72, .42), .1)
 light('巷內燈', 'POINT', (2.7, 6, 3), 130, (1, .66, .36), .3); light('桌邊燈', 'POINT', (-.6, -4.6, 2.6), 42, (1, .75, .5), .5)
 w = bpy.data.worlds.new('黃昏'); w.use_nodes = True; nt = w.node_tree; tc = nt.nodes.new('ShaderNodeTexCoord'); sx = nt.nodes.new('ShaderNodeSeparateXYZ'); r = nt.nodes.new('ShaderNodeValToRGB')
@@ -563,3 +658,9 @@ if '--norender' not in argv:
             s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x0, x1, 1-y1, 1-y0
         if ONLY and ONLY.lower() != n: continue
         s.render.filepath = f'{OUT}/{n}.png'; bpy.ops.render.render(write_still=True, scene=s.name)
+        from PIL import Image, ImageFilter   # 後製光暈（兩圖同一套參數）
+        import numpy as np
+        im = Image.open(s.render.filepath).convert('RGB'); a = np.asarray(im, float)/255; h = np.clip((a.max(2, keepdims=True)-.86)/.14, 0, 1)*a; g = np.zeros_like(a)
+        src = Image.fromarray((h*255).astype('uint8'))
+        for rad, k in ((.005, .30), (.018, .30), (.05, .28)): g += np.asarray(src.filter(ImageFilter.GaussianBlur(rad*W)), float)/255*k*np.array([1, .78, .5])
+        o = 1-(1-a)*(1-np.clip(g, 0, 1)); Image.fromarray((o*255).clip(0, 255).astype('uint8')).save(s.render.filepath)
