@@ -492,7 +492,7 @@ const SPICY=true;if(SPICY)COUP.push('順流直下三千尺 夜半安眠到五更
 '鳥語花香春色滿 蛋圓福厚子孫多 子孫滿堂',
 '新床新被迎新歲 好夢好眠到好春 夾道歡迎');
 // 服務宗旨與贊助單位（諧音趣味，非真實機關）。每張得獎單隨機一家，最近 20 次不重複；SPICY 關掉時略過較鹹的名稱
-const BYE='活動結束，獎品轉贈完成後，不會留下您的姓名和電話號碼。';
+const BYE='活動結束，系統自動刪除您的姓名與電話號碼，不會留下紀錄。';
 const GIFT='中獎獎品以 FamilyMart App 手機轉贈';
 const MOTTO='祝您有好運，超順流；有好夢，沒夜尿。';
 const SALL=`尿路順流股份有限公司 攝護腺隧道拓寬工程處 南區尿資源分署 誤射水庫管理局 膀胱淤積清除工程處 嘉男丹田水利會 輸尿管順流國家隊
@@ -756,7 +756,7 @@ function unlock(){S.mode='open';keep();ui();FX.win();const e=$('chest').firstEle
 // 捲軸：v＝目前展開、t＝目標（左、右各 0–1）；k＝全開後軸滑出的進度
 const SC={on:false,open:false,v:[0,0],t:[0,0],k:0,d:new Map,auto:false,hand:false,raf:0,last:0,n:0};
 function shut(){Object.assign(SC,{on:true,open:false,v:[0,0],t:[0,0],k:0,auto:false,hand:false,n:0});SC.d.clear();$('map').classList.add('rl');$('scr').hidden=false;$('zoom').style.visibility='hidden';Z=1;TX=TY=0;$('pan').style.transform='';for(const e of[$('hl'),$('hr')])e.style.opacity=1;sdraw()}
-function sdraw(){const[a,b]=SC.v,k=SC.k;if(LN)LN.el.style.opacity=Math.max(a,b)>.02?0:1;const g=6,L=(50-g)*(1-a)*(1-k),R=(50-g)*(1-b)*(1-k),T=5.6*(1-k);$('pan').style.clipPath=`inset(${T}% ${R}% ${T}% ${L}%)`;
+function sdraw(){const[a,b]=SC.v,k=SC.k;if(LN)LN.el.style.opacity=Math.max(a,b)>.06?0:1;const g=6,L=(50-g)*(1-a)*(1-k),R=(50-g)*(1-b)*(1-k),T=5.6*(1-k);$('pan').style.clipPath=`inset(${T}% ${R}% ${T}% ${L}%)`;
  const put=(id,x,v,s)=>{const e=$(id);e.style.left=x+'%';e.style.transform=`translateX(-50%) scaleX(${s*(1.25-.45*v)})`};put('rl',L-10*k,a,1);put('rr',100-R+10*k,b,-1);
  for(const[i,p,x]of[['shl','left',L],['shr','right',R]]){const e=$(i).style;e[p]=x+'%';e.top=e.bottom=T+'%';e.opacity=1-k}
  $('hl').style.left=L/2-2+'%';$('hr').style.left=102-R/2+'%';if(a>.3)$('hl').style.opacity=0;if(b>.3)$('hr').style.opacity=0}
@@ -779,7 +779,7 @@ $('rl').src=$('rr').src=src('rod.webp');
 {const q=$('scr'),X=e=>{const b=q.getBoundingClientRect();return(e.clientX-b.left)/b.width};
 q.addEventListener('pointerdown',e=>{e.stopPropagation();if(SC.auto||SC.open)return;const i=X(e)<.5?0:1;if([...SC.d.values()].some(o=>o.i==i))return;SC.d.set(e.pointerId,{i,x:X(e),t:SC.t[i],s:performance.now(),m:0});SC.hand=true;try{q.setPointerCapture(e.pointerId)}catch{}});
 q.addEventListener('pointermove',e=>{e.stopPropagation();const o=SC.d.get(e.pointerId);if(!o)return;const m=(X(e)-o.x)*(o.i?1:-1)/.4;o.m=Math.max(o.m,Math.abs(X(e)-o.x));SC.t[o.i]=Math.max(0,Math.min(1,o.t+m));srun()});
-const end=e=>{e.stopPropagation();const o=SC.d.get(e.pointerId);if(!o)return;SC.d.delete(e.pointerId);if(e.type=='pointerup'&&o.m<.02&&performance.now()-o.s<400)return launch();if(SC.t[o.i]>.6)SC.t[o.i]=1;srun()};q.addEventListener('pointerup',end);q.addEventListener('pointercancel',end)}
+const end=e=>{e.stopPropagation();const o=SC.d.get(e.pointerId);if(!o)return;SC.d.delete(e.pointerId);if(e.type=='pointerup'&&o.m<.02&&performance.now()-o.s<400)return launch();SC.t[o.i]=SC.t[o.i]>.25?1:0;srun()};q.addEventListener('pointerup',end);q.addEventListener('pointercancel',end)}
 let lastMode,mv=false;
 // 放大觀看：影片撐滿畫面，直式手機自動轉橫；系統允許時再進入全螢幕
 // 放大時用自己的播放條：直式手機是把畫面轉 90 度，瀏覽器內建的播放條轉了會消失或按不準
