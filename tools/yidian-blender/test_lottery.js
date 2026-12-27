@@ -14,7 +14,7 @@ assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('活動開�
 let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===6&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===50);
 assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed)}).reason,'fast'); clock+=9e4;
 assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,4)}).reason,'unqualified'); // 完成 4 張不過關，5 張（e6 預設）才過關
-assert.equal(c.RULE.need,5);
+assert.equal(c.RULE.need,5);assert.equal(c.RULE.digs,15);{const g=c.makeGame(5),k=g.findIndex(x=>x.t!=='q'),bad=n=>Array.from({length:n},(_,i)=>`d${k}.${(g[k].at[0]>.5?100:9000)+i*7}.${(g[k].at[1]>.5?100:9000)}`),L=e6(c,5).split('_'),need=L.filter(x=>x[0]==='d').length;assert(c.judge(g,[...bad(15-need),...L].join('_')).ok,'剛好 15 鏟應過關');assert(!c.judge(g,[...bad(16-need),...L].join('_')).ok,'超過 15 鏟應擋下')}
 assert.equal(call({action:'spin',sid:a.sid,log:e6(c,a.seed,0).split('_')[0].concat('_')+Array(8).fill(e6(c,a.seed,0).split('_')[0]).join('_')}).reason,'unqualified');
 const b=call({action:'start',device:'x'}); clock+=9e4; // 同一人同時開兩局
 const r1=call({action:'spin',sid:a.sid,log:e6(c,a.seed)}); assert(r1.ok); assert.deepEqual({...call({action:'spin',sid:a.sid,log:''}).result},{...r1.result});
