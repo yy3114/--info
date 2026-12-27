@@ -446,8 +446,8 @@ const SALL=`尿路順流股份有限公司 攝護腺隧道拓寬工程處 南區
 護國腎山國家隊 睪試院 衛腎福利部 高速尿路局 尿路水利署 睪雄市政府 下硬區公所
 攝護縣政府 抬男市政府 腫瘤違建拆除大隊 保泌總隊 國家輸尿安全調查委員會 國家輸精安全調查委員會 精子能委員會（精能會）
 性能安全委員會（性安會） 精流監督管理委員會（精管會） 促進排尿正義委員會（促尿會） 國家尿權委員會 提早退役雄兵輔導委員會 海綿體交流基金會（海基會） 中央助舉委員會（中舉會）
-排尿主計總處 水柱保持署 中央尿害應變中心 交通部尿道局`.split(/\s+/),SPON=SALL.filter(n=>SPICY||!/[睪勃精性硬]|誤射|助舉|雄兵|抬男|海綿體/.test(n));
-// logo 在 spon.webp：8 欄 7 列，每格 200px，順序同 SALL（由 sponsors.py 產生）
+排尿主計總處 水柱保持署 中央尿害應變中心 交通部尿道局`.split(/\s+/),SPON=[0,38,11,24,49,4,12,17,27,26,25,7,36,46,2,22,32,9,33,29,31,15,45,8,39,40,21,47,20,28,5,52,43,41,10,34,42,51,48,37,35,1,18,16,6,50,14,44,23,19,3,13,30].map(i=>SALL[i]).filter(n=>SPICY||!/[睪勃精性硬]|誤射|助舉|雄兵|抬男|海綿體/.test(n));
+// logo 在 spon.webp：8 欄 7 列，每格 200px，順序同 SALL（由 sponsors.py 產生）。SPON 是顯示順序：第一位固定，其餘依注音符號
 const lgo=n=>{const i=SALL.indexOf(n);return`<i class="lg" style="background-image:url(${src('spon.webp')});background-position:${i%8/7*100}% ${(i>>3)/6*100}%"></i>`};
 const sponsors=()=>{const d=$('sd');$('sdb').innerHTML=`<p>共 ${SPON.length} 個，每份獎品隨機搭配一個。</p><ul>${SPON.map(n=>`<li>${lgo(n)}<span>${n}</span></li>`).join('')}</ul><p class="dim">以上名稱都是諧音趣味，與任何政府機關、公司或團體無關。</p>`;if(!d.open)d.showModal();d.scrollTop=0};
 const spon=()=>{same();if(!SPON.includes(S.sp)){const h=LS.get('taijiang-spon')||[],o=SPON.filter(n=>!h.includes(n));S.sp=o[Math.floor(Math.random()*o.length)];LS.set('taijiang-spon',[...h,S.sp].slice(-20));keep()}return S.sp};
