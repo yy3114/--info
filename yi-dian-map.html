@@ -64,7 +64,7 @@ a.cov{text-decoration:none}
 #amb{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none}#map.hunt:not(.rl) #amb{display:block}#amb>*{position:absolute}
 #amb .cl{width:46%;aspect-ratio:5/2;left:-50%;background:radial-gradient(closest-side at 38% 55%,#4e301c3d,#0000),radial-gradient(closest-side at 64% 45%,#4e301c33,#0000);animation:cl 64s linear infinite}@keyframes cl{to{transform:translateX(345%)}}
 #amb .bd{width:15%;left:-18%;top:30%;animation:bd 34s linear infinite}@keyframes bd{0%{transform:translate(0,0)}60%,to{transform:translate(860%,-170%)}}#amb .bd path{fill:none;stroke:#4e301c;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:50% 100%;animation:fl .7s ease-in-out infinite alternate}@keyframes fl{to{transform:scaleY(.35)}}
-#amb .bt{width:7%;animation:bt 26s ease-in-out infinite alternate}@keyframes bt{to{transform:translateX(130%)}}#amb .bt svg{display:block;animation:bb 2.6s ease-in-out infinite alternate;transform-origin:50% 90%}@keyframes bb{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(4%)}}
+#amb .bt{width:7%;animation:bt 26s ease-in-out infinite alternate}@keyframes bt{to{transform:translateX(60%)}}#amb .bt svg{display:block;animation:bb 2.6s ease-in-out infinite alternate;transform-origin:50% 90%}@keyframes bb{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(4%)}}
 #amb .wv{width:8%;opacity:0;animation:wv 5.5s ease-in-out infinite}@keyframes wv{50%{opacity:.75;transform:translateX(16%)}}#amb .wv path{fill:none;stroke:#5a3a22;stroke-width:1.6;stroke-linecap:round}
 #zoom{display:flex;gap:4px}
 #zoom button{width:44px;padding:0;font-size:28px;text-decoration:none;box-shadow:inset 0 0 0 1.5px #f5e3bb66}
@@ -386,19 +386,16 @@ function tone(l){if(!snd)return;try{ac=ac||new AudioContext;ac.resume();for(cons
 const FX={leap:()=>{tone([[330,0,.16,'triangle',.2],[523,.1,.16,'triangle',.2],[784,.2,.22,'triangle',.2],[1047,.75,.3,'triangle',.12]]);clack([[0,520,.4],[.05,760,.35],[1.15,460,.35]])},paper:()=>rustle(),fall:()=>clack([[0,900,.3],[.13,1250,.4],[.24,980,.42],[.34,1400,.46],[.43,1080,.5],[.51,1520,.52],[.59,1180,.54],[.67,1650,.5]]),bump:v=>clack([[0,760,Math.min(1,.25+v/900)],[.018,1320,Math.min(.6,v/1500)]]),rest:()=>tone([[1568,0,.5,'triangle',.2],[2093,.09,.7,'triangle',.2],[3136,.18,.8,'triangle',.08]]),show:()=>tone([[98,0,.5,'sine',.5],[131,.12,.5,'sine',.4],[392,.3,.5],[523,.42,.5],[659,.54,.8]]),token:()=>tone([[2600,0,.5,'triangle',.13],[3900,.01,.4,'triangle',.06],...Array.from({length:9},(_,i)=>[700+Math.sin((i+1)/9*Math.PI)*900,.06+i*.085,.09,'sine',.1])]),land:()=>tone([[1319,0,.6,'triangle',.15],[1976,.05,.7,'triangle',.13],[2637,.11,1,'triangle',.11],[220,0,.35,'sine',.35]]),toss:()=>tone([[1900,0,.35,'triangle',.14],[2850,.01,.3,'triangle',.08],...[0,1,2,3,4].map(i=>[900+i*190,.12+i*.09,.12,'sine',.08])]),clink:()=>tone([[2350,0,.22,'triangle',.22],[3520,.01,.18,'triangle',.12],[1760,.1,.16,'triangle',.14],[196,.17,.2,'sine',.35]]),reg:()=>tone([784,988,1175,1568].map((f,i)=>[f,i*.09,.5])),save:()=>tone([[2100,0,.03,'square',.07],[1500,.07,.05,'square',.07],[988,.16,.3],[1319,.26,.4]]),dig:()=>tone([[150,0,.16,'sine',.5],[120,.2,.16,'sine',.5]]),miss:()=>tone([[196,0,.25],[165,.16,.35]]),hit:()=>tone([523,659,784,1047].map((f,i)=>[f,i*.1,.4])),win:()=>tone([523,659,784,1047,784,1047,1319].map((f,i)=>[f,i*.14,.6])),comp:()=>tone([[880,0,.12],[1175,.1,.2]]),tick:()=>tone([[1400,0,.03,'square',.04]]),knob:()=>tone([0,.07,.14,.21,.28].map(t=>[620,t,.03,'square',.06])),rattle:()=>tone(Array.from({length:9},(_,i)=>[300+Math.random()*500,i*.055,.05,'triangle',.09])),pop:()=>tone([[300,0,.08,'square',.1],[900,.05,.15]])};
 /* 畫面 */
 const cv=$('cv'),c=cv.getContext('2d'),W=1920,H=2400,img={},lay=document.createElement('canvas');lay.width=W;lay.height=H;const lc=lay.getContext('2d');
-for(const n of['ink','map','pop']){const i=new Image;i.onload=()=>{img[n]=i;draw()};i.src=src(n+'.webp')+(window.EMBED?'':'?v=3')}
-// 24 個地標：手繪墨線圖示＋短地名（順序同 POS）。數字是圖示在 1920 寬畫布上的大小
-const LMK=[['星空泳池',214],['水下美術館',190],['綠色隧道',262],['安順鹽場',276],['聖母廟',262],['府城天險',210],['安平古堡',262],['七股鹽山',268],['花園夜市',250],['漁光島',240],['遊客中心',210],['瓦盤鹽田',282],['水晶教堂',205],['扇形鹽田',330],['琵鷺保護區',268],['燈塔',205],['四草砲台',256],['赤崁樓',256],['代天府',276],['孔廟',262],['神農街',286],['安平樹屋',240],['億載金城',318],['奇美博物館',318]],LZ=LMK.map((_,i)=>i).sort((a,b)=>POS[a][1]-POS[b][1]);
+for(const n of['ink','map','pop']){const i=new Image;i.onload=()=>{img[n]=i;draw()};i.src=src(n+'.webp')+(window.EMBED?'':'?v=4')}
+// 24 個地標：手繪墨線圖示（順序同 POS）。數字是圖示在 1920 寬畫布上的大小，照 3D 模型的比例，太小的有設下限；地名只在挖到或結算時出現，平常不標
+const LMK=[['星空泳池',176],['水下美術館',145],['綠色隧道',210],['安順鹽場',240],['聖母廟',225],['府城天險',175],['安平古堡',230],['七股鹽山',235],['花園夜市',214],['漁光島',210],['遊客中心',172],['瓦盤鹽田',240],['水晶教堂',175],['扇形鹽田',320],['琵鷺保護區',240],['燈塔',172],['四草砲台',225],['赤崁樓',225],['代天府',235],['孔廟',230],['神農街',250],['安平樹屋',205],['億載金城',300],['奇美博物館',295]],LZ=LMK.map((_,i)=>i).sort((a,b)=>POS[a][1]-POS[b][1]);
 function marks(now){
  if(!img.pop)return;const hit=new Set(S.holes.map(h=>h.p).filter(p=>p!=null)),lost=S.mode=='lost'?new Set(open().filter(k=>G[k].t=='p').map(k=>G[k].i)):new Set;
  const act={};for(const a of anim)if(a.b!=null)act[a.b]=a;
  for(const i of LZ){const a=act[i],q=a?Math.max(0,(now-a.t)/a.d):1,x=POS[i][0]*W,y=POS[i][1]*H;let k=1,up=0;if(a?.n){if(q<=0)continue;const z=q-1;k=1+2.2*z*z*z+1.2*z*z}else if(a){up=Math.sin(q*Math.PI)*34;k=1+Math.sin(q*Math.PI)*.16}
-  const D=LMK[i][1]*k,g=c.createRadialGradient(0,0,0,0,0,D*.52);c.save();c.translate(x,y+D*.12);c.scale(1-up/160,.52);g.addColorStop(0,'#3b211370');g.addColorStop(.55,'#3b211338');g.addColorStop(1,'#3b211300');c.fillStyle=g;c.beginPath();c.arc(0,0,D*.52,0,7);c.fill();c.restore();
+  const D=LMK[i][1]*k,g=c.createRadialGradient(0,0,0,0,0,D*.52);c.save();c.translate(x+D*.04,y+D*.15);c.scale(1-up/160,.5);g.addColorStop(0,'#3b211370');g.addColorStop(.55,'#3b211338');g.addColorStop(1,'#3b211300');c.fillStyle=g;c.beginPath();c.arc(0,0,D*.52,0,7);c.fill();c.restore();
   c.drawImage(img.pop,i%6*320,(i/6|0)*320,320,320,x-D/2,y-D/2-up,D,D)}
- // 地名：先試下方，再試上方；擠不下就等放大再出現。找到的、起點和正在點的一定顯示
- const z=Z>1.5?13:11.5,bx=[],need=i=>hit.has(i)||lost.has(i)||act[i]&&!act[i].n,o=[...LZ].sort((a,b)=>need(b)-need(a));
- for(const i of o){if(act[i]?.n)continue;const[t,s]=LMK[i],w=(t.length*z+6)*U/2,h=z*U*.62,x=Math.max(w,Math.min(W-w,POS[i][0]*W)),cy=POS[i][1]*H,put=[cy+s*.34+h,cy-s*.36-h,cy+s*.34+h*2.6].find(y=>y>h&&y<H-h&&!bx.some(b=>Math.abs(b[0]-x)<b[2]+w&&Math.abs(b[1]-y)<b[3]+h))??(need(i)?cy+s*.34+h:null);
-  if(put==null)continue;bx.push([x,put,w,h]);hit.has(i)||lost.has(i)?txt(t,x,put,z+1,'#fff3da','#8a2a1a'):txt(t,x,put,z)}
+ for(const i of LZ)if(hit.has(i)||lost.has(i)){const y=POS[i][1]*H+LMK[i][1]*.4;txt(LMK[i][0],POS[i][0]*W,Math.min(H-14*U,y+9*U),14,'#fff3da','#8a2a1a')}
 }
 // 地圖攤平後，地標由西往東依序立起來
 const rise=()=>{if(S.mode!='hunt'||calm)return;const t=performance.now()+120;LMK.forEach((_,i)=>play({b:i,n:1,t:t+POS[i][0]*900+POS[i][1]*250,d:420}));draw()};
@@ -420,9 +417,9 @@ function draw(){
  }
  marks(now);
  // 羅盤玫瑰與比例尺（圖寬 750 步）
- c.save();c.translate(130,1700);c.scale(1.25,1.25);c.strokeStyle=c.fillStyle='#4e301c';c.lineWidth=2.5;for(const q of[60,52]){c.beginPath();c.arc(0,0,q,0,7);c.stroke()}
+ c.save();c.translate(130,2130);c.scale(1.25,1.25);c.strokeStyle=c.fillStyle='#4e301c';c.lineWidth=2.5;for(const q of[60,52]){c.beginPath();c.arc(0,0,q,0,7);c.stroke()}
  for(let i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);const l=i%2?46:74;c.beginPath();c.moveTo(0,-l);c.lineTo(9,-13);c.lineTo(0,0);c.fillStyle='#4e301c';c.fill();c.beginPath();c.moveTo(0,-l);c.lineTo(-9,-13);c.lineTo(0,0);c.fillStyle=i?'#e7cf9d':'#a82318';c.fill();c.stroke();c.restore()}c.restore();
- txt('北',130,1570,17,'#a82318');
+ txt('北',130,2000,17,'#a82318');
  // 關鍵題：標出起點，不必認得地名
  if(S.mode=='hunt'&&G[S.k]?.t=='b'&&!S.ans){const p=POS[G[S.k].s],x=p[0]*W,y=p[1]*H,r=13*U;c.lineWidth=3*U;c.strokeStyle='#fff6dc';c.fillStyle='#1f6f8b';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();c.fillStyle='#fff6dc';c.beginPath();c.arc(x,y,r*.35,0,7);c.fill();txt('起點',x,y-r-9*U,16,'#1f6f8b')}
  if(Z<1.02){for(let i=0;i<4;i++){c.fillStyle=i%2?'#e7cf9d':'#4e301c';c.fillRect(50+i*64,2320,64,14)}c.strokeStyle='#4e301c';c.lineWidth=2.5;c.strokeRect(50,2320,256,14);txt('0',50,2320-12*U,13);txt('100 步',306,2320-12*U,13)}
@@ -434,8 +431,8 @@ function draw(){
 }
 function txt(s,x,y,z,f='#4e301c',o='#ecd6a6'){z*=U;c.font=`700 ${z}px "LXGW WenKai TC","PingFang TC",sans-serif`;c.textAlign='center';c.textBaseline='middle';const w=c.measureText(s).width/2+6;x=Math.max(w,Math.min(W-w,x));c.lineWidth=z*.28;c.lineJoin='round';c.strokeStyle=o;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y)}
 {const v=(d,w,h,x='')=>`<svg viewBox="0 0 ${w} ${h}" width="100%" ${x}>${d}</svg>`,wv=v('<path d="M2 6q6-5 12 0t12 0 12 0"/><path d="M10 12q6-5 12 0t12 0"/>',40,16),bird=(x,y,s,t)=>`<g transform="translate(${x} ${y}) scale(${s})"><path style="animation-delay:-${t}s" d="M0 10Q8-3 16 9 24-3 32 10"/></g>`;
- $('amb').innerHTML='<i class="cl" style="top:8%"></i><i class="cl" style="top:56%;animation-duration:88s;animation-delay:-50s"></i>'+[[3,79],[21,83],[8,94],[22,89],[37,21],[33,45],[54,53.5],[2,46]].map(([x,y],i)=>`<i class="wv" style="left:${x}%;top:${y}%;animation-delay:-${i*1.3}s">${wv}</i>`).join('')
- +[[3,87,0],[15,80.5,-9]].map(([x,y,t])=>`<i class="bt" style="left:${x}%;top:${y}%;animation-delay:${t}s">${v('<path d="M4 30h34l-6 9H11z" fill="#8a6238" stroke="#4e301c" stroke-width="2" stroke-linejoin="round"/><path d="M20 30V5M20 6q14 9 13 20H20zM18 11q-9 7-10 15h10z" fill="#ecd9ae" stroke="#4e301c" stroke-width="1.8" stroke-linejoin="round"/>',42,42)}</i>`).join('')
+ $('amb').innerHTML='<i class="cl" style="top:8%"></i><i class="cl" style="top:56%;animation-duration:88s;animation-delay:-50s"></i>'+[[3,75],[21,83],[14,95],[22,89],[37,21],[33,45],[54,53.5],[2,46]].map(([x,y],i)=>`<i class="wv" style="left:${x}%;top:${y}%;animation-delay:-${i*1.3}s">${wv}</i>`).join('')
+ +[[21,89,0],[15,80.5,-9]].map(([x,y,t])=>`<i class="bt" style="left:${x}%;top:${y}%;animation-delay:${t}s">${v('<path d="M4 30h34l-6 9H11z" fill="#8a6238" stroke="#4e301c" stroke-width="2" stroke-linejoin="round"/><path d="M20 30V5M20 6q14 9 13 20H20zM18 11q-9 7-10 15h10z" fill="#ecd9ae" stroke="#4e301c" stroke-width="1.8" stroke-linejoin="round"/>',42,42)}</i>`).join('')
  +`<i class="bd">${v(bird(0,22,.8,0)+bird(30,8,.95,.2)+bird(34,36,.75,.45)+bird(64,20,.8,.3),94,56)}</i>`}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const play=o=>{if(!calm)anim.push({t:performance.now(),...o})};
