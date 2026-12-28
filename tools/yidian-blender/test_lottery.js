@@ -41,10 +41,10 @@ assert.equal(new Set(S['中獎紀錄'].slice(1).map(r=>r[4])).size,S['中獎紀�
 // 三天活動：每天恰好一個最大獎、開放時間、每日限量、隔天可再玩、公告內容
 {const{S,c,set,call,PR,days}=env();S['每日大獎'].push(...days);set('活動開放',true);set('主辦單位','測');set('開始日期','2027-03-01');set('活動天數',3);set('每日開始（時）',10);set('每日結束（時）',21);
 const at=(d,h,m=0)=>clock=Date.parse(`2027-03-0${d}T00:00:00+08:00`)+(h*60+m)*6e4,go=dev=>{const t=call({action:'start',device:dev});if(!t.ok)return t;clock+=61e3;return call({action:'spin',game:t.sid,log:e6(c,t.seed)})};
-clock=Date.parse('2027-02-27T12:00:00+08:00');assert.equal(call({action:'start',device:'z'}).reason,'before');assert.equal(call({action:'info'}).grand,null);
+let champ='';clock=Date.parse('2027-02-27T12:00:00+08:00');assert.equal(call({action:'start',device:'z'}).reason,'before');assert.equal(call({action:'info'}).grand,null);
 for(let d=1;d<=3;d++){at(d,9);assert.equal(call({action:'start',device:'z'}).reason,'early');at(d,10);const f=call({action:'info'});assert(f.day===d&&f.status==='open'&&f.grand.name==='500元紅包'&&!f.grand.out&&f.past.length===d-1&&f.prizes[1].left===5&&!JSON.stringify(f).includes('moment'));
- let n=0,first=0;for(let i=0;i<200;i++){at(d,10,i*3);const q=go('p'+i);assert(q.ok,q.reason);if(q.result.grand){n++;first=i*3+601}}
- const mo=+PR['grand-2027-03-0'+d];assert(n===1&&first>=mo&&first<mo+4&&mo>=600&&mo<600+660*.7,'最大獎 '+[n,first,mo]);assert.equal(go('p1').reason,'drawn');
+ let n=0,first=0;if(d>1)assert.equal(go(champ).reason,'crown','前一天的最大獎得主不能再得獎');for(let i=0;i<200;i++){at(d,10,i*3);const q=go(d+'p'+i);assert(q.ok,q.reason);if(q.result.grand){n++;first=i*3+601;champ=d+'p'+i}}
+ const mo=+PR['grand-2027-03-0'+d];assert(n===1&&first>=mo&&first<mo+4&&mo>=600&&mo<600+660*.7,'最大獎 '+[n,first,mo]);assert.equal(go(d+'p1').reason,'drawn');
  const e=call({action:'info'});assert(e.grand.out&&/^..\*{4}..$/.test(e.grand.code));S['獎項'].slice(1).forEach(r=>assert(S['中獎紀錄'].filter(x=>x[2]===r[0]&&new Date(+x[0]+288e5).toISOString().slice(0,10)==='2027-03-0'+d).length<=r[5]));
  at(d,20,58);const t=call({action:'start',device:'late'});at(d,21,10);assert.equal(call({action:'start',device:'q'}).reason,d<3?'late':'over');assert(call({action:'spin',game:t.sid,log:e6(c,t.seed)}).ok)}
 at(4,12);assert.equal(call({action:'start',device:'z'}).reason,'over');assert.equal(call({action:'info'}).past.length,3);console.log('三天活動：每天最大獎各 1 份，共發',S['中獎紀錄'].length-1,'份')}
@@ -73,7 +73,24 @@ assert.equal(at('2027-03-03'),3);assert.equal(at('2027-03-10'),3);assert.equal(a
 set('個資保留天數',0);clock=Date.parse('2027-03-03T04:00:00Z');assert(go().ok);assert.equal(at('2027-03-04'),0)}
 // 試抽後清理：開放中或有真的得獎人就拒絕；清完回到剛設定好的樣子
 {const{S,c,set,call,PR,days}=env();S['每日大獎'].push(...days);set('活動開放',true);set('主辦單位','測');set('最短遊戲秒數',0);S['獎項'].splice(1,99,['coffee','咖啡',9,0,100,'']);clock=Date.parse('2027-04-01T04:00:00Z');set('開始日期','2027-04-01');set('活動天數',3);
- let w;for(let i=0;i<4;i++){const a=call({action:'start',device:'k'+i});w=call({action:'spin',game:a.sid,log:e6(c,a.seed)});assert(w.ok);assert(c.claim({action:'claim',sid:a.sid,name:'測試'+i,unit:'x',phone:'0900000001',app:true}).ok)}
+ let w;for(let i=0;i<4;i++){const a=call({action:'start',device:'k'+i});w=call({action:'spin',game:a.sid,log:e6(c,a.seed)});assert(w.ok);assert(c.claim({action:'claim',sid:a.sid,name:'測試'+i,unit:'x',phone:'090000000'+i,app:true}).ok)}
  assert.throws(()=>c.resetTest(),/活動開放/);set('活動開放',false);S['中獎紀錄'][2][6]="'王小明";assert.throws(()=>c.resetTest(),/真的得獎人/);assert.equal(S['中獎紀錄'].length,5);S['中獎紀錄'][2][6]="'測試";c.resetTest();
  assert.equal(S['中獎紀錄'].length,1);assert.equal(S['場次'].length,1);assert.equal(S['獎項'][1][3],0);assert(S['每日大獎'].slice(1).every(r=>r[2]===''&&r[3]===''));assert(!Object.keys(PR).some(k=>/^grand-/.test(k)));assert.equal(S['設定'].find(r=>r[0]==='每日開始（時）')[1],10)}
+// 得獎限制：同一號碼每天最多 3 份、得過最大獎後不能再得獎；超過的獎要放回去
+{const{S,c,set,call,days,PR}=env();set('活動開放',true);set('主辦單位','測');set('最短遊戲秒數',0);set('每人每天抽獎次數',9);S['獎項'].splice(1,99,['coffee','咖啡',99,0,100,'']);clock=Date.parse('2027-05-01T04:00:00Z');set('開始日期','2027-05-01');set('活動天數',3);
+ const win=dev=>{const a=call({action:'start',device:dev});if(!a.ok)return a;clock+=1000;const w=call({action:'spin',game:a.sid,log:e6(c,a.seed)});return w.ok?{...w.result,sid:a.sid}:w},cl=(sid,phone,o)=>c.claim({action:'claim',sid,name:'王',unit:'x',phone,app:true,...o}),left=()=>S['獎項'][1][3],P='0912345678';
+ // 四個瀏覽器、同一號碼：第 4 份放回，重送結果相同，號碼格式不同也算同一個
+ const W=[0,1,2,3].map(i=>win('b'+i));assert.equal(left(),4);assert(cl(W[0].sid,P).ok&&cl(W[1].sid,'+886 912-345-678').ok&&cl(W[2].sid,P).ok);assert(cl(W[2].sid,P).ok,'更正自己的登記不受影響');
+ const x=cl(W[3].sid,P);assert(!x.ok&&x.reason==='full'&&x.released&&x.result.key==='-'&&!x.result.code);assert.equal(left(),3);assert(/^已放回：咖啡/.test(S['中獎紀錄'][4][3]));const y=cl(W[3].sid,P);assert(y.released&&y.reason==='full');assert.equal(left(),3,'重送不可重複放回');assert.equal(cl(W[3].sid,'0922222222').reason,'full','放回後不能換號碼再領');
+ // 換成別的號碼可以領；之後想更正成已滿的號碼會被拒，原登記保留
+ const v=win('b4');assert(cl(v.sid,'0933333333').ok);const z=cl(v.sid,P);assert(z.reason==='full'&&!z.released);assert.equal(S['中獎紀錄'][5][8],"'0933333333");assert.equal(left(),4);
+ // 登記過的瀏覽器：這個號碼已滿，不能再開局；同一瀏覽器得 3 份也一樣；隔天恢復
+ assert.equal(call({action:'start',device:'b0'}).reason,'full');for(let i=0;i<3;i++)assert(win('s').code);assert.equal(win('s').reason,'full');clock+=864e5;assert(win('b0').code);assert(win('s').code);
+ // 最大獎：之後整個活動都不能再得獎，換瀏覽器登記同號碼也會放回；得獎前的獎不受影響
+ clock=Date.parse('2027-05-02T11:00:00Z');const old=win('g1');S['每日大獎'].push(...days);const g=win('g2');assert(g.grand);const Q='0955555555',late=win('g3');assert.equal(call({action:'start',device:'g2'}).reason,'crown','還沒登記也擋');
+ assert(cl(late.sid,Q).ok);const n=left();assert(cl(g.sid,Q,{app:false}).ok);assert.equal(left(),n-1,'最大獎之後得到的獎要放回');assert(cl(old.sid,Q).ok,'最大獎之前得到的可以領');const l2=win('g4');assert.equal(cl(l2.sid,Q).reason,'crown');
+ // 當天已領滿的號碼抽到最大獎：最大獎放回，下一位可以得到
+ clock=Date.parse('2027-05-03T04:00:00Z');S['每日大獎'][3][1]='';const F=[0,1,2].map(i=>win('h'+i));F.forEach(f=>assert(cl(f.sid,'0966666666').ok));S['每日大獎'][3][1]='500元紅包';clock=Date.parse('2027-05-03T11:00:00Z');const h=win('h9');assert(h.grand);assert.equal(cl(h.sid,'0966666666').reason,'full');assert.equal(S['每日大獎'][3][2],'');assert(win('h10').grand,'放回後下一位得到');assert.equal(call({action:'info'}).cap,3);
+ // 試算表沒有這個設定時，仍以 3 份計算
+ S['設定'].splice(S['設定'].findIndex(r=>r[0]==='每個手機號碼每天得獎上限'),1);assert.equal(call({action:'info'}).cap,3)}
 console.log('後台測試全部通過',got);
