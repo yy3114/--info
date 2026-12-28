@@ -20,7 +20,7 @@ function setup() {
     ['drink', '飲料', 24, 0, 8, 8], ['tissue', '衛生紙', 30, 0, 10, 10], ['noodle', '科學麵', 60, 0, 18, 20]]);
   make('每日大獎', [['第幾天', '最大獎', '送出時間', '兌獎碼'], [1, '500元紅包', '', ''], [2, '500元紅包', '', ''], [3, '500元紅包', '', '']]);
   make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', '尿路順流股份有限公司'], ['開始日期', ''], ['活動天數', 3], ['每日開始（時）', 10], ['每日結束（時）', 21],
-    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'], ['保底獎代號', ''], ['每人每天抽獎次數', 1], ['每個手機號碼每天得獎上限', 3], ['登記期限（分鐘）', 30], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 7], ['聯絡方式', '']]);
+    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'], ['保底獎代號', ''], ['每個手機號碼每天得獎上限', 3], ['登記期限（分鐘）', 30], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 7], ['聯絡方式', '']]);
   make('場次', [['場次', '玩家', '種子', '開始', '結果', '兌獎碼', '完成']]);
   make('中獎紀錄', [['時間', '玩家', '代號', '獎項', '兌獎碼', '已領取', '姓名', '單位', '行動電話', '登記時間']]);
   make('入場碼', [['入場碼', '使用裝置', '使用時間']]);
@@ -230,6 +230,8 @@ function pub(s) {
   out.forEach(function (x) { if (base && x.key === base.key) x.p = Math.max(0, 100 - sum); });
   return { host: String(s['主辦單位']), cap: Number(s['每個手機號碼每天得獎上限']) || 3, mins: mins(s), keep: keepDays(s), contact: String(s['聯絡方式'] || ''), base: base ? base.key : '', wishes: wishes(s), prizes: out };
 }
+// 扭蛋次數不限，只限制每個手機號碼的得獎份數。想限制的話，在「設定」加一列「每個瀏覽器每天抽獎次數」填數字
+function spins(s) { return Number(s['每個瀏覽器每天抽獎次數']) || Infinity; }
 // 這個人今天已扭過的場次
 function drawn(who) { var t = fmt(new Date(), 'yyyy-MM-dd'); return rows('場次').slice(1).filter(function (r) { return r[1] === who && r[4] && fmt(r[6], 'yyyy-MM-dd') === t; }); }
 function result(r) { // 場次列 → 玩家看到的結果
@@ -252,7 +254,7 @@ function start(p, s, alone) {
     who = 'T:' + t;
   }
   var d = drawn(who), out = pub(s); out.grand = showGrand(grand(d0));
-  if (d.length >= (Number(s['每人每天抽獎次數']) || 1)) return { ok: false, reason: 'drawn', sid: d[d.length - 1][0], host: out.host, keep: out.keep, contact: out.contact, result: result(d[d.length - 1]) };
+  if (d.length >= spins(s)) return { ok: false, reason: 'drawn', sid: d[d.length - 1][0], host: out.host, keep: out.keep, contact: out.contact, result: result(d[d.length - 1]) };
   var no = quota(s, who, '', new Date()); if (no) return { ok: false, reason: no };
   // 有設保底獎時：要夠分給兩小時內正在玩的人，不夠就不開新局
   var base = baseOf(s, prizes());
@@ -279,7 +281,7 @@ function spin(p, s) {
   // 關門前已開局的人，多給 30 分鐘完成
   var d = day(s), late = d.n >= 1 && d.n <= d.days && d.min >= d.to * 60 && d.min < d.to * 60 + 30;
   if (d.status !== 'open' && !late) return { ok: false, reason: d.status === 'off' ? 'closed' : d.status, from: d.from, to: d.to };
-  if (drawn(r[1]).length >= (Number(s['每人每天抽獎次數']) || 1)) return { ok: false, reason: 'limit' };
+  if (drawn(r[1]).length >= spins(s)) return { ok: false, reason: 'limit' };
   if (new Date() - new Date(r[3]) < (Number(s['最短遊戲秒數']) || 0) * 1000) return { ok: false, reason: 'fast' };
   if (!judge(makeGame(Number(r[2])), p.log).ok) return { ok: false, reason: 'unqualified' };
   var no = quota(s, r[1], '', new Date()); if (no) return { ok: false, reason: no };
