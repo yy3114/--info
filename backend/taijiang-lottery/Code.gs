@@ -20,7 +20,7 @@ function setup() {
     ['drink', '飲料', 24, 0, 8, 8], ['tissue', '衛生紙', 30, 0, 10, 10], ['noodle', '科學麵', 60, 0, 18, 20]]);
   make('每日大獎', [['第幾天', '最大獎', '送出時間', '兌獎碼'], [1, '500元紅包', '', ''], [2, '500元紅包', '', ''], [3, '500元紅包', '', '']]);
   make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', '尿路順流股份有限公司'], ['開始日期', ''], ['活動天數', 3], ['每日開始（時）', 10], ['每日結束（時）', 21],
-    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'], ['保底獎代號', ''], ['每人每天抽獎次數', 1], ['每個手機號碼每天得獎上限', 3], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 7], ['聯絡方式', '']]);
+    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'], ['保底獎代號', ''], ['每人每天抽獎次數', 1], ['每個手機號碼每天得獎上限', 3], ['登記期限（分鐘）', 30], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 7], ['聯絡方式', '']]);
   make('場次', [['場次', '玩家', '種子', '開始', '結果', '兌獎碼', '完成']]);
   make('中獎紀錄', [['時間', '玩家', '代號', '獎項', '兌獎碼', '已領取', '姓名', '單位', '行動電話', '登記時間']]);
   make('入場碼', [['入場碼', '使用裝置', '使用時間']]);
@@ -95,9 +95,23 @@ function release(i, why) {
   var w = rows('中獎紀錄')[i], code = w[4];
   if (/^grand/.test(w[2])) rows('每日大獎').forEach(function (r, k) { if (k && r[3] === code) sheet('每日大獎').getRange(k + 1, 3, 1, 2).setValues([['', '']]); });
   else rows('獎項').forEach(function (r, k) { if (k && String(r[0]) === String(w[2])) sheet('獎項').getRange(k + 1, 4).setValue(Math.max(0, (Number(r[3]) || 0) - 1)); });
-  sheet('中獎紀錄').getRange(i + 1, 3, 1, 2).setValues([['-', '已放回：' + w[3] + (why === 'crown' ? '（這個號碼已得過最大獎）' : '（這個號碼當天已領滿）')]]);
+  sheet('中獎紀錄').getRange(i + 1, 3, 1, 2).setValues([['-', '已放回：' + w[3] + ({ crown: '（這個號碼已得過最大獎）', full: '（這個號碼當天已領滿）', late: '（逾時沒有登記）' })[why]]]);
   rows('場次').forEach(function (r, k) { if (k && r[5] === code) sheet('場次').getRange(k + 1, 5, 1, 2).setValues([['-' + why, '']]); });
   CACHE = {};
+}
+// 抽中後超過期限還沒登記的獎，自動放回去。看「登記時間」判斷：到期刪除姓名電話之後，登記時間還在，不會誤放
+function mins(s) { return Number(s['登記期限（分鐘）']) || 30; }
+function stale(s) {
+  var now = new Date(), out = [];
+  rows('中獎紀錄').forEach(function (r, i) { if (i && r[0] && !/^-/.test(r[2]) && !yes(r[5]) && !r[6] && !r[8] && !r[9] && now - new Date(r[0]) > mins(s) * 6e4) out.push(i); });
+  return out;
+}
+function sweep(s) { stale(s).forEach(function (i) { release(i, 'late'); }); }
+// 首頁查數量或開局時順便整理：有逾時的才排隊
+function tidy(s) {
+  if (!stale(s).length) return;
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(3000)) return;
+  CACHE = {}; try { sweep(s); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
 }
 // 個資最晚保留到活動最後一天之後幾天（設定可改，0 表示活動隔天就刪）
 function keepDays(s) { var v = s['個資保留天數']; return v === '' || v == null || isNaN(v) ? 7 : Math.max(0, Number(v)); }
@@ -141,15 +155,15 @@ function resetTest() {
 
 function route(p) {
   CACHE = {};
-  if (p.action === 'info') return info();
+  if (p.action === 'info') { tidy(settings()); return info(); }
   if (p.action !== 'start' && p.action !== 'spin') return { ok: false, reason: 'unknown' };
   var s = settings();
   // 開局先讀資料、出題，只有寫入那一刻才排隊；要核銷入場碼或計算保底獎庫存時全程排隊。抽獎一律全程排隊，才不會多發
-  if (p.action === 'start' && !yes(s['需要入場碼']) && !String(s['保底獎代號'] || '').trim()) return start(p, s, true);
+  if (p.action === 'start' && !yes(s['需要入場碼']) && !String(s['保底獎代號'] || '').trim()) { tidy(s); return start(p, s, true); }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return { ok: false, reason: 'busy' };
   CACHE = {}; // 排到之後一定重讀，看得到前一個人的結果
-  try { return p.action === 'start' ? start(p, s) : spin(p, s);
+  try { sweep(s); return p.action === 'start' ? start(p, s) : spin(p, s);
   } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
 }
 
@@ -214,15 +228,15 @@ function pub(s) {
     return { key: x.key, name: x.name, p: p, out: gone, limit: lim, left: Math.max(0, Math.min(x.day - (cnt[x.key] || 0), x.total - x.issued)) };
   });
   out.forEach(function (x) { if (base && x.key === base.key) x.p = Math.max(0, 100 - sum); });
-  return { host: String(s['主辦單位']), cap: Number(s['每個手機號碼每天得獎上限']) || 3, keep: keepDays(s), contact: String(s['聯絡方式'] || ''), base: base ? base.key : '', wishes: wishes(s), prizes: out };
+  return { host: String(s['主辦單位']), cap: Number(s['每個手機號碼每天得獎上限']) || 3, mins: mins(s), keep: keepDays(s), contact: String(s['聯絡方式'] || ''), base: base ? base.key : '', wishes: wishes(s), prizes: out };
 }
 // 這個人今天已扭過的場次
 function drawn(who) { var t = fmt(new Date(), 'yyyy-MM-dd'); return rows('場次').slice(1).filter(function (r) { return r[1] === who && r[4] && fmt(r[6], 'yyyy-MM-dd') === t; }); }
 function result(r) { // 場次列 → 玩家看到的結果
   var s = settings(), k = String(r[4]), n = ''; prizes().forEach(function (x) { if (x.key === k) n = x.name; });
   if (/^grand\d+$/.test(k)) n = (grand({ n: Number(k.slice(5)) }) || { name: '今日最大獎' }).name;
-  if (/^-/.test(k)) { n = { key: '-', name: wish(s, r[2]), code: '', grand: false, base: false }; if (k.length > 1) n.off = k.slice(1); return n; } // -full、-crown 是登記時放回的獎
-  return { key: k, name: n, code: String(r[5]), grand: /^grand/.test(k), base: k === String(s['保底獎代號'] || '').trim() };
+  if (/^-/.test(k)) { n = { key: '-', name: wish(s, r[2]), code: '', left: 0, grand: false, base: false }; if (k.length > 1) n.off = k.slice(1); return n; } // -full、-crown 是登記時放回的獎
+  return { key: k, name: n, code: String(r[5]), left: Math.max(0, Math.round((new Date(r[6]) - new Date()) / 1000) + mins(s) * 60), grand: /^grand/.test(k), base: k === String(s['保底獎代號'] || '').trim() };
 }
 
 function start(p, s, alone) {
@@ -277,7 +291,7 @@ function spin(p, s) {
     sheet('中獎紀錄').appendRow([now, r[1], win.key, win.name, code, false]);
   }
   sheet('場次').getRange(i + 1, 5, 1, 3).setValues([[win ? win.key : '-', code, now]]);
-  return { ok: true, result: { key: win ? win.key : '-', name: win ? win.name : wish(s, r[2]), code: code, grand: big, base: !!win && win.key === String(s['保底獎代號'] || '').trim() } };
+  return { ok: true, result: { key: win ? win.key : '-', name: win ? win.name : wish(s, r[2]), code: code, left: win ? mins(s) * 60 : 0, grand: big, base: !!win && win.key === String(s['保底獎代號'] || '').trim() } };
 }
 
 // 機率是固定百分比：發完或達每日上限的獎項，那一段變成祝福語（有設保底獎則給保底獎），不會推高其他獎項
