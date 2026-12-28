@@ -20,7 +20,7 @@ function setup() {
     ['drink', '飲料', 24, 0, 8, 8], ['tissue', '衛生紙', 30, 0, 10, 10], ['noodle', '科學麵', 60, 0, 18, 20]]);
   make('每日大獎', [['第幾天', '最大獎', '送出時間', '兌獎碼'], [1, '500元紅包', '', ''], [2, '500元紅包', '', ''], [3, '500元紅包', '', '']]);
   make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', '尿路順流股份有限公司'], ['開始日期', ''], ['活動天數', 3], ['每日開始（時）', 10], ['每日結束（時）', 21],
-    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'], ['保底獎代號', ''], ['每個手機號碼每天得獎上限', 3], ['登記期限（分鐘）', 30], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 7], ['聯絡方式', '']]);
+    ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'], ['保底獎代號', ''], ['每個手機號碼每天得獎上限', 2], ['登記期限（分鐘）', 30], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 7], ['聯絡方式', '']]);
   make('場次', [['場次', '玩家', '種子', '開始', '結果', '兌獎碼', '完成']]);
   make('中獎紀錄', [['時間', '玩家', '代號', '獎項', '兌獎碼', '已領取', '姓名', '單位', '行動電話', '登記時間']]);
   make('入場碼', [['入場碼', '使用裝置', '使用時間']]);
@@ -88,7 +88,7 @@ function quota(s, who, tel, at, skip) {
     if (/^grand/.test(r[2]) && new Date(r[0]) <= new Date(at)) crown = true;
     if (fmt(r[0], 'yyyy-MM-dd') === day) n++;
   });
-  return crown ? 'crown' : n >= (Number(s['每個手機號碼每天得獎上限']) || 3) ? 'full' : '';
+  return crown ? 'crown' : n >= (Number(s['每個手機號碼每天得獎上限']) || 2) ? 'full' : '';
 }
 // 把一份獎放回去：庫存加回、紀錄註明、該場改成沒中獎。i 是中獎紀錄的第幾列（從 0 起算，含標題）
 function release(i, why) {
@@ -190,8 +190,22 @@ function grand(d) {
   for (i = 1; i < all.length; i++) if (d.n > 0 && Number(all[i][0]) === d.n && all[i][1]) return { row: i + 1, key: 'grand' + d.n, name: String(all[i][1]), at: all[i][2], code: String(all[i][3] || '') };
   return null;
 }
-function moment(d) {
-  var p = PropertiesService.getScriptProperties(), k = 'grand-' + d.date, v = p.getProperty(k);
+// 前幾天沒送出的最大獎併入今天：各自另選一個時刻，回傳到今天為止還沒送出的
+function owed(d) {
+  var out = [], i, g; if (d.n < 1 || d.n > d.days) return out;
+  for (i = 1; i <= d.n; i++) { g = grand({ n: i }); if (g && !g.at) { g.n = i; out.push(g); } }
+  return out;
+}
+// 首頁與開局用：今天的最大獎；more 是前幾天累加過來還沒送出的份數，added 是累加過來今天已送出的份數
+function todayGrand(d) {
+  if (d.n < 1 || d.n > d.days) return null;
+  var o = owed(d), g = grand(d) || o[o.length - 1], v, i, x; if (!g) return null;
+  v = showGrand(g); v.more = o.filter(function (z) { return z.key !== g.key; }).length; v.added = 0;
+  for (i = 1; i < d.n; i++) { x = grand({ n: i }); if (x && x.at && fmt(x.at, 'yyyy-MM-dd') === d.date) v.added++; }
+  return v;
+}
+function moment(d, n) {
+  var p = PropertiesService.getScriptProperties(), k = 'grand-' + d.date + (n === d.n ? '' : '-' + n), v = p.getProperty(k);
   if (v === null || v === undefined) { v = String(Math.floor(d.from * 60 + Math.random() * (d.to - d.from) * 60 * .7)); p.setProperty(k, v); }
   return Number(v);
 }
@@ -201,8 +215,8 @@ function info() {
   var s = settings(), d = day(s), o = pub(s), past = [], i, g;
   o.ok = true; o.status = d.status; o.day = d.n; o.days = d.days; o.from = d.from; o.to = d.to; o.first = d.first || '';
   if (d.status === 'off') { o.prizes = []; return o; }
-  o.grand = d.n >= 1 && d.n <= d.days ? showGrand(grand(d)) : null;
-  for (i = 1; i < d.n && i <= d.days; i++) { g = showGrand(grand({ n: i })); if (g) { g.day = i; past.push(g); } }
+  o.grand = todayGrand(d);
+  for (i = 1; i < d.n && i <= d.days; i++) { var raw = grand({ n: i }); g = showGrand(raw); if (g) { g.day = i; g.on = raw.at ? Math.round((Date.parse(fmt(raw.at, 'yyyy-MM-dd')) - Date.parse(d.first)) / 864e5) + 1 : 0; past.push(g); } }
   o.past = past; return o;
 }
 function prizes() {
@@ -210,25 +224,30 @@ function prizes() {
     return { row: i + 2, key: String(r[0]), name: String(r[1]), total: Number(r[2]) || 0, issued: Number(r[3]) || 0, p: Math.max(0, Number(r[4]) || 0), day: r[5] === '' ? Infinity : Number(r[5]) || 0 };
   }).filter(function (x) { return x.key && x.key !== '-'; });
 }
-// 今天各獎已送出的數量
-function today() {
-  var t = fmt(new Date(), 'yyyy-MM-dd'), c = {};
-  rows('中獎紀錄').slice(1).forEach(function (r) { if (r[0] && fmt(r[0], 'yyyy-MM-dd') === t) c[r[2]] = (c[r[2]] || 0) + 1; });
-  return c;
+// 今天各獎的份數與剩餘。前幾天沒送出的累加到今天：今天份數＝每日上限 × 到今天為止的天數 − 前幾天已送出的，且不超過總數
+function stockOf(s) {
+  var d = day(s), n = Math.max(1, Math.min(d.n, d.days)), was = {}, now = {};
+  rows('中獎紀錄').slice(1).forEach(function (r) {
+    var t = r[0] ? fmt(r[0], 'yyyy-MM-dd') : ''; if (!t || t < d.first) return;
+    var c = t < d.date ? was : now; c[r[2]] = (c[r[2]] || 0) + 1;
+  });
+  return function (x) {
+    var a = was[x.key] || 0, b = now[x.key] || 0, lim = Math.max(0, Math.min(x.day * n - a, x.total - x.issued + b));
+    return { limit: lim, left: Math.max(0, lim - b) };
+  };
 }
 // 沒中獎時的祝福語：依場次種子挑一句，重送或重新整理都是同一句
 function wishes(s) { var l = String(s['沒中獎的祝福語'] || '').split(/[、,，\n]/).map(function (x) { return x.trim(); }).filter(String); return l.length ? l : ['銘謝惠顧']; }
 function wish(s, seed) { var l = wishes(s); return l[Number(seed) % l.length]; }
 function baseOf(s, list) { var k = String(s['保底獎代號'] || '').trim(); return list.filter(function (x) { return x.key === k; })[0] || null; }
 function pub(s) {
-  var list = prizes(), base = baseOf(s, list), cnt = today(), sum = 0;
+  var list = prizes(), base = baseOf(s, list), stock = stockOf(s), sum = 0;
   var out = list.map(function (x) {
-    var gone = x.issued >= x.total || (cnt[x.key] || 0) >= x.day, p = gone || x === base ? 0 : x.p; sum += p;
-    var lim = Math.min(x.day, x.total);
-    return { key: x.key, name: x.name, p: p, out: gone, limit: lim, left: Math.max(0, Math.min(x.day - (cnt[x.key] || 0), x.total - x.issued)) };
+    var q = stock(x), gone = !q.left, p = gone || x === base ? 0 : x.p; sum += p;
+    return { key: x.key, name: x.name, p: p, out: gone, limit: q.limit, left: q.left };
   });
   out.forEach(function (x) { if (base && x.key === base.key) x.p = Math.max(0, 100 - sum); });
-  return { host: String(s['主辦單位']), cap: Number(s['每個手機號碼每天得獎上限']) || 3, mins: mins(s), keep: keepDays(s), contact: String(s['聯絡方式'] || ''), base: base ? base.key : '', wishes: wishes(s), prizes: out };
+  return { host: String(s['主辦單位']), cap: Number(s['每個手機號碼每天得獎上限']) || 2, mins: mins(s), keep: keepDays(s), contact: String(s['聯絡方式'] || ''), base: base ? base.key : '', wishes: wishes(s), prizes: out };
 }
 // 扭蛋次數不限，只限制每個手機號碼的得獎份數。想限制的話，在「設定」加一列「每個瀏覽器每天抽獎次數」填數字
 function spins(s) { return Number(s['每個瀏覽器每天抽獎次數']) || Infinity; }
@@ -253,7 +272,7 @@ function start(p, s, alone) {
     sheet('入場碼').getRange(hit, 2, 1, 2).setValues([[who, new Date()]]);
     who = 'T:' + t;
   }
-  var d = drawn(who), out = pub(s); out.grand = showGrand(grand(d0));
+  var d = drawn(who), out = pub(s); out.grand = todayGrand(d0);
   if (d.length >= spins(s)) return { ok: false, reason: 'drawn', sid: d[d.length - 1][0], host: out.host, keep: out.keep, contact: out.contact, result: result(d[d.length - 1]) };
   var no = quota(s, who, '', new Date()); if (no) return { ok: false, reason: no };
   // 有設保底獎時：要夠分給兩小時內正在玩的人，不夠就不開新局
@@ -285,7 +304,7 @@ function spin(p, s) {
   if (new Date() - new Date(r[3]) < (Number(s['最短遊戲秒數']) || 0) * 1000) return { ok: false, reason: 'fast' };
   if (!judge(makeGame(Number(r[2])), p.log).ok) return { ok: false, reason: 'unqualified' };
   var no = quota(s, r[1], '', new Date()); if (no) return { ok: false, reason: no };
-  var g = grand(d), big = !!g && !g.at && d.min >= moment(d), win = big ? g : draw(s), now = new Date(), code = '';
+  var g = owed(d).filter(function (x) { return d.min >= moment(d, x.n); })[0], big = !!g, win = big ? g : draw(s), now = new Date(), code = '';
   if (win) {
     code = newCode();
     if (big) sheet('每日大獎').getRange(win.row, 3, 1, 2).setValues([[now, code]]);
@@ -298,12 +317,12 @@ function spin(p, s) {
 
 // 機率是固定百分比：發完或達每日上限的獎項，那一段變成祝福語（有設保底獎則給保底獎），不會推高其他獎項
 function draw(s) {
-  var cnt = today(), x = Math.random() * 100, sum = 0, list = prizes(), base = baseOf(s, list), i;
+  var stock = stockOf(s), x = Math.random() * 100, sum = 0, list = prizes(), base = baseOf(s, list), i;
   var left = function (z) { return z.issued < z.total; };
   for (i = 0; i < list.length; i++) {
     if (list[i] === base) continue;
     sum += list[i].p;
-    if (x < sum) { if (left(list[i]) && (cnt[list[i].key] || 0) < list[i].day) return list[i]; break; }
+    if (x < sum) { if (stock(list[i]).left) return list[i]; break; }
   }
   if (!base) return null;                       // 沒設保底獎：送祝福語
   if (left(base)) return base;

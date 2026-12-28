@@ -36,7 +36,7 @@ assert.equal(call({action:'start',device:'p'}).reason,'ticket');assert(call({act
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,3,['a','頭獎',2,0,5,''],['b','貳獎',900,0,20,40],['c','參獎',9999,0,30,'']);S['獎項'].length=4;set('保底獎代號','');
 let got={},perDay={};for(let i=0;i<1500;i++){const t=call({action:'start',device:'d'+i});clock+=(i%150===149)?864e5:61e3;const q=call({action:'spin',game:t.sid,log:e6(c,t.seed)});assert(q.ok,q.reason);got[q.result.key]=(got[q.result.key]||0)+1}
 S['中獎紀錄'].slice(1).filter(r=>r[2]==='b').forEach(r=>{const d=new Date(+r[0]+288e5).toISOString().slice(0,10);perDay[d]=(perDay[d]||0)+1});
-assert(got.a<=2&&S['獎項'][1][3]===got.a);assert(Object.values(perDay).every(n=>n<=40));assert(Math.abs(got.c/1500-.3)<.045,'機率 '+got.c/1500);
+assert(got.a<=2&&S['獎項'][1][3]===got.a);{const D=Object.keys(perDay).sort(),t0=Date.parse('2026-01-01');let sum=0;for(const d of D){sum+=perDay[d];assert(sum<=40*((Date.parse(d)-t0)/864e5+1),'累計不超過每日上限 × 天數')}}assert(Math.abs(got.c/1500-.3)<.045,'機率 '+got.c/1500);
 assert.equal(new Set(S['中獎紀錄'].slice(1).map(r=>r[4])).size,S['中獎紀錄'].length-1);
 // 三天活動：每天恰好一個最大獎、開放時間、每日限量、隔天可再玩、公告內容
 {const{S,c,set,call,PR,days}=env();S['每日大獎'].push(...days);set('活動開放',true);set('主辦單位','測');set('開始日期','2027-03-01');set('活動天數',3);set('每日開始（時）',10);set('每日結束（時）',21);
@@ -45,7 +45,7 @@ let champ='';clock=Date.parse('2027-02-27T12:00:00+08:00');assert.equal(call({ac
 for(let d=1;d<=3;d++){at(d,9);assert.equal(call({action:'start',device:'z'}).reason,'early');at(d,10);const f=call({action:'info'});assert(f.day===d&&f.status==='open'&&f.grand.name==='500元紅包'&&!f.grand.out&&f.past.length===d-1&&f.prizes[1].left===5&&!JSON.stringify(f).includes('moment'));
  let n=0,first=0;if(d>1)assert.equal(go(champ).reason,'crown','前一天的最大獎得主不能再得獎');for(let i=0;i<200;i++){at(d,10,i*3);const q=go(d+'p'+i);assert(q.ok,q.reason);if(q.result.grand){n++;first=i*3+601;champ=d+'p'+i}}
  const mo=+PR['grand-2027-03-0'+d];assert(n===1&&first>=mo&&first<mo+4&&mo>=600&&mo<600+660*.7,'最大獎 '+[n,first,mo]);assert.equal(go(d+'p1').reason,'drawn');
- const e=call({action:'info'});assert(e.grand.out&&/^..\*{4}..$/.test(e.grand.code));S['獎項'].slice(1).forEach(r=>assert(S['中獎紀錄'].filter(x=>x[2]===r[0]&&new Date(+x[0]+288e5).toISOString().slice(0,10)==='2027-03-0'+d).length<=r[5]));
+ const e=call({action:'info'});assert(e.grand.out&&/^..\*{4}..$/.test(e.grand.code));S['獎項'].slice(1).forEach(r=>assert(S['中獎紀錄'].filter(x=>x[2]===r[0]&&new Date(+x[0]+288e5).toISOString().slice(0,10)<='2027-03-0'+d).length<=r[5]*d));
  at(d,20,58);const t=call({action:'start',device:'late'});at(d,21,10);assert.equal(call({action:'start',device:'q'}).reason,d<3?'late':'over');assert(call({action:'spin',game:t.sid,log:e6(c,t.seed)}).ok)}
 at(4,12);assert.equal(call({action:'start',device:'z'}).reason,'over');assert.equal(call({action:'info'}).past.length,3);console.log('三天活動：每天最大獎各 1 份，共發',S['中獎紀錄'].length-1,'份')}
 // 沒中獎：得到祝福語、沒有兌獎碼，重送是同一句
@@ -77,7 +77,7 @@ set('個資保留天數',0);clock=Date.parse('2027-03-03T04:00:00Z');assert(go()
  assert.throws(()=>c.resetTest(),/活動開放/);set('活動開放',false);S['中獎紀錄'][2][6]="'王小明";assert.throws(()=>c.resetTest(),/真的得獎人/);assert.equal(S['中獎紀錄'].length,5);S['中獎紀錄'][2][6]="'測試";c.resetTest();
  assert.equal(S['中獎紀錄'].length,1);assert.equal(S['場次'].length,1);assert.equal(S['獎項'][1][3],0);assert(S['每日大獎'].slice(1).every(r=>r[2]===''&&r[3]===''));assert(!Object.keys(PR).some(k=>/^grand-/.test(k)));assert.equal(S['設定'].find(r=>r[0]==='每日開始（時）')[1],10)}
 // 得獎限制：同一號碼每天最多 3 份、得過最大獎後不能再得獎；超過的獎要放回去
-{const{S,c,set,call,days,PR}=env();set('活動開放',true);set('主辦單位','測');set('最短遊戲秒數',0);set('每個瀏覽器每天抽獎次數',9);S['獎項'].splice(1,99,['coffee','咖啡',99,0,100,'']);clock=Date.parse('2027-05-01T04:00:00Z');set('開始日期','2027-05-01');set('活動天數',3);
+{const{S,c,set,call,days,PR}=env();set('活動開放',true);set('主辦單位','測');set('最短遊戲秒數',0);set('每個手機號碼每天得獎上限',3);set('每個瀏覽器每天抽獎次數',9);S['獎項'].splice(1,99,['coffee','咖啡',99,0,100,'']);clock=Date.parse('2027-05-01T04:00:00Z');set('開始日期','2027-05-01');set('活動天數',3);
  const win=dev=>{const a=call({action:'start',device:dev});if(!a.ok)return a;clock+=1000;const w=call({action:'spin',game:a.sid,log:e6(c,a.seed)});return w.ok?{...w.result,sid:a.sid}:w},cl=(sid,phone,o)=>c.claim({action:'claim',sid,name:'王',unit:'x',phone,app:true,...o}),left=()=>S['獎項'][1][3],P='0912345678';
  // 四個瀏覽器、同一號碼：第 4 份放回，重送結果相同，號碼格式不同也算同一個
  const W=[0,1,2,3].map(i=>win('b'+i));assert.equal(left(),4);assert(cl(W[0].sid,P).ok&&cl(W[1].sid,'+886 912-345-678').ok&&cl(W[2].sid,P).ok);assert(cl(W[2].sid,P).ok,'更正自己的登記不受影響');
@@ -87,12 +87,12 @@ set('個資保留天數',0);clock=Date.parse('2027-03-03T04:00:00Z');assert(go()
  // 登記過的瀏覽器：這個號碼已滿，不能再開局；同一瀏覽器得 3 份也一樣；隔天恢復
  assert.equal(call({action:'start',device:'b0'}).reason,'full');for(let i=0;i<3;i++)assert(win('s').code);assert.equal(win('s').reason,'full');clock+=864e5;assert(win('b0').code);assert(win('s').code);
  // 最大獎：之後整個活動都不能再得獎，換瀏覽器登記同號碼也會放回；得獎前的獎不受影響
- clock=Date.parse('2027-05-02T11:00:00Z');const old=win('g1');S['每日大獎'].push(...days);const g=win('g2');assert(g.grand);const Q='0955555555',late=win('g3');assert.equal(call({action:'start',device:'g2'}).reason,'crown','還沒登記也擋');
+ clock=Date.parse('2027-05-02T11:00:00Z');const old=win('g1');days[0][2]=new Date(clock-864e5);days[0][3]='AB23CD9K';S['每日大獎'].push(...days);const g=win('g2');assert(g.grand);const Q='0955555555',late=win('g3');assert.equal(call({action:'start',device:'g2'}).reason,'crown','還沒登記也擋');
  assert(cl(late.sid,Q).ok);const n=left();assert(cl(g.sid,Q,{app:false}).ok);assert.equal(left(),n-1,'最大獎之後得到的獎要放回');assert(cl(old.sid,Q).ok,'最大獎之前得到的可以領');const l2=win('g4');assert.equal(cl(l2.sid,Q).reason,'crown');
  // 當天已領滿的號碼抽到最大獎：最大獎放回，下一位可以得到
  clock=Date.parse('2027-05-03T04:00:00Z');S['每日大獎'][3][1]='';const F=[0,1,2].map(i=>win('h'+i));F.forEach(f=>assert(cl(f.sid,'0966666666').ok));S['每日大獎'][3][1]='500元紅包';clock=Date.parse('2027-05-03T11:00:00Z');const h=win('h9');assert(h.grand);assert.equal(cl(h.sid,'0966666666').reason,'full');assert.equal(S['每日大獎'][3][2],'');assert(win('h10').grand,'放回後下一位得到');assert.equal(call({action:'info'}).cap,3);
- // 試算表沒有這個設定時，仍以 3 份計算
- S['設定'].splice(S['設定'].findIndex(r=>r[0]==='每個手機號碼每天得獎上限'),1);assert.equal(call({action:'info'}).cap,3)}
+ // 試算表沒有這個設定時，以 2 份計算
+ S['設定'].splice(S['設定'].findIndex(r=>r[0]==='每個手機號碼每天得獎上限'),1);assert.equal(call({action:'info'}).cap,2)}
 // 抽中後 30 分鐘沒登記：自動放回；登記過的、個資到期刪除過的都不會誤放
 {const{S,c,set,call,days}=env();set('活動開放',true);set('主辦單位','測');set('最短遊戲秒數',0);set('每個瀏覽器每天抽獎次數',9);set('登記期限（分鐘）',30);S['獎項'].splice(1,99,['coffee','咖啡',2,0,100,2]);clock=Date.parse('2027-06-01T04:00:00Z');set('開始日期','2027-06-01');set('活動天數',2);
  const spin=dev=>{const a=call({action:'start',device:dev});assert(a.ok,a.reason);const w=call({action:'spin',game:a.sid,log:e6(c,a.seed)});assert(w.ok,w.reason);return{...w.result,sid:a.sid}},cl=(sid,phone)=>c.claim({action:'claim',sid,name:'王',unit:'x',phone,app:true}),left=()=>S['獎項'][1][3],T=n=>clock+=n*6e4;
@@ -103,8 +103,19 @@ set('個資保留天數',0);clock=Date.parse('2027-03-03T04:00:00Z');assert(go()
  // 最大獎逾時沒登記：下一位扭蛋的人得到，查首頁或直接開局、抽獎都會先整理
  S['每日大獎'].push(...days);clock=Date.parse('2027-06-01T12:00:00Z');assert(spin('g').grand);T(31);const e=call({action:'start',device:'h'});assert(e.ok&&!e.grand.out);assert(call({action:'spin',game:e.sid,log:e6(c,e.seed)}).result.grand);T(10);const q=call({action:'start',device:'j'});assert(q.grand.out);T(21);assert(call({action:'spin',game:q.sid,log:e6(c,q.seed)}).result.grand,'抽獎前先放回');
  S['設定'].splice(S['設定'].findIndex(r=>r[0]==='登記期限（分鐘）'),1);assert.equal(call({action:'info'}).mins,30)}
-// 預設不限扭蛋次數：沒中獎可一直抽，得獎滿 3 份才停；舊試算表的「每人每天抽獎次數」不再有作用
+// 預設不限扭蛋次數：沒中獎可一直抽，得獎滿 2 份才停；舊試算表的「每人每天抽獎次數」不再有作用
 {const{S,c,set,call}=env();S['設定'].splice(S['設定'].findIndex(r=>r[0]==='每個瀏覽器每天抽獎次數'),1);S['設定'].push(['每人每天抽獎次數',1]);set('活動開放',true);set('主辦單位','測');set('最短遊戲秒數',0);S['獎項'].splice(1,99,['coffee','咖啡',99,0,0,'']);clock=Date.parse('2027-07-01T04:00:00Z');set('開始日期','2027-07-01');set('活動天數',2);
  const go=()=>{const a=call({action:'start',device:'n'});if(!a.ok)return a;clock+=1000;return{...call({action:'spin',game:a.sid,log:e6(c,a.seed)}).result,sid:a.sid}};for(let i=0;i<8;i++)assert.equal(go().key,'-');S['獎項'][1][4]=100;
- for(let i=0;i<3;i++){const w=go();assert.equal(w.key,'coffee');assert(c.claim({action:'claim',sid:w.sid,name:'王',unit:'x',phone:'0977777777',app:true}).ok)}assert.equal(go().reason,'full');clock+=864e5;assert.equal(go().key,'coffee')}
+ for(let i=0;i<2;i++){const w=go();assert.equal(w.key,'coffee');assert(c.claim({action:'claim',sid:w.sid,name:'王',unit:'x',phone:'0977777777',app:true}).ok)}assert.equal(go().reason,'full');clock+=864e5;assert.equal(go().key,'coffee')}
+// 當天沒送出的獎品累加到隔天：一般獎加份數、最大獎另選時刻，總數不會超過
+{const{S,c,set,call,days,PR}=env();S['設定'].splice(S['設定'].findIndex(r=>r[0]==='每個瀏覽器每天抽獎次數'),1);S['每日大獎'].push(...days);set('活動開放',true);set('主辦單位','測');set('最短遊戲秒數',0);set('登記期限（分鐘）',30);S['獎項'].splice(1,99,['coffee','咖啡',15,0,100,5]);set('開始日期','2027-08-01');set('活動天數',3);
+ const at=(d,h,m=0)=>clock=Date.parse(`2027-08-0${d}T00:00:00+08:00`)+(h*60+m)*6e4,inf=()=>call({action:'info'}),q=()=>{const p=inf().prizes[0];return[p.limit,p.left]};let u=0;
+ const spin=()=>{const a=call({action:'start',device:'v'+ ++u});assert(a.ok,a.reason);return{...call({action:'spin',game:a.sid,log:e6(c,a.seed)}).result,sid:a.sid}},reg=w=>assert(c.claim({action:'claim',sid:w.sid,name:'王',unit:'x',phone:'09'+String(10000000+u),app:true}).ok);
+ set('每日開始（時）',10);set('每日結束（時）',21);at(1,9);assert.deepEqual(q(),[5,5],'還沒開門');at(1,10);PR['grand-2027-08-01']='99999';for(let i=0;i<2;i++)reg(spin());assert.deepEqual(q(),[5,3]);const lost=spin();assert.deepEqual(q(),[5,2]);assert.equal(inf().grand.more,0);
+ at(1,22);assert.equal(inf().status,'late');assert(!inf().grand.out);
+ at(2,10);assert.deepEqual(q(),[8,8],'第一天剩 3 份（含逾時放回的 1 份）加到第二天');let f=inf();assert(f.grand.more===1&&!f.grand.out&&f.past[0].on===0);
+ PR['grand-2027-08-02']='700';PR['grand-2027-08-02-1']='800';at(2,11,39);assert.equal(spin().key,'coffee');at(2,11,45);let g=spin();assert(g.grand&&g.key==='grand2');reg(g);assert.equal(spin().key,'coffee');f=inf();assert(f.grand.out&&f.grand.more===1);assert.equal(call({action:'start',device:'chk'}).grand.more,1);
+ at(2,13,30);g=spin();assert(g.grand&&g.key==='grand1'&&g.name==='500元紅包');reg(g);f=inf();assert(f.grand.more===0&&f.grand.added===1&&f.past[0].on===2&&f.past[0].out);
+ let n=0;while(1){const w=spin();if(w.key==='-')break;reg(w);n++;assert(n<20)}assert.equal(n,8,'第二天最多 8 份（逾時的 2 份已放回）');assert.deepEqual(q(),[8,0]);
+ at(3,10);assert.deepEqual(q(),[5,5],'發完就沒有累加');PR['grand-2027-08-03']='99999';n=0;while(1){const w=spin();if(w.key==='-')break;reg(w);n++}assert.equal(n,5);assert.equal(S['獎項'][1][3],15,'剛好等於總數');at(4,10);f=inf();assert(f.status==='over'&&f.past.length===3)}
 console.log('後台測試全部通過',got);
