@@ -13,7 +13,7 @@ function env(){const S={},PR={},L={web:0,held:0},chkL=()=>{if(L.web&&!L.held)thr
 const e6=(c,seed,skip=3,key=1)=>c.makeGame(seed).map((g,k)=>[g.t==='b'?0:1,g.t==='q'?`q${k}.0`:`d${k}.${Math.round(g.at[0]*1e4)}.${Math.round(g.at[1]*1e4)}`]).sort((a,b)=>a[0]-b[0]).slice(key?0:1).map(x=>x[1]).slice(0,8-skip).join('_');
 let {S,c,set,call}=env();
 assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('活動開放',true); set('主辦單位',''); assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('主辦單位','測試');
-let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===6&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===50);
+let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===8&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===50);
 assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed)}).reason,'fast'); clock+=9e4;
 assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed,4)}).reason,'unqualified'); // 完成 4 張不過關，5 張（e6 預設）才過關
 assert.equal(c.RULE.need,5);assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed,1,0)}).reason,'unqualified','答對 7 張但沒解關鍵題，不能過關');for(let s=1;s<400;s++){const g=c.makeGame(s);assert(c.judge(g,e6(c,s)).ok);assert(!c.judge(g,e6(c,s,1,0)).ok)}assert.equal(c.RULE.digs,15);
@@ -118,4 +118,6 @@ set('個資保留天數',0);clock=Date.parse('2027-03-03T04:00:00Z');assert(go()
  at(2,13,30);g=spin();assert(g.grand&&g.key==='grand1'&&g.name==='500元紅包');reg(g);f=inf();assert(f.grand.more===0&&f.grand.added===1&&f.past[0].on===2&&f.past[0].out);
  let n=0;while(1){const w=spin();if(w.key==='-')break;reg(w);n++;assert(n<20)}assert.equal(n,8,'第二天最多 8 份（逾時的 2 份已放回）');assert.deepEqual(q(),[8,0]);
  at(3,10);assert.deepEqual(q(),[5,5],'發完就沒有累加');PR['grand-2027-08-03']='99999';n=0;while(1){const w=spin();if(w.key==='-')break;reg(w);n++}assert.equal(n,5);assert.equal(S['獎項'][1][3],15,'剛好等於總數');at(4,10);f=inf();assert(f.status==='over'&&f.past.length===3)}
+// 兌換期限：填日期或文字都能帶到得獎結果，舊試算表沒有這一欄也能用
+{const{S,c,set,call}=env();set('活動開放',true);set('主辦單位','測');set('最短遊戲秒數',0);set('每個瀏覽器每天抽獎次數',9);const P=S['獎項'],go=x=>{P.splice(1,99,x);const a=call({action:'start',device:'e'+Math.random()});const o={action:'spin',game:a.sid,log:e6(c,a.seed)},w=call(o).result;assert.equal(call(o).result.exp,w.exp);return w.exp};assert.equal(go(['a','蛋',9,0,100,9,new Date('2027-02-28T00:00:00+08:00')]),'2027/2/28');assert.equal(go(['b','蛋',9,0,100,9,'2027/9/30']),'2027/9/30');assert.equal(go(['c','蛋',9,0,100,9]),'')}
 console.log('後台測試全部通過',got);
