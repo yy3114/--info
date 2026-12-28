@@ -18,11 +18,13 @@ for d,a in((7,.55),(14,.36),(23,.22)): rip-=a*np.exp(-((dist+wob*.5-2-d)/1.0)**2
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
 w=np.sin((yy+5*np.sin(xx/15))/11*np.pi); cell=fbm(3,16); rip-=.4*((w>.955)&(cell>.6)&(dist>38))
 shade=np.clip(.5+g*.75,0,1.05); shade=np.where(ls,1,shade)
-paper=np.array([138,195,231],np.float32)*(.86+.2*fbm(6)[...,None]); grain=rng.normal(0,2.6,(H,W,1)).astype(np.float32)
+paper=np.array([140,192,234],np.float32)*(.86+.2*fbm(6)[...,None]); grain=rng.normal(0,2.6,(H,W,1)).astype(np.float32)
 st=fbm(3,3); paper*=(1-.13*np.exp(-((st-.62)/.035)**2))[...,None]
 line=np.minimum(np.where(ls,1,ink),1-.85*cv2.GaussianBlur(coast.astype(np.float32),(0,0),.7)*1.0)*np.clip(rip,0,1)
-inkc=np.array([28,48,78],np.float32); base=paper*shade[...,None]*np.where(ls,.955,1)[...,None]+grain
-tint=im.astype(np.float32)*.13+base*.87; out=tint*line[...,None]+inkc*(1-line[...,None])
+inkc=np.array([26,44,80],np.float32); base=paper*shade[...,None]*np.where(ls,.955,1)[...,None]+grain
+sep=g[...,None]*np.array([150,205,238],np.float32); tint=sep*.13+base*.87
+line=np.where(ls|(coast>0),line,1-(1-line)*.62) # 不留原圖的綠；樹林墨線放淡，讓地標突出
+out=tint*line[...,None]+inkc*(1-line[...,None])
 e=np.minimum(np.minimum(xx,W-xx),np.minimum(yy,H-yy))+fbm(5,8)*60-30; burn=np.clip(e/70,0,1)[...,None]; out=out*(.42+.58*burn**.6)
 Image.fromarray(np.clip(out,0,255).astype(np.uint8)[:,:,::-1]).save(D+'/ink.webp',quality=80,method=6)
 Image.open(S+'/map.png').convert('RGB').save(D+'/map.webp',quality=82,method=6)

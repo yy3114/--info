@@ -1,5 +1,5 @@
 """台江藏寶圖（示意，非實際比例）。沿用 scene.py 的材質與度假村模型。
-用法: python map.py <outdir> <map|mask|chest|relic|gacha> [scale] [samples]"""
+用法: python map.py <outdir> <map|bare|mask|pop|chest|relic|gacha> [scale] [samples]"""
 import sys, os, math, random
 import json
 OUT,MJ=sys.argv[1:3]; A=sys.argv[3:]
@@ -31,7 +31,7 @@ def gable(b,x,y,z,w,d,h,m,ov=.5):
 def put(b,name,u,v,r=0,s=1,z=1):
     o=b.obj(name); o.location=(*at(u,v),z); o.rotation_euler[2]=r; o.scale=(s,)*3; return o
 
-if JOB in('map','mask'):
+if JOB in('map','mask','pop','bare'):
     # 度假村縮小放到地圖中央
     bpy.data.objects.remove(WATER); S=.46; cx,cy=at(.42,.565)
     T=Matrix.Translation((cx,cy,.25))@Matrix.Scale(S,4)@Matrix.Translation((0,-30,0)); bpy.context.view_layer.update()
@@ -243,8 +243,37 @@ if JOB in('map','mask'):
     cam.data.type='ORTHO'; cam.data.ortho_scale=MH*1.5; d=Vector((0,-math.cos(TILT),math.sin(TILT))); cam.location=d*500+Vector((.25*MW,0,0)); cam.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); cam.data.clip_end=1500
     r.resolution_x,r.resolution_y=int(1920*SCALE),int(2400*SCALE); sky('bcd6e6','ffffff',.75)
     sun.rotation_euler=Vector((-.55,-.45,.8)).to_track_quat('Z','Y').to_euler(); sun.data.energy=4.2; sun.data.angle=.03; sun.data.color=(1,.93,.8); sc.view_settings.exposure=.25
+    LMK=('hotel','trap','raft','pans','temple','junk','gate','fort','saltmt','market','beach','umb','stilts','jingzai','church','fan','spoonbill','light','sicao','chihkan','kunshen','confucius','shennong','treehouse','eternal','chimei')
+    # bare：拿掉地標的底圖與遮罩，地標另外用 pop 疊上去；樹屋的榕樹一起拿掉。mask 要配 BARE=1
     if JOB=='map': go('map')
-    else:
+    if JOB=='bare' or JOB=='mask' and os.environ.get('BARE'):
+        bpy.context.view_layer.update(); x,y=at(.98,.9)
+        for o in bpy.data.objects:
+            if o.type=='MESH' and (o.name.split('.')[0] in LMK or any(o.data is m_ or o.data==getattr(m_,'data',None) for m_ in MG) and (o.matrix_world.translation.xy-Vector((x,y))).length<8): o.hide_render=True
+        if JOB=='bare': go('map')
+    if JOB=='pop':
+        # 24 個地標各算一張去背立體圖（順序同網頁的 POS）；相機放低並轉一點角度，看得到兩個面
+        LM=[('hotel',),('trap',),('raft',),('pans',),('temple',),('junk',),('fort',),('saltmt',),('market',),('beach','umb'),('stilts',),('jingzai',),('church',),('fan',),('spoonbill',),('light',),('sicao',),('chihkan',),('kunshen',),('confucius',),('shennong',),('treehouse',),('eternal',),('chimei',)]
+        TREES={9:(.215,.885,13),21:(.98,.9,7)}
+        bpy.context.view_layer.update(); allo=[o for o in bpy.data.objects if o.type=='MESH']
+        import numpy as np
+        r.film_transparent=True; r.image_settings.color_mode='RGBA'; el,yaw=math.radians(40),math.radians(20)
+        d=Vector((-math.sin(yaw)*math.cos(el),-math.cos(yaw)*math.cos(el),math.sin(el))); q=(-d).to_track_quat('-Z','Y'); cam.rotation_euler=q.to_euler(); X,Y=q@Vector((1,0,0)),q@Vector((0,1,0)); META={}
+        ONLY=[int(x) for x in os.environ.get('ONLY','').split(',') if x] or range(24)
+        for k in ONLY:
+            pick=[o for o in allo if o.name.split('.')[0] in LM[k]]
+            if k in TREES:
+                u,w,R=TREES[k]; x,y=at(u,w); pick+=[o for o in allo if o not in pick and any(o.data is m_ or o.data==getattr(m_,'data',None) for m_ in list(MG)+(list(TR)+list(SH) if k==9 else [])) and (o.matrix_world.translation.xy-Vector((x,y))).length<R]
+            if k==2: # 兩排紅樹林夾著竹筏
+                old=set(bpy.data.objects); x,y=at(.8,.457)
+                for i in range(6):
+                    for sd,s_ in((1,1.25),(-1,.8)): inst(MG[i%len(MG)],x-10+i*4,y+sd*5.4+i*.4,.8,s_)
+                bpy.context.view_layer.update(); new=[o for o in bpy.data.objects if o not in old]; pick+=new; allo+=new
+            for o in allo: o.hide_render=o not in pick
+            pts=np.array([tuple(o.matrix_world@v.co) for o in pick for v in o.data.vertices]); a=pts@np.array(X); b_=pts@np.array(Y); w_,h_=np.ptp(a),np.ptp(b_)
+            c_=X*float(a.min()+w_/2)+Y*float(b_.min()+h_/2); cam.location=c_+d*500; cam.data.ortho_scale=max(w_,h_)*1.05; r.resolution_x=r.resolution_y=int(400*SCALE); META[k]=[round(float(w_),1),round(float(h_),1)]; go(f'pop{k:02d}')
+        print('META',json.dumps(META))
+    if JOB=='mask':
         cy.samples=8; cy.use_denoising=False; sc.view_settings.view_transform='Raw'; sc.view_settings.look='None'; sc.view_settings.exposure=0
         def em(c):
             k=bpy.data.materials.new('k'); k.use_nodes=True; n=k.node_tree.nodes; e=n.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); k.node_tree.links.new(e.outputs[0],n['Material Output'].inputs[0]); return k
