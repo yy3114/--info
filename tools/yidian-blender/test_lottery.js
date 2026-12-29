@@ -13,7 +13,7 @@ function env(){const S={},PR={},L={web:0,held:0},chkL=()=>{if(L.web&&!L.held)thr
 const e6=(c,seed,skip=3,key=1)=>c.makeGame(seed).map((g,k)=>[g.t==='b'?0:1,g.t==='q'?`q${k}.0`:`d${k}.${Math.round(g.at[0]*1e4)}.${Math.round(g.at[1]*1e4)}`]).sort((a,b)=>a[0]-b[0]).slice(key?0:1).map(x=>x[1]).slice(0,8-skip).join('_');
 let {S,c,set,call}=env();
 assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('活動開放',true); set('主辦單位',''); assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('主辦單位','測試');
-let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===9&&a.prizes.filter(x=>x.on&&x.p===4).length===3&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===34);
+let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===12&&a.prizes.filter(x=>x.on&&x.p===4).length===3&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===34);
 assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed)}).reason,'fast'); clock+=9e4;
 assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed,4)}).reason,'unqualified'); // 完成 4 張不過關，5 張（e6 預設）才過關
 assert.equal(c.RULE.need,5);assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed,1,0)}).reason,'unqualified','答對 7 張但沒解關鍵題，不能過關');for(let s=1;s<400;s++){const g=c.makeGame(s);assert(c.judge(g,e6(c,s)).ok);assert(!c.judge(g,e6(c,s,1,0)).ok)}assert.equal(c.RULE.digs,15);
