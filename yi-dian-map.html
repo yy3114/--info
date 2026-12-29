@@ -134,6 +134,7 @@ input{font:inherit;min-height:46px;padding:8px 12px;border:1.5px solid #3b211388
 /* 公測版浮水印：固定在螢幕中央，不擋觸控；深色木紋與淺色紙面都看得到 */
 #wm{position:fixed;left:50%;top:50%;z-index:20;transform:translate(-50%,-50%) rotate(-24deg);font-size:min(30vw,250px);line-height:1;font-weight:700;white-space:nowrap;color:#a8231820;-webkit-text-stroke:1.5px #fff3da38;pointer-events:none;user-select:none;-webkit-user-select:none}#wm[hidden]{display:none}@media print{#wm{display:none}}
 .beta{margin:2px 0 8px}.beta b{display:inline-block;padding:3px 16px;border-radius:99px;background:#a82318;color:#fff8e6}
+#board .on{margin-left:.5em;color:#a82318;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -333,7 +334,7 @@ const LK=Object.keys(LQ).map(Number),PK=Object.keys(LP).map(Number);
 const game=(s,lt)=>{const g=makeGame(s);if(lt){const R=rng(s^0x2f6e2b1),u=pickN(R,LK.length,3),w=pickN(R,PK.length,4);g.forEach(c=>{if(c.t=='q')c.i=LK[u.pop()];else if(c.t=='p'){const p=c.i=PK[w.pop()];c.v=LP[p];c.at=POS[p].slice(0,2);c.r=POS[p][2]}})}return g};
 // 簡約題庫挑種子：方位推理也從這 10 處出發，並盡量避開前幾局（上一局優先）看過的題目和地點
 const liteSeed=h=>{const id=s=>game(s,1).map(g=>g.t+(g.i??g.s)),old=h.map(id),last=old[old.length-1]||[];let best=1,low=1e9;for(let i=0;i<400&&low;i++){const s=Math.floor(Math.random()*2147483647)+1,a=id(s),b=a.find(x=>x[0]=='b');const n=(PK.includes(+b.slice(1))?0:500)+a.reduce((t,x)=>t+(last.includes(x)?20:0)+old.filter(o=>o.includes(x)).length,0)+(last.includes(a[0])?50:0);if(n<low){low=n;best=s}}return best};
-const DIRS=['北','東北','東','東南','南','西南','西','西北'],DG={key:'grand1',name:'500元紅包',out:false},DEMO=[{key:'red',name:'百元紅包一個',p:5,limit:3,left:3},{key:'coffee',name:'咖啡一杯',p:9,limit:5,left:5},{key:'drink',name:'茶裏王600ml一瓶',p:5,limit:3,left:3,exp:'2027/9/30'},{key:'tissue',name:'衛生紙一串',p:2,limit:1,left:1,exp:'2027/2/28'},{key:'egg',name:'茶葉蛋兩顆',p:9,limit:5,left:5,exp:'2027/2/28'},{key:'yogurt',name:'福樂頂級優酪一盒',p:2,limit:1,left:1,exp:'2027/9/30'},{key:'noodle',name:'素飄香泡麵一碗',p:2,limit:1,left:1,exp:'2027/9/30'}],WISH='銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'.split('、');
+const DIRS=['北','東北','東','東南','南','西南','西','西北'],DG={key:'grand1',name:'500元紅包',out:false},DEMO=[{key:'red',name:'百元紅包一個',p:4,limit:3,left:3},{key:'coffee',name:'咖啡一杯',p:6,limit:5,left:5},{key:'drink1',name:'茶裏王600ml一瓶',p:4,limit:10,left:10,on:1,exp:'2027/9/30'},{key:'drink2',name:'御茶園一瓶',p:4,limit:10,left:10,on:2,exp:'2027/9/30'},{key:'drink3',name:'原萃580ml一瓶',p:4,limit:10,left:10,on:3,exp:'2027/9/30'},{key:'tissue',name:'衛生紙一串',p:2,limit:1,left:1,exp:'2027/2/28'},{key:'egg',name:'茶葉蛋兩顆',p:6,limit:5,left:5,exp:'2027/2/28'},{key:'yogurt',name:'福樂頂級優酪一盒',p:2,limit:1,left:1,exp:'2027/9/30'},{key:'noodle',name:'素飄香泡麵一碗',p:2,limit:1,left:1,exp:'2027/9/30'}],WISH='銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'.split('、');
 const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';'),pc=c=>[c.at[0],c.at[1]];
 let S,G=[],got={},snd=true,busy=false,anim=[],raf=0,ac,net='';
 // 順流代幣的款式：開局隨機挑一款，不會和上一局相同；只下載用到的那一款
@@ -401,7 +402,7 @@ function marks(now){
 // 地圖攤平後，地標由西往東依序立起來
 const rise=()=>{if(S.mode!='hunt'||calm)return;const t=performance.now()+120;LMK.forEach((_,i)=>play({b:i,n:1,t:t+POS[i][0]*900+POS[i][1]*250,d:420}));draw()};
 const near=()=>{let b=-1,m=1e9;POS.forEach((p,i)=>{const d=steps(S.m,p);if(d<p[2]&&d<m){m=d;b=i}});return b};
-for(const n of['machine','sign','knob','egg','half','prize']){const i=new Image;i.onload=()=>{img[n]=i;kick();if(n=='prize')showTkt()};i.src=src(n+'.webp')+(n=='prize'&&!window.EMBED?'?v=3':'')}
+for(const n of['machine','sign','knob','egg','half','prize']){const i=new Image;i.onload=()=>{img[n]=i;kick();if(n=='prize')showTkt()};i.src=src(n+'.webp')+(n=='prize'&&!window.EMBED?'?v=4':'')}
 document.fonts?.ready.then(()=>draw());
 const ease=t=>1-(1-t)**3;
 let Z=1,TX=0,TY=0,U=1; // 縮放、平移；U＝一個 CSS 像素等於幾個畫布像素
@@ -479,7 +480,7 @@ let INFO=PRIZE_API?null:{status:'open',day:1,days:3,from:9,to:21,grand:DG,prizes
 const hr=h=>h+':00',TOP=PRIZE_API?'今日最大獎':'最大獎',GRULE=(PRIZE_API?'今日最大獎會在':'最大獎每天會在')+'開放時間內的某一刻釋出，之後第一位扭蛋的人得到。時刻由後台隨機決定，不公開。';
 const board=()=>{const o=INFO,d=(s='')=>s.slice(5).replace('-','/');if(!o||o.status=='off')return'';const g=o.grand,past=(o.past||[]).map(x=>`<li>第 ${x.day} 天 ${esc(x.name)}：${x.out?`${x.on>x.day?`第 ${x.on} 天 `:''}${x.time} 送出，兌獎碼 ${esc(x.code)}`:o.status=='over'?'未送出':'未送出，累加到之後'}</li>`).join('');
  const st={before:`${d(o.first)} 開始，為期 ${o.days} 天，每天 ${hr(o.from)} 到 ${hr(o.to)}`,over:'活動已經結束，謝謝參與'}[o.status]||`第 ${o.day} 天，共 ${o.days} 天。${o.status=='late'?`今天已結束，明天 ${hr(o.from)} 再開始`:`今天 ${hr(o.from)} 到 ${hr(o.to)}`}`;
- return`<div id="board"><p class="${o.status=='over'?'dim':'day'}">${PRIZE_API?st.replace(/。(.+)/,'。<span>$1</span>'):'活動日期另行公布'}</p>${TBD}${g?`<p class="big"><small>${PRIZE_API?'今日':''}最大獎</small><b>${esc(g.name)}</b><small>${!PRIZE_API?'每日限 1 名':g.out?`${g.time} 已送出，兌獎碼 ${esc(g.code)}`:o.status=='late'?'今天沒有送出，累加到明天':o.status=='over'?'沒有送出':'限 1 名，還沒送出'}</small>${g.more&&o.status!='over'?`<small id="more">前幾天沒送出的 <b>${g.more}</b> 名，${o.status=='late'?'明天':'今天'}一併抽出</small>`:''}</p>`:''}${o.status=='before'||o.status=='over'?'':`<table><tr><th>${PRIZE_API?'今日':'每日'}限量</th><th>份數</th>${PRIZE_API?'<th>剩餘</th>':''}</tr>${o.prizes.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.limit}</td>${PRIZE_API?`<td>${x.left||'發完'}</td>`:''}</tr>`).join('')}</table>`}${past?`<ul>${past}</ul>`:''}<button type="button" class="q sb">贊助單位</button></div>`};
+ return`<div id="board"><p class="${o.status=='over'?'dim':'day'}">${PRIZE_API?st.replace(/。(.+)/,'。<span>$1</span>'):'活動日期另行公布'}</p>${TBD}${g?`<p class="big"><small>${PRIZE_API?'今日':''}最大獎</small><b>${esc(g.name)}</b><small>${!PRIZE_API?'每日限 1 名':g.out?`${g.time} 已送出，兌獎碼 ${esc(g.code)}`:o.status=='late'?'今天沒有送出，累加到明天':o.status=='over'?'沒有送出':'限 1 名，還沒送出'}</small>${g.more&&o.status!='over'?`<small id="more">前幾天沒送出的 <b>${g.more}</b> 名，${o.status=='late'?'明天':'今天'}一併抽出</small>`:''}</p>`:''}${o.status=='before'||o.status=='over'?'':`<table><tr><th>${PRIZE_API?'今日':'每日'}限量</th><th>份數</th>${PRIZE_API?'<th>剩餘</th>':''}</tr>${o.prizes.map(x=>`<tr><td>${esc(x.name)}${x.on&&!PRIZE_API?`<small class="on">第 ${x.on} 天</small>`:''}</td><td>${x.limit}</td>${PRIZE_API?`<td>${x.left||'發完'}</td>`:''}</tr>`).join('')}</table>`}${past?`<ul>${past}</ul>`:''}<button type="button" class="q sb">贊助單位</button></div>`};
 async function news(){if(!PRIZE_API)return;try{const r=await api({action:'info'});if(r.ok){INFO=r;if(S.mode=='intro'&&!net){const t=$('ticket')?.value;ui();if(t){$('tk').hidden=false;$('ticket').value=t}}}}catch{}}
 const film=n=>n?`<img src="${src('h-'+n+'.webp')}" alt="">`:''; // 沒有合適歷史插畫的題目留空，不配圖
 const WHY={closed:'活動目前沒有開放。',before:'活動還沒開始。',early:'今天還沒到開放時間。',late:'今天的活動已經結束，明天再來。',over:'活動已經結束，謝謝你。',ticket:'入場碼不正確，或已被別人使用。',empty:'獎品已經發完，活動提前結束，謝謝你。',limit:'你今天的扭蛋次數已經用完，明天再來。',fast:'完成得太快，請稍等一會再試。',unqualified:'後台核對後，線索未達 5 張或沒有解開關鍵題，不能扭蛋。',session:'找不到這一局的紀錄，請重新開局。',busy:'現在人太多，請再試一次。',full:'這個號碼今天的獎已經領滿，明天再來。',crown:'您已得過最大獎，不能再得其他獎。謝謝您，把機會留給別人吧！'};
@@ -736,7 +737,7 @@ async function go(anew){
  catch{net='';S.msg='連不上抽獎後台，請檢查網路後再按一次。';ui()}}
 /* 扭蛋機：獎項由後台決定，搖晃與轉旋鈕只有娛樂效果 */
 const gc=$('gc'),g2=gc.getContext('2d'),CX=400,CY=365,CR=288,BR=57,NB=50,A={cn:0,ct:-1e4,did:0,sum:0,tk:0,kd:null,last:0,tp:0,pw:0,rt:-9,ox:0,ov:0,dg:null,ph:'idle',t:0,b:[],q:0,knob:0,kv:0,kt:0,sh:0,pick:null,ty:0,tv:0,co:[]};let gr=0,gl=0;
-const icon=n=>{const z=[/蛋/,/優酪|優格/,/衛生紙.*串/,/茶裏王/,/素飄香/].findIndex(x=>x.test(n));if(z>=0)return 7+z;const i=[/咖啡/,/衛生紙|面紙/,/飲料|茶|汽水|果汁|可樂/,/巧克力/,/紅包|現金/,/麵/].findIndex(x=>x.test(n));return i<0?6:i};
+const icon=n=>{const z=[/蛋/,/優酪|優格/,/衛生紙.*串/,/茶裏王/,/素飄香/,/御茶園/,/原萃/].findIndex(x=>x.test(n));if(z>=0)return 7+z;const i=[/咖啡/,/衛生紙|面紙/,/飲料|茶|汽水|果汁|可樂/,/巧克力/,/紅包|現金/,/麵/].findIndex(x=>x.test(n));return i<0?6:i};
 // 50 顆蛋（約三分之二滿）在球形艙裡做 3D 堆疊（x 右、y 下、z 朝玩家）。蛋的顏色和獎項無關
 function fill(){A.b=[];for(let i=0;i<NB;i++){const r=()=>Math.random()-.5;A.b.push({c:i%7,x:r()*260,y:r()*330-20,z:r()*260,vx:0,vy:0,vz:0,a:r()*1.5,o:r()*1.5,p:Math.random()*8})}for(let i=0;i<420;i++)step(1/120)}
 function step(d){const B=A.b,D=BR*2,m=CR-BR,rest=A.t-A.last>1.6?.97:.997;for(const b of B){b.vy+=2300*d;const w=Math.hypot(b.vx,b.vy,b.vz);if(w>3e3){const q=3e3/w;b.vx*=q;b.vy*=q;b.vz*=q}b.vx*=rest;b.vy*=rest;b.vz*=rest;b.x+=b.vx*d;b.y+=b.vy*d;b.z+=b.vz*d;const v=Math.abs(b.vx)+Math.abs(b.vz)+Math.abs(b.vy)*.5;if(v>70){b.p+=v*d*.012;b.o+=b.vx*d*.006}b.a+=(Math.max(-1,Math.min(1,Math.sin(b.o)))-b.a)*Math.min(1,d*9)}
