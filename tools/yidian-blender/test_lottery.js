@@ -13,7 +13,7 @@ function env(){const S={},PR={},L={web:0,held:0},chkL=()=>{if(L.web&&!L.held)thr
 const e6=(c,seed,skip=3,key=1)=>c.makeGame(seed).map((g,k)=>[g.t==='b'?0:1,g.t==='q'?`q${k}.0`:`d${k}.${Math.round(g.at[0]*1e4)}.${Math.round(g.at[1]*1e4)}`]).sort((a,b)=>a[0]-b[0]).slice(key?0:1).map(x=>x[1]).slice(0,8-skip).join('_');
 let {S,c,set,call}=env();
 assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('活動開放',true); set('主辦單位',''); assert.equal(call({action:'start',device:'x'}).reason,'closed'); set('主辦單位','測試');
-let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===8&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===50);
+let a=call({action:'start',device:'x'}); assert(a.ok&&a.prizes.length===7&&a.base===''&&a.wishes[0]==='銘謝惠顧'&&a.prizes.reduce((t,x)=>t+x.p,0)===34);
 assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed)}).reason,'fast'); clock+=9e4;
 assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed,4)}).reason,'unqualified'); // 完成 4 張不過關，5 張（e6 預設）才過關
 assert.equal(c.RULE.need,5);assert.equal(call({action:'spin',game:a.sid,log:e6(c,a.seed,1,0)}).reason,'unqualified','答對 7 張但沒解關鍵題，不能過關');for(let s=1;s<400;s++){const g=c.makeGame(s);assert(c.judge(g,e6(c,s)).ok);assert(!c.judge(g,e6(c,s,1,0)).ok)}assert.equal(c.RULE.digs,15);
@@ -33,7 +33,7 @@ assert.equal(call({action:'start',device:'p'}).reason,'ticket');assert(call({act
 // 同一人連開四局：第一張不看過，地點與考題幾乎不重複
 ({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');{let rep=0;for(let i=0;i<60;i++){const ids=[];for(let g=0;g<4;g++){const t=call({action:'start',device:'r'+i});assert(t.ok);ids.push(c.makeGame(t.seed).map(x=>x.t+(x.t==='b'?x.s+'-'+x.d:x.i)));for(const p of ids.slice(0,-1)){assert(!p.includes(ids[g][0]),'第一張重複');rep+=ids[g].filter(x=>p.includes(x)).length}}}assert(rep/60<2,'重複 '+rep/60);console.log('隨機出題：每人四局平均重複',(rep/60).toFixed(2),'張')}
 // 庫存、每日上限與機率：3000 人、跨 10 天
-({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,3,['a','頭獎',2,0,5,''],['b','貳獎',900,0,20,40],['c','參獎',9999,0,30,'']);S['獎項'].length=4;set('保底獎代號','');
+({S,c,set,call}=env()); set('活動開放',true);set('主辦單位','測');S['獎項'].splice(1,99,['a','頭獎',2,0,5,''],['b','貳獎',900,0,20,40],['c','參獎',9999,0,30,'']);S['獎項'].length=4;set('保底獎代號','');
 let got={},perDay={};for(let i=0;i<1500;i++){const t=call({action:'start',device:'d'+i});clock+=(i%150===149)?864e5:61e3;const q=call({action:'spin',game:t.sid,log:e6(c,t.seed)});assert(q.ok,q.reason);got[q.result.key]=(got[q.result.key]||0)+1}
 S['中獎紀錄'].slice(1).filter(r=>r[2]==='b').forEach(r=>{const d=new Date(+r[0]+288e5).toISOString().slice(0,10);perDay[d]=(perDay[d]||0)+1});
 assert(got.a<=2&&S['獎項'][1][3]===got.a);{const D=Object.keys(perDay).sort(),t0=Date.parse('2026-01-01');let sum=0;for(const d of D){sum+=perDay[d];assert(sum<=40*((Date.parse(d)-t0)/864e5+1),'累計不超過每日上限 × 天數')}}assert(Math.abs(got.c/1500-.3)<.045,'機率 '+got.c/1500);
