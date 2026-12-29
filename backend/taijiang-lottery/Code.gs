@@ -17,7 +17,7 @@ function setup() {
   }
   make('獎項', [['代號', '獎項', '總數', '已發出', '機率%', '每日上限（空白為不限）', '兌換期限'],
     ['red', '百元紅包', 3, 0, 1, 1, ''], ['coffee', '咖啡一杯', 15, 0, 5, 5, ''], ['choco', '巧克力一份', 24, 0, 8, 8, ''],
-    ['drink', '飲料一瓶', 24, 0, 8, 8, ''], ['tissue', '衛生紙一串', 3, 0, 3, 1, '2027/2/28'], ['egg', '茶葉蛋兩顆', 3, 0, 3, 1, '2027/2/28'], ['yogurt', '福樂頂級優酪一盒', 3, 0, 3, 1, '2027/9/30'], ['noodle', '科學麵一包', 60, 0, 19, 20, '']]);
+    ['drink', '茶裏王600ml一瓶', 24, 0, 8, 8, '2027/9/30'], ['tissue', '衛生紙一串', 3, 0, 3, 1, '2027/2/28'], ['egg', '茶葉蛋兩顆', 3, 0, 3, 1, '2027/2/28'], ['yogurt', '福樂頂級優酪一盒', 3, 0, 3, 1, '2027/9/30'], ['noodle', '素飄香泡麵一杯', 60, 0, 19, 20, '2027/9/30']]);
   make('每日大獎', [['第幾天', '最大獎', '送出時間', '兌獎碼'], [1, '500元紅包', '', ''], [2, '500元紅包', '', ''], [3, '500元紅包', '', '']]);
   make('設定', [['項目', '值'], ['活動開放', false], ['主辦單位', '尿路順流股份有限公司'], ['開始日期', ''], ['活動天數', 3], ['每日開始（時）', 9], ['每日結束（時）', 21],
     ['沒中獎的祝福語', '銘謝惠顧、新年快樂、平安喜樂、再接再厲、心想事成、身體健康、大吉大利、萬事如意、工作順治 生活康熙、體魄雍正 事業乾隆、萬事嘉慶 前途道光、財富咸豐 內外同治、千秋光緒 萬眾宣統、不糾結往事 永遠朝前看'], ['保底獎代號', ''], ['每個手機號碼每天得獎上限', 2], ['登記期限（分鐘）', 30], ['最短遊戲秒數', 60], ['需要入場碼', false], ['個資保留天數', 7], ['聯絡方式', '']]);
@@ -258,7 +258,7 @@ function drawn(who) { var t = fmt(new Date(), 'yyyy-MM-dd'); return rows('場次
 function result(r) { // 場次列 → 玩家看到的結果
   var s = settings(), k = String(r[4]), n = '', exp = ''; prizes().forEach(function (x) { if (x.key === k) { n = x.name; exp = x.exp; } });
   if (/^grand\d+$/.test(k)) n = (grand({ n: Number(k.slice(5)) }) || { name: '今日最大獎' }).name;
-  if (/^-/.test(k)) { n = { key: '-', name: wish(s, r[2]), code: '', left: 0, grand: false, base: false }; if (k.length > 1) n.off = k.slice(1); return n; } // -full、-crown 是登記時放回的獎
+  if (/^-/.test(k)) { n = { key: '-', name: wish(s, r[2]), exp: '', code: '', left: 0, grand: false, base: false }; if (k.length > 1) n.off = k.slice(1); return n; } // -full、-crown 是登記時放回的獎
   return { key: k, name: n, exp: exp, code: String(r[5]), left: Math.max(0, Math.round((new Date(r[6]) - new Date()) / 1000) + mins(s) * 60), grand: /^grand/.test(k), base: k === String(s['保底獎代號'] || '').trim() };
 }
 
