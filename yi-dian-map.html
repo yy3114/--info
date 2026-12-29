@@ -135,6 +135,7 @@ input{font:inherit;min-height:46px;padding:8px 12px;border:1.5px solid #3b211388
 #wm{position:fixed;left:50%;top:50%;z-index:20;transform:translate(-50%,-50%) rotate(-24deg);font-size:min(30vw,250px);line-height:1;font-weight:700;white-space:nowrap;color:#a8231820;-webkit-text-stroke:1.5px #fff3da38;pointer-events:none;user-select:none;-webkit-user-select:none}#wm[hidden]{display:none}@media print{#wm{display:none}}
 .beta{margin:2px 0 8px}.beta b{display:inline-block;padding:3px 16px;border-radius:99px;background:#a82318;color:#fff8e6}
 #board .on{margin-left:.5em;color:#a82318;white-space:nowrap}
+#cap{border:0;margin:0;padding:12px;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;background:#2a170d;color:#fff3c9;text-align:center}#cap[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}#cap p{margin:0;font-size:20px;font-weight:700}#cap img{min-height:0;flex:0 1 auto;max-width:100%;object-fit:contain}#cap button{min-height:48px;padding:0 24px}
 </style>
 </head>
 <body>
@@ -616,7 +617,7 @@ let ftk='';function showTkt(){const e=$('tkt');if(!e||!S.res)return;const cp=cou
 const locked=()=>!!S.res.code&&!S.who;
 const prizeBox=()=>{const r=S.res,lk=locked(),v=F,old=F.edit&&S.who?.tel;setTimeout(showTkt);return`<img id="tkt" alt="獎品券：${esc(r.name)}${r.code&&!lk?'，兌獎碼 '+esc(r.code):''}。${gift()}。贊助單位：${esc(spon())}${coup()?'。春聯：'+coup().join('，'):''}"><p class="by">${lgo(spon())}<span>贊助單位<br><b>${esc(spon())}</b></span></p>${lk?'<p><b>填好姓名、單位和行動電話，登記後就會顯示兌獎碼。</b></p>'+(DUE(S)?`<p id="due" class="hot">${LATE(S)?'登記期限已過。獎品如果還沒放回，現在登記仍然有效。':`請在 <b>${DUE(S)}</b> 前登記，逾時獎品會放回給其他人。`}</p>`:''):r.code?`<p class="code">${esc(r.code)}</p>`:`<p class="code">${demoNo()}</p><p>獎品為假設。這是公測示範序號，不能兌換。</p>`}<p><b>${gift()}</b></p>${red()?`<p id="lpay" class="hot"><b>${LPAY}。</b></p>`:`<p id="exp" class="hot"><b>${esc(DUEBY())}。</b></p><p class="dim">${NOAD}。</p>`}
  ${S.who&&!F.edit?`<p><b>${PRIZE_API?'已登記':'已填寫'}：${esc(S.who.name)}</b>${S.who.unit?'，'+esc(S.who.unit):''}${S.who.tel?'，電話末三碼 '+esc(S.who.tel):''}</p>`:`<form id="cf" novalidate><label for="fn"><span>姓名 <small class="must">必填</small></span><input id="fn" name="name" autocomplete="name" maxlength="20" required value="${esc(v.name)}"></label><label for="fu"><span>單位 <small class="must">必填</small></span><input id="fu" name="unit" autocomplete="organization" maxlength="30" required placeholder="沒有單位請填「個人」" value="${esc(v.unit||'')}"></label><label for="fp"><span>行動電話 <small class="must">必填，用來${red()?'聯絡領獎':'轉贈獎品'}</small></span><input id="fp" name="phone" type="tel" required inputmode="tel" autocomplete="tel" maxlength="16" placeholder="${old?`末三碼 ${esc(old)}，不改就留空`:'09'}" value="${esc(v.phone||'')}"></label>${red()?'':`<label for="fa" class="ck"><input id="fa" name="app" type="checkbox" required ${v.app?'checked':''}><span>我的手機有 FamilyMart App，並已用這個號碼註冊 <small class="must">必勾</small></span></label><small>還沒有的話，請先下載註冊，再回來登記。</small>`}<p class="kp"><b>${LIM()}</b></p><p class="kp"><b>${BYE}</b></p><p class="err" id="fe" role="alert">${esc(F.err)}</p><button id="reg" ${F.wait?'disabled':''}>${F.wait?'正在登記…':PRIZE_API?'登記得獎人':'把名字印上獎品券'}</button><small>${PRIZE_API?`由${S.host?'「'+esc(S.host)+'」':'主辦單位'}蒐集，只用於核對身分、聯絡與轉贈獎品，最晚在活動結束後 ${S.keep??7} 天內全部刪除，請在這之前登記。想查詢、更正或刪除，請洽${S.contact?esc(S.contact):'主辦單位'}。不登記姓名、單位和行動電話，就無法收到獎品。`:'公測版：填寫的資料不會送出，只留在這支手機。'}</small></form>`}
-${lk?'':`<div class="row"><button id="sav" ${S.who&&!F.edit?'':'class="q"'}>存到手機</button>${S.who&&!F.edit?'<button id="edt" class="q">修改資料</button>':''}</div><p class="dim" id="svm">${PRIZE_API&&!S.wr?'按「存到手機」，把獎品券收好。':'也可以長按上面的獎品券，選「儲存圖片」。'}</p>`}`};
+${lk?'':`<div class="row"><button id="sav" ${S.who&&!F.edit?'':'class="q"'}>存到手機</button>${S.who&&!F.edit?'<button id="edt" class="q">修改資料</button>':''}</div><p class="dim" id="svm">${INAPP?'按「存到手機」會放大獎品券，方便截圖。':PRIZE_API&&!S.wr?'按「存到手機」，把獎品券收好。':'也可以長按上面的獎品券，選「儲存圖片」。'}</p>`}`};
 async function register(){
  if(F.wait)return;const tel=F.phone.replace(/\D/g,'').replace(/^886/,'0');F.name=F.name.trim();F.unit=F.unit.trim();
  const bad=(m,i)=>{F.err=m;F.wait=false;$('fe')?ui():0;$(i)?.focus()};
@@ -626,13 +627,17 @@ async function register(){
 // iPhone 用分享選單的「儲存影像」，其他裝置直接下載圖片
 const pngFile=(u,n)=>new File([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt())],n.replace(/[\\/:*?"<>|]/g,''),{type:'image/png'});
 // 存圖：iPhone 用分享選單，Artifact 用下載功能，其他直接下載。回傳 ok＝存好、no＝沒存、dl＝已開始下載
+// LINE、FB、IG 等內建瀏覽器不能下載：放大圖片讓人截圖，不要假裝已下載
+const INAPP=/\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/i.test(navigator.userAgent),CAP='這裡不能下載圖片，請用截圖保存。';
+function shot(f){$('cap')?.remove();const d=document.createElement('dialog'),u=URL.createObjectURL(f);d.id='cap';d.setAttribute('aria-label','放大圖片，請截圖保存');d.innerHTML='<p>請現在截圖，保存這張圖</p><img alt=""><button type="button">截好了，關閉</button>';d.querySelector('img').src=u;d.querySelector('button').onclick=()=>d.close();d.onclose=()=>{URL.revokeObjectURL(u);d.remove()};document.body.append(d);d.showModal?d.showModal():d.setAttribute('open','')}
 async function saveFile(f){
  if(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return'ok'}}catch(e){if(e.name=='AbortError')return'no'}
  if(window.claude?.use)try{const d=await claude.use('downloads');if(d){await d.save({filename:f.name,data:f});return'ok'}}catch{return'no'}
+ if(INAPP){shot(f);return'cap'}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return'dl'}
 async function saveTicket(){
  const say=m=>{const e=$('svm');if(e)e.textContent=m};let f,u;try{u=ticket(true).toDataURL('image/png');f=pngFile(u,`扭轉尿勢扭蛋機-${S.res.name}${S.res.code?'-'+S.res.code:''}.png`)}catch{return say('這個瀏覽器不能存圖，請改用截圖。')}
- const r=await saveFile(f);if(r!='no')fold(u);say({ok:'完成。請到相簿或「下載」確認獎品券。',no:'還沒儲存。再按一次，選「儲存影像」，或長按上面的獎品券儲存。',dl:'已開始下載。相簿或「下載」裡找不到時，請長按上面的獎品券儲存。'}[r])}
+ const r=await saveFile(f);if(r!='no')fold(u);say({ok:'完成。請到相簿或「下載」確認獎品券。',no:'還沒儲存。再按一次，選「儲存影像」，或長按上面的獎品券儲存。',cap:CAP+'要再看一次，按「存到手機」。',dl:'已開始下載。相簿或「下載」裡找不到時，請長按上面的獎品券儲存。'}[r])}
 // 過關稱號：只看這一局怎麼玩，不影響抽獎
 const RANK=[['台江神探','一次都沒失手，也沒看提示。'],['順流船長','全程沒有失手，一路順風順水。'],['內海領航員','只失手一兩次，方向感很好。'],['挖泥達人','越挖越勇，把泥巴都翻過來了。'],['台江探險家','跌跌撞撞，還是把寶藏找齊了。']];
 const rank=()=>{const dg=S.holes.filter(h=>h.d).length,w=dg+Object.values(S.no).reduce((t,a)=>t+a.length,0);return RANK[!w?(Object.keys(S.hint).length?1:0):w<3?2:dg>5?3:4]};
@@ -645,7 +650,7 @@ function rankArt(){const[n,d]=rank(),c=document.createElement('canvas');c.width=
  t('我的過關稱號',728,38,'#6f4d31');t(n,850,116,'#a82318');t(d,924,36,'#3b2113');t(`完成 ${solved()} 張線索，用了 ${S.log.filter(e=>e[0]=='d').length} 把鏟子`,990,34,'#6f4d31');t('扭轉尿勢扭蛋機',1084,40,'#a82318');t(MOTTO,1134,28,'#6f4d31');return c}
 // 稱號圖上的虱目魚：由頁面裡的向量圖轉成圖片
 const rankFish=()=>{const i=new Image;i.onload=()=>{img.rank=i};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="464" viewBox="0 0 160 116">${$('fg').outerHTML}${$('cr0').outerHTML}</svg>`)};
-async function saveRank(){const say=m=>{const e=$('skm');if(e)e.textContent=m};let f;try{f=pngFile(rankArt().toDataURL('image/png'),`台江藏寶圖-${rank()[0]}.png`)}catch{return say('這個瀏覽器不能存圖，請改用截圖。')}FX.save();say({ok:'完成。請到相簿或「下載」查看，就能傳給朋友。',no:'還沒儲存，請再按一次。',dl:'已開始下載。請到相簿或「下載」查看。'}[await saveFile(f)])}
+async function saveRank(){const say=m=>{const e=$('skm');if(e)e.textContent=m};let f;try{f=pngFile(rankArt().toDataURL('image/png'),`台江藏寶圖-${rank()[0]}.png`)}catch{return say('這個瀏覽器不能存圖，請改用截圖。')}FX.save();say({ok:'完成。請到相簿或「下載」查看，就能傳給朋友。',no:'還沒儲存，請再按一次。',cap:CAP,dl:'已開始下載。請到相簿或「下載」查看。'}[await saveFile(f)])}
 // 挖到寶：輪流跳出虱目魚、招潮蟹、黑面琵鷺。位置在畫面外時，改在看得到的地方跳
 const CRE=[['虱目魚跳出來了！',-1],['招潮蟹來揮手！',1],['黑面琵鷺飛來了！',-1]];let cre=0;
 function leap(u,v){$('leap')?.remove();const r=cv.getBoundingClientRect(),w=document.documentElement.clientWidth,x=Math.max(112,Math.min(w-112,r.left+u*r.width)),y=Math.max(170,Math.min(innerHeight-110,r.top+v*r.height)),d=x>w/2?-1:1,[t,o]=CRE[cre%3],e=document.createElement('div');e.id='leap';e.setAttribute('aria-hidden','true');e.style.cssText=`left:${x}px;top:${y}px;--d:${d};--f:${d*o}`;
