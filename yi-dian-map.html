@@ -170,7 +170,7 @@ input{font:inherit;min-height:46px;padding:8px 12px;border:1.5px solid #3b211388
 // 抽獎後台網址（backend/taijiang-lottery）。空白時為公測版：不發獎，並改用簡約題庫
 const PRIZE_API='';
 /* === 共用規則開始：網頁與後台必須一字不差（tools/yidian-blender/test_lottery.js 會檢查） === */
-var RULE = { clues: 8, need: 5, digs: 15, comp: 6, w: 750, br: 44, nq: 76, nv: 4, run: 2, ez: [0, 1, 3, 5, 9, 19, 24, 37, 46, 71] };
+var RULE = { clues: 8, need: 5, digs: 15, comp: 6, w: 750, br: 44, nq: 96, nv: 4, run: 2, ez: [0, 1, 3, 5, 9, 19, 24, 37, 46, 71, 76, 78, 79, 82, 92, 94, 95] };
 var POS = [[.405,.497,.05],[.45,.622,.05],[.79,.453,.075],[.29,.292,.08],[.77,.25,.085],[.105,.352,.085],[.62,.84,.085],[.315,.12,.09],[.85,.685,.09],[.2,.855,.08],[.72,.088,.075],
   [.2,-.13,.08],[.43,-.15,.07],[.79,-.125,.09],[1.15,-.12,.08],[.045,.11,.07],[1.17,.147,.08],[1.36,.294,.08],[1.38,-.115,.085],[1.36,.75,.08],[1.1,.74,.08],[.98,.885,.07],[.68,1.12,.085],[1.24,1.115,.09]
 ].map(function (a) { return [a[0] / 1.5, (a[1] + .25) / 1.5, a[2] * 700]; });
@@ -334,9 +334,29 @@ const Q=[
 ['蕭壠社的程天與，最出名的本事是什麼？',['跑得飛快','游得像魚','唱歌震天'],'清代稱他「飛番」，佳里北頭洋還留著飛番墓。','siraya','siraya'],
 ['明末文人沈光文住在目加溜灣社時，做了什麼事？',['教書、幫人看病','開計程車','賣手機'],'善化慶安宮至今還祀奉他，感謝他教大家讀書。','old','siraya'],
 ['西拉雅人祭拜阿立祖，常用什麼來代表祖靈所在？',['裝著清水的壺','船錨','風箏'],'祀壺是西拉雅信仰的重要特色，要帶著敬意觀看。','siraya','siraya'],
-['西拉雅部落裡的「公廨」，是什麼地方？',['祭祀和聚會的場所','公車總站','電影院'],'部落的信仰中心，東山吉貝耍的夜祭就在這裡舉行。','siraya','siraya']];
+['西拉雅部落裡的「公廨」，是什麼地方？',['祭祀和聚會的場所','公車總站','電影院'],'部落的信仰中心，東山吉貝耍的夜祭就在這裡舉行。','siraya','siraya'],
+['退潮時，在泥灘上跳來跳去的小魚叫什麼？',['彈塗魚','金魚','鯊魚'],'牠用胸鰭撐著身體，在泥灘上又爬又跳。','pond','pond'],
+['全世界的黑面琵鷺，超過一半在哪裡過冬？',['台灣','南極','法國'],'每年冬天，台灣是牠們最大的落腳處，很多就在台南。','pond','pond'],
+['虱目魚的英文名字，直接翻譯是什麼魚？',['牛奶魚','咖啡魚','可樂魚'],'英文叫 milkfish，煮好的湯白白的，像加了牛奶。','pond','pond'],
+['紅樹林密密的根，有什麼本事？',['抓住泥土、擋風浪','會唱歌','會發電'],'根抓得牢，海岸才不容易被浪沖走。','pond','pond'],
+['北門井仔腳鹽田，在現在的位置多久了？',['約兩百年','三天','一萬年'],'1818 年因為水患搬到這裡，之後就沒再搬家。','pond','pond'],
+['曾文溪在台灣的河川裡，排第幾長？',['第四','第一','第一百'],'前面三名是濁水溪、高屏溪和淡水河。','flood','canal'],
+['安平的「蚵灰窯」，以前用來燒什麼？',['蚵殼','披薩','考卷'],'蚵殼燒成灰，就是以前蓋房子的水泥。','old','port'],
+['安平樹屋還沒長滿榕樹以前，是做什麼的？',['洋行的倉庫','動物園','電影院'],'隔壁的德記洋行，是英國商人開的貿易行。','port','port'],
+['熱蘭遮城的紅磚，相傳是用什麼黏起來的？',['糖水、糯米汁加蚵殼灰','口香糖','膠帶'],'安平古堡旁還留著一段殘牆，可以去找找看。','dutch','dutch'],
+['台南運河把安平和哪裡連起來？',['府城市區','日月潭','台北'],'船載著貨物和舶來品，沿著運河開進市區。','port','port'],
+['台南運河是 1926 年通航的，到 2026 年剛好幾歲？',['一百歲','十歲','一千歲'],'通航那天，連大天后宮的媽祖都出巡慶祝。','port','port'],
+['嘉南大圳 1930 年完工，到現在大約多久了？',['快一百年','五年','兩千年'],'蓋了十年才完成，到今天還在送水。','canal','canal'],
+['台南的「做十六歲」，主要拜哪位神明？',['七娘媽','聖誕老人','愛神邱比特'],'七夕這天，滿十六歲的孩子感謝七娘媽保佑長大。','old','old'],
+['相傳五條港碼頭的孩子滿十六歲，有什麼好事？',['可以領大人的工錢','不用洗碗','免費坐高鐵'],'以前童工只領一半，滿十六歲才領全薪，家人都高興。','port','port'],
+['曾文溪邊的西港大香科，幾年舉辦一次？',['三年','每星期','一百年'],'已經傳了兩百多年，附近九十多個村子一起參加。','flood','old'],
+['西港「送王」的時候，王船最後會怎樣？',['燒掉，送王爺離開','開去日本','改成餐廳'],'王船帶走瘟疫和災厄，留下平安。','flood','old'],
+['擔仔麵的「擔仔」，是什麼意思？',['挑扁擔','膽子大','雞蛋'],'以前老闆挑著扁擔，沿街叫賣。','',''],
+['擔仔麵招牌上常看到的「度小月」，小月是指什麼？',['捕魚的淡季','月亮變小','小孩滿月'],'颱風多的季節不能出海，漁夫就賣麵過日子。','',''],
+['台南小吃「棺材板」，外殼是什麼做的？',['吐司','木板','巧克力'],'厚吐司炸得酥脆，挖空後裝進濃濃的餡料。','',''],
+['鹽水蜂炮在哪個節日最熱鬧？',['元宵節','中秋節','兒童節'],'成千上萬的炮一起飛出來，要戴好安全帽才能看。','old','old']];
 // 簡約題庫（公測版用）：猜一猜 10 題（題號對應 Q，題目改短）、地點 10 處（編號:用哪一則謎語）。接上後台就自動改用完整題庫
-const LQ={0:'曾文溪常常改道，外號叫什麼？',1:'台江內海後來為什麼不見了？',3:'三百多年前，西拉雅人常追著什麼跑？',5:'安平古堡最早是哪一國人蓋的？',9:'「一府二鹿三艋舺」的「府」是哪裡？',19:'山海圳綠道最後會走到哪座山？',24:'曬鹽最需要誰幫忙？',37:'安平門上，咬著劍的獅子叫什麼？',46:'媽祖最照顧哪一種人？',71:'西拉雅的「走標」比什麼？'},LP={2:2,6:3,7:0,8:3,14:2,17:3,19:0,21:2,22:1,23:0};
+const LQ={0:'曾文溪常常改道，外號叫什麼？',1:'台江內海後來為什麼不見了？',3:'三百多年前，西拉雅人常追著什麼跑？',5:'安平古堡最早是哪一國人蓋的？',9:'「一府二鹿三艋舺」的「府」是哪裡？',19:'山海圳綠道最後會走到哪座山？',24:'曬鹽最需要誰幫忙？',37:'安平門上，咬著劍的獅子叫什麼？',46:'媽祖最照顧哪一種人？',71:'西拉雅的「走標」比什麼？',76:'泥灘上跳來跳去的小魚是誰？',78:'虱目魚的英文名，翻成中文是？',79:'紅樹林密密的根能做什麼？',82:'安平「蚵灰窯」以前燒什麼？',92:'擔仔麵的「擔仔」是什麼？',94:'小吃「棺材板」的外殼是什麼？',95:'鹽水蜂炮在哪個節日放？'},LP={2:2,6:3,7:0,8:3,14:2,17:3,19:0,21:2,22:1,23:0};
 const LK=Object.keys(LQ).map(Number),PK=Object.keys(LP).map(Number);
 const game=(s,lt)=>{const g=makeGame(s);if(lt){const R=rng(s^0x2f6e2b1),u=pickN(R,LK.length,3),w=pickN(R,PK.length,4);g.forEach(c=>{if(c.t=='q')c.i=LK[u.pop()];else if(c.t=='p'){const p=c.i=PK[w.pop()];c.v=LP[p];c.at=POS[p].slice(0,2);c.r=POS[p][2]}})}return g};
 // 簡約題庫挑種子：方位推理也從這 10 處出發，並盡量避開前幾局（上一局優先）看過的題目和地點
@@ -352,7 +372,7 @@ const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return nu
 got=LS.get('yidian-relics')||{};
 const dev=()=>{let d=LS.get('taijiang-dev');if(!d){d=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');LS.set('taijiang-dev',d)}return d};
 const keep=()=>{LS.set('yidian-relics',got);LS.set('yidian-hunt',S)};
-const fresh=()=>({v:9,lt:PRIZE_API?0:1,hint:{},no:{},mode:'intro',seed:0,sid:'',host:'',prizes:DEMO,base:'',wishes:WISH,grand:PRIZE_API?null:DG,turns:0,coin:0,k:0,st:{},digs:RULE.digs,comp:RULE.comp,log:[],holes:[],m:[.3,.42],msg:'',hot:false,ans:null,res:null});
+const fresh=()=>({v:10,lt:PRIZE_API?0:1,hint:{},no:{},mode:'intro',seed:0,sid:'',host:'',prizes:DEMO,base:'',wishes:WISH,grand:PRIZE_API?null:DG,turns:0,coin:0,k:0,st:{},digs:RULE.digs,comp:RULE.comp,log:[],holes:[],m:[.3,.42],msg:'',hot:false,ans:null,res:null});
 const solved=()=>Object.values(S.st).filter(x=>x==1).length;
 const open=()=>G.map((_,k)=>k).filter(k=>!S.st[k]);
 // 關鍵題（方位推理）的位置；完成 need 張且含關鍵題才過關
@@ -949,7 +969,8 @@ document.addEventListener('click',e=>{if(e.target.closest?.('.sb'))sponsors()});
 let sure=0;$('new').onclick=e=>{const b=e.currentTarget,rs=()=>{b.textContent='重新開局';PV=null;wipe();S=fresh();G=[];Z=1;keep();ui();view()};if(busy||askLeave())return;if(!['hunt','spin','open'].includes(S.mode))return rs();if(!sure){sure=setTimeout(()=>{sure=0;b.textContent='重新開局'},3000);b.textContent='確定重來？';return}clearTimeout(sure);sure=0;rs()};
 $('snd').onclick=e=>{snd=!snd;LN?.mute();if(mg)mg.gain.value=snd?1.15:0;e.currentTarget.textContent=snd?'音效開':'音效關';e.currentTarget.setAttribute('aria-pressed',snd)};
 // 玩到一半重開網頁，同樣先攤開捲軸
-const start=s=>{const o=s?.v==9?s:LS.get('yidian-hunt');S=o?.v==9?o:fresh();if(S.mode=='film')S.mode=S.fw||(S.res?'win':S.seed?'hunt':'intro');if(S.mode=='open')S.mode='spin';if(!s&&S.mode!='intro'){PV=S;if(!pvk())PV=null;S=fresh()}G=S.seed?game(S.seed,S.lt):[];if(S.mode=='spin'||S.mode=='win')machine();ui();view();news();if(S.mode=='hunt'&&!s)unroll()};
+// 題庫擴充後同一個種子的題目會不同：舊版玩到一半的局作廢，已得獎的得獎單保留
+const start=s=>{const o=s?.v==10?s:LS.get('yidian-hunt');if(o?.v==9&&(o.mode=='win'||o.mode=='film'&&o.res))o.v=10;S=o?.v==10?o:fresh();if(S.mode=='film')S.mode=S.fw||(S.res?'win':S.seed?'hunt':'intro');if(S.mode=='open')S.mode='spin';if(!s&&S.mode!='intro'){PV=S;if(!pvk())PV=null;S=fresh()}G=S.seed?game(S.seed,S.lt):[];if(S.mode=='spin'||S.mode=='win')machine();ui();view();news();if(S.mode=='hunt'&&!s)unroll()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);rankFish();start();hot?.ready?.(s=>s?.v==6&&start(s));
 if(location.hash=='#test')window.__t=()=>({S,G,P,Q,POS,steps,A,ring,judge,crowd,ui});
 }
