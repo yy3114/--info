@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台江藏寶圖</title>
 <script>
-// 在 LINE 裡打開：直接轉到手機的瀏覽器（Android 多為 Chrome，iPhone 多為 Safari），才能存獎品券。這支手機在 LINE 裡已有進度或得獎時不轉，免得找不到
+// 在 LINE 裡打開：直接轉到手機的瀏覽器（Android 多為 Chrome，iPhone 多為 Safari），才能存獎品券。一律轉，不管有沒有玩到一半；網址已有參數就不再轉，避免無限重來
 window.EXT=()=>{const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');u.searchParams.set('n',Date.now().toString(36));return u.href};
-if(/\bLine\//.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(location.search))try{if(!['yidian-hunt','taijiang-tkt','taijiang-wins'].some(k=>{const v=localStorage.getItem(k);return v&&v!='null'&&v!='[]'&&!/"mode":"intro"/.test(v)}))location.replace(EXT())}catch{}
+if(/\bLine\//.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(location.search))location.replace(EXT());
 </script>
 <meta name="claude:search" content="台南台江的藏寶圖解謎抽獎遊戲。每局隨機抽出八張線索，有地點謎語、方位推理，以及台江內海、曾文溪改道與山海圳綠道的趣味猜一猜。玩家在可縮放的手繪羊皮紙地圖上開挖，挖過的地方變成彩色立體地圖。完成五張線索（含一張方位推理關鍵題）就能玩一次扭蛋機，過關拿代幣，可以搖晃機器、轉旋鈕，可能抽中獎品，也可能收到新年祝福。附歷史短片與寶物圖鑑。">
 <link rel="preload" as="image" type="image/webp" href="media/tmap/lena.webp" fetchpriority="high">
