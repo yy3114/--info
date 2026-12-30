@@ -140,6 +140,7 @@ input{font:inherit;min-height:46px;padding:8px 12px;border:1.5px solid #3b211388
 #wm{position:fixed;left:50%;top:50%;z-index:20;transform:translate(-50%,-50%) rotate(-24deg);font-size:min(30vw,250px);line-height:1;font-weight:700;white-space:nowrap;color:#a8231820;-webkit-text-stroke:1.5px #fff3da38;pointer-events:none;user-select:none;-webkit-user-select:none}#wm[hidden]{display:none}@media print{#wm{display:none}}
 .beta{margin:2px 0 8px}.beta b{display:inline-block;padding:3px 16px;border-radius:99px;background:#a82318;color:#fff8e6}
 #board .on{margin-left:.5em;color:#a82318;white-space:nowrap}
+#ask{border:3px solid var(--red);border-radius:10px;padding:18px;width:min(92vw,420px);box-sizing:border-box;background:#fff6dc;color:var(--ink)}#ask::backdrop{background:#000a}#ask h2{margin:0 0 8px}#ask p{margin:8px 0}#ask button{width:100%;min-height:50px;margin-top:10px}
 #cap{border:0;margin:0;padding:12px;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;background:#2a170d;color:#fff3c9;text-align:center}#cap[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}#cap p{margin:0;font-size:20px;font-weight:700}#cap img{min-height:0;flex:0 1 auto;max-width:100%;object-fit:contain}#cap button{min-height:48px;padding:0 24px}
 #ext{border:3px solid var(--red);padding:12px 16px;border-radius:6px;background:#fff6dc;text-align:center}#ext p{margin:4px 0}#ext .btn{color:#fff3da;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;margin:6px 0}
 </style>
@@ -766,8 +767,13 @@ const pvk=()=>{const m=PV?.mode,r=PV?.res;return m=='hunt'||m=='spin'?'play':m==
 const mine=()=>{const l=PRIZE_API&&LS.get('taijiang-wins')||[];return l.length?`<div id="mine"><b>我的得獎</b>${l.map(x=>`<p>${esc(x.d)}　${esc(x.n)}<span>${esc(x.c.replace(/(.{4})/,'$1 '))}</span></p>`).join('')}</div>`:''};
 const pvt=()=>({play:PV?.mode=='spin'?(PV.res?'繼續上一局：打開扭蛋':'繼續上一局：去轉扭蛋'):`繼續上一局（完成 ${Object.values(PV?.st||{}).filter(v=>v==1).length}／${RULE.need}）`,claim:'回去登記領獎',seen:'看上一張得獎單'})[pvk()];
 function resume(){if(!PV)return;S=PV;PV=null;G=S.seed?game(S.seed,S.lt):[];anim=[];Z=1;TX=TY=0;if(S.mode=='spin'||S.mode=='win')machine();keep();ui();view();draw();if(S.mode=='hunt')unroll();else scrollTo(0,0)}
+// 開局前先問有沒有 FamilyMart App：答「有」就記住不再問，答「還沒有」仍可玩，下次開啟網頁再提醒
+let asked=location.hash=='#test'||!!LS.get('taijiang-app');
+const askApp=()=>new Promise(ok=>{const d=document.createElement('dialog'),end=()=>{asked=true;d.remove();ok()};d.id='ask';d.setAttribute('aria-labelledby','askt');
+ d.innerHTML='<h2 id="askt">您有 FamilyMart App 嗎？</h2><p>抽中的商品，會用 FamilyMart App 轉贈到您的手機號碼。<b>紅包除外</b>，當面交付。</p><p id="askn" hidden><b>沒關係，可以先玩。</b>請到手機的 App 商店搜尋「FamilyMart」下載，並用自己的手機號碼註冊。抽中後 30 分鐘內要登記，先裝好比較從容。</p><button type="button" id="asky">有，開始玩</button><button type="button" id="askx" class="q">還沒有</button>';
+ d.querySelector('#asky').onclick=()=>{if($('askn').hidden)LS.set('taijiang-app',1);d.close()};d.querySelector('#askx').onclick=e=>{$('askn').hidden=false;$('askt').textContent='先玩，再下載也可以';$('asky').textContent='知道了，開始玩';e.target.remove();$('asky').focus()};d.onclose=end;document.body.append(d);d.showModal?d.showModal():d.setAttribute('open','')});
 async function go(anew){
- if(net)return;const pk=pvk();if(pk=='claim'&&!LATE(PV)||pk=='play'&&!anew)return resume();if(!PRIZE_API){const h=(LS.get('taijiang-seeds')||[]).slice(-3),seed=liteSeed(h);LS.set('taijiang-seeds',[...h,seed]);return begin({seed})}
+ if(net)return;const pk=pvk();if(pk=='claim'&&!LATE(PV)||pk=='play'&&!anew)return resume();if($('ask'))return;if(!asked)await askApp();if(!PRIZE_API){const h=(LS.get('taijiang-seeds')||[]).slice(-3),seed=liteSeed(h);LS.set('taijiang-seeds',[...h,seed]);return begin({seed})}
  const t=$('ticket')?.value.trim()||'';net='wait';S.msg='';$('go').textContent='正在連線…';
  try{const r=await api({action:'start',device:dev(),ticket:t});net='';
   if(r.ok)return begin({seed:r.seed,sid:r.sid,host:r.host,keep:r.keep,contact:r.contact,prizes:r.prizes,base:r.base,wishes:r.wishes||WISH,grand:r.grand});
