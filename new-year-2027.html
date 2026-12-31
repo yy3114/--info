@@ -172,7 +172,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
 
 <section class="band" aria-labelledby="fmT">
   <div class="film">
-    <div class="fv"><video id="film" playsinline preload="none" width="720" height="1280" poster="media/newyear-2027-poster.jpg" src="media/newyear-2027.mp4" aria-label="動畫短片：雪地裡三隻羊踩著 2026 的數字跳過去，把 6 踩成 7；日出後馬兒躍上 2027，一隻小羊騎在馬背上，另外兩隻在旁邊蹦跳。"></video><div class="fname" id="fname" aria-live="off"><b id="fnTo"></b><span id="fnFrom"></span></div></div>
+    <div class="fv"><video id="film" playsinline preload="none" width="720" height="1280" poster="media/newyear-2027-poster.jpg" src="media/newyear-2027.mp4?v=2" aria-label="動畫短片：雪地裡三隻羊踩著 2026 的數字跳過去，把 6 踩成 7；日出後馬兒躍上 2027，一隻小羊騎在馬背上，另外兩隻在旁邊蹦跳。"></video><div class="fname" id="fname" aria-live="off"><b id="fnTo"></b><span id="fnFrom"></span></div></div>
     <div class="ft-x">
       <h2 id="fmT">馬兒還在，羊羊先來湊熱鬧</h2>
       <p id="fmP">2027 到了，馬年還要跑到除夕。三隻羊等不及，先把 2026 的 6 踩成了 7，還跳上馬背一起等過年。</p>
@@ -728,7 +728,7 @@ $('btnShare').addEventListener('click', async () => {
   if (!who.to && !who.from) { $('shareNote').textContent = '先寫上名字，再傳送專屬連結。'; return openWho(); }
   const q = new URLSearchParams(); if (who.to) q.set('to', who.to); if (who.from) q.set('from', who.from);
   const url = location.href.split('#')[0] + '#' + q;
-  const text = (who.to ? '給 ' + who.to + '：' : '') + '新年快樂！' + (who.from ? '—— ' + who.from : '');
+  const text = (who.to ? '給 ' + who.to + '：' : '') + (Date.now() < EV[2].t ? '馬兒還在，羊羊先來湊熱鬧，' : '') + '新年快樂！' + (who.from ? '—— ' + who.from : '');
   if (navigator.share) { try { await navigator.share({title: '2027 新年快樂', text, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(text + '\n' + url); $('shareNote').textContent = '已複製專屬連結，貼到 LINE 就能傳。'; }
   catch (e) { prompt('複製這個專屬連結', url); }
