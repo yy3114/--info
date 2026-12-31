@@ -61,6 +61,8 @@ form.who{display:none;margin:14px auto 0;max-width:420px;gap:10px;grid-template-
 form.who.on{display:grid}
 label{font-size:13px;color:var(--dim)}
 input{display:block;width:100%;margin-top:4px;font:16px "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+/* opened from a personal link: the card is addressed already, so no editing tools */
+.gift #btnWho,.gift #btnWho2,.gift #btnShare,.gift #shareNote,.gift form.who{display:none}
 /* film */
 .film{display:grid;grid-template-columns:minmax(0,min(340px,46vh)) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center;justify-content:center}
 .film video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#0a1140;cursor:pointer;box-shadow:0 22px 44px rgba(0,0,0,.45)}
@@ -272,7 +274,8 @@ let who = {to:'', from:''};
 try { who = Object.assign(who, JSON.parse(localStorage.getItem('cny2027-who') || '{}')); } catch(e){}
 /* a personal link carries the names after the #, which browsers never send to the server */
 const fromLink = new URLSearchParams(location.hash.slice(1));
-if (fromLink.has('to') || fromLink.has('from')) who = {to: (fromLink.get('to') || '').trim().slice(0, 12), from: (fromLink.get('from') || '').trim().slice(0, 12)};
+if (fromLink.has('to') || fromLink.has('from')) document.body.classList.add('gift'), who = {to: (fromLink.get('to') || '').trim().slice(0, 12), from: (fromLink.get('from') || '').trim().slice(0, 12)};
+addEventListener('hashchange', () => location.reload());
 const paintWho = () => {
   $('fnTo').textContent = who.to ? '給 ' + who.to : '';
   $('fnFrom').textContent = who.from ? who.from + ' 敬賀' : '';
