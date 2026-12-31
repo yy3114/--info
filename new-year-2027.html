@@ -20,7 +20,7 @@
 html{scroll-padding-top:24px}
 body{margin:0;color:var(--ink);font:16px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(900px 520px at 50% 0,#8d1520 0,transparent 70%),linear-gradient(180deg,#5a0a12 0,var(--bg) 46%,#160203 100%);background-color:var(--bg);min-height:100vh}
 button{font:inherit;cursor:pointer;min-height:44px}
-button:focus-visible,input:focus-visible,.env:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.env:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 #fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1100px;margin:0 auto;position:relative;z-index:2}
 .brush{font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700}
@@ -57,10 +57,11 @@ h1{margin:4px 0 0;font-size:clamp(56px,12vw,112px);line-height:1.05;background:l
 .btn{border-radius:999px;padding:10px 22px;font-weight:700;border:1px solid var(--line);background:rgba(255,241,210,.07);color:var(--ink)}
 .btn.gold{background:linear-gradient(180deg,#fbe3a0,#dba23f);color:#4a1d03;border-color:transparent;box-shadow:0 10px 22px rgba(0,0,0,.35)}
 .btn:active{transform:scale(.97)}
-form.who{display:none;margin:14px auto 0;max-width:420px;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;text-align:left}
+form.who{display:none;margin:14px auto 0;max-width:420px;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;text-align:left}
+form.who .wide,form.who .btn{grid-column:1/-1}
 form.who.on{display:grid}
 label{font-size:13px;color:var(--dim)}
-input{display:block;width:100%;margin-top:4px;font:16px "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+input,textarea{display:block;resize:vertical;width:100%;margin-top:4px;font:16px/1.6 "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
 /* opened from a personal link: the card is addressed already, so no editing tools */
 .gift #btnWho,.gift #btnWho2,.gift #btnShare,.gift #shareNote,.gift form.who{display:none}
 /* film */
@@ -149,8 +150,10 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
           <div class="e-back"></div>
           <div class="card" id="card">
             <div class="to" id="toLine">給 親愛的你：</div>
+            <div id="cardMsg">
             <p>舊的一年辛苦了。新的一年，願你吃得下、睡得好，想去的地方就出發，想見的人就去見。</p>
             <p>累了就休息，把自己照顧好，就是最大的福氣。</p>
+            </div>
             <div class="from" id="fromLine">新春大吉</div>
           </div>
           <div class="e-front"><b>大吉</b></div>
@@ -165,6 +168,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
       <form class="who" id="who">
         <label for="inTo">送給<input id="inTo" maxlength="12" placeholder="親愛的你"></label>
         <label for="inFrom">署名<input id="inFrom" maxlength="12" placeholder="你的名字"></label>
+        <label for="inMsg" class="wide">祝福語（可不填，最多 80 字）<textarea id="inMsg" maxlength="80" rows="4" placeholder="不填就用原本的祝福"></textarea></label>
         <button class="btn gold" type="submit">好了</button>
       </form>
     </div>
@@ -274,14 +278,22 @@ let who = {to:'', from:''};
 try { who = Object.assign(who, JSON.parse(localStorage.getItem('cny2027-who') || '{}')); } catch(e){}
 /* a personal link carries the names after the #, which browsers never send to the server */
 const fromLink = new URLSearchParams(location.hash.slice(1));
-if (fromLink.has('to') || fromLink.has('from')) document.body.classList.add('gift'), who = {to: (fromLink.get('to') || '').trim().slice(0, 12), from: (fromLink.get('from') || '').trim().slice(0, 12)};
+const part = (k, n) => (fromLink.get(k) || '').trim().slice(0, n);
+if (fromLink.has('to') || fromLink.has('from') || fromLink.has('msg')) {
+  who = {to: part('to', 12), from: part('from', 12) || (fromLink.has('edit') ? who.from : ''), msg: part('msg', 80)};
+  if (!fromLink.has('edit')) document.body.classList.add('gift');   // #edit=1 opens the same card with the tools, prefilled
+}
+const stdMsg = [...$('cardMsg').children].map(p => p.textContent);
 addEventListener('hashchange', () => location.reload());
 const paintWho = () => {
   $('fnTo').textContent = who.to ? '給 ' + who.to : '';
   $('fnFrom').textContent = who.from ? who.from + ' 敬賀' : '';
   $('toLine').textContent = '給 ' + (who.to || '親愛的你') + '：';
   $('fromLine').textContent = who.from ? who.from + ' 敬賀' : '新春大吉';
-  $('inTo').value = who.to; $('inFrom').value = who.from;
+  $('cardMsg').replaceChildren(...(who.msg ? who.msg.split(/\n+/) : stdMsg).map(t => Object.assign(document.createElement('p'), {textContent: t})));
+  const card = $('card'), ps = [...$('cardMsg').children];
+  for (let z = 14; z > 10 && card.scrollHeight > card.clientHeight; z -= .5) ps.forEach(p => { p.style.fontSize = z + 'px'; p.style.lineHeight = 1.55; });
+  $('inTo').value = who.to; $('inFrom').value = who.from; $('inMsg').value = who.msg || '';
 };
 paintWho();
 $('btnWho').addEventListener('click', () => {
@@ -291,8 +303,8 @@ $('btnWho').addEventListener('click', () => {
 });
 $('who').addEventListener('submit', e => {
   e.preventDefault();
-  who.to = $('inTo').value.trim(); who.from = $('inFrom').value.trim();
-  try { localStorage.setItem('cny2027-who', JSON.stringify(who)); } catch(e){}
+  who.to = $('inTo').value.trim(); who.from = $('inFrom').value.trim(); who.msg = $('inMsg').value.trim();
+  try { localStorage.setItem('cny2027-who', JSON.stringify({to: who.to, from: who.from})); } catch(e){}
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   paintWho(); $('who').classList.remove('on'); $('btnWho').setAttribute('aria-expanded', false);
   if (!$('stage').classList.contains('open')) toggleEnv();
@@ -729,7 +741,7 @@ const openWho = () => {
 $('btnWho2').addEventListener('click', openWho);
 $('btnShare').addEventListener('click', async () => {
   if (!who.to && !who.from) { $('shareNote').textContent = '先寫上名字，再傳送專屬連結。'; return openWho(); }
-  const q = new URLSearchParams(); if (who.to) q.set('to', who.to); if (who.from) q.set('from', who.from);
+  const q = new URLSearchParams(); if (who.to) q.set('to', who.to); if (who.from) q.set('from', who.from); if (who.msg) q.set('msg', who.msg);
   const url = location.href.split('#')[0] + '#' + q;
   const text = (who.to ? '給 ' + who.to + '：' : '') + (Date.now() < EV[2].t ? '馬兒還在，羊羊先來湊熱鬧，' : '') + '新年快樂！' + (who.from ? '—— ' + who.from : '');
   if (navigator.share) { try { await navigator.share({title: '2027 新年快樂', text, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
