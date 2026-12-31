@@ -313,8 +313,8 @@ for s,a,b in(('一隻羊',13,35),('兩隻羊',37,68),('三隻羊…',74,126)):
 for i,ch in enumerate('新年快樂'):
     t=text(ch,HF,1.95,TRED,.12,.03,.006); t.rotation_euler=(math.pi/2,0,0); t.location=((i-1.5)*1.92,-.4,8.55); pop(t,T0+124+i*5)
     k=text(ch,HF,1.95,TXT,.0,.12,0); k.rotation_euler=(math.pi/2,0,0); k.location=((i-1.5)*1.92,-.22,8.55); pop(k,T0+124+i*5)
-for i,(q,y) in enumerate((('馬到成功',-2.9),('喜氣羊羊',-5.4))):
-    t=text(q,HF,1.2,TRED,.06,.016,.004); t.rotation_euler=(math.radians(58),0,0); t.location=(0,y,.0 if i==0 else -.25); pop(t,T0+152+i*9)
+for i,(q,y) in enumerate((('馬兒還在',-2.9),('羊羊先來湊熱鬧',-5.2))):
+    t=text(q,HF,1.2 if i==0 else .98,TRED,.06,.016,.004); t.rotation_euler=(math.radians(58),0,0); t.location=(0,y,.0 if i==0 else -.25); pop(t,T0+152+i*9)
 # ---------- confetti (ballistic + drag)
 star=bpy.data.meshes.new('st'); vs=[(math.cos(a)*r_,math.sin(a)*r_,0) for i in range(10) for a,r_ in[(i*math.pi/5,1 if i%2==0 else .45)]]; star.from_pydata(vs,[],[tuple(range(10))])
 sq=bpy.data.meshes.new('sq'); sq.from_pydata([(-.7,-1,0),(.7,-1,0),(.7,1,0),(-.7,1,0)],[],[(0,1,2,3)])
