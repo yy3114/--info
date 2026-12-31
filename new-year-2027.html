@@ -20,7 +20,7 @@
 html{scroll-padding-top:24px}
 body{margin:0;color:var(--ink);font:16px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(900px 520px at 50% 0,#8d1520 0,transparent 70%),linear-gradient(180deg,#5a0a12 0,var(--bg) 46%,#160203 100%);background-color:var(--bg);min-height:100vh}
 button{font:inherit;cursor:pointer;min-height:44px}
-button:focus-visible,input:focus-visible,textarea:focus-visible,.env:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.env:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 #fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1100px;margin:0 auto;position:relative;z-index:2}
 .brush{font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700}
@@ -58,10 +58,13 @@ h1{margin:4px 0 0;font-size:clamp(56px,12vw,112px);line-height:1.05;background:l
 .btn.gold{background:linear-gradient(180deg,#fbe3a0,#dba23f);color:#4a1d03;border-color:transparent;box-shadow:0 10px 22px rgba(0,0,0,.35)}
 .btn:active{transform:scale(.97)}
 form.who{display:none;margin:14px auto 0;max-width:420px;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;text-align:left}
-form.who .wide,form.who .btn{grid-column:1/-1}
+form.who .wide,form.who .btn.gold{grid-column:1/-1}
+form.who .btn.pick{grid-column:auto;padding-inline:12px;height:46px}
+form.who .pick:disabled{opacity:.45;cursor:default}
+form.who .cnt{float:right;color:var(--gold2)}
 form.who.on{display:grid}
 label{font-size:13px;color:var(--dim)}
-input,textarea{display:block;resize:vertical;width:100%;margin-top:4px;font:16px/1.6 "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+input,textarea,select{display:block;resize:vertical;width:100%;margin-top:4px;font:16px/1.6 "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
 /* opened from a personal link: the card is addressed already, so no editing tools */
 .gift #btnWho,.gift #btnWho2,.gift #btnShare,.gift #shareNote,.gift form.who{display:none}
 /* film */
@@ -168,7 +171,9 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
       <form class="who" id="who">
         <label for="inTo">送給<input id="inTo" maxlength="12" placeholder="親愛的你"></label>
         <label for="inFrom">署名<input id="inFrom" maxlength="12" placeholder="你的名字"></label>
-        <label for="inMsg" class="wide">祝福語（可不填，最多 80 字）<textarea id="inMsg" maxlength="80" rows="4" placeholder="不填就用原本的祝福"></textarea></label>
+        <label for="inKind">祝福對象<select id="inKind"><option value="">自己寫</option></select></label>
+        <button class="btn pick" id="btnNext" type="button">換一句</button>
+        <label for="inMsg" class="wide">祝福語（可不填，最多 80 字）<span class="cnt" id="wishNo"></span><textarea id="inMsg" maxlength="80" rows="4" placeholder="不填就用原本的祝福"></textarea></label>
         <button class="btn gold" type="submit">好了</button>
       </form>
     </div>
@@ -309,6 +314,36 @@ $('who').addEventListener('submit', e => {
   paintWho(); $('who').classList.remove('on'); $('btnWho').setAttribute('aria-expanded', false);
   if (!$('stage').classList.contains('open')) toggleEnv();
 });
+
+/* ---------- ready-made blessings: pick who it is for, then step through ---------- */
+const WISH = {
+  "年輕媽媽": ["願孩子平安長大，也願你一夜好眠，每餐都吃得到熱的。\n照顧大家之前，先抱抱自己。你已經做得很好了。", "新的一年，願你有人分擔，有空發呆，有一杯能慢慢喝完的咖啡。\n當媽媽很了不起，當你自己也一樣重要。", "願小小的手一直牽著你，願大大的幸福一直跟著你。\n累的時候別硬撐，我們都在。", "願新的一年：孩子笑得多，你睡得飽，家裡再亂也都是愛的痕跡。", "孩子一天天長大，你也一天天更從容。\n願你被溫柔對待，就像你溫柔對待他一樣。", "祝你今年收到最多的是抱抱，最少的是半夜哭聲。\n馬年收尾順順的，羊年開頭甜甜的！"],
+  "長輩": ["願您吃得香、睡得穩、走路有力，天天有好心情。\n我們會常常回來陪您說話。", "謝謝您一直以來的照顧。\n新的一年，換我們多陪您、多聽您說故事。", "祝您身體硬朗、笑口常開，兒孫常在身邊，日子平安又熱鬧。", "天冷記得添衣，出門慢慢走。\n您健康平安，就是我們全家最大的福氣。"],
+  "爸媽": ["謝謝你們把我照顧得這麼好。\n新的一年，請把時間多留給自己，剩下的交給我。", "平常不好意思說：有你們在，我很安心。\n願爸媽健康快樂，我們常常一起吃飯。", "願你們少操一點心，多出去走走。\n想去哪裡，今年我陪你們去。", "家裡的燈一直亮著，我就一直有力氣。\n爸、媽，新年快樂，我愛你們。"],
+  "另一半": ["過去一年謝謝你，忙的時候有你，累的時候也有你。\n新的一年，也請多多指教。", "願我們少一點趕路，多一點散步；少一點各自滑手機，多一點說說話。", "日子平平淡淡，有你就很好。\n新的一年，繼續一起吃飯、一起變老。", "今年的願望很簡單：你健康，我在旁邊。"],
+  "好朋友": ["不常聯絡，但一直記得你。\n新的一年找一天，吃頓飯、好好聊聊。", "願你忙得有意義，閒得有意思，錢包和心情都飽飽的。", "舊的煩惱留在去年，新的好運跟羊一起跳過來。\n有事找我，沒事也可以找我！", "願你想做的事都有進展，不想做的事都有藉口。新年快樂！"],
+  "同事夥伴": ["謝謝你這一年並肩作戰。\n願新的一年值班平安、準時下班、好好吃飯。", "有你在的班，總是特別安心。\n新的一年，辛苦有回報，休假有陽光。", "願我們照顧別人的同時，也記得照顧自己。\n謝謝你，新年快樂。", "祝新的一年會議短一點，睡眠長一點，好消息多一點。"],
+  "師長前輩": ["謝謝您的指導與提攜，一直記在心裡。\n敬祝新的一年平安健康、諸事順心。", "您教我的，不只是做事，還有待人。\n祝您新年快樂，闔家平安。", "承蒙照顧，銘感於心。\n願您新歲安康，萬事從容。"],
+  "孩子學生": ["願你吃得好、長得高，每天都發現一件好玩的事。\n做錯也沒關係，再試一次就好。", "願你讀書有心得，玩耍有朋友，遇到困難有勇氣開口。", "像小羊一樣勇敢地跳過去吧！\n跌倒了，我們都在旁邊。"],
+  "辛苦的人": ["這一年你很不容易，謝謝你撐過來了。\n新的一年，慢慢來，不用急著好起來。", "願難熬的日子少一點，陪你的人多一點。\n需要的時候，記得我在。", "不必什麼都堅強。\n願新的一年，有人聽你說，有地方讓你休息。"],
+  "新婚／準爸媽": ["願新的一年，家裡多一點笑聲，少一點家事分配的爭執。\n祝你們幸福長長久久。", "迎接新成員的日子，願你們平安、順利，也記得彼此照顧。\n期待好消息！", "兩個人的家，慢慢長成你們喜歡的樣子。\n新年快樂，甜蜜滿滿。"]
+};
+const kind = $('inKind'); let wishAt = 0;
+kind.append(...Object.keys(WISH).map(k => new Option(k, k)));
+const showWish = () => {
+  const list = WISH[kind.value]; $('btnNext').disabled = !list;
+  $('wishNo').textContent = list ? (wishAt + 1) + '／' + list.length : '';
+  if (list) $('inMsg').value = list[wishAt];
+};
+kind.addEventListener('change', () => {
+  if (!kind.value && Object.values(WISH).flat().includes($('inMsg').value)) $('inMsg').value = '';
+  wishAt = 0; showWish();
+});
+$('btnNext').addEventListener('click', () => { wishAt = (wishAt + 1) % WISH[kind.value].length; showWish(); });
+$('inMsg').addEventListener('input', () => { $('wishNo').textContent = ''; });
+if (WISH[fromLink.get('edit')]) kind.value = fromLink.get('edit');   // #edit=<kind> opens on that group
+if (who.msg) $('btnNext').disabled = !kind.value; else showWish();
+if (fromLink.has('edit')) $('btnWho').click();
 
 /* ---------- envelope ---------- */
 const toggleEnv = () => {
