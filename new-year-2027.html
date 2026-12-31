@@ -61,6 +61,18 @@ form.who{display:none;margin:14px auto 0;max-width:420px;gap:10px;grid-template-
 form.who.on{display:grid}
 label{font-size:13px;color:var(--dim)}
 input{display:block;width:100%;margin-top:4px;font:16px "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+/* film */
+.film{display:grid;grid-template-columns:minmax(0,min(340px,46vh)) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center;justify-content:center}
+.film video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#0a1140;cursor:pointer;box-shadow:0 22px 44px rgba(0,0,0,.45)}
+.film p{margin:0 0 14px;max-width:26em}
+.film .edit{justify-content:flex-start}
+.film .note{margin:12px 0 0}
+.fv{position:relative;container-type:inline-size}
+.fname{position:absolute;left:4%;right:4%;top:4.5%;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;color:#a3121c;line-height:1.3;text-shadow:0 0 6px #fff2d8,0 0 2px #fff2d8,0 1px 0 #fff2d8}
+.fname.on{opacity:1}
+.fname b,.fname span{display:block;white-space:nowrap}
+.fname b{font-size:min(9cqw,34px)}
+.fname span{font-size:min(6.4cqw,24px)}
 /* countdown */
 h2{margin:0 0 16px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(26px,5vw,36px);line-height:1.15;color:#fff0c8}
 .cd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px)}
@@ -115,7 +127,7 @@ h2{margin:0 0 16px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:c
 @keyframes spin{to{transform:rotate(1turn)}}
 footer{text-align:center;padding:30px 16px 46px;color:rgba(233,207,155,.7);font-size:13px;position:relative;z-index:2}
 footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
-@media(max-width:700px){.cd,.ft{grid-template-columns:minmax(0,1fr)}.tube{margin:0 auto}.sq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.film{grid-template-columns:minmax(0,min(340px,46vh))}.film>.ft-x{text-align:center;order:-1;justify-self:center;width:calc(100vw - 32px);margin-inline:calc((100% - 100vw + 32px)/2)}.film p,.film .note{margin-inline:auto}.film .edit{justify-content:center}.cd,.ft{grid-template-columns:minmax(0,1fr)}.tube{margin:0 auto}.sq{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.sky{min-height:280px}.cap{position:static;max-width:none;margin-top:10px;opacity:1;background:rgba(0,0,0,.25)}.cap:not(.on){display:none}.cp{font-size:22px;padding:12px 5px;letter-spacing:.06em}.tri{gap:8px}.card{padding:12px 10px}.card p{font-size:12.5px;line-height:1.65;margin-bottom:5px}.card .to{font-size:15px}.card .from{font-size:17px}form.who{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.who .btn{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.card,.flap,.stage{transition:none}.shake{animation:none}}
 </style>
@@ -128,7 +140,7 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
   <div class="tri">
     <div class="cp brush" aria-label="下聯：春到人間萬象新"><span>春到人間萬象新</span></div>
     <div class="mid">
-      <p class="year">2027・丁未羊年</p>
+      <p class="year" id="yearLine">2027・丁未羊年</p>
       <h1 class="brush">新春快樂</h1>
       <div class="stage" id="stage">
         <div class="env" id="env" role="button" tabindex="0" aria-label="打開紅包" aria-expanded="false">
@@ -157,6 +169,22 @@ footer .brush{display:block;font-size:34px;color:var(--gold2);margin-bottom:4px}
     <div class="cp brush" aria-label="上聯：羊開泰運千家喜"><span>羊開泰運千家喜</span></div>
   </div>
 </header>
+
+<section class="band" aria-labelledby="fmT">
+  <div class="film">
+    <div class="fv"><video id="film" playsinline preload="none" width="720" height="1280" poster="media/newyear-2027-poster.jpg" src="media/newyear-2027.mp4" aria-label="動畫短片：雪地裡三隻羊踩著 2026 的數字跳過去，把 6 踩成 7；日出後馬兒躍上 2027，一隻小羊騎在馬背上，另外兩隻在旁邊蹦跳。"></video><div class="fname" id="fname" aria-live="off"><b id="fnTo"></b><span id="fnFrom"></span></div></div>
+    <div class="ft-x">
+      <h2 id="fmT">馬兒還在，羊羊先來湊熱鬧</h2>
+      <p id="fmP">2027 到了，馬年還要跑到除夕。三隻羊等不及，先把 2026 的 6 踩成了 7，還跳上馬背一起等過年。</p>
+      <div class="edit">
+        <button class="btn gold" id="btnFilm" type="button">播放短片</button>
+        <button class="btn" id="btnWho2" type="button">寫上名字</button>
+        <button class="btn" id="btnShare" type="button">傳送專屬連結</button>
+      </div>
+      <p class="note" id="shareNote" role="status">寫上名字後，收到連結的人會在紅包和短片裡看到。</p>
+    </div>
+  </div>
+</section>
 
 <section class="band" aria-labelledby="cdT">
   <h2 id="cdT">還有幾天過年</h2>
@@ -242,7 +270,12 @@ const $ = id => document.getElementById(id);
 /* ---------- names (kept in this browser only) ---------- */
 let who = {to:'', from:''};
 try { who = Object.assign(who, JSON.parse(localStorage.getItem('cny2027-who') || '{}')); } catch(e){}
+/* a personal link carries the names after the #, which browsers never send to the server */
+const fromLink = new URLSearchParams(location.hash.slice(1));
+if (fromLink.has('to') || fromLink.has('from')) who = {to: (fromLink.get('to') || '').trim().slice(0, 12), from: (fromLink.get('from') || '').trim().slice(0, 12)};
 const paintWho = () => {
+  $('fnTo').textContent = who.to ? '給 ' + who.to : '';
+  $('fnFrom').textContent = who.from ? who.from + ' 敬賀' : '';
   $('toLine').textContent = '給 ' + (who.to || '親愛的你') + '：';
   $('fromLine').textContent = who.from ? who.from + ' 敬賀' : '新春大吉';
   $('inTo').value = who.to; $('inFrom').value = who.from;
@@ -257,6 +290,7 @@ $('who').addEventListener('submit', e => {
   e.preventDefault();
   who.to = $('inTo').value.trim(); who.from = $('inFrom').value.trim();
   try { localStorage.setItem('cny2027-who', JSON.stringify(who)); } catch(e){}
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   paintWho(); $('who').classList.remove('on'); $('btnWho').setAttribute('aria-expanded', false);
   if (!$('stage').classList.contains('open')) toggleEnv();
 });
@@ -283,6 +317,12 @@ const EV = [
   {n:'2028 初一（猴年）', d:'2028-01-26', w:'三'}
 ].map(e => Object.assign(e, {t: Date.parse(e.d + 'T00:00:00+08:00')}));
 const pad = n => String(n).padStart(2, '0');
+/* until lunar new year it is still the year of the horse */
+if (Date.now() < EV[2].t) $('yearLine').textContent = '丙午馬年尾聲・喜迎丁未羊年';
+else {
+  $('fmT').textContent = '馬兒交棒，羊羊上場';
+  $('fmP').textContent = '三隻羊把 2026 的 6 踩成了 7，馬兒載著小羊，一起跳進新的一年。';
+}
 const tick = () => {
   const now = Date.now();
   const nx = EV.find(e => e.t > now);
@@ -662,6 +702,37 @@ const play = (fromStart) => { if (fromStart) song.currentTime = 0; return song.p
 song.addEventListener('pause', () => setFab(false));
 $('fab').addEventListener('click', () => { song.paused ? play(false) : song.pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); });
+
+/* ---------- film: never plays over the song ---------- */
+const film = $('film');
+$('btnFilm').addEventListener('click', () => {
+  if (!film.paused) return film.pause();
+  if (film.ended) film.currentTime = 0;
+  film.scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'});
+  film.play().catch(() => { $('btnFilm').textContent = '短片無法播放'; });
+});
+film.addEventListener('click', () => { if (!film.controls) $('btnFilm').click(); });
+film.addEventListener('ended', () => { film.controls = false; });
+film.addEventListener('play', () => { film.controls = true; song.pause(); $('btnFilm').textContent = '暫停短片'; });
+film.addEventListener('pause', () => { $('btnFilm').textContent = film.ended ? '再看一次' : '繼續播放'; });
+song.addEventListener('play', () => film.pause());
+/* names sit in the sky over the cover and the closing pose, not over the story */
+const paintName = () => $('fname').classList.toggle('on', film.currentTime < .05 || film.currentTime > 11.6);
+film.addEventListener('timeupdate', paintName); film.addEventListener('seeked', paintName); paintName();
+const openWho = () => {
+  if (!$('who').classList.contains('on')) $('btnWho').click();
+  $('who').scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'}); $('inTo').focus({preventScroll: true});
+};
+$('btnWho2').addEventListener('click', openWho);
+$('btnShare').addEventListener('click', async () => {
+  if (!who.to && !who.from) { $('shareNote').textContent = '先寫上名字，再傳送專屬連結。'; return openWho(); }
+  const q = new URLSearchParams(); if (who.to) q.set('to', who.to); if (who.from) q.set('from', who.from);
+  const url = location.href.split('#')[0] + '#' + q;
+  const text = (who.to ? '給 ' + who.to + '：' : '') + '新年快樂！' + (who.from ? '—— ' + who.from : '');
+  if (navigator.share) { try { await navigator.share({title: '2027 新年快樂', text, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text + '\n' + url); $('shareNote').textContent = '已複製專屬連結，貼到 LINE 就能傳。'; }
+  catch (e) { prompt('複製這個專屬連結', url); }
+});
 }
 </script>
 </body>
