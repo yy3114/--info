@@ -215,6 +215,7 @@ function showGrand(g) { return g && { key: g.key, name: g.name, out: !!g.at, tim
 function info() {
   var s = settings(), d = day(s), o = pub(s), past = [], i, g;
   o.ok = true; o.status = d.status; o.day = d.n; o.days = d.days; o.from = d.from; o.to = d.to; o.first = d.first || '';
+  o.chk = [RULE.nq, prizes().length, prizes().reduce(function (n, x) { return n + x.total; }, 0)]; // 更新後核對用：題數、獎項種類、獎品總數
   if (d.status === 'off') { o.prizes = []; return o; }
   o.grand = todayGrand(d);
   for (i = 1; i < d.n && i <= d.days; i++) { var raw = grand({ n: i }); g = showGrand(raw); if (g) { g.day = i; g.on = raw.at ? Math.round((Date.parse(fmt(raw.at, 'yyyy-MM-dd')) - Date.parse(d.first)) / 864e5) + 1 : 0; past.push(g); } }
